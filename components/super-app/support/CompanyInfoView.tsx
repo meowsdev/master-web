@@ -1,0 +1,101 @@
+'use client';
+
+import { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { AppStoreIcon, PlayStoreIcon } from '@hugeicons/core-free-icons';
+import { SupportAvatar } from './SupportAvatar';
+import { COMPANY_REVIEWS_QUERY_KEY, CompanyProfile, CompanyReview, ReviewSource, companyReviewsService } from '@/services/company-profile.service';
+
+export const REVIEW_SOURCE_LABEL: Record<ReviewSource, string> = { PLAY_STORE: 'Google Play', APP_STORE: 'App Store' };
+const REVIEW_SOURCE_ICON = { PLAY_STORE: PlayStoreIcon, APP_STORE: AppStoreIcon } as const;
+
+export const formatReviewDate = (isoDate: string) =>
+  new Date(isoDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+export function ReviewStars({ rating, className = 'text-[14px]' }: { rating: number; className?: string }) {
+  return (
+    <span className={`font-semibold text-[#f5a524] ${className}`} aria-label={`${rating} out of 5`}>
+      {'★'.repeat(rating)}
+      <span className="text-muted/50">{'★'.repeat(Math.max(0, 5 - rating))}</span>
+    </span>
+  );
+}
+
+/** One store review card: picture, name, stars, date, which store, and the words. `actions` holds the admin's edit / delete. */
+export function CompanyReviewCard({ review, actions }: { review: CompanyReview; actions?: ReactNode }) {
+  return (
+    <li className="flex flex-col gap-[8px] rounded-[12px] bg-surface p-[12px]">
+      <div className="flex items-start gap-[10px]">
+        <SupportAvatar name={review.reviewerName} photo={review.reviewerPhotoUrl} sizeClass="size-[40px]" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[14px] font-semibold text-ink">{review.reviewerName}</span>
+          <span className="flex flex-wrap items-center gap-x-[8px] text-[12px] font-medium text-muted">
+            <ReviewStars rating={review.rating} className="text-[13px]" />
+            {formatReviewDate(review.reviewedAt)}
+          </span>
+        </div>
+        {actions}
+      </div>
+      <p className="whitespace-pre-wrap break-words text-[14px] leading-[21px] text-ink">{review.text}</p>
+      <span className="flex items-center gap-[4px] text-[12px] font-semibold text-muted">
+        <HugeiconsIcon icon={REVIEW_SOURCE_ICON[review.source] ?? PlayStoreIcon} size={14} strokeWidth={1.8} />
+        {REVIEW_SOURCE_LABEL[review.source] ?? review.source}
+      </span>
+    </li>
+  );
+}
+
+export function useCompanyReviews() {
+  return useQuery({ queryKey: COMPANY_REVIEWS_QUERY_KEY, queryFn: companyReviewsService.list, staleTime: 5 * 60 * 1000, retry: 1 });
+}
+
+/*
+ * The company's info as members see it in the Support drawer: name, tagline, about, and the store reviews with their
+ * average. The admin's Company Profile shows the very same view as its preview.
+ */
+export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
+  const { data: reviews = [], isLoading } = useCompanyReviews();
+  const average = reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
+
+  return (
+    <div className="flex w-full flex-col gap-[32px]">
+      <div className="flex w-full flex-col items-center gap-[8px] text-center">
+        <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{profile.name || 'Support'}</h2>
+        <p className="text-[15px] font-medium text-muted">{profile.tagline || 'Chat with our team'}</p>
+      </div>
+
+      {profile.bio ? (
+        <section className="flex w-full flex-col gap-[8px]">
+          <h3 className="text-[13px] font-semibold text-muted">About us</h3>
+          <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{profile.bio}</p>
+        </section>
+      ) : (
+        <p className="w-full text-center text-[14px] font-medium text-muted">Write to us in the Support chat. Our team will reply there.</p>
+      )}
+
+      {(isLoading || reviews.length > 0) && (
+        <section className="flex w-full flex-col gap-[12px]">
+          <div className="flex items-baseline justify-between gap-[8px]">
+            <h3 className="text-[13px] font-semibold text-muted">Reviews</h3>
+            {reviews.length > 0 && (
+              <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
+                <ReviewStars rating={Math.round(average)} className="text-[13px]" />
+                {average.toFixed(1)} ({reviews.length})
+              </span>
+            )}
+          </div>
+          {isLoading ? (
+            <p className="text-[14px] font-medium text-muted">Loading reviews...</p>
+          ) : (
+            <ul className="flex flex-col gap-[8px]">
+              {reviews.map((review) => (
+                <CompanyReviewCard key={review.id} review={review} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

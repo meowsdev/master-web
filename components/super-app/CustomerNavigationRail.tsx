@@ -1,7 +1,7 @@
 'use client';
 
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
-import Image from 'next/image';
+import { BrandLogo } from './BrandLogo';
 import { ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { BubbleChatIcon, PlusSignIcon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
@@ -55,7 +55,7 @@ export function CustomerNavigationRail({
         {/* Centred in a bar as tall as the headers beside it, so the logo sits on the same line as their titles. */}
         <div className={`mb-[5px] flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-center`}>
           <button type="button" onClick={onGoHome} title="Home" aria-label="Home" className="cursor-pointer">
-            <Image src="/chat-list/brand-logo.svg" alt="Super App" width={36} height={36} priority />
+            <BrandLogo priority />
           </button>
         </div>
 

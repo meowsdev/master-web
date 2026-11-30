@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
+import { Building03Icon, Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon, UserCircleIcon } from '@hugeicons/core-free-icons';
 import { authService } from '@/services/auth.service';
 import { User as UserType, UserRole } from '@/types/auth.types';
 import { AuthDrawerShell } from '@/components/modals/auth/AuthDrawerShell';
@@ -11,6 +11,7 @@ import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileVi
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { ProviderAreasSection } from '@/components/modals/profile/ProviderAreasSection';
 import { ProviderSkillsSection } from '@/components/modals/profile/ProviderSkillsSection';
+import { CompanyProfileEditor } from '@/components/modals/profile/CompanyProfileEditor';
 
 interface ProfileEditorModalProps {
   isOpen: boolean;
@@ -52,6 +53,9 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  // An admin can switch this drawer between their own profile and the company's (shown to members in Support).
+  const canEditCompany = user.role === UserRole.ADMIN;
+  const [section, setSection] = useState<'me' | 'company'>('me');
 
   // A picture chosen on the profile circle is uploaded and saved at once: no Save button.
   const changePhoto = async (file: File) => {
@@ -90,9 +94,56 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
 
   /*
    * The photo in the middle (one click changes it, in both modes) and, on its right under Log out, a small column:
-   * the round icon that switches mode (a pencil to edit, a cross to leave the edit without saving) and under it the
-   * sound switch: one round bell, crossed out when sound is off; pressing it turns sound on or off. The column fits beside the photo on phones too.
+   * the round icon that switches mode (a pencil to edit, a cross to leave the edit without saving), under it the
+   * sound switch: one round bell, crossed out when sound is off; pressing it turns sound on or off. For an admin a
+   * third round icon under the bell switches the drawer to the company profile (a building) and back (a person).
+   * The column fits beside the photo on phones too.
    */
+  const soundButton = onToggleSound && (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={Boolean(soundEnabled)}
+      aria-label="Sound notifications"
+      title={soundEnabled ? 'Sound on' : 'Sound off'}
+      onClick={onToggleSound}
+      className={`flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-colors ${
+        soundEnabled ? 'bg-secondary/40 text-primary hover:bg-secondary' : 'bg-surface text-muted hover:bg-line'
+      }`}
+    >
+      <HugeiconsIcon icon={soundEnabled ? Notification01Icon : NotificationOff01Icon} size={20} strokeWidth={1.8} />
+    </button>
+  );
+
+  const sectionButton = canEditCompany && (
+    <button
+      type="button"
+      onClick={() => setSection(section === 'me' ? 'company' : 'me')}
+      aria-label={section === 'me' ? 'Switch to company profile' : 'Switch to my profile'}
+      title={section === 'me' ? 'Company profile' : 'My profile'}
+      className={`flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-colors ${
+        section === 'company' ? 'bg-secondary text-ink hover:bg-secondary/70' : 'bg-secondary/40 text-primary hover:bg-secondary'
+      }`}
+    >
+      <HugeiconsIcon icon={section === 'me' ? Building03Icon : UserCircleIcon} size={20} strokeWidth={1.8} />
+    </button>
+  );
+
+  if (section === 'company') {
+    return (
+      <CompanyProfileEditor
+        onClose={onClose}
+        headerAction={logoutLink}
+        sideButtons={
+          <>
+            {soundButton}
+            {sectionButton}
+          </>
+        }
+      />
+    );
+  }
+
   const avatarRow = (
     <div className="relative flex w-full justify-center">
       <ProfilePhoto photoUrl={user.profilePhoto ?? null} onPick={(file) => void changePhoto(file)} isUploading={isUploadingPhoto} />
@@ -108,21 +159,8 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
         >
           <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={20} strokeWidth={1.8} />
         </button>
-        {onToggleSound && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={Boolean(soundEnabled)}
-            aria-label="Sound notifications"
-            title={soundEnabled ? 'Sound on' : 'Sound off'}
-            onClick={onToggleSound}
-            className={`flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-colors ${
-              soundEnabled ? 'bg-secondary/40 text-primary hover:bg-secondary' : 'bg-surface text-muted hover:bg-line'
-            }`}
-          >
-            <HugeiconsIcon icon={soundEnabled ? Notification01Icon : NotificationOff01Icon} size={20} strokeWidth={1.8} />
-          </button>
-        )}
+        {soundButton}
+        {sectionButton}
       </div>
     </div>
   );

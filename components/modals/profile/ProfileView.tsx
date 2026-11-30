@@ -21,10 +21,24 @@ const ROLES_WITH_STATS: string[] = [UserRole.CUSTOMER, UserRole.PROVIDER, UserRo
  * camera + mark (always shown on touch screens); pressing it opens the gallery / file chooser, and the chosen
  * picture is handed to onPick to upload and save straight away.
  */
-export function ProfilePhoto({ photoUrl, onPick, isUploading = false }: { photoUrl: string | null; onPick?: (file: File) => void; isUploading?: boolean }) {
+export function ProfilePhoto({
+  photoUrl,
+  onPick,
+  isUploading = false,
+  label = 'Change profile photo',
+  isLogo = false,
+}: {
+  photoUrl: string | null;
+  onPick?: (file: File) => void;
+  isUploading?: boolean;
+  /** Read out for the picker; defaults to the profile photo. */
+  label?: string;
+  /** A logo is shown whole inside the circle (nothing cut off); a person's photo fills it. */
+  isLogo?: boolean;
+}) {
   const fileInput = useRef<HTMLInputElement>(null);
   const picture = photoUrl ? (
-    <Image src={photoUrl} alt="Profile photo" width={120} height={120} unoptimized className="size-full object-cover" />
+    <Image src={photoUrl} alt={isLogo ? 'Company logo' : 'Profile photo'} width={120} height={120} unoptimized className={isLogo ? 'size-full object-contain p-[14px]' : 'size-full object-cover'} />
   ) : (
     <Camera className="size-[40px] text-ink" strokeWidth={1.5} />
   );
@@ -39,7 +53,7 @@ export function ProfilePhoto({ photoUrl, onPick, isUploading = false }: { photoU
         type="button"
         disabled={isUploading}
         onClick={() => fileInput.current?.click()}
-        aria-label="Change profile photo"
+        aria-label={label}
         className="group relative flex size-[120px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-surface disabled:cursor-wait"
       >
         {picture}

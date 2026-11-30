@@ -1,7 +1,7 @@
 'use client';
 
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
-import Image from 'next/image';
+import { BrandLogo } from '../BrandLogo';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Analytics01Icon, Medal01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, UserGroupIcon, UserIcon, UserSharingIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
@@ -43,7 +43,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
       <div className="flex w-[40px] flex-col items-center gap-[10px]">
         <div className={`mb-[5px] flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-center`}>
           <button type="button" onClick={onGoHome} title="Home" aria-label="Home" className="cursor-pointer">
-            <Image src="/chat-list/brand-logo.svg" alt="Super App" width={36} height={36} priority />
+            <BrandLogo priority />
           </button>
         </div>
 

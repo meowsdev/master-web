@@ -2,7 +2,7 @@
 
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
-import Image from 'next/image';
+import { BrandLogo } from './BrandLogo';
 import { MouseEvent, ReactNode } from 'react';
 import { FilterChip } from '@/types/super-app.types';
 import { User } from '@/types/auth.types';
@@ -81,7 +81,7 @@ export function CustomerSidebarTop({
       {showBrandRow && !profileSlot && !(isAuthenticated && user && onStartNewOrder) && (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-[8px]">
-            <Image src="/chat-list/brand-logo.svg" alt="" width={36} height={36} />
+            <BrandLogo alt="" />
             <span className="text-[18px] font-semibold tracking-[-0.36px] text-ink">SupeerApp</span>
           </div>
           {!isAuthenticated && (
