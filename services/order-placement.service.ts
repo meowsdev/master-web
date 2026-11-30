@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/axios';
+import type { OrderQuoteItem } from '@/types/catalog.types';
 import { Order } from '@/types/order.types';
 import { OrderCatalog, PlaceOrderRequest, PriceQuote, QuoteRequest } from '@/types/order-placement.types';
 
@@ -56,6 +57,16 @@ export const orderPlacementService = {
    */
   placeCustomOrderForCustomer: async (body: AdminCustomOrderRequest, by: OrderBooker = 'admin') => {
     const response = await apiClient.post<{ order: Order; quote: PriceQuote }>(`/order-placement/${by}/custom`, body);
+    return response.data;
+  },
+
+  /**
+   * The + button's Quotation: a custom order made with its first price (item by item) and no fixed price; the
+   * customer accepts the price in the order chat. A provider's is theirs and running at once; an admin's is offered to
+   * providers. Same fields as a custom order, with `items` (and a note) instead of `price`.
+   */
+  placeQuotationOrder: async (body: Omit<AdminCustomOrderRequest, 'price'> & { items: OrderQuoteItem[]; note?: string }, by: OrderBooker = 'admin') => {
+    const response = await apiClient.post<{ order: Order; quote: PriceQuote }>(`/order-placement/${by}/quotation`, body);
     return response.data;
   },
 

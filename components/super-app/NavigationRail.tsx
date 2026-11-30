@@ -9,9 +9,13 @@ import { AdminNavigationRail } from './admin/AdminNavigationRail';
 import { TeamButton } from './provider/team/TeamButton';
 import { EarningsButton } from './provider/earnings/EarningsButton';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { newOrderMenu } from '@/lib/new-order-menu';
 
 /** A provider's New order form, for their own customer by phone number. */
 export const openProviderNewOrder = () => useOrderPanelStore.getState().open(null, 'providerOrder');
+
+/** The provider's +: New order, or a Quotation to a customer before any order. */
+export const providerPlusMenu = () => newOrderMenu('providerOrder', true);
 
 interface NavigationRailProps {
   /** The selected tab, or ORDERS / ACCOUNT while that right-hand panel is open. */
@@ -42,6 +46,7 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
       onSelectTab={onSelectTab}
       // Providers' + opens their own New order form; technicians have none.
       onStartNewOrder={activeRole === 'PROVIDER' ? openProviderNewOrder : isWorkerView ? undefined : onStartNewOrder}
+      newMenu={activeRole === 'PROVIDER' ? providerPlusMenu() : undefined}
       showOrdersTab={!isWorkerView}
       profilePhoto={user?.profilePhoto}
       onOpenAccount={user ? onOpenProfile : onOpenAuth}

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Invoice02Icon } from '@hugeicons/core-free-icons';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderDetailsPanel } from '@/hooks/useOrderDetailsPanel';
 import { OrderDetailsPanel } from '../order-chat/OrderDetailsPanel';
@@ -24,6 +26,8 @@ import { RevisionRequestPanel } from '../order-chat/RevisionRequestPanel';
 import { ExpenseClaimsCard } from '../order-chat/ExpenseClaimsCard';
 import { ExpenseReviewPanel } from '../order-chat/ExpenseReviewPanel';
 import { ReviewCard } from '../order-chat/ReviewCard';
+import { QuoteCard } from '../order-chat/QuoteCard';
+import { SendQuotePanel, isQuotationOrder } from '../provider/panels/SendQuotePanel';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { ProviderOrderInfoCard } from '../provider/ProviderOrderInfoCard';
 import { ProviderPaymentNote } from '../provider/ProviderPaymentNote';
@@ -44,7 +48,14 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const details = useOrderDetailsPanel(order.id);
   // Nobody has taken it yet: staff who may assign can send it to a provider.
   const isWaitingForProvider = order.orderStatus === OrderStatus.PENDING;
-  const { canAssignOrders, canSendToRevision, canHoldOrders, canChangeOrderStatus } = useStaffPermissions();
+  const { canAssignOrders, canSendToRevision, canHoldOrders, canChangeOrderStatus, canIssueQuotations } = useStaffPermissions();
+  // A quotation order (the + button's Quotation) still waiting for the customer: once a provider has taken it (the
+  // chat is open, so it has been talked over), an admin can edit its price like the provider.
+  const canEditQuotation =
+    canIssueQuotations &&
+    isQuotationOrder(order) &&
+    Boolean(order.isPricePending) &&
+    (order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS);
   const panelKind = useOrderPanelStore((state) => state.kind);
   const panelOrderId = useOrderPanelStore((state) => state.orderId);
   const closePanel = useOrderPanelStore((state) => state.close);
@@ -114,6 +125,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
               return null;
           }
         })}
+        {/* A custom order's price, or a quotation order's quotation, and the customer's answer. */}
+        <QuoteCard order={order} userId={userId} viewer="ADMIN" />
         {/* Completed: the provider's rating of the customer. */}
         <CustomerRatingNote order={order} viewer="ADMIN" />
         {/* 7-day warranty: staff who may (admin) can send it back for revision. */}
@@ -124,10 +137,30 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         <div ref={bottomRef} />
       </div>
 
-      <OrderChatComposer draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} isDisabled={order.isChatOpen === false} />
+      <OrderChatComposer
+        draft={draft}
+        onDraftChange={setDraft}
+        onSubmit={submit}
+        canSend={canSend}
+        isDisabled={order.isChatOpen === false}
+        actions={
+          canEditQuotation ? (
+            <button
+              type="button"
+              onClick={() => openPanel(order.id, 'quote')}
+              aria-label="Quotation edit"
+              title="Quotation edit: দাম বাড়ান বা কমান"
+              className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+            >
+              <HugeiconsIcon icon={Invoice02Icon} size={20} strokeWidth={1.8} />
+            </button>
+          ) : undefined
+        }
+      />
       {details.isOpen && <OrderDetailsPanel order={order} viewer="ADMIN" onClose={details.close} />}
       {panelKind === 'revision' && panelOrderId === order.id && <RevisionRequestPanel order={order} onClose={closePanel} />}
       {panelKind === 'expenseReview' && panelOrderId === order.id && <ExpenseReviewPanel order={order} userId={userId} onClose={closePanel} />}
+      {panelKind === 'quote' && panelOrderId === order.id && canEditQuotation && <SendQuotePanel order={order} userId={userId} onClose={closePanel} />}
     </>
   );
 }

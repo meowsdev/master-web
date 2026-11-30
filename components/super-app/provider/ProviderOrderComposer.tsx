@@ -7,6 +7,7 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { OrderPanelKind } from '@/store/useOrderPanelStore';
+import { isQuotationOrder } from './panels/SendQuotePanel';
 
 interface ProviderOrderComposerProps {
   order: Order;
@@ -69,7 +70,8 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
   // completed until the customer accepts it.
   const isPricePending = Boolean(order.isPricePending);
   const actions: PlusAction[] = [
-    ...(isPricePending ? [{ id: 'quote' as const, label: 'দাম পাঠান', icon: Invoice01Icon, isEnabled: isRunning }] : []),
+    // A quotation order (the + button's Quotation) is edited here: raise or lower its price after talking it over.
+    ...(isPricePending ? [{ id: 'quote' as const, label: isQuotationOrder(order) ? 'Quotation edit (দাম বদলান)' : 'দাম পাঠান', icon: Invoice01Icon, isEnabled: isRunning }] : []),
     ...(canAssignWorker ? [{ id: 'assign' as const, label: 'Assign Worker', icon: UserAdd01Icon, isEnabled: isRunning }] : []),
     { id: 'extraCharge', label: 'Extra Charge', icon: Wallet01Icon, isEnabled: isInProgress && !isWaitingForOnlinePayment },
     // After the job: parts bought and other costs, for the admin to review (the backend refuses a second claim).

@@ -6,6 +6,7 @@ import {
   CatalogReviewPage,
   CatalogSubServiceDetail,
   OrderQuote,
+  OrderQuoteItem,
 } from '@/types/catalog.types';
 import { Order } from '@/types/order.types';
 import { OrderAnswer, PriceQuote } from '@/types/order-placement.types';
@@ -70,7 +71,7 @@ export const catalogService = {
 
   getQuotes: async (orderId: string) => (await apiClient.get<OrderQuote[]>(`/orders/${orderId}/quotes`)).data,
 
-  sendQuote: async (orderId: string, body: { items: Array<{ label: string; amount: number }>; note?: string }) =>
+  sendQuote: async (orderId: string, body: { items: OrderQuoteItem[]; note?: string }) =>
     (await apiClient.post<OrderQuote>(`/orders/${orderId}/quotes`, body)).data,
 
   acceptQuote: async (quoteId: string) => (await apiClient.patch<OrderQuote>(`/orders/quotes/${quoteId}/accept`)).data,

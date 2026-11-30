@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ordersService } from '@/services/orders.service';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { newOrderMenu } from '@/lib/new-order-menu';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { User } from '@/types/auth.types';
 import { Order } from '@/types/order.types';
@@ -35,7 +36,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canCreateOrders } = useStaffPermissions();
+  const { canCreateOrders, canIssueQuotations } = useStaffPermissions();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
 
@@ -70,7 +71,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="Search all orders..."
-        profileSlot={<StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order', onClick: () => openPanel(null, 'adminOrder') } : undefined} />}
+        profileSlot={<StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations) } : undefined} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">

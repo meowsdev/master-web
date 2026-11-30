@@ -49,6 +49,8 @@ export interface StaffPermissions {
   canHoldOrders: boolean;
   /** The order status box: set any status at any time, with a reason (backend: ORDER_STATUS_STAFF_ROLES = ADMIN). */
   canChangeOrderStatus: boolean;
+  /** The + button's Quotation, and editing a quotation order's price (backend: order-placement admin/quotation, order-quote, ADMIN). */
+  canIssueQuotations: boolean;
 }
 
 const NONE: StaffPermissions = {
@@ -74,6 +76,7 @@ const NONE: StaffPermissions = {
   canModerateReviews: false,
   canHoldOrders: false,
   canChangeOrderStatus: false,
+  canIssueQuotations: false,
 };
 
 const MANAGER: StaffPermissions = {
@@ -99,10 +102,11 @@ const MANAGER: StaffPermissions = {
   canModerateReviews: false,
   canHoldOrders: true,
   canChangeOrderStatus: false,
+  canIssueQuotations: false,
 };
 
 const PERMISSIONS_BY_ROLE: Record<string, StaffPermissions> = {
-  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true },
+  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true },
   MANAGER,
   // Support chat is open to support staff; member management is not (admin-members is ADMIN/MANAGER).
   SUPPORT: { ...NONE, canChatWithMembers: true },

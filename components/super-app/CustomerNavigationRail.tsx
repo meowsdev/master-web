@@ -1,6 +1,7 @@
 'use client';
 
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
+import { PlusMenuButton, PlusMenuItem } from './PlusMenuButton';
 import { BrandLogo } from './BrandLogo';
 import { ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -15,6 +16,8 @@ interface CustomerNavigationRailProps {
   onSelectTab: (tab: RailTab) => void;
   /** Signed-in only: the + above the profile picture starts a new order. */
   onStartNewOrder?: () => void;
+  /** Providers: the + offers a choice (New order or Quotation) instead of starting an order at once. */
+  newMenu?: PlusMenuItem[];
   profilePhoto?: string | null;
   /** Guest: the join / log-in panel. Signed in: the Edit Profile panel. */
   onOpenAccount: () => void;
@@ -37,6 +40,7 @@ export function CustomerNavigationRail({
   selection,
   onSelectTab,
   onStartNewOrder,
+  newMenu,
   profilePhoto,
   onOpenAccount,
   runningCount = 0,
@@ -78,7 +82,9 @@ export function CustomerNavigationRail({
       <div className="flex flex-col items-center gap-[12px]">
         {/* Provider only: "আমার টিম", right above the profile picture. */}
         {isAuthenticated && teamSlot}
-        {isAuthenticated && onStartNewOrder && (
+        {isAuthenticated && newMenu ? (
+          <PlusMenuButton items={newMenu} label="New order or quotation" opens="right" />
+        ) : isAuthenticated && onStartNewOrder && (
           <button
             type="button"
             onClick={onStartNewOrder}

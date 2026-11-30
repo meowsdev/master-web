@@ -2,6 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
 import { User } from '@/types/auth.types';
 import { ProfileTrigger } from '../ProfileTrigger';
+import { PlusMenuButton, PlusMenuItem } from '../PlusMenuButton';
 
 const ROLE_BADGE: Record<string, string> = { ADMIN: 'Admin', MANAGER: 'Manager', SUPPORT: 'Support', HR: 'HR', COUNSELOR: 'Counselor' };
 
@@ -29,11 +30,13 @@ export function AdminProfileHeader({ user }: { user: User }) {
  * The top of every staff sidebar (Orders, Services, member chats, Staff): the profile header and, when the tab has
  * one, the green + on the right. One component, so the tabs cannot drift apart in size or colour.
  */
-export function StaffSidebarHeader({ user, action }: { user: User; action?: { label: string; onClick: () => void } }) {
+export function StaffSidebarHeader({ user, action }: { user: User; action?: { label: string; onClick: () => void; /** A choice instead of one action, e.g. New order or Quotation. */ menu?: PlusMenuItem[] } }) {
   return (
     <div className="flex items-center justify-between">
       <AdminProfileHeader user={user} />
-      {action && (
+      {action?.menu ? (
+        <PlusMenuButton items={action.menu} label={action.label} />
+      ) : action && (
         <button
           type="button"
           onClick={action.onClick}

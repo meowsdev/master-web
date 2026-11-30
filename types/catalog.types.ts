@@ -137,11 +137,25 @@ export interface CartLine {
 
 export type QuoteStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'REPLACED';
 
+export type QuoteItemType = 'PARTS' | 'TOOLS' | 'LABOUR' | 'OTHER';
+
+/** One line of a sent price. Old quotes and a customer's custom-order quotes may hold only a label and an amount. */
+export interface OrderQuoteItem {
+  label: string;
+  amount: number;
+  type?: QuoteItemType;
+  purpose?: string | null;
+  quantity?: number;
+  unitPrice?: number;
+  /** May not be needed: listed, not counted in the total. */
+  isOptional?: boolean;
+}
+
 export interface OrderQuote {
   id: string;
   orderId: string;
   requestedById: string;
-  items: Array<{ label: string; amount: number }>;
+  items: OrderQuoteItem[];
   totalAmount: string | number;
   note?: string | null;
   status: QuoteStatus;

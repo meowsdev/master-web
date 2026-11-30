@@ -93,6 +93,8 @@ export function ProviderOrdersSidebar({ user, orders, isLoading, activeOrderId, 
       </div>
 
       {/* The provider's New order form (opened by the + on the rail or in the header): a side panel on the right. */}
-      {panelKind === 'providerOrder' && <AdminCreateOrderPanel adminId={user.id} booker="provider" onClose={closePanel} />}    </>
+      {panelKind === 'providerOrder' && <AdminCreateOrderPanel key="order" adminId={user.id} booker="provider" onClose={closePanel} />}
+      {/* The + button's Quotation: the same form, in its Quotation mode. */}
+      {panelKind === 'quotation' && <AdminCreateOrderPanel key="quotation" adminId={user.id} booker="provider" initialKind="QUOTATION" onClose={closePanel} />}    </>
   );
 }

@@ -18,6 +18,7 @@ import { LevelTargetsPanel, ProviderLevelPanel } from './levels/LevelPanels';
 import { DispatchRankingPanel } from './dispatch/DispatchRankingPanel';
 import { ProviderTermsEditorPanel } from './terms/ProviderTermsEditorPanel';
 import { AdminKycFillPanel } from './member/AdminKycFillPanel';
+import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 
 /* The management panel the admin's rail opened, if any. */
 export function AdminPanels() {
@@ -27,6 +28,7 @@ export function AdminPanels() {
   const close = useOrderPanelStore((state) => state.close);
   const open = useOrderPanelStore((state) => state.open);
   const adminId = useAuthStore((state) => state.user?.id);
+  const { canIssueQuotations } = useStaffPermissions();
 
   if (kind === 'adminService') {
     // 'new' or 'new:<categoryId>' creates; anything else is a service id to edit.
@@ -44,7 +46,9 @@ export function AdminPanels() {
   }
   // One panel per order: another order gets a fresh list and mode.
   if (kind === 'adminAssign' && target && adminId) return <AdminAssignOrderPanel key={target} adminId={adminId} orderId={target} onClose={close} />;
-  if (kind === 'adminOrder' && adminId) return <AdminCreateOrderPanel adminId={adminId} onClose={close} />;
+  if (kind === 'adminOrder' && adminId) return <AdminCreateOrderPanel key="order" adminId={adminId} onClose={close} />;
+  // The + button's Quotation: the same form, in its Quotation mode.
+  if (kind === 'quotation' && adminId && canIssueQuotations) return <AdminCreateOrderPanel key="quotation" adminId={adminId} initialKind="QUOTATION" onClose={close} />;
   // One panel per member: a different person gets fresh state.
   if (kind === 'adminMember' && target && adminId) return <MemberDetailsPanel key={target} adminId={adminId} memberId={target} onClose={close} />;
   if (kind === 'adminAddStaff' && adminId) return <AddStaffPanel adminId={adminId} onClose={close} />;

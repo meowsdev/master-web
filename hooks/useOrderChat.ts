@@ -25,7 +25,11 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
   const serviceId = order.service?.id ?? order.serviceId;
 
   const { data: conversation } = useQuery({
-    queryKey: ['order-conversation', userId, viewer === 'CUSTOMER' ? order.service?.categoryId : order.id],
+    // The customer's chat is found by the order's service, so the key is that service (always on the order). Keyed
+    // by `order.service?.categoryId` it was `undefined` whenever an order came without its service, and then every
+    // such order reused the first one's chat: a custom or quotation order (hidden custom service) got another main
+    // service's chat and its messages were refused ("Order not found in this conversation").
+    queryKey: ['order-conversation', userId, viewer === 'CUSTOMER' ? `service:${serviceId}` : order.id],
     queryFn: () => (viewer === 'CUSTOMER' ? chatService.getOrCreateConversation({ serviceId }) : chatService.getOrderConversation(order.id)),
     staleTime: Infinity,
     // Staff open an existing chat only; an order nobody has accepted yet has none (404). Ask again quietly

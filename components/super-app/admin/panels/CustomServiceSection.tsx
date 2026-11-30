@@ -1,15 +1,23 @@
 'use client';
 
-import { Alert02Icon, Note01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Alert02Icon, Layers01Icon, Note01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { FormPart } from '@/components/modals/place-order/FormPart';
-import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
+import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { catalogService } from '@/services/catalog.service';
 
 /** Same bounds as the backend (AdminCustomOrderDto). */
 export const MIN_CUSTOM_ORDER_PRICE = 1;
 export const MAX_CUSTOM_ORDER_PRICE = 200000;
 
 export interface CustomServiceForm {
+  /** The catalog category (group) picked first; it narrows the main service list. */
+  categoryId: string;
+  /** The catalog main service picked from the list. */
+  mainServiceId: string;
+  /** The picked main service's name: this is what the backend stores on the order. */
   mainServiceName: string;
   subServiceName: string;
   description: string;
@@ -17,7 +25,7 @@ export interface CustomServiceForm {
   price: string;
 }
 
-export const EMPTY_CUSTOM_SERVICE: CustomServiceForm = { mainServiceName: '', subServiceName: '', description: '', price: '' };
+export const EMPTY_CUSTOM_SERVICE: CustomServiceForm = { categoryId: '', mainServiceId: '', mainServiceName: '', subServiceName: '', description: '', price: '' };
 
 /** The typed price as a number, or null while it is empty or out of bounds. */
 export const parseCustomOrderPrice = (text: string): number | null => {
@@ -26,27 +34,70 @@ export const parseCustomOrderPrice = (text: string): number | null => {
 };
 
 /** What is still missing in the custom service card, in the words the form uses. */
-export const customServiceMissing = (form: CustomServiceForm) =>
+export const customServiceMissing = (form: CustomServiceForm, withPrice = true) =>
   [
-    !form.mainServiceName.trim() && 'মেইন সার্ভিস',
+    !form.categoryId && 'ক্যাটাগরি',
+    (!form.mainServiceId || !form.mainServiceName.trim()) && 'মেইন সার্ভিস',
     !form.subServiceName.trim() && 'সাব-সার্ভিস',
-    parseCustomOrderPrice(form.price) === null && 'দাম',
+    withPrice && parseCustomOrderPrice(form.price) === null && 'দাম',
   ].filter((field): field is string => Boolean(field));
 
 /*
- * "কাস্টম সার্ভিস": a service that is not in the catalog. The admin types the main service, the sub-service,
- * the details, and then the price. The order goes to every available provider in the area.
+ * "কাস্টম সার্ভিস": a service that is not in the catalog. The admin picks the category and the main service from
+ * the catalog, then types the sub-service, the details and the price. The order goes to every available provider in the area.
  */
-export function CustomServiceSection({ form, onChange }: { form: CustomServiceForm; onChange: (form: CustomServiceForm) => void }) {
+export function CustomServiceSection({
+  form,
+  onChange,
+  withPrice = true,
+}: {
+  form: CustomServiceForm;
+  onChange: (form: CustomServiceForm) => void;
+  /** false for a Quotation: its price is the quotation's lines, written below. */
+  withPrice?: boolean;
+}) {
   const set = (field: keyof CustomServiceForm) => (value: string) => onChange({ ...form, [field]: value });
   const price = parseCustomOrderPrice(form.price);
   const isPriceOutOfRange = form.price !== '' && price === null;
 
+  const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
+  const { data: mainServices = [] } = useQuery({ queryKey: ['catalog-main-services-all'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
+  const mainOptions = mainServices.filter((main) => !form.categoryId || main.groupId === form.categoryId);
+
+  // Filled in from a quotation: only a name is known, so pick the main service with that name if there is one.
+  useEffect(() => {
+    if (form.mainServiceId || !form.mainServiceName.trim() || mainServices.length === 0) return;
+    const name = form.mainServiceName.trim().toLowerCase();
+    const match = mainServices.find((main) => main.name.trim().toLowerCase() === name);
+    if (match) onChange({ ...form, mainServiceId: match.id, mainServiceName: match.name, categoryId: match.groupId ?? form.categoryId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the list loads or the name changes
+  }, [mainServices, form.mainServiceName, form.mainServiceId]);
+
   return (
-    <FormPart step={1} title="কাস্টম সার্ভিস" hint="সার্ভিস, বিস্তারিত ও দাম লিখুন" isDone={customServiceMissing(form).length === 0}>
-      <OrderField icon={Wrench01Icon}>
-        <input value={form.mainServiceName} onChange={(event) => set('mainServiceName')(event.target.value)} maxLength={100} placeholder="মেইন সার্ভিস (যেমন: জেনারেটর)" className={fieldControlClass} />
-      </OrderField>
+    <FormPart
+      step={1}
+      title="কাস্টম সার্ভিস"
+      hint={withPrice ? 'ক্যাটাগরি ও সার্ভিস বেছে নিন, বিস্তারিত ও দাম লিখুন' : 'ক্যাটাগরি ও সার্ভিস বেছে নিন, বিস্তারিত লিখুন'}
+      isDone={customServiceMissing(form, withPrice).length === 0}
+    >
+      <OrderSelect
+        icon={Layers01Icon}
+        placeholder="ক্যাটাগরি"
+        value={form.categoryId || null}
+        options={groups.map((group) => ({ value: group.id, label: group.nameBn || group.name }))}
+        onChange={(value) => onChange({ ...form, categoryId: value, mainServiceId: '', mainServiceName: '' })}
+      />
+      <OrderSelect
+        icon={Wrench01Icon}
+        placeholder="মেইন সার্ভিস"
+        value={form.mainServiceId || null}
+        disabled={!form.categoryId}
+        options={mainOptions.map((main) => ({ value: main.id, label: main.name }))}
+        onChange={(value) => {
+          const main = mainServices.find((item) => item.id === value);
+          onChange({ ...form, mainServiceId: main?.id ?? '', mainServiceName: (main?.name ?? '').slice(0, 100) });
+        }}
+      />
       <OrderField icon={Alert02Icon}>
         <input value={form.subServiceName} onChange={(event) => set('subServiceName')(event.target.value)} maxLength={200} placeholder="সাব-সার্ভিস (যেমন: জেনারেটর সার্ভিসিং)" className={fieldControlClass} />
       </OrderField>
@@ -61,6 +112,8 @@ export function CustomServiceSection({ form, onChange }: { form: CustomServiceFo
         />
       </OrderField>
 
+      {withPrice && (
+        <>
       <label htmlFor="custom-order-price" className="mt-[20px] block text-[13px] font-semibold text-ink">
         দাম
       </label>
@@ -79,6 +132,8 @@ export function CustomServiceSection({ form, onChange }: { form: CustomServiceFo
         <p className="mt-[6px] text-[12px] font-semibold text-[#d64545]">
           দাম {formatTaka(MIN_CUSTOM_ORDER_PRICE)} থেকে {formatTaka(MAX_CUSTOM_ORDER_PRICE)} এর মধ্যে হতে হবে।
         </p>
+      )}
+        </>
       )}
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
         এই অর্ডার এলাকার সব available প্রোভাইডারের কাছে যাবে, যে আগে নেবে সে পাবে।
