@@ -15,6 +15,11 @@ import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { hasOpenRevision, providerOrderTitle } from '../provider/provider-order-filters';
 import { ORDER_LIST_CHIPS, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { StaffSidebarHeader } from './AdminProfileHeader';
+import { UnservedRequestsList } from './unserved/UnservedRequestsList';
+import { useUnservedRequests } from './unserved/useUnservedRequests';
+
+/** The chip after the status chips: orders nobody could take because no provider covers the area. */
+const UNSERVED_CHIP = 'Unserved';
 
 /** Every order on the platform, newest first. The backend returns all of them for an admin. */
 export function useAdminOrders(userId: string | undefined) {
@@ -32,7 +37,11 @@ export function useAdminOrders(userId: string | undefined) {
  */
 export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: User; onOrderOpened: () => void; onOpenAuth: () => void }) {
   const { data: orders = [], isLoading } = useAdminOrders(user.id);
-  const chipCounts = useMemo(() => countOrdersByChip(orders), [orders]);
+  const { data: unserved = [], isLoading: isLoadingUnserved } = useUnservedRequests(user.id);
+  const openUnservedCount = unserved.filter((request) => request.status === 'OPEN').length;
+  const chipCounts = useMemo(() => ({ ...countOrdersByChip(orders), [UNSERVED_CHIP]: openUnservedCount }), [orders, openUnservedCount]);
+  const panelKind = useOrderPanelStore((state) => state.kind);
+  const panelTarget = useOrderPanelStore((state) => state.orderId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -55,6 +64,12 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
       .sort((newer, older) => older.createdAt.localeCompare(newer.createdAt));
   }, [orders, searchQuery, activeFilterChip]);
 
+  const visibleUnserved = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return unserved;
+    return unserved.filter((request) => `${request.serviceName} ${request.customer.name ?? ''} ${request.customer.mobileNumber ?? ''} ${request.districtName ?? ''} ${request.upazilaName ?? ''}`.toLowerCase().includes(query));
+  }, [unserved, searchQuery]);
+
   return (
     <>
       <CustomerSidebarTop
@@ -67,7 +82,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         onSearchBlur={() => {}}
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
-        categoryNames={[...ORDER_LIST_CHIPS]}
+        categoryNames={[...ORDER_LIST_CHIPS, UNSERVED_CHIP]}
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="Search all orders..."
@@ -75,9 +90,12 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading orders...</p>}
-        {!isLoading && visibleOrders.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{orders.length === 0 ? 'No orders yet.' : 'No orders match.'}</p>}
-        {visibleOrders.map((order) => (
+        {activeFilterChip === UNSERVED_CHIP && (
+          <UnservedRequestsList requests={visibleUnserved} isLoading={isLoadingUnserved} selectedId={panelKind === 'adminUnserved' ? panelTarget : null} onSelect={(id) => openPanel(id, 'adminUnserved')} />
+        )}
+        {activeFilterChip !== UNSERVED_CHIP && isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading orders...</p>}
+        {activeFilterChip !== UNSERVED_CHIP && !isLoading && visibleOrders.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{orders.length === 0 ? 'No orders yet.' : 'No orders match.'}</p>}
+        {activeFilterChip !== UNSERVED_CHIP && visibleOrders.map((order) => (
           <OrderHistoryListItem
             key={order.id}
             order={order}

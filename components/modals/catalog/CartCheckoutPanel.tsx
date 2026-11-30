@@ -12,6 +12,7 @@ import { FormPart } from '@/components/modals/place-order/FormPart';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { orderErrorMessage, useOrderPlaceFields } from '@/hooks/useOrderPlaceFields';
+import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { catalogService } from '@/services/catalog.service';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -88,7 +89,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
       authService.getMe().then(setUser).catch(() => undefined);
       onPlaced(order);
     } catch (error) {
-      toast.error(orderErrorMessage(error));
+      if (!showAreaNotCovered(error)) toast.error(orderErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }

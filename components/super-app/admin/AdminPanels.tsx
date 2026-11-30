@@ -18,6 +18,7 @@ import { LevelTargetsPanel, ProviderLevelPanel } from './levels/LevelPanels';
 import { DispatchRankingPanel } from './dispatch/DispatchRankingPanel';
 import { ProviderTermsEditorPanel } from './terms/ProviderTermsEditorPanel';
 import { AdminKycFillPanel } from './member/AdminKycFillPanel';
+import { UnservedRequestPanel } from './unserved/UnservedRequestPanel';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 
 /* The management panel the admin's rail opened, if any. */
@@ -51,6 +52,8 @@ export function AdminPanels() {
   if (kind === 'quotation' && adminId && canIssueQuotations) return <AdminCreateOrderPanel key="quotation" adminId={adminId} initialKind="QUOTATION" onClose={close} />;
   // One panel per member: a different person gets fresh state.
   if (kind === 'adminMember' && target && adminId) return <MemberDetailsPanel key={target} adminId={adminId} memberId={target} onClose={close} />;
+  // One panel per request: another one gets a fresh note.
+  if (kind === 'adminUnserved' && target && adminId) return <UnservedRequestPanel key={target} staffId={adminId} requestId={target} onClose={close} />;
   if (kind === 'adminAddStaff' && adminId) return <AddStaffPanel adminId={adminId} onClose={close} />;
   if (kind === 'adminStaff' && target && adminId) return <StaffDetailsPanel key={target} adminId={adminId} staffId={target} onClose={close} />;
   if (kind === 'adminWithdrawal' && target && adminId) return <WithdrawalPanel key={target} adminId={adminId} withdrawalId={target} onClose={close} />;

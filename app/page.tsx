@@ -34,6 +34,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { ProviderKycPanel } from '@/components/super-app/kyc/ProviderKycPanel';
 import { ProviderTermsGate } from '@/components/super-app/kyc/ProviderTermsGate';
 import { SwitchAccountDialog } from '@/components/super-app/switch-account/SwitchAccountDialog';
+import { AreaNotCoveredDialog } from '@/components/super-app/AreaNotCoveredDialog';
 import { useSwitchAccount } from '@/components/super-app/switch-account/useSwitchAccount';
 
 const emptySubscribe = () => () => {};
@@ -380,6 +381,9 @@ export default function SuperAppPage() {
       {switchAccount.prompt && (
         <SwitchAccountDialog prompt={switchAccount.prompt} isBusy={switchAccount.isBusy} onConfirm={switchAccount.confirm} onCancel={switchAccount.cancel} />
       )}
+
+      {/* An order no provider could take: the area is not covered yet, the request was kept. */}
+      <AreaNotCoveredDialog />
 
       {!isAuthenticated && (
         <ServicePreviewPanel service={modals.isAnySidePanelOpen ? null : previewService} onClose={closePreview} primaryActionLabel="Contact Now" onPrimaryAction={handleContactNow} />

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { isValidPhoneNumber } from 'react-phone-number-input/mobile';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
@@ -154,7 +155,7 @@ export function AdminCreateOrderPanel({
         : await orderPlacementService.placeCustomOrderForCustomer({ ...fields, price: customPrice! }, booker);
       handlePlaced(order);
     } catch (error) {
-      toast.error(apiErrorMessage(error));
+      if (!showAreaNotCovered(error)) toast.error(apiErrorMessage(error));
     } finally {
       setIsPlacingCustom(false);
     }

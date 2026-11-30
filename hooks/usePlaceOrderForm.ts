@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { orderPlacementService } from '@/services/order-placement.service';
 import { OrderAnswer, PlaceOrderRequest } from '@/types/order-placement.types';
 import { Order } from '@/types/order.types';
@@ -128,6 +129,7 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
       const { order } = await placeOrder(request);
       onPlaced(order);
     } catch (error) {
+      if (showAreaNotCovered(error)) return;
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
       toast.error(Array.isArray(message) ? message[0] : message || 'Could not place the order');
     } finally {
