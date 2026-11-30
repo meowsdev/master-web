@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { HandHelpingIcon, StarIcon } from '@hugeicons/core-free-icons';
+import { HeartHandshakeIcon, StarIcon } from '@hugeicons/core-free-icons';
 import React from 'react';
 import Image from 'next/image';
 import { VerifiedMark } from './VerifiedMark';
@@ -198,7 +198,7 @@ function PreviewLine({
 
   return (
     <div className={`${baseClass} text-muted`}>
-      <HugeiconsIcon icon={HandHelpingIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
+      <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
       <span className="truncate">
         {providerNames.length > 0 ? providerNames.join(', ') : fallbackText || 'Providers coming soon'}
       </span>
