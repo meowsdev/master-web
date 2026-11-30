@@ -352,7 +352,7 @@ export function kycMissingByStep(draft: KycDraft, hasServiceAreas: boolean): str
       draft.motherName.trim().length < 2 && 'মায়ের নাম',
       !draft.gender && 'লিঙ্গ',
       (!draft.districtId || !draft.upazilaId) && 'জেলা ও উপজেলা',
-      !/^d{4}$/.test(draft.postCode) && 'পোস্ট কোড',
+      !/^\d{4}$/.test(draft.postCode) && 'পোস্ট কোড',
       draft.addressDetail.trim().length < 3 && 'বিস্তারিত ঠিকানা',
     ],
     [!isNid(draft.nidNumber) && 'NID নম্বর', !draft.nidFrontKey && 'NID সামনের ছবি', !draft.nidBackKey && 'NID পেছনের ছবি', !draft.selfieKey && 'নিজের ছবি'],
