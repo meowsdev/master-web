@@ -95,6 +95,9 @@ export const providerKycService = {
   /** A private picture, fetched with the login (a plain <img src> could not prove who is looking). */
   fileBlob: async (key: string) => (await apiClient.get<Blob>(`/provider-kyc/files/${encodeURIComponent(key)}`, { responseType: 'blob' })).data,
 
+  /** Admin / manager: how many verifications are sent and waiting (the rail badge). */
+  countRequests: async () => (await apiClient.get<{ count: number }>('/provider-kyc/requests/count')).data.count,
+
   getForMember: async (userId: string) => (await apiClient.get<MemberKyc>(`/provider-kyc/member/${userId}`)).data,
 
   /** Admin: one picture for this provider (it is the provider's file, like their own upload). */

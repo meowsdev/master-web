@@ -10,7 +10,7 @@ import { SupportMemberRole } from '@/types/support-chat.types';
 import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { SupportAvatar } from './SupportAvatar';
-import { matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel } from './member-status';
+import { KYC_REQUEST_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
 
 interface SupportDirectorySidebarProps {
   user: User;
@@ -36,8 +36,13 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const select = useSupportChatStore((state) => state.select);
   const labels = LABELS[role];
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canAddMembers, canManageTechnicians } = useStaffPermissions();
-  const visibleMembers = members.filter((member) => matchesMemberFilter(member, activeFilterChip));
+  const { canAddMembers, canManageTechnicians, canViewKyc } = useStaffPermissions();
+  const visibleMembers = members
+    .filter((member) => matchesMemberFilter(member, activeFilterChip))
+    // Requests: the oldest waiting first, so nobody is left behind.
+    .sort((a, b) => (activeFilterChip === KYC_REQUEST_FILTER ? (a.kycSubmittedAt ?? '').localeCompare(b.kycSubmittedAt ?? '') : 0));
+  const filterNames = role === 'PROVIDER' ? PROVIDER_STATUS_FILTERS : MEMBER_STATUS_FILTERS;
+  const requestCount = role === 'PROVIDER' ? members.filter((member) => member.kycStatus === 'REQUEST').length : 0;
   const isFiltered = searchQuery.trim() !== '' || activeFilterChip !== 'All';
 
   return (
@@ -52,7 +57,8 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         onSearchBlur={() => {}}
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
-        categoryNames={[...MEMBER_STATUS_FILTERS]}
+        categoryNames={[...filterNames]}
+        chipCounts={role === 'PROVIDER' ? { [KYC_REQUEST_FILTER]: requestCount } : undefined}
         isSearchCollapsed={false}
         searchPlaceholder={labels.placeholder}
         profileSlot={
@@ -79,6 +85,8 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               type="button"
               onClick={() => {
                 select({ id: member.id, role, name: displayName, roleLabel: ROLE_LABELS[member.role] ?? 'Customer', photo: member.profilePhoto });
+                // A verification request also opens their details, where the KYC is checked and approved.
+                if (member.kycStatus === 'REQUEST' && canViewKyc) openPanel(member.id, 'adminMember');
                 onMemberOpened();
               }}
               className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${isSelected ? 'bg-surface' : ''}`}

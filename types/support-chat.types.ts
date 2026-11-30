@@ -13,6 +13,12 @@ export interface SupportDirectoryEntry {
   role: string;
   status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'BANNED';
   isRestricted: boolean;
+  /**
+   * Providers list only: their verification. REQUEST = sent and waiting for an admin; NOT_SENT = never sent. A customer
+   * who sent one to become a provider is in the providers list too, as a REQUEST.
+   */
+  kycStatus?: 'APPROVED' | 'REQUEST' | 'REJECTED' | 'NOT_SENT';
+  kycSubmittedAt?: string | null;
   threadId: string | null;
   lastMessage: { text: string; createdAt: string } | null;
   unreadCount: number;

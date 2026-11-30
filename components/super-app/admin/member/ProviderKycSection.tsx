@@ -51,6 +51,9 @@ export function ProviderKycSection({ adminId, memberId, canReview }: { adminId: 
       setReason('');
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
+      // The rail's request count and the providers list's request chip.
+      void queryClient.invalidateQueries({ queryKey: ['kyc-request-count'] });
+      void queryClient.invalidateQueries({ queryKey: ['support-directory'] });
     },
     onError: (error) => toast.error(apiError(error, 'করা যায়নি।')),
   });

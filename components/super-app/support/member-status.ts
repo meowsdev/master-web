@@ -1,15 +1,22 @@
 import { SupportDirectoryEntry } from '@/types/support-chat.types';
 
-type StatusFields = Pick<SupportDirectoryEntry, 'status' | 'isRestricted'>;
+type StatusFields = Pick<SupportDirectoryEntry, 'status' | 'isRestricted' | 'kycStatus'>;
 
 /** The filter chips under the search box, in the order staff look for trouble. "All" is added by the shared list top. */
 export const MEMBER_STATUS_FILTERS = ['Active', 'Restricted', 'Blocked', 'Banned'] as const;
+
+/** The providers list leads with verification: requests waiting for an admin, then everyone not verified yet. */
+export const KYC_REQUEST_FILTER = 'Verification request';
+export const UNVERIFIED_FILTER = 'Unverified';
+export const PROVIDER_STATUS_FILTERS = [KYC_REQUEST_FILTER, UNVERIFIED_FILTER, ...MEMBER_STATUS_FILTERS] as const;
 
 /**
  * The one status word shown beside a name, in the same style as an order's status (Complete, Pending...).
  * The heaviest state wins; a restriction on top of a block or ban is added after it, so nothing is hidden.
  */
-export function memberStatusLabel({ status, isRestricted }: StatusFields): { text: string; className: string } {
+export function memberStatusLabel({ status, isRestricted, kycStatus }: StatusFields): { text: string; className: string } {
+  // A request waiting for an admin is what staff must act on, so it shows unless the person is blocked or banned.
+  if (kycStatus === 'REQUEST' && status !== 'BANNED' && status !== 'SUSPENDED') return { text: 'Verification request', className: 'text-[#b7791f]' };
   if (status === 'BANNED') return { text: isRestricted ? 'Banned · Restricted' : 'Banned', className: 'text-[#d64545]' };
   if (status === 'SUSPENDED') return { text: isRestricted ? 'Blocked · Restricted' : 'Blocked', className: 'text-[#d64545]' };
   if (status === 'INACTIVE') return { text: isRestricted ? 'Inactive · Restricted' : 'Inactive', className: 'text-muted' };
@@ -20,6 +27,10 @@ export function memberStatusLabel({ status, isRestricted }: StatusFields): { tex
 /** Which chip a person belongs to. Restricted also matches a blocked or banned person who is restricted too. */
 export function matchesMemberFilter(member: StatusFields, chip: string): boolean {
   switch (chip) {
+    case KYC_REQUEST_FILTER:
+      return member.kycStatus === 'REQUEST';
+    case UNVERIFIED_FILTER:
+      return member.kycStatus !== undefined && member.kycStatus !== 'APPROVED';
     case 'Active':
       return member.status === 'ACTIVE' && !member.isRestricted;
     case 'Restricted':
