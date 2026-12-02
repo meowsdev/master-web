@@ -18,7 +18,8 @@ import { Order } from '@/types/order.types';
 import { LayersIcon, UserIcon } from '@hugeicons/core-free-icons';
 import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { CustomServiceForm, CustomServiceSection, EMPTY_CUSTOM_SERVICE, customServiceMissing, parseCustomOrderPrice } from './CustomServiceSection';
+import { CustomPriceField, CustomServiceForm, CustomServiceSection, EMPTY_CUSTOM_SERVICE, customServiceMissing, parseCustomOrderPrice } from './CustomServiceSection';
+import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from '@/components/modals/catalog/CustomProblemSection';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems } from '../../order-chat/QuoteItemsEditor';
 
 /**
@@ -120,6 +121,9 @@ export function AdminCreateOrderPanel({
   const [custom, setCustom] = useState<CustomServiceForm>(EMPTY_CUSTOM_SERVICE);
   const [isPlacingCustom, setIsPlacingCustom] = useState(false);
   const isQuotation = orderKind === 'QUOTATION';
+  // Custom: the customer's own Custom Request form (category, service, the problem in words), plus the price.
+  const isPlainCustom = orderKind === 'CUSTOM';
+  const problem = useCustomProblem(null);
   // A Quotation is a custom service too: the same card, with its price written as lines instead.
   const isCustom = orderKind === 'CUSTOM' || isQuotation;
   const [quoteRows, setQuoteRows] = useState<QuoteItemRow[]>([EMPTY_QUOTE_ROW]);
@@ -131,7 +135,9 @@ export function AdminCreateOrderPanel({
   const cannotOrderFor = lookup?.found === true && (lookup.role !== 'CUSTOMER' || lookup.status !== 'ACTIVE');
   // A custom order is checked here: the catalog form's "problem" does not apply; place and time still do.
   const placeAndTimeMissing = state.missingFields.filter((field) => field !== 'সমস্যা');
-  const formMissing = isCustom
+  const formMissing = isPlainCustom
+    ? [...problem.missing, ...(parseCustomOrderPrice(custom.price) === null ? ['দাম'] : []), ...placeAndTimeMissing]
+    : isCustom
     ? [...customServiceMissing(custom, !isQuotation), ...(quoteProblem ? ['Quotation-এর লাইন'] : []), ...placeAndTimeMissing]
     : state.missingFields;
   const isSubmitting = isCustom ? isPlacingCustom : state.isSubmitting;
@@ -147,9 +153,14 @@ export function AdminCreateOrderPanel({
       const fields = {
         customerPhone,
         ...(customerName.trim() ? { customerName: customerName.trim() } : {}),
-        mainServiceName: custom.mainServiceName.trim(),
-        subServiceName: custom.subServiceName.trim(),
-        ...(custom.description.trim() ? { description: custom.description.trim() } : {}),
+        // Custom has no sub-service of its own: the chosen main service, and the problem as its details.
+        ...(isPlainCustom
+          ? { mainServiceName: (problem.chosenMain?.name ?? '').trim().slice(0, 100), subServiceName: 'Custom', description: problem.description.trim() }
+          : {
+              mainServiceName: custom.mainServiceName.trim(),
+              subServiceName: custom.subServiceName.trim(),
+              ...(custom.description.trim() ? { description: custom.description.trim() } : {}),
+            }),
         districtId: state.districtId,
         upazilaId: state.upazilaId,
         addressDetail: state.addressDetail.trim(),
@@ -204,7 +215,7 @@ export function AdminCreateOrderPanel({
   return (
     <SidePanelShell title={isQuotation ? 'Quotation' : 'New order'} onClose={onClose}>
       <div className="pb-[24px]">
-        <ServiceAvatar category={isCustom ? undefined : state.category} subService={isCustom ? undefined : state.subService} />
+        {isPlainCustom ? <CustomProblemPicture problem={problem} /> : <ServiceAvatar category={isCustom ? undefined : state.category} subService={isCustom ? undefined : state.subService} />}
 
         <div className="mb-[8px] pt-[40px]">
           <PhoneNumberField value={customerPhone} onChange={changePhone} />
@@ -238,12 +249,20 @@ export function AdminCreateOrderPanel({
                 ? 'অর্ডার এখনই আপনার নামে তৈরি হবে, দাম থাকবে বাকি। কাস্টমার চ্যাটে হিসাব দেখে প্রশ্ন করবেন; কথা বলে দাম বাড়ানো-কমানো যাবে, Accept করলে সেটাই দাম। ৭২ ঘণ্টায় Accept না হলে অর্ডার Hold হবে।'
                 : 'অর্ডার তৈরি হয়ে প্রোভাইডারদের কাছে যাবে, দাম থাকবে বাকি। একজন প্রোভাইডার নিলে চ্যাট চালু হবে: কাস্টমার প্রশ্ন করবেন, আপনি ও প্রোভাইডার উত্তর দেবেন, দরকারে দাম বদলাবেন। কাস্টমার Accept করলে সেটাই দাম। ৭২ ঘণ্টায় Accept না হলে অর্ডার Hold হবে।'
               : isCustom
-                ? 'লিস্টে নেই এমন সার্ভিস: ক্যাটাগরি ও মেইন সার্ভিস বেছে নিন, সাব-সার্ভিস, বিস্তারিত আর দাম নিজে লিখুন।'
+                ? 'কাস্টমারের Custom Request-এর মতো: ক্যাটাগরি ও সার্ভিস বেছে নিন, সমস্যা লিখুন, তারপর দাম দিন।'
                 : 'লিস্ট থেকে সার্ভিস বেছে নিন, দাম নিজে থেকে হিসাব হবে।'}
           </p>
         </section>
 
-        {isCustom ? <CustomServiceSection form={custom} onChange={setCustom} withPrice={!isQuotation} /> : <ProblemSection state={state} />}
+        {isPlainCustom ? (
+          <CustomProblemSection problem={problem} isDone={problem.isDone && customPrice !== null}>
+            <CustomPriceField value={custom.price} onChange={(price) => setCustom({ ...custom, price })} />
+          </CustomProblemSection>
+        ) : isCustom ? (
+          <CustomServiceSection form={custom} onChange={setCustom} withPrice={!isQuotation} />
+        ) : (
+          <ProblemSection state={state} />
+        )}
         {isQuotation && (
           <section className="mt-[16px] rounded-[16px] border border-line bg-white p-[16px]">
             <h3 className="mb-[4px] text-[15px] font-semibold text-ink">Quotation: কী কী লাগবে</h3>

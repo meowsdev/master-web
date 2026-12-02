@@ -57,9 +57,6 @@ export function CustomServiceSection({
   withPrice?: boolean;
 }) {
   const set = (field: keyof CustomServiceForm) => (value: string) => onChange({ ...form, [field]: value });
-  const price = parseCustomOrderPrice(form.price);
-  const isPriceOutOfRange = form.price !== '' && price === null;
-
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [] } = useQuery({ queryKey: ['catalog-main-services-all'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
   const mainOptions = mainServices.filter((main) => !form.categoryId || main.groupId === form.categoryId);
@@ -112,8 +109,19 @@ export function CustomServiceSection({
         />
       </OrderField>
 
-      {withPrice && (
-        <>
+      {withPrice && <CustomPriceField value={form.price} onChange={set('price')} />}
+      <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+        এই অর্ডার এলাকার সব available প্রোভাইডারের কাছে যাবে, যে আগে নেবে সে পাবে।
+      </p>
+    </FormPart>
+  );
+}
+
+/** The price of a custom order: digits only, within the backend's bounds (shown in red when outside them). */
+export function CustomPriceField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const isPriceOutOfRange = value !== '' && parseCustomOrderPrice(value) === null;
+  return (
+    <>
       <label htmlFor="custom-order-price" className="mt-[20px] block text-[13px] font-semibold text-ink">
         দাম
       </label>
@@ -122,8 +130,8 @@ export function CustomServiceSection({
         <input
           id="custom-order-price"
           inputMode="numeric"
-          value={form.price}
-          onChange={(event) => set('price')(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6))}
+          value={value}
+          onChange={(event) => onChange(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6))}
           placeholder="০"
           className="min-w-0 flex-1 bg-transparent text-[22px] font-semibold text-ink outline-none placeholder:text-muted"
         />
@@ -133,11 +141,6 @@ export function CustomServiceSection({
           দাম {formatTaka(MIN_CUSTOM_ORDER_PRICE)} থেকে {formatTaka(MAX_CUSTOM_ORDER_PRICE)} এর মধ্যে হতে হবে।
         </p>
       )}
-        </>
-      )}
-      <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-        এই অর্ডার এলাকার সব available প্রোভাইডারের কাছে যাবে, যে আগে নেবে সে পাবে।
-      </p>
-    </FormPart>
+    </>
   );
 }

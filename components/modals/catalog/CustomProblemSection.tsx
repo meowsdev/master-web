@@ -1,0 +1,96 @@
+'use client';
+
+import { ReactNode, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
+import { EntityPicture } from '@/components/common/EntityPicture';
+import { FormPart } from '@/components/modals/place-order/FormPart';
+import { OrderSelect } from '@/components/modals/place-order/OrderField';
+import { ChipRow } from '@/components/super-app/ChipRow';
+import { catalogService } from '@/services/catalog.service';
+
+/**
+ * The "what is the problem" part of a custom order: a category, one of its main services, and the problem in words.
+ * Shared by the customer's Custom Request and the Custom order of an admin, provider or technician, so both look and
+ * behave the same. `initialMainServiceId`: the main service whose chat is open, chosen from the start.
+ */
+export function useCustomProblem(initialMainServiceId: string | null = null) {
+  const [chosenMainServiceId, setChosenMainServiceId] = useState(initialMainServiceId ?? '');
+  const [groupChoice, setGroupChoice] = useState<string | null>(null);
+  const [description, setDescription] = useState('');
+
+  const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
+  const { data: mainServices = [] } = useQuery({ queryKey: ['catalog-main-services-all'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
+  // A category is always chosen: the pick, else the open chat's category, else the first one.
+  const groupId = groupChoice ?? mainServices.find((main) => main.id === chosenMainServiceId)?.groupId ?? groups[0]?.id ?? null;
+  const mainOptions = mainServices.filter((main) => main.groupId === groupId);
+  const chosenMain = mainServices.find((main) => main.id === chosenMainServiceId);
+  // The picture at the top: the chosen service's icon, else the chosen category's.
+  const headerPicture = (chosenMain && (chosenMain.iconUrl || chosenMain.imageUrl)) || groups.find((group) => group.id === groupId)?.iconUrl || null;
+
+  const isDone = Boolean(chosenMainServiceId && description.trim().length >= 5);
+  const missing = [!chosenMainServiceId && 'সার্ভিস', description.trim().length < 5 && 'সমস্যার বর্ণনা'].filter((field): field is string => Boolean(field));
+
+  const selectGroup = (id: string) => {
+    if (id === groupId) return;
+    setGroupChoice(id);
+    setChosenMainServiceId('');
+  };
+
+  return { groups, groupId, selectGroup, mainOptions, chosenMainServiceId, setChosenMainServiceId, chosenMain, description, setDescription, headerPicture, isDone, missing };
+}
+
+export type CustomProblem = ReturnType<typeof useCustomProblem>;
+
+/** The same 120px circle as the profile photo: the chosen category's icon, then the service's once one is picked. */
+export function CustomProblemPicture({ problem }: { problem: CustomProblem }) {
+  return (
+    <div className="flex justify-center">
+      <div className="flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-[48px]">
+        <EntityPicture source={problem.headerPicture} />
+      </div>
+    </div>
+  );
+}
+
+/*
+ * Categories as a scrolling row of chips with their icons (one is always chosen), the main services of that category
+ * in a dropdown (no prices), then the problem in words. `children` go at the end of the card (staff add the price).
+ */
+export function CustomProblemSection({ problem, isDone = problem.isDone, children }: { problem: CustomProblem; isDone?: boolean; children?: ReactNode }) {
+  return (
+    <FormPart step={1} title="সমস্যা" hint="কী হয়েছে" isDone={isDone}>
+      {/* Categories, like the sidebar filters but with their icons; scroll sideways for more. */}
+      <ChipRow
+        label="Categories"
+        rowClassName="py-[4px]"
+        activeId={problem.groupId}
+        chips={problem.groups.map((group) => ({
+          id: group.id,
+          label: group.nameBn || group.name,
+          // The category's own icon (uploaded in the admin's category box); a placeholder until one is set.
+          icon: <EntityPicture source={group.iconUrl} />,
+        }))}
+        onSelect={problem.selectGroup}
+      />
+
+      {/* The category's main services, picked from a dropdown the same way as the district (no prices). */}
+      <OrderSelect
+        icon={CheckmarkCircle02Icon}
+        placeholder={problem.mainOptions.length === 0 ? 'এই ক্যাটাগরিতে এখনো কোনো সার্ভিস নেই' : 'সার্ভিস বেছে নিন'}
+        value={problem.chosenMainServiceId || null}
+        options={problem.mainOptions.map((main) => ({ value: main.id, label: main.name }))}
+        onChange={(value) => problem.setChosenMainServiceId(value ? String(value) : '')}
+      />
+      <textarea
+        value={problem.description}
+        onChange={(event) => problem.setDescription(event.target.value)}
+        maxLength={1000}
+        rows={4}
+        placeholder="সমস্যাটা বিস্তারিত লিখুন (যেমন: এসি চালু হয় কিন্তু ঠান্ডা হয় না, আউটডোর থেকে শব্দ হয়)"
+        className="mt-[14px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+      />
+      {children}
+    </FormPart>
+  );
+}
