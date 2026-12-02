@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Delete02Icon, PencilEdit01Icon } from '@hugeicons/core-free-icons';
 import { AdminGroup, catalogAdminService } from '@/services/catalog-admin.service';
 import { useAction } from './panels/ServiceContentEditor';
+import { CategoryFormDialog } from './CategoryFormDialog';
 
 /** Where the right-click happened, and on which category. */
 export interface CategoryMenuTarget {
@@ -30,18 +31,21 @@ export function CategoryChipMenu({
   onRenamed: (oldName: string, newName: string) => void;
 }) {
   const [mode, setMode] = useState<'MENU' | 'EDIT' | 'DELETE'>('MENU');
-  const [name, setName] = useState(target.group.name);
-  const [nameBn, setNameBn] = useState(target.group.nameBn ?? '');
-  const rename = useAction(() => catalogAdminService.updateGroup(target.group.id, { name: name.trim(), ...(nameBn.trim() ? { nameBn: nameBn.trim() } : {}) }), 'Category updated');
   const remove = useAction(() => catalogAdminService.deleteGroup(target.group.id), 'Category deleted');
   const mainCount = target.group.categories.length;
 
   // Escape closes it, like any menu.
   useEffect(() => {
+    if (mode === 'EDIT') return; // the edit box handles its own Escape
     const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [mode, onClose]);
+
+  // Edit opens the same box as Add (name, Bangla name, icon), pre-filled with this category.
+  if (mode === 'EDIT') {
+    return <CategoryFormDialog group={target.group} onClose={onClose} onSaved={(newName) => onRenamed(target.group.name, newName)} />;
+  }
 
   // Kept on screen near the click.
   const left = Math.min(target.x, (typeof window === 'undefined' ? 1000 : window.innerWidth) - 290);
@@ -66,25 +70,6 @@ export function CategoryChipMenu({
               <HugeiconsIcon icon={Delete02Icon} size={18} /> Delete
             </button>
           </>
-        )}
-
-        {mode === 'EDIT' && (
-          <form
-            className="flex flex-col gap-[8px] p-[6px]"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (name.trim()) rename.mutate(undefined, { onSuccess: () => { onRenamed(target.group.name, name.trim()); onClose(); } });
-            }}
-          >
-            <input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Category নাম" className="h-[38px] rounded-[8px] border border-line px-[10px] text-[14px] outline-none focus:border-primary" />
-            <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="বাংলা নাম (ঐচ্ছিক)" className="h-[38px] rounded-[8px] border border-line px-[10px] text-[14px] outline-none focus:border-primary" />
-            <div className="flex gap-[6px]">
-              <button type="button" onClick={onClose} className="h-[36px] flex-1 cursor-pointer rounded-[8px] border border-chip text-[13px] font-semibold hover:bg-surface">বাতিল</button>
-              <button type="submit" disabled={!name.trim() || rename.isPending} className="h-[36px] flex-1 cursor-pointer rounded-[8px] bg-primary text-[13px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-                {rename.isPending ? 'Saving...' : 'Save'}
-              </button>
-            </div>
-          </form>
         )}
 
         {mode === 'DELETE' && (

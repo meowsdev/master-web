@@ -6,7 +6,6 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
 import { mainServiceToEntry } from '@/lib/main-service';
 import { catalogService } from '@/services/catalog.service';
-import { catalogAdminService } from '@/services/catalog-admin.service';
 import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -15,10 +14,10 @@ import { Service } from '@/types/service.types';
 import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { ServiceListItem } from '../ServiceListItem';
 import { filterChipClass } from '../ChipRow';
-import { useAction } from './panels/ServiceContentEditor';
 import { AdminMainEntry, useAdminCatalog } from './useAdminCatalog';
 import { StaffSidebarHeader } from './AdminProfileHeader';
 import { CategoryChipMenu, CategoryMenuTarget } from './CategoryChipMenu';
+import { CategoryFormDialog } from './CategoryFormDialog';
 
 const NO_CATEGORY = 'Category নেই';
 
@@ -41,40 +40,19 @@ function hiddenEntry(main: AdminMainEntry): Service {
   };
 }
 
-/* The "Add" chip: turns into a small box for the new category's name. */
+/* The "Add" chip: opens the same box as Edit, for the new category's name and icon. */
 function AddCategoryChip() {
-  const [isTyping, setIsTyping] = useState(false);
-  const [name, setName] = useState('');
-  const create = useAction((value: string) => catalogAdminService.createGroup({ name: value }), 'Category added');
+  const [isOpen, setIsOpen] = useState(false);
   // The same chip as the filters beside it.
   const chipClass = filterChipClass(false);
 
-  if (!isTyping) {
-    return (
-      <button type="button" onClick={() => setIsTyping(true)} className={`${chipClass} cursor-pointer hover:bg-surface`}>
+  return (
+    <>
+      <button type="button" onClick={() => setIsOpen(true)} className={`${chipClass} cursor-pointer hover:bg-surface`}>
         Add
       </button>
-    );
-  }
-  return (
-    <form
-      className="shrink-0"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (name.trim()) create.mutate(name.trim(), { onSuccess: () => { setName(''); setIsTyping(false); } });
-      }}
-    >
-      <input
-        autoFocus
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onBlur={() => !name.trim() && setIsTyping(false)}
-        onKeyDown={(event) => event.key === 'Escape' && setIsTyping(false)}
-        maxLength={100}
-        placeholder="Category নাম, Enter"
-        className={`${chipClass} w-[180px] text-[14px] text-ink outline-none focus:border-primary`}
-      />
-    </form>
+      {isOpen && <CategoryFormDialog onClose={() => setIsOpen(false)} />}
+    </>
   );
 }
 
