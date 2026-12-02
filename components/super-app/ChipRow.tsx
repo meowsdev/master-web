@@ -14,7 +14,8 @@ const arrowClass =
   'absolute top-1/2 z-10 flex size-[28px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink shadow-md transition-transform hover:scale-110';
 
 interface ChipRowProps<T extends string> {
-  chips: ReadonlyArray<{ id: T; label: string }>;
+  /** icon (optional): shown before the label, e.g. a category's picture. */
+  chips: ReadonlyArray<{ id: T; label: string; icon?: ReactNode }>;
   activeId: T | null;
   onSelect: (id: T) => void;
   /** For screen readers, e.g. "Categories" or "Service information". */
@@ -59,8 +60,9 @@ export function ChipRow<T extends string>({ chips, activeId, onSelect, label, tr
                   }
                 : undefined
             }
-            className={filterChipClass(activeId === chip.id)}
+            className={`${filterChipClass(activeId === chip.id)}${chip.icon ? ' flex items-center gap-[6px] pl-[6px]' : ''}`}
           >
+            {chip.icon && <span className="flex size-[24px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-[14px]">{chip.icon}</span>}
             {chip.label}
           </button>
         ))}

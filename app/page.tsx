@@ -231,10 +231,11 @@ export default function SuperAppPage() {
   }
 
   const bgMain = isDarkMode ? 'bg-[#0b141a] text-muted' : 'bg-surface text-[#111b21]';
-  // The + buttons open the Place Order panel; the customer picks the service inside it.
+  // The + buttons and the Place Order card open the custom request form (the same one as the "লিস্টে নেই?" card);
+  // the customer picks the category and main service inside it.
   const handleStartNewOrder = () => {
     setActiveRailTab('CHATS');
-    if (isAuthenticated) modals.openPlaceOrder(null);
+    if (isAuthenticated) useCatalogPanelStore.getState().openCustom(null);
     else modals.handleOpenAuth('LOGIN');
   };
   const runningBadgeCount = isProvider ? providerOrders.length : runningServiceIds.length;

@@ -20,16 +20,17 @@ export function CatalogPanels({ onOrderPlaced }: { onOrderPlaced: (order: Order)
 
 function OpenPanel({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void }) {
   const { kind, mainServiceId, subServiceId, close } = useCatalogPanelStore();
-  if (!kind || !mainServiceId) return null;
-
   const placed = (order: Order) => {
     close();
     onOrderPlaced(order);
   };
 
+  // The custom request may open without a chat (from a + button): the customer picks the service inside it.
+  if (kind === 'custom') return <CustomOrderPanel mainServiceId={mainServiceId} onClose={close} onPlaced={placed} />;
+  if (!kind || !mainServiceId) return null;
+
   if (kind === 'mainService') return <MainServiceDetailsPanel key={mainServiceId} mainServiceId={mainServiceId} onClose={close} />;
   if (kind === 'subService' && subServiceId) return <SubServiceDetailsPanel mainServiceId={mainServiceId} subServiceId={subServiceId} onClose={close} />;
   if (kind === 'checkout') return <CartCheckoutPanel mainServiceId={mainServiceId} onClose={close} onPlaced={placed} />;
-  if (kind === 'custom') return <CustomOrderPanel mainServiceId={mainServiceId} onClose={close} onPlaced={placed} />;
   return null;
 }

@@ -17,7 +17,8 @@ interface CatalogPanelState {
   openMainService: (mainServiceId: string) => void;
   openSubService: (mainServiceId: string, subServiceId: string) => void;
   openCheckout: (mainServiceId: string) => void;
-  openCustom: (mainServiceId: string) => void;
+  /** null: opened from a + / Place Order button with no chat open; the customer picks the service in the form. */
+  openCustom: (mainServiceId: string | null) => void;
   close: () => void;
 }
 
