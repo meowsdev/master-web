@@ -11,6 +11,7 @@ import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
 import { useMyReviews } from '@/components/super-app/reviews/MyRatingButton';
 import { ReviewList } from '@/components/super-app/reviews/ReviewList';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
+import { ProviderOfferingsView } from '@/components/modals/profile/ProviderOfferingsView';
 import { User, UserRole } from '@/types/auth.types';
 
 /** Staff accounts have no orders or reviews, so their profile shows only the details. */
@@ -112,6 +113,9 @@ export function ProfileView({ user }: { user: User }) {
         {/* Saved from the last order; the Place Order form starts with it. */}
         <AuthField icon={Home} type="text" value={savedAddress} placeholder="ঠিকানা (প্রথম অর্ডারে সেভ হবে)" readOnly />
       </div>
+
+      {/* A provider sees what they offer and where, read-only; the edit icon opens the editable sections. */}
+      {user.role === UserRole.PROVIDER && <ProviderOfferingsView userId={user.id} />}
 
       {hasStats && <ProfileStats user={user} />}
     </>
