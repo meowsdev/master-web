@@ -16,6 +16,7 @@ import { CustomerOrdersCanvas } from './order-history/CustomerOrdersCanvas';
 import { CustomerChatCanvas } from './CustomerChatCanvas';
 import { WelcomeScreen } from './WelcomeScreen';
 import { isStaffRole } from '@/lib/roles';
+import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 
 interface MainCanvasAreaProps {
   activeRailTab: RailTab;
@@ -73,7 +74,6 @@ export function MainCanvasArea({
   handleOpenBooking,
   handleStartCall,
   handleClearChat,
-  setIsServiceDetailsOpen,
   handleCompleteOrder,
   isAuthenticated,
   handleOpenAuth,
@@ -132,7 +132,9 @@ export function MainCanvasArea({
           onBackToWelcome={() => setActiveServiceId(null)}
           onOpenBooking={handleOpenBooking}
           onClearChat={handleClearChat}
-          onOpenDetails={() => setIsServiceDetailsOpen(true)}
+          // The header opens the same drawer as choosing the service in the list (Overview, FAQ, How to Order, Review, Details).
+          // A chat built from an older single service opens its main service (its categoryId).
+          onOpenDetails={() => useCatalogPanelStore.getState().openMainService(activeService.isMainService ? activeService.id : activeService.categoryId)}
           onCompleteOrder={async (msgId, oId) => {
             // Find the real UUID if available in the messages
             const msg = currentMessages.find((m) => m.id === msgId);
