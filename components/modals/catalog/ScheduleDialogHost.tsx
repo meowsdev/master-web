@@ -1,10 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { SchedulePickerDialog } from '@/components/modals/place-order/SchedulePickerDialog';
 import { orderPlacementService } from '@/services/order-placement.service';
-import { useAuthStore } from '@/store/useAuthStore';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useScheduleStore } from '@/store/useScheduleStore';
 
@@ -38,18 +36,13 @@ export function ScheduleDialogHost() {
 }
 
 /**
- * Tap to Schedule for one main service's cart: opens the calendar. Guests are sent to sign in first (or told to,
- * when the caller has no sign-in to open). Returns false when the calendar did not open.
+ * Tap to Schedule for one main service's cart: opens the calendar, for everyone. A visitor who is not signed in
+ * fills the order form like anyone else and verifies their mobile number by OTP at the end of it, which signs them
+ * in and places the order (GuestOrderVerify). Returns true: the calendar opened.
  */
-export function useTapToSchedule(onRequireAuth?: () => void) {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+export function useTapToSchedule() {
   const startPicking = useScheduleStore((state) => state.startPicking);
   return (mainServiceId: string) => {
-    if (!isAuthenticated) {
-      if (onRequireAuth) onRequireAuth();
-      else toast.info('অর্ডার করতে আগে লগইন করুন');
-      return false;
-    }
     startPicking(mainServiceId);
     return true;
   };

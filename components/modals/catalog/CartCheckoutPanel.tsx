@@ -23,6 +23,7 @@ import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { customerMissing, OrderCustomer, OrderForCustomerSection } from './OrderForCustomerSection';
 import { Order } from '@/types/order.types';
+import { GuestOrderVerify } from './GuestOrderVerify';
 
 interface CartCheckoutPanelProps {
   mainServiceId: string;
@@ -47,6 +48,8 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   const clear = useCartStore((state) => state.clear);
   const setUser = useAuthStore((state) => state.setUser);
   const staffId = useAuthStore((state) => state.user?.id);
+  // Not signed in: the form ends with the mobile number and its OTP instead of Confirm (see GuestOrderVerify).
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { canCreateOrders: isForCustomer } = useStaffPermissions();
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const queryClient = useQueryClient();
@@ -154,6 +157,9 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
           {quote && <OrderQuoteSummary quote={quote} />}
           {quoteError && <p className="mt-[12px] text-[13px] font-medium text-[#d64545]">{orderErrorMessage(quoteError, 'দাম হিসাব করা যায়নি')}</p>}
 
+          {!isAuthenticated ? (
+            <GuestOrderVerify isFormReady={Boolean(place.values && quote) && !isSubmitting && missing.length === 0} missingHint={missing.join(', ')} onVerified={submit} />
+          ) : (
           <div className="mt-[28px] flex justify-center">
             <button
               type="button"
@@ -164,7 +170,8 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               {isSubmitting ? 'Placing order...' : 'Confirm & Chat'}
             </button>
           </div>
-          {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+          )}
+          {isAuthenticated && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
         </div>
       )}
     </SidePanelShell>

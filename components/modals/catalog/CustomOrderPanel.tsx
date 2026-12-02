@@ -16,6 +16,7 @@ import { catalogService } from '@/services/catalog.service';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Order } from '@/types/order.types';
+import { GuestOrderVerify } from './GuestOrderVerify';
 
 interface CustomOrderPanelProps {
   /** The main service whose chat is open (it starts chosen), or null when opened from a + / Place Order button. */
@@ -32,6 +33,8 @@ interface CustomOrderPanelProps {
  */
 export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrderPanelProps) {
   const setUser = useAuthStore((state) => state.setUser);
+  // Not signed in: the form ends with the mobile number and its OTP instead of Confirm (see GuestOrderVerify).
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const place = useOrderPlaceFields();
   const [chosenMainServiceId, setChosenMainServiceId] = useState(mainServiceId ?? '');
   const [groupChoice, setGroupChoice] = useState<string | null>(null);
@@ -113,6 +116,9 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
 
         <ScheduleSection state={place.state} />
 
+        {!isAuthenticated ? (
+          <GuestOrderVerify isFormReady={Boolean(place.values && isProblemDone) && !isSubmitting} missingHint={missing.join(', ')} onVerified={submit} />
+        ) : (
         <div className="mt-[28px] flex justify-center">
           <button
             type="button"
@@ -123,7 +129,8 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
             {isSubmitting ? 'Sending...' : 'Confirm'}
           </button>
         </div>
-        {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+        )}
+        {isAuthenticated && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
       </div>
     </SidePanelShell>
   );

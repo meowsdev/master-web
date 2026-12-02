@@ -94,7 +94,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   const openAdminPanel = useOrderPanelStore((state) => state.open);
   const cartLines = useCartStore((state) => state.carts[mainServiceId]);
   const addToCart = useCartStore((state) => state.add);
-  const tapToSchedule = useTapToSchedule(onRequireAuth);
+  const tapToSchedule = useTapToSchedule();
   const queryClient = useQueryClient();
 
   const remove = useMutation({
@@ -174,7 +174,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       Add New Package
     </button>
   );
-  const customCard = !canEdit && <CustomServiceCard onSelect={() => (isAuthenticated ? openCustom(mainServiceId) : onRequireAuth())} />;
+  const customCard = !canEdit && <CustomServiceCard onSelect={() => openCustom(mainServiceId)} />;
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">

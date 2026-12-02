@@ -38,18 +38,13 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
       style={{ fontFamily: 'var(--font-manrope), sans-serif' }}
     >
       <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[10px] border-b border-line bg-white px-[16px] lg:px-[48px]`}>
+        {/* The one Join Now of the guest screen (it used to sit in the chat list's header): opens the phone + OTP login. */}
         <button
           type="button"
-          className="cursor-pointer rounded-[12px] bg-white whitespace-nowrap px-[12px] py-[8px] text-[14px] font-semibold tracking-[-0.4px] text-muted lg:px-[16px] lg:text-[16px] xl:text-[20px]"
+          onClick={() => onOpenAuth('LOGIN')}
+          className="btn-raised cursor-pointer whitespace-nowrap rounded-[10px] bg-primary px-[14px] py-[5px] text-[15px] font-semibold tracking-[-0.3px] text-white transition-transform hover:scale-105"
         >
-          Apply Partner
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenAuth('REGISTER')}
-          className="cursor-pointer rounded-[12px] border border-primary bg-white whitespace-nowrap px-[12px] py-[8px] text-[14px] font-semibold tracking-[-0.4px] text-primary lg:px-[16px] lg:text-[16px] xl:text-[20px]"
-        >
-          Create New Account
+          Join Now
         </button>
       </header>
 

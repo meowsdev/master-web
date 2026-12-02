@@ -232,11 +232,11 @@ export default function SuperAppPage() {
 
   const bgMain = isDarkMode ? 'bg-[#0b141a] text-muted' : 'bg-surface text-[#111b21]';
   // The + buttons and the Place Order card open the custom request form (the same one as the "লিস্টে নেই?" card);
-  // the customer picks the category and main service inside it.
+  // the customer picks the category and main service inside it. A visitor who is not signed in fills it too and
+  // verifies their number by OTP at the end, which signs them in and places the order.
   const handleStartNewOrder = () => {
     setActiveRailTab('CHATS');
-    if (isAuthenticated) useCatalogPanelStore.getState().openCustom(null);
-    else modals.handleOpenAuth('LOGIN');
+    useCatalogPanelStore.getState().openCustom(null);
   };
   const runningBadgeCount = isProvider ? providerOrders.length : runningServiceIds.length;
   const openProfile = () => modals.setIsProfileEditorOpen(true);

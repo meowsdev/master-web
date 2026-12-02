@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Search01Icon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
+import { PlusSignIcon, Search01Icon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { BrandLogo } from './BrandLogo';
 import { MouseEvent, ReactNode } from 'react';
 import { FilterChip } from '@/types/super-app.types';
@@ -85,13 +85,28 @@ export function CustomerSidebarTop({
             <span className="text-[18px] font-semibold tracking-[-0.36px] text-ink">SupeerApp</span>
           </div>
           {!isAuthenticated && (
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="btn-raised cursor-pointer rounded-[10px] bg-primary px-[14px] py-[5px] text-[15px] font-semibold tracking-[-0.3px] text-white transition-transform hover:scale-105"
-            >
-              Join Now
-            </button>
+            <div className="flex items-center gap-[8px]">
+              {/* On a computer Join Now is in the guest screen's header; a phone shows only this list, so it stays here. */}
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="btn-raised cursor-pointer rounded-[10px] bg-primary px-[14px] py-[5px] text-[15px] font-semibold tracking-[-0.3px] text-white transition-transform hover:scale-105 md:hidden"
+              >
+                Join Now
+              </button>
+              {/* A visitor can order too: the form ends with their number and OTP, which signs them in. */}
+              {onStartNewOrder && (
+                <button
+                  type="button"
+                  onClick={onStartNewOrder}
+                  title="Start a new order"
+                  aria-label="Start a new order"
+                  className="btn-raised flex size-[40px] cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+                >
+                  <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2.5} />
+                </button>
+              )}
+            </div>
           )}
           {isAuthenticated && (
             <div className="flex items-center gap-[8px] md:hidden">

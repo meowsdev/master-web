@@ -84,7 +84,7 @@ export function CustomerNavigationRail({
         {isAuthenticated && teamSlot}
         {isAuthenticated && newMenu ? (
           <PlusMenuButton items={newMenu} label="New order or quotation" opens="right" />
-        ) : isAuthenticated && onStartNewOrder && (
+        ) : onStartNewOrder && (
           <button
             type="button"
             onClick={onStartNewOrder}

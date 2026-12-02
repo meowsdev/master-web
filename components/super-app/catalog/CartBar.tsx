@@ -13,10 +13,10 @@ interface CartBarProps {
 }
 
 /* Sticky bar under the Services grid while this main service's cart holds something: "3 items · ৳1,250  Place Order". */
-export function CartBar({ mainServiceId, onRequireAuth }: CartBarProps) {
+export function CartBar({ mainServiceId }: CartBarProps) {
   const lines = useCartStore((state) => state.carts[mainServiceId]);
   // Same as Tap to Schedule: the calendar first, then the order confirmation.
-  const tapToSchedule = useTapToSchedule(onRequireAuth);
+  const tapToSchedule = useTapToSchedule();
   if (!lines || lines.length === 0) return null;
 
   const itemCount = lines.reduce((sum, line) => sum + (line.priceUnit === 'FIXED' ? 1 : line.quantity), 0);
