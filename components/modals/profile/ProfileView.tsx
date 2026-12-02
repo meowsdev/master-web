@@ -33,12 +33,12 @@ export function ProfilePhoto({
   isUploading?: boolean;
   /** Read out for the picker; defaults to the profile photo. */
   label?: string;
-  /** A logo is shown whole inside the circle (nothing cut off); a person's photo fills it. */
+  /** Only changes the alt text and the default label; a logo fills the circle the same way a photo does. */
   isLogo?: boolean;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const picture = photoUrl ? (
-    <Image src={photoUrl} alt={isLogo ? 'Company logo' : 'Profile photo'} width={120} height={120} unoptimized className={isLogo ? 'size-full object-contain p-[14px]' : 'size-full object-cover'} />
+    <Image src={photoUrl} alt={isLogo ? 'Company logo' : 'Profile photo'} width={120} height={120} unoptimized className="size-full object-cover" />
   ) : (
     <Camera className="size-[40px] text-ink" strokeWidth={1.5} />
   );

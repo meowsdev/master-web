@@ -36,7 +36,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const select = useSupportChatStore((state) => state.select);
   const labels = LABELS[role];
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canAddMembers, canManageTechnicians, canViewKyc } = useStaffPermissions();
+  const { canAddMembers, canManageTechnicians } = useStaffPermissions();
   const visibleMembers = members
     .filter((member) => matchesMemberFilter(member, activeFilterChip))
     // Requests: the oldest waiting first, so nobody is left behind.
@@ -85,8 +85,6 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               type="button"
               onClick={() => {
                 select({ id: member.id, role, name: displayName, roleLabel: ROLE_LABELS[member.role] ?? 'Customer', photo: member.profilePhoto });
-                // A verification request also opens their details, where the KYC is checked and approved.
-                if (member.kycStatus === 'REQUEST' && canViewKyc) openPanel(member.id, 'adminMember');
                 onMemberOpened();
               }}
               className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${isSelected ? 'bg-surface' : ''}`}

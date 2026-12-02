@@ -9,6 +9,7 @@ import { ChatEmptyHeader } from '../ChatEmptyHeader';
 import { SupportAvatar } from './SupportAvatar';
 import { SupportChatWindow } from './SupportChatWindow';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { KycRequestChatCard } from './KycRequestChatCard';
 
 interface AdminSupportCanvasProps {
   userId: string;
@@ -21,7 +22,7 @@ interface AdminSupportCanvasProps {
 export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: AdminSupportCanvasProps) {
   const selected = useSupportChatStore((state) => state.selected);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canViewMemberDetails } = useStaffPermissions();
+  const { canViewMemberDetails, canViewKyc, canReviewKyc } = useStaffPermissions();
   // Only a person of the tab's own role is shown, so switching tabs never keeps the other list's chat open.
   const member = selected && selected.role === role ? selected : null;
 
@@ -55,6 +56,8 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
       onBack={onBack}
       onOpenProfile={canViewMemberDetails ? () => openPanel(member.id, 'adminMember') : undefined}
       emptyHint="No messages yet. Say hello!"
+      // A provider's sent verification, reviewed right in the chat (the details panel has the same).
+      footerCard={role === 'PROVIDER' && canViewKyc ? <KycRequestChatCard staffId={userId} memberId={member.id} canReview={canReviewKyc} /> : undefined}
     />
   );
 }

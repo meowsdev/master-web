@@ -22,6 +22,8 @@ interface SupportChatWindowProps {
   onOpenProfile?: () => void;
   /** Shown above the (empty) message list, e.g. who they are talking to. */
   emptyHint: string;
+  /** Staff: a card after the messages, e.g. a provider's verification request to review in the chat. */
+  footerCard?: ReactNode;
 }
 
 const formatTime = (isoDate: string) =>
@@ -37,7 +39,7 @@ function SupportBubble({ message, isMine }: { message: SupportMessage; isMine: b
 }
 
 /* One support conversation: header, messages and the message box. Used by staff and by providers/customers alike. */
-export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint }: SupportChatWindowProps) {
+export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard }: SupportChatWindowProps) {
   const [draft, setDraft] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const { data: messages = [], isLoading } = useSupportMessages(userId, threadId);
@@ -84,10 +86,11 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
 
       <div className="flex min-h-0 flex-1 flex-col gap-[8px] overflow-y-auto bg-surface p-[16px]">
         {isLoading && <p className="m-auto text-[14px] font-medium text-muted">Loading messages...</p>}
-        {!isLoading && messages.length === 0 && <p className="m-auto text-center text-[14px] font-medium text-muted">{emptyHint}</p>}
+        {!isLoading && messages.length === 0 && !footerCard && <p className="m-auto text-center text-[14px] font-medium text-muted">{emptyHint}</p>}
         {messages.map((message) => (
           <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} />
         ))}
+        {footerCard}
         <div ref={bottomRef} />
       </div>
 
