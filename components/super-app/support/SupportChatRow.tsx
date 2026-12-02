@@ -1,6 +1,8 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useMySupportThread } from '@/hooks/useSupportChat';
+import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 
 interface SupportChatRowProps {
   userId: string;
@@ -22,6 +24,14 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
   const { data: support } = useMySupportThread(userId, true);
   const unreadCount = support?.unreadCount ?? 0;
   const lastMessage = support?.lastMessage ?? null;
+  // The logo the admin uploads on the Company Profile; until there is one (or if it fails to load), the green "S".
+  const { data: company } = useQuery({
+    queryKey: COMPANY_PROFILE_QUERY_KEY,
+    queryFn: companyProfileService.get,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+  const logoUrl = company?.logoUrl || null;
 
   return (
     <button
@@ -30,7 +40,12 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
       aria-current={isActive ? 'page' : undefined}
       className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${isActive ? 'bg-surface' : ''}`}
     >
-      <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary text-[18px] font-semibold text-white">S</span>
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- logo URLs come from arbitrary upload hosts
+        <img src={logoUrl} alt="" className="size-[44px] shrink-0 rounded-full bg-white object-cover" />
+      ) : (
+        <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary text-[18px] font-semibold text-white">S</span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-[8px]">
           <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">Support</span>

@@ -2,12 +2,14 @@
 
 import { useEffect, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Invoice03Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
 import { ordersService } from '@/services/orders.service';
 import { Order, OrderStatus } from '@/types/order.types';
 import { useOrderChat } from '@/hooks/useOrderChat';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderTimeline } from '@/hooks/useOrderTimeline';
+import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { AdvancePaymentCard } from './AdvancePaymentCard';
 import { AssignmentCard } from './AssignmentCard';
@@ -47,6 +49,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const { requests: extraCharges, approve, reject, isAnswering } = useExtraCharges(order.id, userId);
 
   const timeline = useOrderTimeline(order, messages, extraCharges);
+  // + menu: the invoice of the completed job, printable any number of times.
+  const invoice = useOrderInvoice(order, userId);
   const bottomRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -108,6 +112,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         canSend={canSend}
         isDisabled={order.isChatOpen === false}
         disabledHint={order.orderStatus === OrderStatus.PENDING ? 'প্রোভাইডার অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
+        plusMenu={[{ id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate }]}
       />
     </>
   );

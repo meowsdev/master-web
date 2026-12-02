@@ -1,7 +1,7 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Attachment01Icon, CallIcon, Mic01Icon, PlusSignIcon, SentIcon } from '@hugeicons/core-free-icons';
 import { ComingSoonDialog } from '../provider/ComingSoonDialog';
 
@@ -18,6 +18,19 @@ interface OrderChatComposerProps {
   actions?: ReactNode;
   /** `actions` already holds this role's own + menu (provider / technician), so the default + is left out. */
   hasOwnPlusMenu?: boolean;
+  /**
+   * Entries for the default + (e.g. the customer's and staff's Invoice). Given: the + opens this menu and stays usable
+   * after the chat closes, so a completed order's invoice can still be printed. Left out: the + says "coming soon".
+   */
+  plusMenu?: ComposerPlusItem[];
+}
+
+export interface ComposerPlusItem {
+  id: string;
+  label: string;
+  icon: IconSvgElement;
+  isEnabled: boolean;
+  onSelect: () => void;
 }
 
 const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40';
@@ -28,8 +41,19 @@ const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justif
  * `actions`. Every chat ends with a green +: a role's own + menu, or else this one. Attach, voice, call and this + are
  * not built yet and say so.
  */
-export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false }: OrderChatComposerProps) {
+export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false, plusMenu }: OrderChatComposerProps) {
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
+  const [isPlusMenuOpen, setIsPlusMenuOpen] = useState(false);
+  const plusMenuRef = useRef<HTMLDivElement>(null);
+  const hasPlusMenu = Boolean(plusMenu && plusMenu.length > 0);
+  useEffect(() => {
+    if (!isPlusMenuOpen) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (!plusMenuRef.current?.contains(event.target as Node)) setIsPlusMenuOpen(false);
+    };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+  }, [isPlusMenuOpen]);
   const comingSoon = () => setIsComingSoonOpen(true);
   const hasText = draft.trim().length > 0;
 
@@ -73,7 +97,7 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
 
       {actions}
 
-      {!hasOwnPlusMenu && (
+      {!hasOwnPlusMenu && !hasPlusMenu && (
         <button
           type="button"
           onClick={comingSoon}
@@ -84,6 +108,41 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
         >
           <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
         </button>
+      )}
+
+      {!hasOwnPlusMenu && hasPlusMenu && (
+        <div ref={plusMenuRef} className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsPlusMenuOpen((isOpen) => !isOpen)}
+            aria-label="More"
+            aria-expanded={isPlusMenuOpen}
+            title="More"
+            className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+          >
+            <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
+          </button>
+          {isPlusMenuOpen && (
+            <div role="menu" className="absolute bottom-[48px] right-0 z-30 w-[220px] rounded-[12px] border border-line bg-white p-[6px] shadow-lg">
+              {plusMenu?.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  disabled={!item.isEnabled}
+                  onClick={() => {
+                    setIsPlusMenuOpen(false);
+                    item.onSelect();
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+                >
+                  <HugeiconsIcon icon={item.icon} size={18} />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {isComingSoonOpen && <ComingSoonDialog onClose={() => setIsComingSoonOpen(false)} />}

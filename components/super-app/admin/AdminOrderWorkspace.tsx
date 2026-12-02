@@ -2,12 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Invoice02Icon } from '@hugeicons/core-free-icons';
+import { Invoice02Icon, Invoice03Icon } from '@hugeicons/core-free-icons';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderDetailsPanel } from '@/hooks/useOrderDetailsPanel';
 import { OrderDetailsPanel } from '../order-chat/OrderDetailsPanel';
 import { useOrderChat } from '@/hooks/useOrderChat';
 import { useOrderTimeline } from '@/hooks/useOrderTimeline';
+import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -42,6 +43,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const { messages, draft, setDraft, submit, canSend } = useOrderChat(order, userId, 'ADMIN');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
+  // + menu: the invoice of the completed job (read-only, nothing is saved).
+  const invoice = useOrderInvoice(order, userId);
   const bottomRef = useRef<HTMLDivElement>(null);
   const openPanel = useOrderPanelStore((state) => state.open);
   // Who the customer, provider and technician are, and everything else about the order, on the right.
@@ -143,6 +146,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         onSubmit={submit}
         canSend={canSend}
         isDisabled={order.isChatOpen === false}
+        plusMenu={[{ id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate }]}
         actions={
           canEditQuotation ? (
             <button

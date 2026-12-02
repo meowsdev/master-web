@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Invoice01Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
+import { Invoice01Icon, Invoice03Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
@@ -20,6 +20,8 @@ interface ProviderOrderComposerProps {
   canAssignWorker?: boolean;
   /** Costs can be sent: the job is complete and no claim is waiting or approved. */
   canSendCosts?: boolean;
+  /** The completed job's invoice: shown in the + menu when given, enabled once the order is completed. */
+  invoice?: { canGenerate: boolean; generate: () => void };
 }
 
 /*
@@ -36,7 +38,8 @@ export function workCompleteState(order: Order): { label: string; isEnabled: boo
 }
 
 interface PlusAction {
-  id: OrderPanelKind;
+  /** A panel to open, or 'invoice', which prints straight away. */
+  id: OrderPanelKind | 'invoice';
   label: string;
   icon: IconSvgElement;
   isEnabled: boolean;
@@ -47,7 +50,7 @@ interface PlusAction {
  * the job actions. The menu only asks; the backend decides what
  * is allowed (status flow, who may act, price limits). Entries that do not fit the order's status are greyed.
  */
-export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onChooseAction, canAssignWorker = true, canSendCosts = false }: ProviderOrderComposerProps) {
+export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onChooseAction, canAssignWorker = true, canSendCosts = false, invoice }: ProviderOrderComposerProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -77,6 +80,8 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
     // After the job: parts bought and other costs, for the admin to review (the backend refuses a second claim).
     // Off while a revision is open: parts found then are billed to the customer as an Extra Charge.
     { id: 'expenseClaim', label: 'পার্টস / খরচ', icon: Invoice01Icon, isEnabled: Boolean(order.completedAt) && canSendCosts && !isInRevision },
+    // The completed job's invoice (built from the order; nothing is saved), any number of times.
+    ...(invoice ? [{ id: 'invoice' as const, label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate }] : []),
   ];
 
   return (
@@ -110,7 +115,8 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
                   disabled={!action.isEnabled}
                   onClick={() => {
                     setIsMenuOpen(false);
-                    onChooseAction(action.id);
+                    if (action.id === 'invoice') invoice?.generate();
+                    else onChooseAction(action.id);
                   }}
                   className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                 >

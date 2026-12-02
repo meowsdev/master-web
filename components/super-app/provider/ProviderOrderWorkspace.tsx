@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
+import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderChat } from '@/hooks/useOrderChat';
 import { useOrderTimeline } from '@/hooks/useOrderTimeline';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -49,6 +50,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   const { messages, draft, setDraft, submit, canSend } = useOrderChat(order, userId, 'PROVIDER');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
+  // + menu: the invoice of the completed job.
+  const invoice = useOrderInvoice(order, userId);
   const openPanel = useOrderPanelStore((state) => state.open);
   const bottomRef = useRef<HTMLDivElement>(null);
   // Shares the cache with the costs card below, so the + menu knows whether costs can still be sent.
@@ -114,7 +117,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         <div ref={bottomRef} />
       </div>
 
-      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} canSendCosts={canSendCosts} />
+      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} canSendCosts={canSendCosts} invoice={invoice} />
       <ProviderOrderPanels order={order} userId={userId} viewer={viewer} />
     </>
   );

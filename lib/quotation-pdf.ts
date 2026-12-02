@@ -2,6 +2,7 @@ import type { CompanyProfile } from '@/services/company-profile.service';
 import { QUOTE_ITEM_TYPE_LABEL } from '@/components/super-app/order-chat/QuoteItemsEditor';
 import type { OrderQuote, OrderQuoteItem } from '@/types/catalog.types';
 import type { Order } from '@/types/order.types';
+import type { ExtraChargeRequest } from '@/types/extra-charge.types';
 
 interface QuotationApproval {
   name: string | null;
@@ -80,41 +81,8 @@ function signatureBox(title: string, approval: QuotationApproval | null) {
     </div>`;
 }
 
-export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProfile | null | undefined): string {
-  const logo = safeImageUrl(company?.logoUrl);
-  const needed = quotation.items.filter((item) => !item.isOptional);
-  const optional = quotation.items.filter((item) => item.isOptional);
-
-  const rows = (list: typeof quotation.items, startAt: number) =>
-    list
-      .map(
-        (item, index) => `
-        <tr>
-          <td class="num">${startAt + index}</td>
-          <td><div class="item-name">${escapeHtml(item.label)}</div>${item.purpose ? `<div class="muted small">${escapeHtml(item.purpose)}</div>` : ''}</td>
-          <td>${escapeHtml(item.type ? QUOTE_ITEM_TYPE_LABEL[item.type] : '')}</td>
-          <td class="right">${escapeHtml(item.quantity ?? 1)}</td>
-          <td class="right">${escapeHtml(money(Number(item.unitPrice ?? item.amount)))}</td>
-          <td class="right">${escapeHtml(money(Number(item.amount)))}</td>
-        </tr>`,
-      )
-      .join('');
-
-  const table = (list: typeof quotation.items, startAt: number) => `
-    <table>
-      <thead>
-        <tr><th class="num">#</th><th>বিবরণ (কী ও কেন)</th><th>ধরন</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
-      </thead>
-      <tbody>${rows(list, startAt)}</tbody>
-    </table>`;
-
-  return `<!doctype html>
-<html lang="bn">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escapeHtml(quotation.code)} - Quotation</title>
-<style>
+/** The memo page's look, shared by the quotation and the invoice so both print the same way. */
+const MEMO_STYLE = `
   @page { size: A4; margin: 14mm; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #F7F5F3; color: #202939; font-family: "Inter", "Nirmala UI", "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; font-size: 13px; line-height: 1.45; }
@@ -150,7 +118,54 @@ export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProf
   .actions button { height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: #38C792; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
   @media (max-width: 600px) { .page { padding: 18px; margin: 8px; } .meta, .signs { grid-template-columns: 1fr; } th, td { padding: 6px 4px; font-size: 11px; } }
   @media print { body { background: #fff; } .page { margin: 0; padding: 0; max-width: none; border-radius: 0; } .actions { display: none; } }
-</style>
+`;
+
+/** Waits for the pictures, then brings up the print dialog. */
+const MEMO_PRINT_SCRIPT = `  <script>
+    (function () {
+      var images = Array.prototype.slice.call(document.images);
+      var waitFor = images.map(function (img) {
+        return img.complete ? Promise.resolve() : new Promise(function (done) { img.onload = img.onerror = done; });
+      });
+      Promise.all(waitFor).then(function () { setTimeout(function () { window.print(); }, 250); });
+    })();
+  </script>`;
+
+export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProfile | null | undefined): string {
+  const logo = safeImageUrl(company?.logoUrl);
+  const needed = quotation.items.filter((item) => !item.isOptional);
+  const optional = quotation.items.filter((item) => item.isOptional);
+
+  const rows = (list: typeof quotation.items, startAt: number) =>
+    list
+      .map(
+        (item, index) => `
+        <tr>
+          <td class="num">${startAt + index}</td>
+          <td><div class="item-name">${escapeHtml(item.label)}</div>${item.purpose ? `<div class="muted small">${escapeHtml(item.purpose)}</div>` : ''}</td>
+          <td>${escapeHtml(item.type ? QUOTE_ITEM_TYPE_LABEL[item.type] : '')}</td>
+          <td class="right">${escapeHtml(item.quantity ?? 1)}</td>
+          <td class="right">${escapeHtml(money(Number(item.unitPrice ?? item.amount)))}</td>
+          <td class="right">${escapeHtml(money(Number(item.amount)))}</td>
+        </tr>`,
+      )
+      .join('');
+
+  const table = (list: typeof quotation.items, startAt: number) => `
+    <table>
+      <thead>
+        <tr><th class="num">#</th><th>বিবরণ (কী ও কেন)</th><th>ধরন</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
+      </thead>
+      <tbody>${rows(list, startAt)}</tbody>
+    </table>`;
+
+  return `<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtml(quotation.code)} - Quotation</title>
+<style>${MEMO_STYLE}</style>
 </head>
 <body>
   <div class="actions"><button type="button" onclick="window.print()">Download PDF / Print</button></div>
@@ -196,15 +211,7 @@ export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProf
 
     <p class="foot">This quotation is an estimate. The final bill may differ if the work changes.</p>
   </div>
-  <script>
-    (function () {
-      var images = Array.prototype.slice.call(document.images);
-      var waitFor = images.map(function (img) {
-        return img.complete ? Promise.resolve() : new Promise(function (done) { img.onload = img.onerror = done; });
-      });
-      Promise.all(waitFor).then(function () { setTimeout(function () { window.print(); }, 250); });
-    })();
-  </script>
+${MEMO_PRINT_SCRIPT}
 </body>
 </html>`;
 }
@@ -214,10 +221,282 @@ export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProf
  * the browser allows the tab. Returns false when the tab was blocked.
  */
 export function openQuotationPdf(quotation: QuotationMemo, company: CompanyProfile | null | undefined): boolean {
-  const blob = new Blob([quotationMemoHtml(quotation, company)], { type: 'text/html;charset=utf-8' });
+  return openMemoTab(quotationMemoHtml(quotation, company));
+}
+
+/** Opens a memo page in a new tab (call it straight from a click). False when the tab was blocked. */
+function openMemoTab(html: string): boolean {
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const tab = window.open(url, '_blank');
   // The tab reads the page right away; the address can go once it has had time to load.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return tab !== null;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Invoice: the same memo page, for a completed order. Built from what is already on the order (its people, the
+ * accepted price or the booked lines, every approved Extra Charge, the payments), so nothing new is typed or saved:
+ * anyone on the order can print it again at any time. The provider is the seller and leads the page; the platform
+ * only connected the two sides, so it signs at the bottom ("Powered by SuperApp").
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+interface InvoiceLine {
+  label: string;
+  detail: string | null;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+}
+
+interface InvoiceExtra {
+  at: string;
+  lines: InvoiceLine[];
+  total: number;
+}
+
+export interface InvoiceMemo {
+  code: string;
+  generatedAt: string;
+  completedAt: string | null;
+  serviceName: string | null;
+  provider: { name: string; phone: string | null; photo: string | null };
+  technicianName: string | null;
+  customer: { name: string; phone: string | null; address: string | null };
+  /** The main job: the accepted quotation's lines, or the lines booked with the order. */
+  baseLines: InvoiceLine[];
+  baseTotal: number;
+  /** Approved Extra Charges, oldest first, each with its own lines. */
+  extras: InvoiceExtra[];
+  extrasTotal: number;
+  /** The order's own total minus base + extras (a price edit, a discount); 0 when they agree. */
+  adjustment: number;
+  /** The order's total as the backend keeps it: the invoice never computes its own. */
+  grandTotal: number;
+  advances: Array<{ at: string; method: string; amount: number }>;
+  /** Paid when the job was completed (the rest of the bill after the advances). */
+  paidAtCompletion: number;
+  paymentMode: string | null;
+  tip: number;
+  due: number;
+}
+
+const toNumber = (value: string | number | null | undefined) => {
+  const number = Number(value ?? 0);
+  return Number.isFinite(number) ? number : 0;
+};
+
+const sumOf = (lines: InvoiceLine[]) => lines.reduce((sum, line) => sum + line.amount, 0);
+
+const userPhone = (user: { mobileNumber?: string | null; maskedPhone?: string } | undefined) => user?.mobileNumber || user?.maskedPhone || null;
+
+/** A completed order as an invoice. `quotes` and `extraCharges` are the order's lists as the app already loads them. */
+export function invoiceFromOrder(order: Order, quotes: OrderQuote[], extraCharges: ExtraChargeRequest[]): InvoiceMemo {
+  const accepted = [...quotes].reverse().find((quote) => quote.status === 'ACCEPTED');
+  let baseLines: InvoiceLine[];
+  if (accepted) {
+    baseLines = accepted.items
+      .filter((item) => !item.isOptional)
+      .map((item) => ({
+        label: item.label,
+        detail: item.purpose || (item.type ? QUOTE_ITEM_TYPE_LABEL[item.type] : null),
+        quantity: toNumber(item.quantity ?? 1) || 1,
+        unitPrice: toNumber(item.unitPrice ?? item.amount),
+        amount: toNumber(item.amount),
+      }));
+  } else {
+    baseLines = (order.bookingDetail?.priceBreakdown ?? []).map((line) => ({
+      label: line.label,
+      detail: null,
+      quantity: toNumber(line.count) || 1,
+      unitPrice: toNumber(line.unitPrice),
+      amount: toNumber(line.amount),
+    }));
+  }
+  const serviceName = order.bookingDetail?.subServiceName || order.service?.name || null;
+  if (baseLines.length === 0) {
+    const price = toNumber(order.originalPrice);
+    baseLines = [{ label: serviceName || 'Service', detail: null, quantity: 1, unitPrice: price, amount: price }];
+  }
+
+  const extras: InvoiceExtra[] = extraCharges
+    .filter((request) => request.status === 'APPROVED')
+    .sort((first, second) => first.createdAt.localeCompare(second.createdAt))
+    .map((request) => ({
+      at: request.createdAt,
+      lines: (request.items ?? []).map((item) => ({ label: item.label, detail: null, quantity: 1, unitPrice: toNumber(item.amount), amount: toNumber(item.amount) })),
+      total: toNumber(request.totalAmount),
+    }));
+
+  const baseTotal = sumOf(baseLines);
+  const extrasTotal = extras.reduce((sum, extra) => sum + extra.total, 0);
+  const grandTotal = toNumber(order.totalPrice);
+  // Rounded to paisa so floating point never shows a ৳0 adjustment.
+  const adjustment = Math.round((grandTotal - baseTotal - extrasTotal) * 100) / 100;
+
+  const advances = (order.advancePayments ?? []).map((payment) => ({ at: payment.createdAt, method: payment.method, amount: toNumber(payment.amount) }));
+  const advancesTotal = advances.reduce((sum, advance) => sum + advance.amount, 0);
+  // The backend records the whole bill as paid at settlement (advances included), so only the rest is new money.
+  const paidAtCompletion = Math.max(0, Math.round((toNumber(order.paymentAndTip?.serviceAmountPaid) - advancesTotal) * 100) / 100);
+
+  return {
+    code: `#${order.referenceCode}`,
+    generatedAt: new Date().toISOString(),
+    completedAt: order.completedAt ?? null,
+    serviceName,
+    provider: {
+      name: order.provider?.companyName || order.provider?.user?.name || order.provider?.user?.username || 'Service provider',
+      phone: userPhone(order.provider?.user),
+      photo: order.provider?.user?.profilePhoto ?? null,
+    },
+    technicianName: order.technician?.user?.name || order.technician?.user?.username || null,
+    customer: {
+      name: order.customer?.user?.name || order.customer?.user?.username || 'Customer',
+      phone: userPhone(order.customer?.user),
+      address: order.bookingDetail?.addressDetail ?? null,
+    },
+    baseLines,
+    baseTotal,
+    extras,
+    extrasTotal,
+    adjustment,
+    grandTotal,
+    advances,
+    paidAtCompletion,
+    paymentMode: order.paymentAndTip?.paymentMode ?? null,
+    tip: toNumber(order.paymentAndTip?.tipAmount),
+    due: toNumber(order.dueAmount),
+  };
+}
+
+const INVOICE_STYLE = `
+  .seller { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 2px solid #38C792; }
+  .seller-photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+  .seller-initial { width: 64px; height: 64px; border-radius: 50%; background: #ADE3CF; color: #202939; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; }
+  .seller-name { font-size: 22px; font-weight: 700; margin: 0; }
+  .seller-role { color: #38C792; font-weight: 600; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .extra-head { display: flex; justify-content: space-between; font-size: 12px; color: #697586; margin: 12px 0 2px; }
+  .paid { margin-left: auto; margin-top: 16px; width: min(100%, 320px); padding: 10px 14px; background: #F7F5F3; border-radius: 10px; }
+  .paid div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .paid .due { border-top: 1px solid #CECECE; margin-top: 4px; padding-top: 8px; font-weight: 700; }
+  .brand { margin-top: 36px; padding-top: 14px; border-top: 1px solid #CECECE; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .brand-logo { width: 40px; height: 40px; object-fit: contain; }
+  .brand-name { font-weight: 700; color: #38C792; }
+`;
+
+const METHOD_LABEL: Record<string, string> = { CASH: 'Cash', ONLINE: 'Online', BKASH: 'bKash', NAGAD: 'Nagad' };
+const methodLabel = (method: string | null) => (method ? (METHOD_LABEL[method.toUpperCase()] ?? method) : '');
+
+export function invoiceMemoHtml(invoice: InvoiceMemo, company: CompanyProfile | null | undefined): string {
+  const logo = safeImageUrl(company?.logoUrl);
+  const photo = safeImageUrl(invoice.provider.photo);
+
+  const rows = (lines: InvoiceLine[], startAt: number) =>
+    lines
+      .map(
+        (line, index) => `
+        <tr>
+          <td class="num">${startAt + index}</td>
+          <td><div class="item-name">${escapeHtml(line.label)}</div>${line.detail ? `<div class="muted small">${escapeHtml(line.detail)}</div>` : ''}</td>
+          <td class="right">${escapeHtml(line.quantity)}</td>
+          <td class="right">${escapeHtml(money(line.unitPrice))}</td>
+          <td class="right">${escapeHtml(money(line.amount))}</td>
+        </tr>`,
+      )
+      .join('');
+
+  const table = (lines: InvoiceLine[], startAt: number) => `
+    <table>
+      <thead>
+        <tr><th class="num">#</th><th>বিবরণ</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
+      </thead>
+      <tbody>${rows(lines, startAt)}</tbody>
+    </table>`;
+
+  let lineNumber = invoice.baseLines.length + 1;
+  const extrasHtml = invoice.extras
+    .map((extra, index) => {
+      const html = `<div class="extra-head"><span>Extra charge ${index + 1}</span><span>${escapeHtml(formatDate(extra.at))}</span></div>${table(extra.lines, lineNumber)}`;
+      lineNumber += extra.lines.length;
+      return html;
+    })
+    .join('');
+
+  const paidRows = [
+    ...invoice.advances.map(
+      (advance) => `<div><span>Advance (${escapeHtml(methodLabel(advance.method))}, ${escapeHtml(formatDate(advance.at))})</span><span>${escapeHtml(money(advance.amount))}</span></div>`,
+    ),
+    invoice.paidAtCompletion > 0
+      ? `<div><span>কাজ শেষে পরিশোধ${invoice.paymentMode ? ` (${escapeHtml(methodLabel(invoice.paymentMode))})` : ''}</span><span>${escapeHtml(money(invoice.paidAtCompletion))}</span></div>`
+      : '',
+  ].join('');
+
+  return `<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtml(invoice.code)} - Invoice</title>
+<style>${MEMO_STYLE}${INVOICE_STYLE}</style>
+</head>
+<body>
+  <div class="actions"><button type="button" onclick="window.print()">Download PDF / Print</button></div>
+  <div class="page">
+    <div class="seller">
+      ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(invoice.provider.name.charAt(0).toUpperCase())}</div>`}
+      <div>
+        <div class="seller-role">Service provider</div>
+        <p class="seller-name">${escapeHtml(invoice.provider.name)}</p>
+        ${invoice.provider.phone ? `<div class="muted">${escapeHtml(invoice.provider.phone)}</div>` : ''}
+      </div>
+    </div>
+
+    <div class="doc-title">
+      <h1>INVOICE</h1>
+      <div class="muted">${escapeHtml(invoice.code)}</div>
+    </div>
+
+    <div class="meta">
+      <div><b>Bill to</b> ${escapeHtml(invoice.customer.name)}</div>
+      <div><b>Invoice date</b> ${escapeHtml(formatDate(invoice.generatedAt))}</div>
+      ${invoice.customer.phone ? `<div><b>Phone</b> ${escapeHtml(invoice.customer.phone)}</div>` : ''}
+      <div><b>Order</b> ${escapeHtml(invoice.code)}</div>
+      ${invoice.customer.address ? `<div><b>Address</b> ${escapeHtml(invoice.customer.address)}</div>` : ''}
+      ${invoice.completedAt ? `<div><b>Completed</b> ${escapeHtml(formatDate(invoice.completedAt))}</div>` : ''}
+      ${invoice.serviceName ? `<div><b>Service</b> ${escapeHtml(invoice.serviceName)}</div>` : ''}
+      ${invoice.technicianName ? `<div><b>Technician</b> ${escapeHtml(invoice.technicianName)}</div>` : ''}
+    </div>
+
+    <h2>মূল কাজ</h2>
+    ${table(invoice.baseLines, 1)}
+
+    ${invoice.extras.length > 0 ? `<h2>অতিরিক্ত খরচ (কাজের মাঝে যোগ হয়েছে)</h2>${extrasHtml}` : ''}
+
+    <div class="totals">
+      <div><span>মূল কাজ</span><span>${escapeHtml(money(invoice.baseTotal))}</span></div>
+      ${invoice.extras.length > 0 ? `<div><span>অতিরিক্ত খরচ</span><span>${escapeHtml(money(invoice.extrasTotal))}</span></div>` : ''}
+      ${invoice.adjustment !== 0 ? `<div class="muted"><span>সমন্বয় (দাম পরিবর্তন / ছাড়)</span><span>${invoice.adjustment < 0 ? '−' : '+'}${escapeHtml(money(Math.abs(invoice.adjustment)))}</span></div>` : ''}
+      <div class="grand"><span>Total</span><span>${escapeHtml(money(invoice.grandTotal))}</span></div>
+    </div>
+
+    <div class="paid">
+      ${paidRows}
+      ${invoice.tip > 0 ? `<div class="muted"><span>Tip (বিলের বাইরে)</span><span>${escapeHtml(money(invoice.tip))}</span></div>` : ''}
+      <div class="due"><span>${invoice.due > 0 ? 'বাকি (Due)' : 'Paid in full'}</span><span>${escapeHtml(money(invoice.due))}</span></div>
+    </div>
+
+    <div class="brand">
+      ${logo ? `<img class="brand-logo" src="${escapeHtml(logo)}" alt="" />` : ''}
+      <div>Powered by <span class="brand-name">SuperApp</span></div>
+      <div class="muted small">This invoice is issued by the service provider above. SuperApp is the platform that connected the customer and the provider.</div>
+    </div>
+  </div>
+${MEMO_PRINT_SCRIPT}
+</body>
+</html>`;
+}
+
+/** Opens the invoice in a new tab with the print dialog ("Save as PDF"). False when the tab was blocked. */
+export function openInvoicePdf(invoice: InvoiceMemo, company: CompanyProfile | null | undefined): boolean {
+  return openMemoTab(invoiceMemoHtml(invoice, company));
 }
