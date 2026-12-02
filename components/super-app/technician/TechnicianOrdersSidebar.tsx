@@ -1,6 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { PlusSignIcon } from '@hugeicons/core-free-icons';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { AdminCreateOrderPanel } from '../admin/panels/AdminCreateOrderPanel';
 import { useTechnicianOrders } from '@/hooks/useTechnicianOrders';
 import { useOrderHistoryStore, selectOpenOrderId } from '@/store/useOrderHistoryStore';
 import { User } from '@/types/auth.types';
@@ -33,6 +37,10 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
+  // + (here on a phone, in the rail on a computer): a Custom order for their provider, given to this technician.
+  const panelKind = useOrderPanelStore((state) => state.kind);
+  const openPanel = useOrderPanelStore((state) => state.open);
+  const closePanel = useOrderPanelStore((state) => state.close);
 
   const visibleOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -63,7 +71,8 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
         isSearchCollapsed={false}
         searchPlaceholder="Search my jobs..."
         profileSlot={
-          <div className="flex items-center gap-[10px]">
+          <div className="flex items-center justify-between gap-[10px]">
+          <div className="flex min-w-0 items-center gap-[10px]">
             <ProfileTrigger className="shrink-0">
               {user.profilePhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
@@ -81,6 +90,16 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
               {/* Name and role only: the phone number is not shown in the technician's header. */}
               <span className="mt-[2px] w-fit rounded-full bg-ink px-[8px] py-[1px] text-[11px] font-semibold text-white">Technician</span>
             </div>
+          </div>
+            <button
+              type="button"
+              onClick={() => openPanel(null, 'providerOrder')}
+              title="New custom order"
+              aria-label="New custom order"
+              className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105 md:hidden"
+            >
+              <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2.5} />
+            </button>
           </div>
         }
       />
@@ -108,6 +127,7 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
           />
         ))}
       </div>
+      {panelKind === 'providerOrder' && <AdminCreateOrderPanel key="technician-order" adminId={user.id} booker="provider" isTechnician onClose={closePanel} />}
     </>
   );
 }

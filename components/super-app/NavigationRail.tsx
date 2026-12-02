@@ -44,8 +44,9 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
       isAuthenticated={Boolean(user)}
       selection={activeRailTab}
       onSelectTab={onSelectTab}
-      // Providers' + opens their own New order form; technicians have none.
-      onStartNewOrder={activeRole === 'PROVIDER' ? openProviderNewOrder : isWorkerView ? undefined : onStartNewOrder}
+      // Providers' + opens their own New order form; a technician's opens the same form for a Custom order only
+      // (made for their provider and given to them).
+      onStartNewOrder={isWorkerView ? openProviderNewOrder : onStartNewOrder}
       newMenu={activeRole === 'PROVIDER' ? providerPlusMenu() : undefined}
       showOrdersTab={!isWorkerView}
       profilePhoto={user?.profilePhoto}

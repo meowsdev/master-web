@@ -70,12 +70,18 @@ export function AdminCreateOrderPanel({
   onClose,
   booker = 'admin',
   initialKind = 'EXISTING',
+  isTechnician = false,
 }: {
   adminId: string;
   onClose: () => void;
   booker?: OrderBooker;
   /** The + button's Quotation opens this form as a Quotation. */
   initialKind?: OrderKind;
+  /**
+   * A technician's + (booker "provider"): only a Custom order, made for the provider they work under and given to
+   * this technician (the backend works both out from their account).
+   */
+  isTechnician?: boolean;
 }) {
   const isProvider = booker === 'provider';
   const queryClient = useQueryClient();
@@ -110,7 +116,7 @@ export function AdminCreateOrderPanel({
       }, booker),
   });
 
-  const [orderKind, setOrderKind] = useState<OrderKind>(initialKind);
+  const [orderKind, setOrderKind] = useState<OrderKind>(isTechnician ? 'CUSTOM' : initialKind);
   const [custom, setCustom] = useState<CustomServiceForm>(EMPTY_CUSTOM_SERVICE);
   const [isPlacingCustom, setIsPlacingCustom] = useState(false);
   const isQuotation = orderKind === 'QUOTATION';
@@ -203,7 +209,13 @@ export function AdminCreateOrderPanel({
         <div className="mb-[8px] pt-[40px]">
           <PhoneNumberField value={customerPhone} onChange={changePhone} />
           {lookup && <CustomerLookupNote lookup={lookup} />}
-          {isProvider && <p className="mt-[8px] text-[12px] font-medium text-muted">অর্ডারটি সরাসরি আপনার কাছে আসবে, অন্য কোনো প্রোভাইডারকে পাঠানো হবে না।</p>}
+          {isProvider && (
+            <p className="mt-[8px] text-[12px] font-medium text-muted">
+              {isTechnician
+                ? 'অর্ডারটি আপনার প্রোভাইডারের নামে তৈরি হবে এবং কাজটি আপনাকেই দেওয়া হবে।'
+                : 'অর্ডারটি সরাসরি আপনার কাছে আসবে, অন্য কোনো প্রোভাইডারকে পাঠানো হবে না।'}
+            </p>
+          )}
           <OrderField icon={UserIcon}>
             <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} maxLength={100} placeholder="Customer name (optional)" className={fieldControlClass} />
           </OrderField>
@@ -211,12 +223,14 @@ export function AdminCreateOrderPanel({
 
         {/* First the kind of order: a catalog service, or one typed by hand. The rest of the form follows it. */}
         <section className="mt-[16px] rounded-[16px] border border-line bg-white px-[16px] pb-[16px] pt-[1px]">
+          {/* A technician creates Custom orders only, so there is nothing to choose. */}
           <OrderSelect
             icon={LayersIcon}
             placeholder="অর্ডারের ধরন"
             value={orderKind}
-            options={ORDER_KIND_OPTIONS}
-            onChange={(value) => setOrderKind(value === 'CUSTOM' || value === 'QUOTATION' ? value : 'EXISTING')}
+            options={isTechnician ? ORDER_KIND_OPTIONS.filter((option) => option.value === 'CUSTOM') : ORDER_KIND_OPTIONS}
+            onChange={(value) => setOrderKind(isTechnician ? 'CUSTOM' : value === 'CUSTOM' || value === 'QUOTATION' ? value : 'EXISTING')}
+            disabled={isTechnician}
           />
           <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
             {isQuotation
