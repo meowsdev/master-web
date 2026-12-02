@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Building03Icon, Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon, UserCircleIcon } from '@hugeicons/core-free-icons';
 import { authService } from '@/services/auth.service';
+import { userAddressService } from '@/services/user-address.service';
 import { User as UserType, UserRole } from '@/types/auth.types';
 import { AuthDrawerShell } from '@/components/modals/auth/AuthDrawerShell';
 import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileView';
@@ -173,11 +174,17 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     );
   }
 
+  // The same address the read-only view shows (the default one, or the last order's until one is saved).
+  const savedAddress = user.addresses?.find((address) => address.isDefault)?.addressText ?? '';
+
   const handleSave = async (profile: ProfileDraft) => {
     setIsSaving(true);
     try {
       // The photo saves on its own the moment it is chosen, so Save sends only the fields.
-      const updatedUser = await authService.completeProfile(profile);
+      // The home address has its own API; it is saved first so the profile that comes back already shows it.
+      const { addressText, ...fields } = profile;
+      if (addressText && addressText !== savedAddress) await userAddressService.saveDefault(addressText);
+      const updatedUser = await authService.completeProfile(fields);
       onUserUpdated(updatedUser);
       toast.success('Profile updated successfully! ✨');
       setMode('view');
@@ -199,7 +206,9 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
           username: user.username ?? '',
           districtId: user.districtId ?? null,
           upazilaId: user.upazilaId ?? null,
+          addressText: savedAddress,
         }}
+        showAddress
         isSaving={isSaving}
         onSave={(profile) => void handleSave(profile)}
       />

@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { catalogService } from '@/services/catalog.service';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { useProviderAreas } from '@/hooks/useProviderAreas';
 import { useProviderSkills } from '@/hooks/useProviderSkills';
@@ -42,21 +43,37 @@ export interface OfferedService {
   mainServiceName: string;
 }
 
-/** Read-only "Services I offer" list: sub-services as chips under their main service. */
+/*
+ * Read-only "Services I offer" list. The skill is the main service, so it shows the main services offered as chips
+ * under their category (AC, BC, ...), the same way the edit dropdown groups them.
+ */
 export function OfferedServicesView({ title, services, isLoading, emptyText }: { title: string; services: OfferedService[]; isLoading: boolean; emptyText: string }) {
+  // Same key as the edit section's list, so the category of each main service is usually cached already.
+  const { data: catalogMains = [], isLoading: isLoadingMains } = useQuery({
+    queryKey: ['provider-skill-main-services'],
+    queryFn: () => catalogService.getMainServices(),
+    staleTime: 0,
+  });
+
   const groups = useMemo<Group[]>(() => {
-    const byMain = new Map<string, Group>();
+    const byGroup = new Map<string, Group>();
+    const seenMains = new Set<string>();
     services.forEach((service) => {
-      if (!byMain.has(service.mainServiceId)) byMain.set(service.mainServiceId, { key: service.mainServiceId, title: service.mainServiceName, items: [] });
-      byMain.get(service.mainServiceId)!.items.push({ key: service.id, label: service.label });
+      if (seenMains.has(service.mainServiceId)) return;
+      seenMains.add(service.mainServiceId);
+      const main = catalogMains.find((entry) => entry.id === service.mainServiceId);
+      const groupKey = main?.groupId ?? 'other';
+      const groupTitle = main?.group ? main.group.nameBn || main.group.name : 'Other';
+      if (!byGroup.has(groupKey)) byGroup.set(groupKey, { key: groupKey, title: groupTitle, items: [] });
+      byGroup.get(groupKey)!.items.push({ key: service.mainServiceId, label: main?.name ?? service.mainServiceName });
     });
-    return [...byMain.values()].sort((a, b) => a.title.localeCompare(b.title));
-  }, [services]);
+    return [...byGroup.values()].sort((a, b) => a.title.localeCompare(b.title));
+  }, [services, catalogMains]);
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
       <h4 className="text-[16px] font-semibold text-ink">{title}</h4>
-      {isLoading ? (
+      {isLoading || (services.length > 0 && isLoadingMains) ? (
         <p className="mt-[8px] text-[14px] font-medium text-muted">Loading...</p>
       ) : groups.length === 0 ? (
         <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{emptyText}</p>

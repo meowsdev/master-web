@@ -11,9 +11,9 @@ const selectClass =
 
 /*
  * "Services I offer", built the same way as "Where I work" (district -> upazila): pick a category (the top bar's
- * AC, BC, ...) from the dropdown, and its main services with their sub-services appear below to tick. Picking
- * another category shows that one instead; ticks made under the first are kept. Only a ticked sub-service sends
- * new orders. A main service with no sub-service yet (only the hidden Custom one) is listed with nothing to tick.
+ * AC, BC, ...) from the dropdown, and its main services appear below to tick; a main service is the skill. Picking
+ * another category shows that one instead; ticks made under the first are kept. Ticking a main service saves all of
+ * its current sub-services (orders match on those). One with no sub-service yet cannot be ticked.
  * It lives inside Edit Profile and saves on its own button.
  */
 export function ProviderSkillsSection({ userId }: { userId: string }) {
@@ -49,27 +49,38 @@ export function ProviderSkillsSection({ userId }: { userId: string }) {
     return byMain;
   }, [services]);
 
+  // Ticked main services per category, for the dropdown's "· n" and the summary line.
   const countsByGroup = useMemo(() => {
     const counts = new Map<string, number>();
-    services.forEach((service) => {
-      if (!selectedIds.has(service.id)) return;
-      const group = groupOfMain.get(service.categoryId) ?? '';
+    mainServices.forEach((main) => {
+      const subs = subServicesByMain.get(main.id) ?? [];
+      if (subs.length === 0 || !subs.every((service) => selectedIds.has(service.id))) return;
+      const group = main.groupId ?? '';
       counts.set(group, (counts.get(group) ?? 0) + 1);
     });
     return counts;
-  }, [services, selectedIds, groupOfMain]);
+  }, [mainServices, subServicesByMain, selectedIds]);
 
   const shownMains = mainServices.filter((main) => main.groupId === groupId);
   const shownSubs = shownMains.flatMap((main) => subServicesByMain.get(main.id) ?? []);
   const allShownSelected = shownSubs.length > 0 && shownSubs.every((service) => selectedIds.has(service.id));
 
-  const toggle = (serviceId: string) =>
+  // A main service is the skill: it is on when every one of its sub-services is, and ticking it saves them all
+  // (orders still match on sub-services, so routing is unchanged).
+  const isMainOn = (mainId: string) => {
+    const subs = subServicesByMain.get(mainId) ?? [];
+    return subs.length > 0 && subs.every((service) => selectedIds.has(service.id));
+  };
+  const toggleMain = (mainId: string) => {
+    const subs = subServicesByMain.get(mainId) ?? [];
+    const turnOff = isMainOn(mainId);
     setSelectedIds((previous) => {
       const next = new Set(previous);
-      if (next.has(serviceId)) next.delete(serviceId);
-      else next.add(serviceId);
+      subs.forEach((service) => (turnOff ? next.delete(service.id) : next.add(service.id)));
       return next;
     });
+  };
+  const chosenMainCount = mainServices.filter((main) => isMainOn(main.id)).length;
 
   const toggleAllShown = () =>
     setSelectedIds((previous) => {
@@ -104,40 +115,31 @@ export function ProviderSkillsSection({ userId }: { userId: string }) {
               {allShownSelected ? 'Clear this category' : 'Select the whole category'}
             </button>
           )}
-          {shownMains.map((main) => {
-            const subs = subServicesByMain.get(main.id) ?? [];
-            return (
-              <div key={main.id} className="flex flex-col gap-[8px]">
-                <span className="text-[14px] font-semibold text-ink">{main.name}</span>
-                {subs.length === 0 ? (
-                  <span className="text-[13px] font-medium text-muted">No service added under it yet.</span>
-                ) : (
-                  <div className="flex flex-wrap gap-[8px]">
-                    {subs.map((service) => {
-                      const isOn = selectedIds.has(service.id);
-                      return (
-                        <button
-                          key={service.id}
-                          type="button"
-                          aria-pressed={isOn}
-                          onClick={() => toggle(service.id)}
-                          className={`h-[34px] cursor-pointer rounded-full border px-[12px] text-[13px] font-medium transition-colors ${isOn ? 'border-secondary bg-secondary text-ink' : 'border-line bg-white text-muted hover:bg-surface'}`}
-                        >
-                          {service.nameBn || service.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          <div className="flex flex-wrap gap-[8px]">
+            {shownMains.map((main) => {
+              const hasSubs = (subServicesByMain.get(main.id) ?? []).length > 0;
+              const isOn = isMainOn(main.id);
+              return (
+                <button
+                  key={main.id}
+                  type="button"
+                  aria-pressed={isOn}
+                  disabled={!hasSubs}
+                  onClick={() => toggleMain(main.id)}
+                  title={hasSubs ? undefined : 'No service added under it yet'}
+                  className={`h-[34px] cursor-pointer rounded-full border px-[12px] text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isOn ? 'border-secondary bg-secondary text-ink' : 'border-line bg-white text-muted hover:bg-surface'}`}
+                >
+                  {main.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
       <div className="mt-[16px] flex items-center justify-between gap-[12px]">
         <span className="text-[13px] font-semibold text-ink">
-          {selectedIds.size === 0 ? 'Nothing chosen yet' : `${selectedIds.size} service(s) in ${countsByGroup.size} category(ies)`}
+          {chosenMainCount === 0 ? 'Nothing chosen yet' : `${chosenMainCount} service(s) in ${countsByGroup.size} category(ies)`}
         </span>
         <button
           type="button"

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AtSign, BadgeCheck, Check, CheckCircle2, Loader2, MapPin, User as UserIcon, XCircle } from 'lucide-react';
+import { AtSign, BadgeCheck, Check, CheckCircle2, Home, Loader2, MapPin, User as UserIcon, XCircle } from 'lucide-react';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { useUsernameAvailability, UsernameStatus } from '@/hooks/useUsernameAvailability';
 import { AuthField } from './AuthField';
@@ -14,6 +14,8 @@ export interface ProfileDraft {
   /** Optional: both set, or both null. */
   districtId: number | null;
   upazilaId: number | null;
+  /** Only with showAddress (Edit Profile): the home address, trimmed. */
+  addressText?: string;
 }
 
 /** Values the form starts from when an existing account is being edited. */
@@ -22,6 +24,7 @@ export interface ProfileInitialValues {
   username: string;
   districtId: number | null;
   upazilaId: number | null;
+  addressText?: string;
 }
 
 interface CreateAccountFormProps {
@@ -36,6 +39,8 @@ interface CreateAccountFormProps {
   onSave: (profile: ProfileDraft) => void;
   /** Changes made outside the form (e.g. the profile photo) that should enable Save. */
   hasExtraChanges?: boolean;
+  /** Edit Profile only: also edit the home address under the upazila. Sign-up leaves it out. */
+  showAddress?: boolean;
 }
 
 const USERNAME_HINTS: Partial<Record<UsernameStatus, string>> = {
@@ -67,7 +72,9 @@ export function CreateAccountForm({
   isSaving,
   onSave,
   hasExtraChanges = false,
+  showAddress = false,
 }: CreateAccountFormProps) {
+  const [addressText, setAddressText] = useState(initialValues?.addressText ?? '');
   const [fullName, setFullName] = useState(initialValues?.fullName ?? '');
   const [username, setUsername] = useState(initialValues?.username ?? '');
   const [districtId, setDistrictId] = useState<number | null>(initialValues?.districtId ?? null);
@@ -98,7 +105,9 @@ export function CreateAccountForm({
     fullName.trim() !== baseline.fullName ||
     username.trim().toLowerCase() !== baseline.username ||
     districtId !== baseline.districtId ||
-    upazilaId !== baseline.upazilaId;
+    upazilaId !== baseline.upazilaId ||
+    // An address can be changed but not emptied (the backend needs text), so only a non-empty new one counts.
+    (showAddress && addressText.trim() !== '' && addressText.trim() !== (baseline.addressText ?? ''));
 
   // Location is optional, but a district without an upazila (or vice versa) is half a place.
   const isLocationComplete = (districtId === null) === (upazilaId === null);
@@ -118,6 +127,7 @@ export function CreateAccountForm({
       username: username.trim().toLowerCase(),
       districtId,
       upazilaId,
+      ...(showAddress ? { addressText: addressText.trim() } : {}),
     });
   };
 
@@ -176,6 +186,17 @@ export function CreateAccountForm({
         onChange={setUpazilaId}
         disabled={districtId === null}
       />
+
+      {showAddress && (
+        <AuthField
+          icon={Home}
+          type="text"
+          value={addressText}
+          onChange={(event) => setAddressText(event.target.value)}
+          placeholder="ঠিকানা (বাসা, রোড, এলাকা)"
+          maxLength={255}
+        />
+      )}
 
       <button type="submit" disabled={!canSave} className={primaryButtonClass}>
         {isSaving ? 'Saving...' : 'Save'}
