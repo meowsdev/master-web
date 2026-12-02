@@ -1,4 +1,5 @@
 import { Message } from '@/types/chat.types';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { formatMessageTime } from './order-labels';
 
 
@@ -31,9 +32,16 @@ export function MessageBubble({ message, isMine }: { message: Message; isMine: b
     >
       {!isMine && senderName && (
         <p className="mb-[2px] flex items-baseline gap-[6px] text-[13px] font-semibold leading-tight">
-          <span className="truncate" style={{ color: nameColor(message.senderId) }}>
+          {/* Tapping the name opens who they are on the right, like WhatsApp's contact info. */}
+          <button
+            type="button"
+            onClick={() => useOrderPanelStore.getState().open(message.senderId, 'userProfile')}
+            title="View profile"
+            className="cursor-pointer truncate font-semibold hover:underline"
+            style={{ color: nameColor(message.senderId) }}
+          >
             {senderName}
-          </span>
+          </button>
           {roleLabel && <span className="shrink-0 text-[11px] font-medium text-muted">{roleLabel}</span>}
         </p>
       )}

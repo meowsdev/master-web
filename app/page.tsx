@@ -31,6 +31,7 @@ import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { UserProfilePanel } from '@/components/super-app/order-chat/UserProfilePanel';
 import { ProviderKycPanel } from '@/components/super-app/kyc/ProviderKycPanel';
 import { ProviderTermsGate } from '@/components/super-app/kyc/ProviderTermsGate';
 import { SwitchAccountDialog } from '@/components/super-app/switch-account/SwitchAccountDialog';
@@ -219,6 +220,7 @@ export default function SuperAppPage() {
     },
   });
   const kycPanelOpen = useOrderPanelStore((state) => state.kind === 'providerKyc');
+  const profileUserId = useOrderPanelStore((state) => (state.kind === 'userProfile' ? state.orderId : null));
 
   if (!isMounted) {
     return (
@@ -376,6 +378,8 @@ export default function SuperAppPage() {
 
       {/* The verification (KYC): a provider's, or a customer's who chose to become one through Switch Account. */}
       {kycPanelOpen && user && <ProviderKycPanel userId={user.id} onClose={() => useOrderPanelStore.getState().close()} />}
+      {/* A chat member's profile, opened by tapping their name on a message (WhatsApp's contact info). */}
+      {profileUserId && user && <UserProfilePanel key={profileUserId} viewerId={user.id} userId={profileUserId} onClose={() => useOrderPanelStore.getState().close()} />}
       {/* A verified provider accepts newly published provider terms once, before carrying on. */}
       {user && activeRole === 'PROVIDER' && <ProviderTermsGate userId={user.id} />}
       {switchAccount.prompt && (

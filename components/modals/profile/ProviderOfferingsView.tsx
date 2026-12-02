@@ -34,41 +34,32 @@ function GroupList({ groups }: { groups: Group[] }) {
   );
 }
 
-/*
- * Read-only "Services I offer" and "Where I work" on a provider's profile view. Same data and cache keys as the
- * edit sections (ProviderSkillsSection, ProviderAreasSection), so a save there shows here at once.
- */
-export function ProviderOfferingsView({ userId }: { userId: string }) {
-  return (
-    <>
-      <SkillsView userId={userId} />
-      <AreasView userId={userId} />
-    </>
-  );
+/** One offered sub-service with the main service it sits under. */
+export interface OfferedService {
+  id: string;
+  label: string;
+  mainServiceId: string;
+  mainServiceName: string;
 }
 
-function SkillsView({ userId }: { userId: string }) {
-  const { services, mySkills, isLoading } = useProviderSkills(userId);
-
+/** Read-only "Services I offer" list: sub-services as chips under their main service. */
+export function OfferedServicesView({ title, services, isLoading, emptyText }: { title: string; services: OfferedService[]; isLoading: boolean; emptyText: string }) {
   const groups = useMemo<Group[]>(() => {
-    const ids = new Set((mySkills ?? []).map((skill) => skill.serviceId));
     const byMain = new Map<string, Group>();
-    services
-      .filter((service) => ids.has(service.id))
-      .forEach((service) => {
-        if (!byMain.has(service.categoryId)) byMain.set(service.categoryId, { key: service.categoryId, title: service.category?.name ?? 'General services', items: [] });
-        byMain.get(service.categoryId)!.items.push({ key: service.id, label: service.nameBn || service.name });
-      });
+    services.forEach((service) => {
+      if (!byMain.has(service.mainServiceId)) byMain.set(service.mainServiceId, { key: service.mainServiceId, title: service.mainServiceName, items: [] });
+      byMain.get(service.mainServiceId)!.items.push({ key: service.id, label: service.label });
+    });
     return [...byMain.values()].sort((a, b) => a.title.localeCompare(b.title));
-  }, [services, mySkills]);
+  }, [services]);
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
-      <h4 className="text-[16px] font-semibold text-ink">Services I offer</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{title}</h4>
       {isLoading ? (
         <p className="mt-[8px] text-[14px] font-medium text-muted">Loading...</p>
       ) : groups.length === 0 ? (
-        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">No service chosen yet, so you get no new orders. Tap the edit icon to add.</p>
+        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{emptyText}</p>
       ) : (
         <GroupList groups={groups} />
       )}
@@ -76,10 +67,10 @@ function SkillsView({ userId }: { userId: string }) {
   );
 }
 
-function AreasView({ userId }: { userId: string }) {
-  const { data: areas, isLoading } = useProviderAreas(userId);
+/** Read-only "Where I work" list: upazilas as chips under their district (names from the cached location lists). */
+export function ServiceAreasView({ title, areas, isLoading, emptyText }: { title: string; areas: { districtId: number; upazilaId: number }[]; isLoading: boolean; emptyText: string }) {
   const { districts } = useLocationOptions(null);
-  const districtIds = useMemo(() => [...new Set((areas ?? []).map((area) => area.districtId))], [areas]);
+  const districtIds = useMemo(() => [...new Set(areas.map((area) => area.districtId))], [areas]);
 
   // Same keys as useLocationOptions, so the names are shared with the edit form's cache.
   const upazilaQueries = useQueries({
@@ -96,7 +87,7 @@ function AreasView({ userId }: { userId: string }) {
     return districtIds.map((districtId) => ({
       key: String(districtId),
       title: districts.find((district) => district.id === districtId)?.bnName ?? '...',
-      items: (areas ?? [])
+      items: areas
         .filter((area) => area.districtId === districtId)
         .map((area) => ({ key: String(area.upazilaId), label: upazilaNames.get(area.upazilaId) ?? '...' })),
     }));
@@ -104,14 +95,52 @@ function AreasView({ userId }: { userId: string }) {
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
-      <h4 className="text-[16px] font-semibold text-ink">Where I work</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{title}</h4>
       {isLoading ? (
         <p className="mt-[8px] text-[14px] font-medium text-muted">Loading...</p>
       ) : groups.length === 0 ? (
-        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">No area chosen yet, so you get no new orders. Tap the edit icon to add.</p>
+        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{emptyText}</p>
       ) : (
         <GroupList groups={groups} />
       )}
     </section>
+  );
+}
+
+/*
+ * Read-only "Services I offer" and "Where I work" on a provider's own profile view. Same data and cache keys as the
+ * edit sections (ProviderSkillsSection, ProviderAreasSection), so a save there shows here at once.
+ */
+export function ProviderOfferingsView({ userId }: { userId: string }) {
+  const { services, mySkills, isLoading: isLoadingSkills } = useProviderSkills(userId);
+  const { data: areas, isLoading: isLoadingAreas } = useProviderAreas(userId);
+
+  const offered = useMemo<OfferedService[]>(() => {
+    const ids = new Set((mySkills ?? []).map((skill) => skill.serviceId));
+    return services
+      .filter((service) => ids.has(service.id))
+      .map((service) => ({
+        id: service.id,
+        label: service.nameBn || service.name,
+        mainServiceId: service.categoryId,
+        mainServiceName: service.category?.name ?? 'General services',
+      }));
+  }, [services, mySkills]);
+
+  return (
+    <>
+      <OfferedServicesView
+        title="Services I offer"
+        services={offered}
+        isLoading={isLoadingSkills}
+        emptyText="No service chosen yet, so you get no new orders. Tap the edit icon to add."
+      />
+      <ServiceAreasView
+        title="Where I work"
+        areas={areas ?? []}
+        isLoading={isLoadingAreas}
+        emptyText="No area chosen yet, so you get no new orders. Tap the edit icon to add."
+      />
+    </>
   );
 }

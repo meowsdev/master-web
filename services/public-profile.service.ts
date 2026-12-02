@@ -1,0 +1,20 @@
+import { apiClient } from '@/lib/axios';
+import { ReceivedReview } from '@/types/review.types';
+
+/** GET /public-profile/:userId: what a chat shows about one of its people (never phone, address or money). */
+export interface PublicProfile {
+  id: string;
+  name: string | null;
+  profilePhoto: string | null;
+  role: string;
+  districtId: number | null;
+  upazilaId: number | null;
+  /** null for staff. */
+  stats: { rating: number; count: number; completedOrders: number; reviews: ReceivedReview[] } | null;
+  services: { id: string; name: string; nameBn: string | null; mainServiceId: string; mainServiceName: string }[];
+  areas: { districtId: number; upazilaId: number }[];
+}
+
+export const publicProfileService = {
+  get: async (userId: string) => (await apiClient.get<PublicProfile>(`/public-profile/${userId}`)).data,
+};
