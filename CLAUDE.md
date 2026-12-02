@@ -60,6 +60,7 @@ Allowed exceptions (meaning, not decoration). Use these only for the purpose giv
 - Every row of filters or tabs (sidebar filters, Overview · FAQ · How to Order · Review · Details, editor tabs) is
   `ChipRow` / `filterChipClass` (`components/super-app/ChipRow.tsx`). Do not style a new chip or tab by hand.
 - Every chat's message box is `OrderChatComposer` (`components/super-app/order-chat/OrderChatComposer.tsx`) for every
-  role: attach, text, voice, and call / send. Role-only buttons go in its `actions` slot (e.g. the provider's + menu).
+  role: attach, text, voice, call / send, and a green +. Role-only buttons go in its `actions` slot; a role with its own
+  + menu (provider, technician) passes `hasOwnPlusMenu` so the default + is left out.
 - Sidebar lists keep a 16px gutter on both sides (`px-[16px]` on the list, the search and the chips), so a selected
   row's background never touches the sidebar's edges.

@@ -2,7 +2,7 @@
 
 import { ReactNode, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Attachment01Icon, CallIcon, Mic01Icon, SentIcon } from '@hugeicons/core-free-icons';
+import { Attachment01Icon, CallIcon, Mic01Icon, PlusSignIcon, SentIcon } from '@hugeicons/core-free-icons';
 import { ComingSoonDialog } from '../provider/ComingSoonDialog';
 
 interface OrderChatComposerProps {
@@ -16,6 +16,8 @@ interface OrderChatComposerProps {
   disabledHint?: string;
   /** Role-specific buttons after the box, e.g. the provider's + menu of job actions. */
   actions?: ReactNode;
+  /** `actions` already holds this role's own + menu (provider / technician), so the default + is left out. */
+  hasOwnPlusMenu?: boolean;
 }
 
 const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40';
@@ -23,9 +25,10 @@ const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justif
 /*
  * The one message box of every chat, for every role (customer, provider, technician, staff, support): attach, type,
  * voice message, and on the right call (empty box) or send (something typed). Roles add their own buttons through
- * `actions`. Attach, voice and call are not built yet and say so.
+ * `actions`. Every chat ends with a green +: a role's own + menu, or else this one. Attach, voice, call and this + are
+ * not built yet and say so.
  */
-export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions }: OrderChatComposerProps) {
+export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false }: OrderChatComposerProps) {
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
   const comingSoon = () => setIsComingSoonOpen(true);
   const hasText = draft.trim().length > 0;
@@ -69,6 +72,19 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
       </div>
 
       {actions}
+
+      {!hasOwnPlusMenu && (
+        <button
+          type="button"
+          onClick={comingSoon}
+          disabled={isDisabled}
+          aria-label="More"
+          title="More"
+          className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:bg-primary-disabled disabled:hover:scale-100"
+        >
+          <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
+        </button>
+      )}
 
       {isComingSoonOpen && <ComingSoonDialog onClose={() => setIsComingSoonOpen(false)} />}
     </form>

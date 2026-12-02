@@ -87,6 +87,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
       canSend={canSend}
       isDisabled={order.isChatOpen === false}
       disabledHint={order.orderStatus === OrderStatus.PENDING ? 'অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
+      hasOwnPlusMenu
       actions={
         <div ref={menuRef} className="relative shrink-0">
           <button
