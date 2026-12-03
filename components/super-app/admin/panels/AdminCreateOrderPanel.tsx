@@ -19,7 +19,7 @@ import { UserIcon } from '@hugeicons/core-free-icons';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { FormPart } from '@/components/modals/place-order/FormPart';
-import { CustomPriceField, CustomServiceForm, CustomServiceSection, EMPTY_CUSTOM_SERVICE, customServiceMissing, parseCustomOrderPrice } from './CustomServiceSection';
+import { CustomPriceField, CustomServiceForm, CustomServiceSection, EMPTY_CUSTOM_SERVICE, WorkTimeField, customServiceMissing, parseCustomOrderPrice, parseWorkTime } from './CustomServiceSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from '@/components/modals/catalog/CustomProblemSection';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems } from '../../order-chat/QuoteItemsEditor';
 
@@ -125,6 +125,9 @@ export function AdminCreateOrderPanel({
   const [quoteRows, setQuoteRows] = useState<QuoteItemRow[]>([EMPTY_QUOTE_ROW]);
   const [quoteNote, setQuoteNote] = useState('');
   const quoteProblem = isQuotation ? quoteRowsProblem(quoteRows) : null;
+  // How long the work should take, in hours (optional); sent in minutes.
+  const [workHours, setWorkHours] = useState('');
+  const workTime = parseWorkTime(workHours);
 
   const isPhoneValid = customerPhone !== '' && isValidPhoneNumber(customerPhone);
   // A number of a provider / technician / staff, or a blocked customer: the backend refuses the order too.
@@ -133,10 +136,11 @@ export function AdminCreateOrderPanel({
   const placeAndTimeMissing = state.missingFields.filter((field) => field !== 'সমস্যা');
   const customPrice = parseCustomOrderPrice(custom.price);
   // Custom: the price is optional (left empty, the provider sends it after the visit); a typed one must be valid.
+  const badWorkTime = workTime.isOutOfRange ? ['কাজের সময়'] : [];
   const formMissing = isPlainCustom
-    ? [...problem.missing, ...(custom.price !== '' && customPrice === null ? ['দাম'] : []), ...placeAndTimeMissing]
+    ? [...problem.missing, ...(custom.price !== '' && customPrice === null ? ['দাম'] : []), ...badWorkTime, ...placeAndTimeMissing]
     : isCustom
-    ? [...customServiceMissing(custom, !isQuotation), ...(quoteProblem ? ['Quotation-এর লাইন'] : []), ...placeAndTimeMissing]
+    ? [...customServiceMissing(custom, !isQuotation), ...(quoteProblem ? ['Quotation-এর লাইন'] : []), ...badWorkTime, ...placeAndTimeMissing]
     : state.missingFields;
   const isSubmitting = isCustom ? isPlacingCustom : state.isSubmitting;
   const canSubmit = isPhoneValid && !cannotOrderFor && formMissing.length === 0 && !isSubmitting;
@@ -163,6 +167,7 @@ export function AdminCreateOrderPanel({
         addressDetail: state.addressDetail.trim(),
         scheduledDate: state.scheduledDate,
         timeSlot: state.timeSlot,
+        ...(workTime.minutes !== null ? { durationMin: workTime.minutes } : {}),
       };
       const { order } = isQuotation
         ? await orderPlacementService.placeQuotationOrder({ ...fields, items: toQuoteItems(quoteRows), ...(quoteNote.trim() ? { note: quoteNote.trim() } : {}) }, booker)
@@ -240,6 +245,7 @@ export function AdminCreateOrderPanel({
                   দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে প্রোভাইডার চ্যাটে দাম পাঠাবেন, কাস্টমার Accept করলে সেটাই দাম।
                 </p>
               )}
+              <WorkTimeField value={workHours} onChange={setWorkHours} />
             </FormPart>
           </>
         ) : isCustom ? (
@@ -260,6 +266,7 @@ export function AdminCreateOrderPanel({
               placeholder="কাস্টমারকে নোট (ঐচ্ছিক): যেমন ওয়ারেন্টি, কত দিনে কাজ শেষ হবে"
               className="mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
             />
+            <WorkTimeField value={workHours} onChange={setWorkHours} />
           </section>
         )}
         <ScheduleSection state={state} />

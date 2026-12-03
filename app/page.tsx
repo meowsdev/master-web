@@ -12,6 +12,7 @@ import { useSuperAppAudio } from '@/hooks/useSuperAppAudio';
 import { useSuperAppChat } from '@/hooks/useSuperAppChat';
 import { useProviderOrders } from '@/hooks/useProviderOrders';
 import { useTechnicianJobAlerts } from '@/hooks/useTechnicianJobAlerts';
+import { useArrivalReminders } from '@/hooks/useArrivalReminders';
 import { useSuperAppModals } from '@/hooks/useSuperAppModals';
 import { useGuestServicePreview } from '@/hooks/useGuestServicePreview';
 import { useCustomerOrderTabSelection } from '@/hooks/useCustomerOrderTabSelection';
@@ -113,6 +114,8 @@ export default function SuperAppPage() {
 
   // A technician hears at once when their provider gives them a job or takes one off them.
   useTechnicianJobAlerts({ isTechnician: Boolean(isAuthenticated && activeRole === 'TECHNICIAN'), userId: user?.id, playSound });
+  // Provider or technician: "আর ২ ঘণ্টা বাকি" before a taken order's slot starts.
+  useArrivalReminders({ isEnabled: Boolean(isAuthenticated && (isProvider || activeRole === 'TECHNICIAN')), userId: user?.id, playSound });
 
   const activeService = useMemo(() => {
     if (!activeServiceId) return null;

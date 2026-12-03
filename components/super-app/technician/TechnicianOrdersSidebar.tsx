@@ -12,7 +12,7 @@ import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { OrderHistoryListItem } from '../order-history/OrderHistoryListItem';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { providerOrderTitle } from '../provider/provider-order-filters';
-import { ORDER_LIST_CHIPS, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { MyRatingButton } from '../reviews/MyRatingButton';
 import { ProfileTrigger } from '../ProfileTrigger';
 import { SupportChatRow } from '../support/SupportChatRow';
@@ -51,7 +51,7 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
         const customer = order.customer?.user;
         return `${order.referenceCode} ${customer?.name ?? ''} ${order.service?.name ?? ''}`.toLowerCase().includes(query);
       })
-      .sort((newer, older) => older.createdAt.localeCompare(newer.createdAt));
+      .sort(compareOrdersForChip(activeFilterChip));
   }, [orders, searchQuery, activeFilterChip]);
 
   return (

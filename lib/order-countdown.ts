@@ -1,0 +1,92 @@
+import { Order, OrderStatus } from '@/types/order.types';
+
+/*
+ * The live countdown of a taken order, worked out from its timing (the backend's deadlines):
+ *   before the slot starts      → time left until the slot starts (when to go)
+ *   slot started, not arrived   → time left until the arrival deadline
+ *   past it, still not arrived  → how late (counting up)
+ *   arrived ("পৌঁছেছি")          → time left of the work time
+ *   past the work time          → how late (counting up)
+ * Nothing for an order not taken yet, on hold (its clock is stopped), finished or cancelled, or without timing.
+ */
+
+export type CountdownKind = 'TO_SLOT' | 'TO_ARRIVE' | 'ARRIVAL_LATE' | 'TO_FINISH' | 'WORK_LATE';
+
+export interface OrderCountdown {
+  kind: CountdownKind;
+  /** What the time is for, in words. */
+  label: string;
+  /** Milliseconds left, or (when late) milliseconds over. */
+  ms: number;
+  isLate: boolean;
+  /** Less than REMIND_BEFORE_MS before the slot starts: time to set off. */
+  isSoon: boolean;
+}
+
+/** The "time to go" reminder comes this long before the slot starts. */
+export const REMIND_BEFORE_MS = 2 * 60 * 60 * 1000;
+
+const LABEL: Record<CountdownKind, string> = {
+  TO_SLOT: 'কাজে যেতে বাকি',
+  TO_ARRIVE: 'পৌঁছাতে বাকি',
+  ARRIVAL_LATE: 'আসতে লেট',
+  TO_FINISH: 'কাজ শেষ করতে বাকি',
+  WORK_LATE: 'কাজে লেট',
+};
+
+const isRunning = (order: Order) => order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
+
+/** Whether the order has a countdown at all (cheap: no clock needed). */
+export const hasCountdown = (order: Order) => Boolean(order.timing) && order.timing?.phase !== 'DONE' && isRunning(order) && !order.isOnHold;
+
+export function orderCountdown(order: Order, now: number): OrderCountdown | null {
+  const timing = order.timing;
+  if (!timing || !hasCountdown(order)) return null;
+
+  const make = (kind: CountdownKind, ms: number, isSoon = false): OrderCountdown => ({
+    kind,
+    label: LABEL[kind],
+    ms: Math.max(0, ms),
+    isLate: kind === 'ARRIVAL_LATE' || kind === 'WORK_LATE',
+    isSoon,
+  });
+
+  if (!timing.arrivedAt) {
+    const slotStart = new Date(timing.slotStart).getTime();
+    const arriveBy = new Date(timing.arriveBy).getTime();
+    if (now < slotStart) return make('TO_SLOT', slotStart - now, slotStart - now <= REMIND_BEFORE_MS);
+    if (now < arriveBy) return make('TO_ARRIVE', arriveBy - now, true);
+    return make('ARRIVAL_LATE', now - arriveBy);
+  }
+  if (!timing.finishBy) return null;
+  const finishBy = new Date(timing.finishBy).getTime();
+  return now < finishBy ? make('TO_FINISH', finishBy - now) : make('WORK_LATE', now - finishBy);
+}
+
+/** "পৌঁছেছি" can be pressed from this long before the slot starts (backend EARLY_ARRIVAL_MIN). */
+const EARLY_ARRIVAL_MS = 12 * 60 * 60 * 1000;
+
+/** When "পৌঁছেছি" becomes pressable, as an ISO time. */
+export const arrivalOpensAt = (slotStart: string) => new Date(new Date(slotStart).getTime() - EARLY_ARRIVAL_MS).toISOString();
+
+/**
+ * The provider must press "পৌঁছেছি" before sending a price: a timed order (it has timing) not arrived at yet.
+ * Same rule as the backend (mustArriveBeforePricing); orders without timing are not held.
+ */
+export const mustArriveBeforePricing = (order: Order) => Boolean(order.timing) && !order.timing?.arrivedAt;
+
+/** "পৌঁছেছি" is worth showing: a running, timed order not arrived at, not on hold. */
+export const awaitsArrival = (order: Order) => Boolean(order.timing) && !order.timing?.arrivedAt && order.timing?.phase !== 'DONE' && isRunning(order) && !order.isOnHold;
+
+const two = (value: number) => String(value).padStart(2, '0');
+
+/** 93784000 → "1 দিন 02:03:04"; 3723000 → "01:02:03". */
+export function formatCountdown(ms: number): string {
+  const totalSeconds = Math.floor(Math.max(0, ms) / 1000);
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const clock = `${two(hours)}:${two(minutes)}:${two(seconds)}`;
+  return days > 0 ? `${days} দিন ${clock}` : clock;
+}

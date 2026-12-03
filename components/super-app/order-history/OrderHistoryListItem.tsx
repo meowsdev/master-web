@@ -7,8 +7,9 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { buildOrderTabLabel } from '@/components/super-app/order-chat/order-labels';
 import { OrderAvatar } from './OrderAvatar';
 import { OrderCreatorTag } from './OrderCreatorTag';
+import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
-import { isHeld } from '../order-list-filters';
+import { isHeld, isOrderLate } from '../order-list-filters';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 
 interface OrderHistoryListItemProps {
@@ -25,10 +26,12 @@ interface OrderHistoryListItemProps {
 
 /* One row of the Orders list, in the same shape as a service row: picture, title, subtitle, status. */
 export function OrderHistoryListItem({ order, isSelected, onSelect, title, avatar, statusOverride }: OrderHistoryListItemProps) {
-  // A held order says so on every role's list, before any other note.
+  // A held order says so on every role's list, before any other note; then a late one (past its arrival or work deadline).
   const status = isHeld(order)
     ? { text: 'Hold', className: 'text-[#b7791f]' }
-    : statusOverride ?? (hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : ORDER_STATUS_LABEL[order.orderStatus]);
+    : isOrderLate(order)
+      ? { text: 'লেট', className: 'text-[#d64545]' }
+      : statusOverride ?? (hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : ORDER_STATUS_LABEL[order.orderStatus]);
 
   return (
     <button
@@ -55,6 +58,8 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
         <div className="flex items-center justify-between gap-[8px] text-[13px] font-medium text-muted">
           <span className="flex min-w-0 items-center gap-[6px]">
             <OrderCreatorTag order={order} />
+            {/* A taken order's live countdown (to go, to arrive, of the work) or how late. */}
+            <OrderCountdown order={order} variant="row" />
             <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
           </span>
           <span className="shrink-0">{formatTaka(order.totalPrice)}</span>

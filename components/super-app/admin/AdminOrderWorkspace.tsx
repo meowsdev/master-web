@@ -28,6 +28,7 @@ import { ExpenseClaimsCard } from '../order-chat/ExpenseClaimsCard';
 import { ExpenseReviewPanel } from '../order-chat/ExpenseReviewPanel';
 import { ReviewCard } from '../order-chat/ReviewCard';
 import { QuoteCard } from '../order-chat/QuoteCard';
+import { OrderTimingCard } from '../order-chat/OrderTimingCard';
 import { SendQuotePanel, isQuotationOrder } from '../provider/panels/SendQuotePanel';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { ProviderOrderInfoCard } from '../provider/ProviderOrderInfoCard';
@@ -130,6 +131,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         })}
         {/* A custom order's price, or a quotation order's quotation, and the customer's answer. */}
         <QuoteCard order={order} userId={userId} viewer="ADMIN" />
+        {/* Deadlines and lateness; admins and managers decide "did not come" reports and may answer time requests. */}
+        <OrderTimingCard order={order} userId={userId} viewer="ADMIN" canResolveDispute={canHoldOrders} />
         {/* Completed: the provider's rating of the customer. */}
         <CustomerRatingNote order={order} viewer="ADMIN" />
         {/* 7-day warranty: staff who may (admin) can send it back for revision. */}

@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Alert02Icon, Layers01Icon, Note01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { Alert02Icon, Layers01Icon, Note01Icon, Time02Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { formatDuration, hoursTextToMinutes, sanitizeHoursInput } from '@/lib/duration';
 import { FormPart } from '@/components/modals/place-order/FormPart';
 import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
@@ -114,6 +115,40 @@ export function CustomServiceSection({
         এই অর্ডার এলাকার সব available প্রোভাইডারের কাছে যাবে, যে আগে নেবে সে পাবে।
       </p>
     </FormPart>
+  );
+}
+
+/** Same bounds as the backend (AdminCustomOrderDto.durationMin): 15 minutes to 24 hours. */
+export const MIN_ORDER_DURATION_MIN = 15;
+export const MAX_ORDER_DURATION_MIN = 24 * 60;
+
+/** The typed work time in minutes; null while empty. `isOutOfRange` when typed but outside the bounds. */
+export const parseWorkTime = (hoursText: string) => {
+  const minutes = hoursTextToMinutes(hoursText);
+  const isOutOfRange = hoursText.trim() !== '' && (minutes === null || minutes < MIN_ORDER_DURATION_MIN || minutes > MAX_ORDER_DURATION_MIN);
+  return { minutes: isOutOfRange ? null : minutes, isOutOfRange };
+};
+
+/** How long the work should take, typed in hours (optional). The provider's time to finish counts from their arrival. */
+export function WorkTimeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { minutes, isOutOfRange } = parseWorkTime(value);
+  return (
+    <>
+      <OrderField icon={Time02Icon}>
+        <input
+          inputMode="decimal"
+          value={value}
+          onChange={(event) => onChange(sanitizeHoursInput(event.target.value))}
+          placeholder="কাজের সময়, ঘণ্টায় (ঐচ্ছিক), যেমন 3 বা 1.5"
+          className={fieldControlClass}
+        />
+      </OrderField>
+      {isOutOfRange ? (
+        <p className="mt-[6px] text-[12px] font-semibold text-[#d64545]">কাজের সময় 15 মিনিট থেকে 24 ঘণ্টার মধ্যে হতে হবে।</p>
+      ) : (
+        minutes !== null && <p className="mt-[6px] text-[12px] font-medium text-muted">পৌঁছানোর পর {formatDuration(minutes)}-এর মধ্যে কাজ শেষ করতে হবে।</p>
+      )}
+    </>
   );
 }
 

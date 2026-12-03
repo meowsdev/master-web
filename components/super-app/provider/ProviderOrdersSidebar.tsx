@@ -12,7 +12,7 @@ import { SupportChatRow } from '../support/SupportChatRow';
 import { CustomerAvatar } from './CustomerAvatar';
 import { ProviderProfileHeader } from './ProviderProfileHeader';
 import { hasOpenRevision, providerOrderTitle } from './provider-order-filters';
-import { ORDER_LIST_CHIPS, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 
 interface ProviderOrdersSidebarProps {
   user: User;
@@ -47,7 +47,7 @@ export function ProviderOrdersSidebar({ user, orders, isLoading, activeOrderId, 
         const haystack = `${order.referenceCode} ${customer?.name ?? ''} ${customer?.username ?? ''} ${order.service?.name ?? ''} ${order.service?.category?.name ?? ''}`;
         return haystack.toLowerCase().includes(query);
       })
-      .sort((newer, older) => older.createdAt.localeCompare(newer.createdAt));
+      .sort(compareOrdersForChip(activeFilterChip));
   }, [orders, searchQuery, activeFilterChip]);
 
   return (

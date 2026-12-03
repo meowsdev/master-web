@@ -19,6 +19,7 @@ import { RevisionCard } from './RevisionCard';
 import { CustomerRatingNote } from './CustomerRatingNote';
 import { ExtraChargeCard } from './ExtraChargeCard';
 import { QuoteCard } from './QuoteCard';
+import { OrderTimingCard } from './OrderTimingCard';
 import { MessageBubble } from './MessageBubble';
 import { OrderChatComposer } from './OrderChatComposer';
 import { ReviewCard } from './ReviewCard';
@@ -94,6 +95,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         })}
         {/* Custom order: the provider's price after the visit, with Accept / Reject. */}
         <QuoteCard order={order} userId={userId} viewer="CUSTOMER" />
+        {/* When the provider comes and by when the work is done; requests for more time to accept. */}
+        <OrderTimingCard order={order} userId={userId} viewer="CUSTOMER" />
         {/* Completed: what the provider said about the customer. */}
         <CustomerRatingNote order={order} viewer="CUSTOMER" />
         {/* 7-day warranty: send it back for revision, or see the one that is running. */}

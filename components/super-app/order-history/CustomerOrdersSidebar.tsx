@@ -8,7 +8,7 @@ import { User } from '@/types/auth.types';
 import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { buildOrderTabLabel } from '../order-chat/order-labels';
 import { OrderHistoryListItem } from './OrderHistoryListItem';
-import { ORDER_LIST_CHIPS, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 
 interface CustomerOrdersSidebarProps {
   user: User;
@@ -36,7 +36,7 @@ export function CustomerOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpe
     return orders
       .filter((order) => matchesOrderListFilter(order, activeFilterChip))
       .filter((order) => !query || `${buildOrderTabLabel(order)} ${order.service?.name ?? ''} ${order.service?.category?.name ?? ''}`.toLowerCase().includes(query))
-      .sort((newer, older) => older.createdAt.localeCompare(newer.createdAt));
+      .sort(compareOrdersForChip(activeFilterChip));
   }, [orders, searchQuery, activeFilterChip]);
 
   const handleSelect = (order: Order) => {

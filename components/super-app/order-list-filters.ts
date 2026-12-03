@@ -3,13 +3,52 @@ import { hasOpenRevision } from './provider/provider-order-filters';
 
 /*
  * The order list's filter chips: the same for every role (customer, provider, technician, admin and other staff),
- * each with its count. "All" is added by the shared sidebar top. Every order falls in exactly one of these, so the
- * counts add up to All.
+ * each with its count. "All" is added by the shared sidebar top. Every order falls in exactly one status chip, so
+ * their counts add up to All; the time chips after them are extra views.
  */
-export const ORDER_LIST_CHIPS = ['Pending', 'Active', 'Revision', 'Complete', 'Cancel', 'Hold'] as const;
+export const ORDER_STATUS_CHIPS = ['Pending', 'Active', 'Revision', 'Complete', 'Cancel', 'Hold'] as const;
+
+/*
+ * After the status chips, three views of the running orders by time. Unlike the status chips these overlap (a late
+ * order is also Active): Today and Upcoming by the booked day, Late by the arrival / work deadline.
+ */
+export const ORDER_TIME_CHIPS = ['আজ', 'সামনে', 'লেট'] as const;
+
+export const ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, ...ORDER_TIME_CHIPS] as const;
+
+/** Today's calendar date in Dhaka, as YYYY-MM-DD. */
+const dhakaToday = () => new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+const isRunning = (order: Order) => ACTIVE_STATUSES.includes(order.orderStatus);
+
+/**
+ * Past its arrival or work deadline right now (worked out again from the deadlines, so the list does not wait for a
+ * refetch). Never for a held, finished or untimed order.
+ */
+export function isOrderLate(order: Order, now = Date.now()): boolean {
+  const timing = order.timing;
+  if (!timing || timing.phase === 'DONE' || !isRunning(order) || order.isOnHold) return false;
+  if (!timing.arrivedAt) return now > new Date(timing.arriveBy).getTime();
+  return timing.finishBy !== null && now > new Date(timing.finishBy).getTime();
+}
+
+/** The booked visit day (YYYY-MM-DD), or null. */
+const visitDay = (order: Order) => order.bookingDetail?.scheduledDate?.slice(0, 10) ?? null;
+
+/**
+ * The list's order: by the booked visit (soonest first) on Today and Upcoming, so the day reads like a schedule;
+ * newest first everywhere else.
+ */
+export function compareOrdersForChip(chip: string) {
+  if (chip === 'আজ' || chip === 'সামনে') {
+    return (a: Order, b: Order) => (a.timing?.slotStart ?? visitDay(a) ?? '').localeCompare(b.timing?.slotStart ?? visitDay(b) ?? '');
+  }
+  return (newer: Order, older: Order) => older.createdAt.localeCompare(newer.createdAt);
+}
 
 /** Active: a provider has the order (ACCEPTED is how old orders said it). */
-const ACTIVE: OrderStatus[] = [OrderStatus.ACCEPTED, OrderStatus.IN_PROGRESS];
+const ACTIVE_STATUSES: OrderStatus[] = [OrderStatus.ACCEPTED, OrderStatus.IN_PROGRESS];
+const ACTIVE = ACTIVE_STATUSES;
 
 /** Paused by its technician, provider or an admin. A hold only means something while the order is running. */
 export const isOrderOnHold = (order: Order) =>
@@ -32,6 +71,9 @@ export function matchesOrderListFilter(order: Order, chip: string): boolean {
     case 'Complete': return order.orderStatus === OrderStatus.COMPLETED && !isInRevision(order);
     case 'Cancel': return order.orderStatus === OrderStatus.CANCELLED;
     case 'Hold': return isHeld(order);
+    case 'আজ': return isRunning(order) && visitDay(order) === dhakaToday();
+    case 'সামনে': return isRunning(order) && (visitDay(order) ?? '') > dhakaToday();
+    case 'লেট': return isOrderLate(order);
     default: return false;
   }
 }

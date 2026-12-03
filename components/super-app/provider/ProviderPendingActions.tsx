@@ -29,6 +29,20 @@ function useOfferCountdown(expiresAt?: string | null) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+/** How many of these other running orders are booked for the same visit day and time slot as this one. */
+function sameSlotOrders(order: Order, others: Order[]) {
+  const day = order.bookingDetail?.scheduledDate?.slice(0, 10);
+  const slot = order.bookingDetail?.timeSlot;
+  if (!day || !slot) return 0;
+  return others.filter(
+    (other) =>
+      other.id !== order.id &&
+      (other.orderStatus === OrderStatus.ACCEPTED || other.orderStatus === OrderStatus.IN_PROGRESS) &&
+      other.bookingDetail?.scheduledDate?.slice(0, 10) === day &&
+      other.bookingDetail?.timeSlot === slot,
+  ).length;
+}
+
 /*
  * Accept / Decline for a new order, on its card. The order was offered to several providers at once:
  * Accept starts the work if you are first (the backend decides), and Decline only turns down your own
@@ -57,9 +71,17 @@ export function ProviderPendingActions({ order, userId, onUpdateStatus, isUpdati
 
   if (order.orderStatus !== OrderStatus.PENDING) return null;
   const isBusy = isUpdatingStatus || decline.isPending;
+  // Their other running orders booked for the same day and slot. Only a reminder: they may still accept (a team can
+  // take several at once), but each one has to be reached on time.
+  const sameSlotCount = sameSlotOrders(order, queryClient.getQueryData<Order[]>(['provider-assigned-orders', userId]) ?? []);
 
   return (
     <div className="flex flex-wrap items-center gap-[8px]">
+      {sameSlotCount > 0 && (
+        <p className="w-full rounded-[8px] bg-[#fff4e5] px-[10px] py-[6px] text-[12px] font-medium text-[#b7791f]">
+          এই দিনে, এই সময়ে আপনার আরও {sameSlotCount.toLocaleString('bn-BD')}টি অর্ডার আছে। নিতে পারবেন, কিন্তু প্রতিটিতে সময়মতো পৌঁছাতে হবে, না হলে লেট ধরা হবে।
+        </p>
+      )}
       {hasDue && (
         <p className="w-full text-[13px] font-medium text-[#d64545]">
           আগের ডিউ {formatTaka(dueAmount)} পরিশোধ করুন, তারপর এই অর্ডার accept করতে পারবেন।

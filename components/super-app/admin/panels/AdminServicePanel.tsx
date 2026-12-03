@@ -12,6 +12,7 @@ import { servicesService } from '@/services/services.service';
 import { VariantsEditor } from './AdminCatalogPanel';
 import { useAdminCatalog } from '../useAdminCatalog';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { hoursTextToMinutes, minutesToHoursText, sanitizeHoursInput } from '@/lib/duration';
 import { PriceUnit, Service } from '@/types/service.types';
 
 /** Countable services let the customer pick how many (2 ACs = 2 x base price) when ordering. */
@@ -57,7 +58,8 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
   const [nameBn, setNameBn] = useState(service?.nameBn ?? '');
   const [description, setDescription] = useState(service?.description ?? '');
   const [basePrice, setBasePrice] = useState(service ? String(Number(service.basePrice)) : '');
-  const [durationMin, setDurationMin] = useState(service?.durationMin ? String(service.durationMin) : '');
+  // Typed in hours (1.5 = 90 minutes); saved in minutes as before.
+  const [durationHours, setDurationHours] = useState(minutesToHoursText(service?.durationMin));
   const [imageUrl, setImageUrl] = useState(service?.imageUrl ?? '');
   const [featuresText, setFeaturesText] = useState((service?.features ?? []).join('\n'));
   const [isFixedPrice, setIsFixedPrice] = useState(service?.isFixedPrice ?? false);
@@ -76,7 +78,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
         nameBn: nameBn.trim(),
         description: description.trim(),
         basePrice: price,
-        durationMin: durationMin ? Number(durationMin) : undefined,
+        durationMin: hoursTextToMinutes(durationHours) ?? undefined,
         // An empty picture is left out when there was none, and cleared (null) when it was removed.
         imageUrl: imageUrl.trim() || (service?.imageUrl ? null : undefined),
         features: featuresText.split('\n').map((line) => line.trim()).filter(Boolean),
@@ -128,7 +130,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
             </div>
             <div className="min-w-0 flex-1">
               <OrderField icon={Time02Icon}>
-                <input inputMode="numeric" value={durationMin} onChange={(event) => setDurationMin(event.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Duration (minutes)" className={fieldControlClass} />
+                <input inputMode="decimal" value={durationHours} onChange={(event) => setDurationHours(sanitizeHoursInput(event.target.value))} placeholder="কাজের সময় (ঘণ্টা)" className={fieldControlClass} />
               </OrderField>
             </div>
           </div>

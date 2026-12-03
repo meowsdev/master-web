@@ -135,6 +135,45 @@ export interface OrderBookingDetail {
 
 export type OrderCreator = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
 
+/** UPCOMING → (ARRIVAL_LATE) → WORKING → (WORK_LATE) → DONE. */
+export type TimingPhase = 'UPCOMING' | 'ARRIVAL_LATE' | 'WORKING' | 'WORK_LATE' | 'DONE';
+
+/** Worked out by the backend (order-timing/timing-rules.ts). Times are ISO strings. */
+export interface OrderTiming {
+  slotStart: string;
+  slotEnd: string;
+  arriveBy: string;
+  arrivedAt: string | null;
+  finishBy: string | null;
+  workMinutes: number;
+  arrivalLateMin: number;
+  workLateMin: number;
+  isLate: boolean;
+  phase: TimingPhase;
+  /** Late to arrive for 2 hours or more: an admin should give the order to someone else. */
+  needsReassign: boolean;
+  canMarkArrived: boolean;
+  arrivalDisputedAt: string | null;
+  arrivalDisputeConfirmed: boolean | null;
+}
+
+export type TimeExtensionKind = 'ARRIVAL' | 'WORK';
+export type TimeExtensionStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'AUTO_ACCEPTED';
+
+/** A provider's / technician's ask for more time; the customer answers, or it is accepted on its own. */
+export interface OrderTimeExtension {
+  id: string;
+  orderId: string;
+  kind: TimeExtensionKind;
+  minutes: number;
+  reason: string;
+  status: TimeExtensionStatus;
+  requestedByName: string | null;
+  respondedAt: string | null;
+  autoAcceptAt: string;
+  createdAt: string;
+}
+
 export interface Order {
   id: string;
   /** Random 6-character code (A-Z, 0-9) the customer quotes, e.g. A94K2B. */
@@ -181,6 +220,8 @@ export interface Order {
   heldAt?: string | null;
   /** Set when the order went to legal escalation (shown as Hold; replaces the old DISPUTED status). */
   legalEscalatedAt?: string | null;
+  /** On time: arrival / work deadlines and lateness. Null for orders not taken yet and orders from before timing. */
+  timing?: OrderTiming | null;
   createdAt: string;
   updatedAt: string;
   /** Who created the order (a tag on every screen). Orders from before this was recorded are CUSTOMER. */

@@ -5,6 +5,7 @@ import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderChat } from '@/hooks/useOrderChat';
 import { useOrderTimeline } from '@/hooks/useOrderTimeline';
+import { useOrderTiming } from '@/hooks/useOrderTiming';
 import { Order, OrderStatus } from '@/types/order.types';
 import { ConversationHeader } from '../ConversationHeader';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
@@ -15,6 +16,8 @@ import { CustomerAvatar } from './CustomerAvatar';
 import { CustomerRatingCard } from './CustomerRatingCard';
 import { ProviderOrderComposer, workCompleteState } from './ProviderOrderComposer';
 import { QuoteCard } from '../order-chat/QuoteCard';
+import { OrderTimingCard } from '../order-chat/OrderTimingCard';
+import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { ProviderOrderPanels } from './ProviderOrderPanels';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { ProviderPendingActions } from './ProviderPendingActions';
@@ -58,6 +61,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   const { canSubmit: canSendCosts } = useExpenseClaims(order.id, userId);
   // The status box: the order's provider and technician hold / resume, cancel, and complete (through Work Complete).
   const workComplete = workCompleteState(order);
+  // "পৌঁছেছি, কাজ শুরু" from the + menu (the timing card has the same button).
+  const { markArrived } = useOrderTiming(order, userId);
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [timeline.length]);
@@ -73,13 +78,17 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         onOpenTitle={() => openPanel(order.id, 'orderDetails')}
         menuItems={[]}
         trailing={
-          <OrderStatusBox
-            order={order}
-            isWorker
-            onComplete={() => openPanel(order.id, 'complete')}
-            canComplete={workComplete.isEnabled}
-            completeLabel={workComplete.label}
-          />
+          <div className="flex shrink-0 items-center gap-[8px]">
+            {/* Time left to go / to arrive / of the work, to the second; how late once past. */}
+            <OrderCountdown order={order} variant="header" />
+            <OrderStatusBox
+              order={order}
+              isWorker
+              onComplete={() => openPanel(order.id, 'complete')}
+              canComplete={workComplete.isEnabled}
+              completeLabel={workComplete.label}
+            />
+          </div>
         }
       />
       <OrderHoldBanner order={order} />
@@ -110,6 +119,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         <CustomerRatingCard order={order} userId={userId} />
         {/* 7-day warranty: what the customer sent back. Finished with "Revision Done" in the + menu. */}
         <QuoteCard order={order} userId={userId} viewer="PROVIDER" />
+        {/* Provider or technician: "arrived, work started", the deadlines, and asking for more time. */}
+        <OrderTimingCard order={order} userId={userId} viewer="PROVIDER" />
         <RevisionCard order={order} />
         {/* After the job: parts / costs for the admin to review (commission is then taken on total - costs). */}
         <ExpenseClaimsCard order={order} userId={userId} viewer={viewer} />
@@ -117,7 +128,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         <div ref={bottomRef} />
       </div>
 
-      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} canSendCosts={canSendCosts} invoice={invoice} />
+      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} canSendCosts={canSendCosts} invoice={invoice} arrival={{ canMark: Boolean(order.timing?.canMarkArrived), isPending: markArrived.isPending, mark: () => markArrived.mutate() }} />
       <ProviderOrderPanels order={order} userId={userId} viewer={viewer} />
     </>
   );

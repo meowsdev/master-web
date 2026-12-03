@@ -10,6 +10,7 @@ import { MemberActions } from './MemberActions';
 import { ProviderCommissionControl } from './ProviderCommissionControl';
 import { ProviderLevelSection } from './ProviderLevelSection';
 import { ProviderSections } from './ProviderSections';
+import { ProviderPunctualitySection } from './ProviderPunctualitySection';
 import { ProviderKycSection } from './ProviderKycSection';
 import { ModeratedReviewList } from './ModeratedReviewList';
 import { TechnicianProviderControl } from './TechnicianProviderControl';
@@ -65,6 +66,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           )}
           {member.provider && <ProviderLevelSection adminId={adminId} providerUserId={member.id} level={member.provider.level} canEdit={canManageLevels} />}
           {member.provider && canViewKyc && <ProviderKycSection adminId={adminId} memberId={member.id} canReview={canReviewKyc} />}
+          {member.provider && <ProviderPunctualitySection adminId={adminId} providerUserId={member.id} />}
           {member.provider && <ProviderSections provider={member.provider} />}
           {member.technician && <TechnicianProviderControl adminId={adminId} technician={member.technician} canChange={canManageTechnicians} />}
           {member.technician && (

@@ -18,6 +18,7 @@ import {
   dispatchRankingService,
 } from '@/services/dispatch-ranking.service';
 import { ChipRow } from '../../ChipRow';
+import { PunctualityWatchList } from './PunctualityWatchList';
 
 const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
   responseRate: { title: '⚡ রেসপন্স রেট', hint: 'গত ৬০ দিনে কত অফারের সময়মতো উত্তর দিয়েছে' },
@@ -29,6 +30,7 @@ const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
   experience: { title: '📦 অভিজ্ঞতা', hint: 'মোট সম্পন্ন অর্ডার (৫০টিতে পুরো নম্বর)' },
   workload: { title: '⚖️ কাজের চাপ', hint: 'এখন কম চলমান অর্ডার থাকলে আগে পায়, কাজ সবার মধ্যে ছড়ায়' },
   newcomer: { title: '🌱 নতুনদের সুযোগ', hint: '৫টির কম অর্ডার করা নতুন প্রোভাইডারকে একটু এগিয়ে রাখে' },
+  punctuality: { title: '⏰ সময়মতো কাজ', hint: 'সময়মতো পৌঁছানো ও কাজ শেষ করা (গত ৬০ দিন); বারবার লেট করলে কম অর্ডার পায়' },
 };
 
 const PRESETS: ReadonlyArray<{ id: RankingPresetId | 'CUSTOM'; label: string }> = [
@@ -51,7 +53,7 @@ const apiError = (error: unknown, fallback: string) => {
 
 /*
  * Admin: how new orders are shared out among providers. Off, they go by rating as before. On, every eligible
- * provider gets a 0-100 dispatch score from nine factors, each counted as much as its weight here, and the best
+ * provider gets a 0-100 dispatch score from ten factors, each counted as much as its weight here, and the best
  * are offered the order first. The preview shows, before saving, who would be asked first for a service and place.
  */
 export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; onClose: () => void }) {
@@ -63,6 +65,8 @@ export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; on
       {isError && <p className="text-[14px] font-medium text-[#d64545]">সেটিং লোড করা যায়নি।</p>}
       {/* Keyed by the saved values, so the form starts from them again after every save. */}
       {data && <RankingForm key={JSON.stringify([data.isEnabled, data.weights])} adminId={adminId} saved={data} />}
+      {/* Providers often late: who to look at (warn, fewer orders, suspend: the admin decides). */}
+      <PunctualityWatchList adminId={adminId} />
     </SidePanelShell>
   );
 }

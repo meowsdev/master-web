@@ -12,6 +12,8 @@ export interface AdminCustomOrderRequest {
   description?: string;
   /** Left out: the order waits for the price the provider sends after the visit. */
   price?: number;
+  /** Optional: how long the work should take, in minutes. */
+  durationMin?: number;
   districtId: number;
   upazilaId: number;
   addressDetail: string;

@@ -13,7 +13,7 @@ import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { OrderHistoryListItem } from '../order-history/OrderHistoryListItem';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { hasOpenRevision, providerOrderTitle } from '../provider/provider-order-filters';
-import { ORDER_LIST_CHIPS, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { StaffSidebarHeader } from './AdminProfileHeader';
 import { UnservedRequestsList } from './unserved/UnservedRequestsList';
 import { useUnservedRequests } from './unserved/useUnservedRequests';
@@ -61,7 +61,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         const haystack = `${order.referenceCode} ${customer?.name ?? ''} ${customer?.username ?? ''} ${provider?.name ?? ''} ${provider?.username ?? ''} ${order.isAccepted ? order.provider?.companyName ?? '' : ''} ${order.service?.name ?? ''}`;
         return haystack.toLowerCase().includes(query);
       })
-      .sort((newer, older) => older.createdAt.localeCompare(newer.createdAt));
+      .sort(compareOrdersForChip(activeFilterChip));
   }, [orders, searchQuery, activeFilterChip]);
 
   const visibleUnserved = useMemo(() => {
