@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { avatarTone } from '@/lib/avatar-tone';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
@@ -15,6 +15,9 @@ import { PlusMenuButton } from '../PlusMenuButton';
 import { ProviderPayDueDialog } from './ProviderPayDueDialog';
 import { TeamButton } from './team/TeamButton';
 import { EarningsButton } from './earnings/EarningsButton';
+import { LevelPill } from './earnings/LevelTab';
+import { providerWalletService } from '@/services/provider-wallet.service';
+import type { ProviderLevel } from '@/types/provider-earnings.types';
 
 /*
  * The provider's header in the sidebar: photo, name, rating, and what they owe the platform
@@ -45,6 +48,15 @@ export function ProviderProfileHeader({ user }: { user: User }) {
   }, [queryClient, user.id]);
   const hasDue = dueAmount > 0;
   const rating = Number(user.providerProfile?.rating) || 0;
+  // Their level, shared with the Level page's cache. Read rarely here (the level changes monthly or when an admin sets
+  // it), since working it out is heavy; on any error the level from the login answer shows.
+  const { data: levelPage } = useQuery({
+    queryKey: ['provider-level', user.id],
+    queryFn: providerWalletService.getLevel,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+  const level = levelPage?.level ?? ((user.providerProfile?.level as ProviderLevel | null | undefined) || 'LEVEL_0');
 
   return (
     <div className="flex items-center justify-between gap-[8px]">
@@ -65,7 +77,9 @@ export function ProviderProfileHeader({ user }: { user: User }) {
             {/* Opens "আমার রিভিউ": what each customer said about this provider's work. */}
             <MyRatingButton userId={user.id} role="PROVIDER" storedRating={rating} />
           </div>
-          <span className="flex items-center gap-[4px] text-[13px] font-semibold text-ink">
+          <span className="flex min-w-0 items-center gap-[6px] text-[13px] font-semibold text-ink">
+            {/* Their level, as customers see it on their profile. */}
+            <LevelPill level={level} small />
             {hasDue ? (
               <>
                 {formatTaka(dueAmount)} <span className="rounded-full border border-ink/40 px-[5px] text-[10px]">Due</span>

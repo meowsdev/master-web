@@ -5,7 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { HelpCircleIcon, LockIcon, PencilEdit01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { useProviderLevel } from '@/hooks/useProviderEarnings';
 import type { LevelMetricKey, ProviderLevel, ProviderLevelProgress } from '@/types/provider-earnings.types';
-import { LEVEL_LABEL, bnDate, bnNumber } from './earnings-format';
+import { LEVEL_LABEL, LEVEL_SHORT_LABEL, bnDate, bnNumber } from './earnings-format';
 
 type Metric = ProviderLevelProgress['metrics'][number];
 
@@ -110,7 +110,7 @@ function LevelSteps({ current, levels }: { current: ProviderLevel; levels: Provi
             <span className="relative mt-[4px] rounded-full bg-white px-[4px]">
               <LevelBadge level={level} size={32} isReached={isReached} />
             </span>
-            <span className={`mt-[6px] text-center text-[11px] ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{LEVEL_LABEL[level]}</span>
+            <span className={`mt-[6px] text-center text-[11px] ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{LEVEL_SHORT_LABEL[level]}</span>
           </li>
         );
       })}
@@ -436,12 +436,30 @@ export function LevelChip({ level, isLocked }: { level: ProviderLevel; isLocked?
   return (
     <span className="flex shrink-0 items-center gap-[4px] text-[12px] font-semibold text-ink">
       <LevelBadge level={level} size={20} isReached={level !== 'LEVEL_0'} />
-      {LEVEL_LABEL[level]}
+      {LEVEL_SHORT_LABEL[level]}
       {isLocked && (
         <span title="অ্যাডমিন লক করেছেন" className="flex text-muted">
           <HugeiconsIcon icon={LockIcon} size={13} />
         </span>
       )}
+    </span>
+  );
+}
+
+/**
+ * A provider's level as people see it on a profile: the badge and the full name ("টপ রেটেড প্রোভাইডার") on the soft
+ * brand tint. `small` fits the sidebar header under the name.
+ */
+export function LevelPill({ level, small = false }: { level: ProviderLevel; small?: boolean }) {
+  return (
+    <span
+      title="প্রোভাইডারের লেভেল"
+      className={`inline-flex shrink-0 items-center rounded-full chip-soft font-semibold text-ink ${
+        small ? 'gap-[4px] px-[7px] py-[1px] text-[11px]' : 'gap-[6px] px-[10px] py-[3px] text-[13px]'
+      }`}
+    >
+      <LevelBadge level={level} size={small ? 14 : 18} isReached />
+      {LEVEL_LABEL[level]}
     </span>
   );
 }

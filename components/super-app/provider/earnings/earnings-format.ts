@@ -1,7 +1,19 @@
 import { ProviderLevel } from '@/types/provider-earnings.types';
 
+/**
+ * A level's full name, wherever it stands alone (profiles, the Level page, the admin's member details).
+ * LEVEL_0 is everyone's start: it reads "নতুন প্রোভাইডার", never "Level 0", so a new provider makes a good impression.
+ */
 export const LEVEL_LABEL: Record<ProviderLevel, string> = {
-  LEVEL_0: 'লেভেল ০',
+  LEVEL_0: 'নতুন প্রোভাইডার',
+  LEVEL_1: 'লেভেল ১ প্রোভাইডার',
+  LEVEL_2: 'লেভেল ২ প্রোভাইডার',
+  TOP_RATED: 'টপ রেটেড প্রোভাইডার',
+};
+
+/** The same, short, where space is tight or "প্রোভাইডার" is already clear: filter chips, the level steps, a select. */
+export const LEVEL_SHORT_LABEL: Record<ProviderLevel, string> = {
+  LEVEL_0: 'নতুন',
   LEVEL_1: 'লেভেল ১',
   LEVEL_2: 'লেভেল ২',
   TOP_RATED: 'টপ রেটেড',

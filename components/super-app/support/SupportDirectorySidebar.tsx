@@ -88,7 +88,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {!isLoading && requestsOnly && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[12px] font-medium leading-[1.45] text-muted">
-            যারা প্রোভাইডার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি লেভেল ০ নিয়ে লেভেল লিস্টে চলে যাবেন।
+            যারা প্রোভাইডার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি নতুন প্রোভাইডার হিসেবে লেভেল লিস্টে চলে যাবেন।
           </p>
         )}
         {!isLoading && !requestsOnly && (

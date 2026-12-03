@@ -8,6 +8,7 @@ import { OfferedServicesView, ServiceAreasView } from '@/components/modals/profi
 import { ReviewList } from '@/components/super-app/reviews/ReviewList';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { publicProfileService } from '@/services/public-profile.service';
+import { LevelPill } from '@/components/super-app/provider/earnings/LevelTab';
 
 const ROLE_LABELS: Record<string, string> = {
   CUSTOMER: 'Customer',
@@ -61,7 +62,12 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
           <div className="flex flex-col items-center gap-[8px] text-center">
             <ProfilePhoto photoUrl={data.profilePhoto} />
             <h3 className="text-[20px] font-semibold tracking-[-0.4px] text-ink">{data.name || 'Unnamed'}</h3>
-            <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{ROLE_LABELS[data.role] ?? data.role}</span>
+            {/* A provider shows their level ("টপ রেটেড প্রোভাইডার", "নতুন প্রোভাইডার"...), which already says "provider". */}
+            {data.role === 'PROVIDER' && data.level ? (
+              <LevelPill level={data.level} />
+            ) : (
+              <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{ROLE_LABELS[data.role] ?? data.role}</span>
+            )}
             {place && <span className="text-[13px] font-medium text-muted">{place}</span>}
           </div>
 

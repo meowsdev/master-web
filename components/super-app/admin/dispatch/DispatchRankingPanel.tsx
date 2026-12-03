@@ -26,7 +26,7 @@ const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
   successScore: { title: '✅ কাজের মান', hint: 'ঠিকমতো শেষ, কোয়ালিটি রিভিশন নেই, বাতিল কম (Success Score)' },
   rating: { title: '⭐ কাস্টমার রেটিং', hint: 'পাবলিক রিভিউয়ের গড়' },
   behaviour: { title: '🤝 প্ল্যাটফর্মের সাথে আচরণ', hint: 'Due সময়মতো দেয়; negative wallet বা রিমাইন্ডারে কমে' },
-  level: { title: '🏅 লেভেল', hint: 'Level 0 থেকে Top Rated' },
+  level: { title: '🏅 লেভেল', hint: 'নতুন প্রোভাইডার থেকে টপ রেটেড' },
   experience: { title: '📦 অভিজ্ঞতা', hint: 'মোট সম্পন্ন অর্ডার (৫০টিতে পুরো নম্বর)' },
   workload: { title: '⚖️ কাজের চাপ', hint: 'এখন কম চলমান অর্ডার থাকলে আগে পায়, কাজ সবার মধ্যে ছড়ায়' },
   newcomer: { title: '🌱 নতুনদের সুযোগ', hint: '৫টির কম অর্ডার করা নতুন প্রোভাইডারকে একটু এগিয়ে রাখে' },

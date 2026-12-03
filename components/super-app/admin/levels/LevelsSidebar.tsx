@@ -11,13 +11,14 @@ import type { ProviderLevel } from '@/types/provider-earnings.types';
 import { CustomerSidebarTop } from '../../CustomerSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
-import { LEVEL_LABEL, bnNumber } from '../../provider/earnings/earnings-format';
+import { LEVEL_SHORT_LABEL as LEVEL_LABEL, bnNumber } from '../../provider/earnings/earnings-format';
 import { LevelChip } from '../../provider/earnings/LevelTab';
 
 const LEVELS: ProviderLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
 const LOCKED_FILTER = 'লক করা';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = [...LEVELS.map((level) => LEVEL_LABEL[level]), LOCKED_FILTER];
+// Chips and the select use the short names ("নতুন", "লেভেল ১"...): the tab already says these are providers.
 
 const primaryButton =
   'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
