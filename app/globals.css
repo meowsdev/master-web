@@ -10,10 +10,13 @@
   --font-brand: var(--font-jakarta), var(--font-bangla), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* supeer.app brand gradients (rules in CLAUDE.md, "Brand colors"). */
-  --gradient-primary: linear-gradient(130deg, #FFD60C 0%, #38C792 48%, #3388FE 100%);
-  --gradient-warm: linear-gradient(130deg, #FF63A0 0%, #FC413D 100%);
+  /* Corner to corner (yellow top-left, blue bottom-right) on any shape, as in the brand sheet. */
+  --gradient-primary: linear-gradient(to bottom right, #FFD60C 6%, #38C792 52%, #3388FE 94%);
+  --gradient-warm: linear-gradient(to bottom right, #FF63A0 8%, #FC413D 92%);
   /* The airy category / selected-chip tint (the "Appliances" pill). */
-  --gradient-soft: linear-gradient(110deg, rgba(255, 214, 12, 0.2) 0%, rgba(56, 199, 146, 0.2) 45%, rgba(51, 136, 254, 0.22) 100%);
+  --gradient-soft: linear-gradient(100deg, rgba(255, 214, 12, 0.28) 0%, rgba(56, 199, 146, 0.24) 50%, rgba(51, 136, 254, 0.28) 100%);
+  --shadow-primary: drop-shadow(0 6px 12px rgba(51, 136, 254, 0.22));
+  --shadow-warm: drop-shadow(0 6px 12px rgba(252, 65, 61, 0.22));
 }
 
 .dark {
@@ -202,17 +205,44 @@ body {
 .btn-raised.bg-primary {
   background-color: #38C792;
   background-image: var(--gradient-primary);
-  filter: drop-shadow(0 4px 10px rgba(51, 136, 254, 0.18));
-  transition: filter 150ms ease, transform 150ms ease;
+  color: #ffffff;
+  filter: var(--shadow-primary);
+  transition: filter 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
-:is(button, a, [role="button"]).bg-primary:not(:disabled):hover {
-  filter: brightness(1.05) saturate(1.05) drop-shadow(0 6px 14px rgba(51, 136, 254, 0.26));
+
+/* Payment actions (Pay Now, Accept & Pay: the dark buttons) take the warm pink → red highlight. */
+:is(button, a, [role="button"]):is(.bg-ink, .bg-black) {
+  background-color: #FC413D;
+  background-image: var(--gradient-warm);
+  color: #ffffff;
+  filter: var(--shadow-warm);
+  transition: filter 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
-:is(button, a, [role="button"]).bg-primary:not(:disabled):active {
-  filter: brightness(0.97) drop-shadow(0 2px 6px rgba(51, 136, 254, 0.2));
+
+/* Outlined actions (white with a grey border, e.g. "না", "বাদ দিন", "সময় চান"): the gradient border of the brand sheet. */
+button.border-chip.bg-white,
+button.border-primary.bg-white {
+  border-color: transparent;
+  border-width: 1.5px;
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--gradient-primary) border-box;
 }
-button.bg-primary:disabled {
-  opacity: 0.45;
+button.border-chip.bg-white:not(:disabled):hover,
+button.border-primary.bg-white:not(:disabled):hover {
+  background: linear-gradient(#F7F5F3, #F7F5F3) padding-box, var(--gradient-primary) border-box;
+}
+
+/* Shared feedback: a gentle brighten on hover, a little darker when pressed. Disabled stays visible but quiet. */
+:is(button, a, [role="button"]):is(.bg-primary, .bg-ink, .bg-black):not(:disabled):hover {
+  filter: brightness(1.05) saturate(1.05) var(--shadow-primary);
+}
+:is(button, a, [role="button"]):is(.bg-ink, .bg-black):not(:disabled):hover {
+  filter: brightness(1.05) saturate(1.05) var(--shadow-warm);
+}
+:is(button, a, [role="button"]):is(.bg-primary, .bg-ink, .bg-black):not(:disabled):active {
+  filter: brightness(0.96);
+}
+button:is(.bg-primary, .bg-ink, .bg-black):disabled {
+  opacity: 0.5;
   filter: none;
 }
 
@@ -220,7 +250,7 @@ button.bg-primary:disabled {
   background-color: #FC413D;
   background-image: var(--gradient-warm);
   color: #ffffff;
-  filter: drop-shadow(0 4px 10px rgba(252, 65, 61, 0.22));
+  filter: var(--shadow-warm);
 }
 
 @utility btn-outline-gradient {

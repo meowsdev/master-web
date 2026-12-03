@@ -23,8 +23,11 @@ Buttons and gradients (all in `app/globals.css`):
 
 - **Primary action** (yellow → green → blue, 130°, white text): every `bg-primary` button or link and every
   `btn-raised bg-primary` + circle gets it automatically. Keep writing `bg-primary`; do not repeat the gradient.
-- **Highlighted / secondary action** (pink → red): `btn-warm`. Use it sparingly, so the two kinds stay distinct.
-- **Outlined action**: `btn-outline-gradient` (white with a gradient border, `text-ink`).
+- **Highlighted action / payment** (pink → red): every dark `bg-ink` / `bg-black` button (Pay Now, Accept & Pay) gets
+  it automatically; elsewhere use `btn-warm`, sparingly, so the two kinds stay distinct.
+- **Outlined action**: every `border-chip bg-white` button (Back, Cancel, না) gets the gradient border automatically;
+  elsewhere use `btn-outline-gradient` (white with a gradient border, `text-ink`).
+- All gradients run corner to corner (`to bottom right`): yellow top-left, blue bottom-right, on any button shape.
 - **Selected chip / category pill**: `chip-soft` (airy yellow-mint-blue tint, `text-ink`); `filterChipClass` uses it.
 - **Avatar without a photo**: `avatarTone(id or name)` from `lib/avatar-tone.ts` (a brand colour per person).
 - Badges, dots and progress bars stay solid `bg-primary`: the gradient is for actions only.
