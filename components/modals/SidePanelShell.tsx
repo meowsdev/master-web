@@ -2,7 +2,7 @@
 
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { AppStoreBadge, GooglePlayBadge } from '@/components/super-app/StoreBadges';
 import {
   HEADER_BAR_HEIGHT_CLASS,
@@ -31,12 +31,42 @@ interface SidePanelShellProps {
   headerAction?: ReactNode;
 }
 
+const PANEL_OPENED_EVENT = 'side-panel-opened';
+let lastPanelId = 0;
+
+/**
+ * Only one right-hand panel at a time: a panel that opens tells the others, and each closes itself through its own
+ * onClose (so whatever opened it, a rail icon or the panel store, is told too). Panels never open inside each other,
+ * only in place of one another. Not closed this way: a panel that cannot be closed (unfinished sign-up) and one that
+ * blocks the screen (sign-in), since nothing can be clicked past them.
+ */
+function useOnlyOnePanelOpen(onClose: (() => void) | undefined, blockOutside: boolean) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  const isProtected = blockOutside || !onClose;
+
+  useEffect(() => {
+    const id = ++lastPanelId;
+    // Told before listening, so the panel does not close itself.
+    window.dispatchEvent(new CustomEvent<number>(PANEL_OPENED_EVENT, { detail: id }));
+    if (isProtected) return;
+    const closeForNewer = (event: Event) => {
+      if ((event as CustomEvent<number>).detail !== id) onCloseRef.current?.();
+    };
+    window.addEventListener(PANEL_OPENED_EVENT, closeForNewer);
+    return () => window.removeEventListener(PANEL_OPENED_EVENT, closeForNewer);
+  }, [isProtected]);
+}
+
 /*
  * The right-hand panel frame shared by the sign-in and service-details panels
  * (Figma: 570px wide, 65px header with ✕ + title, store badges at the bottom of the public panels).
  * There is no click-outside-to-close: only the ✕ closes it.
  */
 export function SidePanelShell({ title, onClose, children, blockOutside = false, showStoreBadges = false, titleNote, footer, headerAction }: SidePanelShellProps) {
+  useOnlyOnePanelOpen(onClose, blockOutside);
   return (
     <div className={blockOutside ? SIDE_PANEL_BLOCKING_OVERLAY_CLASS : SIDE_PANEL_OVERLAY_CLASS}>
       <aside
