@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { House, SearchX } from 'lucide-react';
 import StatusPage, { primaryBtn } from '@/components/shared/StatusPage';
 
-export const metadata = { title: 'Page not found | super app' };
+export const metadata = { title: 'Page not found | SupeerApp' };
 
 export default function NotFound() {
   return (

@@ -8,7 +8,7 @@ import { useTapToSchedule } from './ScheduleDialogHost';
 
 /*
  * The one "Tap to Schedule" of a main service: pinned at the bottom of the right-hand panel, so scrolling never hides
- * it. Empty cart: a quiet hint. With items: a green bar with the count, the total and an arrow; it rises in, bumps
+ * it. Empty cart: a quiet pink hint. With items: a pink → red bar (`btn-warm`) with the count, the total and an arrow; it rises in, bumps
  * when the total changes, and a soft shine runs across it so the next step is easy to spot.
  */
 export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
@@ -30,13 +30,13 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
     <button
       type="button"
       onClick={() => tapToSchedule(mainServiceId)}
-      className="schedule-cta-rise group relative flex h-[60px] w-full cursor-pointer items-center gap-[12px] overflow-hidden rounded-[14px] bg-primary px-[14px] text-left text-white shadow-[0_8px_20px_rgba(56,199,146,0.35)] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_12px_26px_rgba(56,199,146,0.45)] active:translate-y-0 active:scale-[0.99]"
+      className="schedule-cta-rise group relative flex h-[60px] w-full cursor-pointer items-center gap-[12px] overflow-hidden rounded-[14px] btn-warm px-[14px] text-left text-white shadow-[0_8px_20px_rgba(252,65,61,0.28)] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_12px_26px_rgba(252,65,61,0.38)] active:translate-y-0 active:scale-[0.99]"
     >
       <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/25 to-transparent" />
 
       <span className="relative flex size-[38px] shrink-0 items-center justify-center rounded-full bg-white/20">
         <HugeiconsIcon icon={ShoppingCart01Icon} size={20} strokeWidth={1.8} />
-        <span key={itemCount} className="schedule-cta-bump absolute -right-[4px] -top-[4px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-[4px] text-[11px] font-bold text-primary">
+        <span key={itemCount} className="schedule-cta-bump absolute -right-[4px] -top-[4px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-[4px] text-[11px] font-bold text-brand-red">
           {itemCount}
         </span>
       </span>
@@ -49,7 +49,7 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
       <span key={total} className="schedule-cta-bump shrink-0 text-[18px] font-bold">
         {formatTaka(total)}
       </span>
-      <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-white text-primary transition-transform duration-200 group-hover:translate-x-[3px]">
+      <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-200 group-hover:translate-x-[3px]">
         <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2.2} />
       </span>
     </button>

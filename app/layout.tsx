@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import AppProviders from "@/providers/AppProviders";
+import { API_BASE_URL } from "@/lib/api-config";
+import { companyFaviconHref } from "@/lib/company-favicon";
+import type { CompanyProfile } from "@/services/company-profile.service";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,10 +29,43 @@ const hindSiliguri = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  title: "super app",
-  description: "Super app - On-demand services and instant consultation",
+// The built-in icons in public/brand, used when the company has no logo or the API cannot be reached.
+const FALLBACK_ICONS: Metadata["icons"] = {
+  icon: [
+    { url: "/brand/icon.svg", type: "image/svg+xml" },
+    { url: "/brand/icon.png", type: "image/png" },
+  ],
+  apple: "/brand/apple-icon.png",
 };
+
+/*
+ * The favicon is the company logo from the database (Company Profile → logo, `GET /company-profile`). It is
+ * re-read every 5 minutes; `?v=updatedAt` makes browsers drop the old icon once the admin uploads a new one.
+ * `FaviconSync` (in AppProviders) swaps it in an open tab right away. Any failure falls back to the built-in icons.
+ */
+async function loadIcons(): Promise<Metadata["icons"]> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/company-profile`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) return FALLBACK_ICONS;
+    const company = (await response.json()) as CompanyProfile;
+    const href = companyFaviconHref(company);
+    if (!href) return FALLBACK_ICONS;
+    return { icon: href, shortcut: href, apple: href };
+  } catch {
+    return FALLBACK_ICONS;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "SupeerApp | Fast, Trusted & Chat-Simple Services.",
+    description: "Super app - On-demand services and instant consultation",
+    icons: await loadIcons(),
+  };
+}
 
 export default function RootLayout({
   children,
