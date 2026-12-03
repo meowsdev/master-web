@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { avatarTone } from '@/lib/avatar-tone';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Alert02Icon, Calendar03Icon, Store01Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -55,7 +56,7 @@ export function AssignmentCard({ order }: { order: Order }) {
           // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary hosts
           <img src={card.photoUrl} alt={card.name ?? ''} className="size-[58px] shrink-0 rounded-[16px] object-cover" />
         ) : (
-          <span className="flex size-[58px] shrink-0 items-center justify-center rounded-[16px] bg-secondary text-[22px] font-semibold text-ink">
+          <span className={`flex size-[58px] shrink-0 items-center justify-center rounded-[16px] text-[22px] font-semibold ${avatarTone(card.name)}`}>
             {(card.name ?? '?').charAt(0)}
           </span>
         )}

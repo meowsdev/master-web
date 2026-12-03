@@ -4,10 +4,10 @@ import React, { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHorizontalScroll } from '@/hooks/useHorizontalScroll';
 
-/** One filter chip: selected = secondary fill, not selected = #CECECE border and muted text. */
+/** One filter chip: selected = the airy brand tint (`chip-soft`), not selected = #CECECE border and muted text. */
 export const filterChipClass = (isActive: boolean) =>
   `h-[36px] shrink-0 cursor-pointer rounded-[20px] border px-[12px] text-[16px] font-semibold transition-colors ${
-    isActive ? 'border-secondary bg-secondary text-ink' : 'border-chip text-muted hover:text-ink'
+    isActive ? 'border-transparent chip-soft text-ink' : 'border-chip text-muted hover:text-ink'
   }`;
 
 const arrowClass =

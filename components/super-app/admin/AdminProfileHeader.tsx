@@ -1,4 +1,5 @@
 import { HugeiconsIcon } from '@hugeicons/react';
+import { avatarTone } from '@/lib/avatar-tone';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
 import { User } from '@/types/auth.types';
 import { ProfileTrigger } from '../ProfileTrigger';
@@ -14,7 +15,7 @@ export function AdminProfileHeader({ user }: { user: User }) {
         // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
         <img src={user.profilePhoto} alt="" className="size-[44px] shrink-0 rounded-full object-cover" />
       ) : (
-        <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-secondary text-[18px] font-semibold text-ink">
+        <span className={`flex size-[44px] shrink-0 items-center justify-center rounded-full text-[18px] font-semibold ${avatarTone(user.id)}`}>
           {(user.name || '?').charAt(0).toUpperCase()}
         </span>
       )}

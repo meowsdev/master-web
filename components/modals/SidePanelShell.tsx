@@ -73,7 +73,7 @@ export function SidePanelShell({ title, onClose, children, blockOutside = false,
         role="dialog"
         aria-label={title}
         className={`auth-drawer-slide-in flex h-full ${SIDE_PANEL_CLASS} flex-col border-l border-line bg-white`}
-        style={{ fontFamily: 'var(--font-manrope), sans-serif' }}
+        style={{ fontFamily: 'var(--font-brand)' }}
       >
         <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center gap-[12px] border-b border-line p-[20px]`}>
           {onClose && (

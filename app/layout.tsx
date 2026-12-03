@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Manrope } from "next/font/google";
+import { Geist, Geist_Mono, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import AppProviders from "@/providers/AppProviders";
 import "./globals.css";
@@ -14,10 +14,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Manrope is the typeface used throughout the Figma welcome design.
-const manrope = Manrope({
-  variable: "--font-manrope",
+// supeer.app typography (`--font-brand` in globals.css): Plus Jakarta Sans for Latin text, Hind Siliguri for Bangla.
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+});
+
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-bangla",
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -34,7 +40,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${jakarta.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
       <head>
         <Script

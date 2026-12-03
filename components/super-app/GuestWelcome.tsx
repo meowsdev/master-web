@@ -21,8 +21,8 @@ const MIN_ROW_SCALE = 1;
 /*
  * Logged-out landing canvas, built from the Figma welcome frame.
  * Colors (#38C792, #697586, #F7F5F3, #F7F5F3) are that design's own tokens and
- * intentionally differ from the WhatsApp chat palette; Manrope comes from
- * the --font-manrope variable registered in app/layout.tsx.
+ * intentionally differ from the WhatsApp chat palette; the typeface comes from
+ * the --font-brand stack (app/globals.css).
  */
 export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
   const contentAreaRef = useRef<HTMLDivElement>(null);
@@ -35,7 +35,7 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
   return (
     <div
       className="flex min-w-0 flex-1 flex-col overflow-auto"
-      style={{ fontFamily: 'var(--font-manrope), sans-serif' }}
+      style={{ fontFamily: 'var(--font-brand)' }}
     >
       <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[10px] border-b border-line bg-white px-[16px] lg:px-[48px]`}>
         {/* The one Join Now of the guest screen (it used to sit in the chat list's header): opens the phone + OTP login. */}

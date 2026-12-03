@@ -112,7 +112,7 @@ export function SuperAppSidebar({
       className={`${
         mobileView === 'LIST' ? 'flex' : 'hidden md:flex'
       } flex-col w-full md:w-[380px] lg:w-[420px] border-r shrink-0 h-full relative z-10 ${bgSidebar}`}
-      style={{ fontFamily: 'var(--font-manrope), sans-serif' }}
+      style={{ fontFamily: 'var(--font-brand)' }}
     >
       {isStaff && user && memberChatRole ? (
         /* Staff: direct chat with providers, technicians or customers */

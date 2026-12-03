@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { avatarTone } from '@/lib/avatar-tone';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -78,7 +79,7 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
                 // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
                 <img src={user.profilePhoto} alt="" className="size-[44px] shrink-0 rounded-full object-cover" />
               ) : (
-                <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-secondary text-[18px] font-semibold text-ink">{(user.name || '?').charAt(0).toUpperCase()}</span>
+                <span className={`flex size-[44px] shrink-0 items-center justify-center rounded-full text-[18px] font-semibold ${avatarTone(user.id)}`}>{(user.name || '?').charAt(0).toUpperCase()}</span>
               )}
             </ProfileTrigger>
             <div className="flex min-w-0 flex-col">

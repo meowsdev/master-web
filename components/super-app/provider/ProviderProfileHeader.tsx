@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { avatarTone } from '@/lib/avatar-tone';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
@@ -53,7 +54,7 @@ export function ProviderProfileHeader({ user }: { user: User }) {
             // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
             <img src={user.profilePhoto} alt="" className="size-[44px] shrink-0 rounded-full object-cover" />
           ) : (
-            <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-secondary text-[18px] font-semibold text-ink">
+            <span className={`flex size-[44px] shrink-0 items-center justify-center rounded-full text-[18px] font-semibold ${avatarTone(user.id)}`}>
               {(user.name || '?').charAt(0).toUpperCase()}
             </span>
           )}

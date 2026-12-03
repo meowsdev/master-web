@@ -5,6 +5,15 @@
 :root {
   --background: #ffffff;
   --foreground: #202939;
+
+  /* supeer.app typography: Plus Jakarta Sans for Latin, Hind Siliguri for Bangla (loaded in app/layout.tsx). */
+  --font-brand: var(--font-jakarta), var(--font-bangla), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* supeer.app brand gradients (rules in CLAUDE.md, "Brand colors"). */
+  --gradient-primary: linear-gradient(130deg, #FFD60C 0%, #38C792 48%, #3388FE 100%);
+  --gradient-warm: linear-gradient(130deg, #FF63A0 0%, #FC413D 100%);
+  /* The airy category / selected-chip tint (the "Appliances" pill). */
+  --gradient-soft: linear-gradient(110deg, rgba(255, 214, 12, 0.2) 0%, rgba(56, 199, 146, 0.2) 45%, rgba(51, 136, 254, 0.22) 100%);
 }
 
 .dark {
@@ -19,22 +28,32 @@
   --color-secondary: #ADE3CF;
   --color-ink: #202939;
   --color-muted: #697586;
-  --color-line: #F7F5F3;
+  /* Disabled text. */
+  --color-faint: #B4BAC2;
+  /* Borders and dividers. */
+  --color-line: #E5E5E5;
   /* Border of the filter chips (All, categories, statuses). */
   --color-chip: #CECECE;
   --color-surface: #F7F5F3;
   --color-panel: #FFFFFF;
+  /* The five supeer.app accent colours (the logo's heart). Green is also `primary`. */
+  --color-brand-pink: #FF63A0;
+  --color-brand-red: #FC413D;
+  --color-brand-yellow: #FFD60C;
+  --color-brand-green: #38C792;
+  --color-brand-blue: #3388FE;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-brand);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: #F7F5F3;
   color: #202939;
-  /* Manrope is the Figma typeface; the system stack is the fallback while it loads. */
-  font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Latin glyphs come from Plus Jakarta Sans, Bangla from Hind Siliguri; the system stack while they load. */
+  font-family: var(--font-brand);
+  text-rendering: optimizeLegibility;
   overflow: hidden;
 }
 
@@ -167,5 +186,60 @@ body {
  */
 @utility btn-raised {
   border: 2px solid #ffffff;
-  box-shadow: 0 4px 14px rgba(32, 41, 57, 0.14), 0 1px 3px rgba(32, 41, 57, 0.08);
+  box-shadow: 0 4px 14px rgba(51, 136, 254, 0.22), 0 1px 3px rgba(32, 41, 57, 0.08);
 }
+
+/*
+ * supeer.app buttons, applied from here so no component changes:
+ * - Primary (every green action button, every green + circle): the yellow → green → blue gradient, white text, a
+ *   soft shadow in the gradient's hue. Its behaviour, size and shape stay the component's own.
+ * - The other styles are classes to use where an action asks for them:
+ *   `btn-warm` (pink → red: highlighted / secondary action), `btn-outline-gradient` (white with a gradient border),
+ *   `chip-soft` (the airy tinted pill of a selected chip or category).
+ * Badges, dots and progress bars keep the solid brand green: only actions get the gradient.
+ */
+:is(button, a, [role="button"]).bg-primary,
+.btn-raised.bg-primary {
+  background-color: #38C792;
+  background-image: var(--gradient-primary);
+  filter: drop-shadow(0 4px 10px rgba(51, 136, 254, 0.18));
+  transition: filter 150ms ease, transform 150ms ease;
+}
+:is(button, a, [role="button"]).bg-primary:not(:disabled):hover {
+  filter: brightness(1.05) saturate(1.05) drop-shadow(0 6px 14px rgba(51, 136, 254, 0.26));
+}
+:is(button, a, [role="button"]).bg-primary:not(:disabled):active {
+  filter: brightness(0.97) drop-shadow(0 2px 6px rgba(51, 136, 254, 0.2));
+}
+button.bg-primary:disabled {
+  opacity: 0.45;
+  filter: none;
+}
+
+@utility btn-warm {
+  background-color: #FC413D;
+  background-image: var(--gradient-warm);
+  color: #ffffff;
+  filter: drop-shadow(0 4px 10px rgba(252, 65, 61, 0.22));
+}
+
+@utility btn-outline-gradient {
+  border: 2px solid transparent;
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--gradient-primary) border-box;
+  color: #202939;
+}
+
+@utility chip-soft {
+  background-color: #ffffff;
+  background-image: var(--gradient-soft);
+  color: #202939;
+}
+
+/* Avatars without a photo: a brand colour picked from the person's id or name (lib/avatar-tone.ts). */
+.avatar-tone-0 { background: var(--gradient-warm); color: #ffffff; }
+.avatar-tone-1 { background: var(--gradient-primary); color: #ffffff; }
+.avatar-tone-2 { background: #3388FE; color: #ffffff; }
+.avatar-tone-3 { background: #38C792; color: #ffffff; }
+.avatar-tone-4 { background: #FFD60C; color: #202939; }
+.avatar-tone-5 { background: #FF63A0; color: #ffffff; }
+.avatar-tone-6 { background: linear-gradient(130deg, #38C792 0%, #3388FE 100%); color: #ffffff; }

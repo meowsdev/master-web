@@ -3,18 +3,34 @@
 
 # Brand colors (mandatory)
 
-The UI uses only these colors. Do not add any other color, in a class, a style or a constant.
-The tokens are defined in `app/globals.css` (`@theme`). Use the token classes, not raw hex values.
+supeer.app brand (the logo's heart). The UI uses only these colors. Do not add any other color, in a class, a style or
+a constant. The tokens and gradients are defined in `app/globals.css` (`@theme` and `:root`). Use the token classes,
+not raw hex values.
 
 | Role | Hex | Token class |
 |---|---|---|
 | Primary (buttons, links, prices, active states, icons) | `#38C792` | `bg-primary`, `text-primary`, `border-primary` |
-| Secondary (soft fills, active chips, selected rows, info boxes) | `#ADE3CF` | `bg-secondary`, `border-secondary` |
+| Brand accents (gradients, avatars, gentle highlights) | `#FF63A0` `#FC413D` `#FFD60C` `#38C792` `#3388FE` | `brand-pink`, `brand-red`, `brand-yellow`, `brand-green`, `brand-blue` |
+| Secondary (soft fills, selected rows, info boxes) | `#ADE3CF` | `bg-secondary`, `border-secondary` |
 | Main text | `#202939` | `text-ink` |
 | Secondary text (hints, labels, placeholders, struck-out prices) | `#697586` | `text-muted` |
-| Borders and dividers | `#F7F5F3` | `border-line`, `divide-line` |
+| Disabled text | `#B4BAC2` | `text-faint` |
+| Borders and dividers | `#E5E5E5` | `border-line`, `divide-line` |
 | Filter chip border (All, categories, statuses) | `#CECECE` | `border-chip` |
 | Disabled button | `#38C79280` | `disabled:bg-primary-disabled` |
+
+Buttons and gradients (all in `app/globals.css`):
+
+- **Primary action** (yellow → green → blue, 130°, white text): every `bg-primary` button or link and every
+  `btn-raised bg-primary` + circle gets it automatically. Keep writing `bg-primary`; do not repeat the gradient.
+- **Highlighted / secondary action** (pink → red): `btn-warm`. Use it sparingly, so the two kinds stay distinct.
+- **Outlined action**: `btn-outline-gradient` (white with a gradient border, `text-ink`).
+- **Selected chip / category pill**: `chip-soft` (airy yellow-mint-blue tint, `text-ink`); `filterChipClass` uses it.
+- **Avatar without a photo**: `avatarTone(id or name)` from `lib/avatar-tone.ts` (a brand colour per person).
+- Badges, dots and progress bars stay solid `bg-primary`: the gradient is for actions only.
+
+Typography: `--font-brand` (Plus Jakarta Sans for Latin, Hind Siliguri for Bangla, loaded in `app/layout.tsx`).
+Use `var(--font-brand)`, never a font of its own.
 
 Layout surfaces:
 
@@ -24,12 +40,12 @@ Layout surfaces:
 
 Rules:
 
-- Hover on a primary button: `hover:bg-primary/90`. Do not invent a darker green.
+- Hover on a primary button: `hover:bg-primary/90` (the gradient adds its own soft brighten). Do not invent a darker green.
 - Opacity of a palette color (`bg-secondary/60`, `bg-muted/40`) is allowed. A new hue is not.
 - A disabled primary button uses `disabled:bg-primary-disabled`, not `disabled:opacity-50`.
 - Text on a primary or secondary fill is white or `text-ink`.
-- Every green + button and the Join Now button use `btn-raised` (2px white border and a soft shadow, in
-  `app/globals.css`): a filled `bg-primary` circle with a white +. Do not draw outlined + buttons.
+- Every + button and the Join Now button use `btn-raised bg-primary` (2px white border, soft shadow, the primary
+  gradient): a filled circle with a white +.
 
 Allowed exceptions (meaning, not decoration). Use these only for the purpose given:
 
