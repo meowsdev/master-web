@@ -1,9 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
+import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
+import { ArrowRight01Icon, Calculator01Icon, LegalDocument01Icon, RankingIcon, Target02Icon } from '@hugeicons/core-free-icons';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
-import { useLevelProviders, useLevelStats, useRunLevelEvaluation, useSetLevelForMany } from '@/hooks/useProviderLevelAdmin';
-import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { useLevelProviders, useRunLevelEvaluation, useSetLevelForMany } from '@/hooks/useProviderLevelAdmin';
+import { OrderPanelKind, useOrderPanelStore } from '@/store/useOrderPanelStore';
 import type { User } from '@/types/auth.types';
 import type { ProviderLevel } from '@/types/provider-earnings.types';
 import { CustomerSidebarTop } from '../../CustomerSidebarTop';
@@ -23,23 +25,43 @@ const secondaryButton = 'h-[40px] cursor-pointer rounded-[10px] border border-ch
 const inputClass = 'h-[40px] w-full rounded-[8px] border border-chip bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 
 /*
- * Levels tab: every provider's level in one place. Counts per level, the global targets (one table for everyone,
- * opened on the right), "work out levels now", and a list to filter by level or lock. An admin ticks providers and
- * gives them all a level at once (locked, the monthly evaluation leaves it). A row opens that provider's Level page.
+ * Levels: every provider's level in one place, laid out top to bottom in the order an admin needs it:
+ * 1. Settings, one row each with a line saying what it is for (targets, who gets orders first, provider terms).
+ * 2. When levels change (the 1st of every month) and a confirmed "work them out now".
+ * 3. The list, filtered by the chips (with counts). A row opens that provider's Level page on the right.
+ *    "একসাথে লেভেল দিন" turns on checkboxes to give many providers one level at once.
+ * Shown in the providers tab ("চ্যাট | লেভেল"), or as its own rail tab for staff who cannot chat with providers.
  */
-export function LevelsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOpened: () => void; onOpenAuth: () => void }) {
+export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode }) {
   const { canManageLevels, canReviewKyc } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
   const openKind = useOrderPanelStore((state) => state.kind);
   const openTarget = useOrderPanelStore((state) => state.orderId);
   const { data: providers = [], isLoading, isError } = useLevelProviders(user.id);
-  const { data: stats } = useLevelStats(user.id, true);
   const run = useRunLevelEvaluation(user.id);
   const setMany = useSetLevelForMany(user.id);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<string>('All');
+  /** Ticking boxes is a mode of its own, so the plain list is not cluttered with checkboxes. */
+  const [isBulkMode, setIsBulkMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  // How many providers each chip holds, shown on the chip ("লেভেল ০ (3)").
+  const chipCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: providers.length, [LOCKED_FILTER]: 0 };
+    LEVELS.forEach((level) => (counts[LEVEL_LABEL[level]] = 0));
+    providers.forEach((row) => {
+      counts[LEVEL_LABEL[row.level]] = (counts[LEVEL_LABEL[row.level]] ?? 0) + 1;
+      if (row.isLevelLocked) counts[LOCKED_FILTER] += 1;
+    });
+    return counts;
+  }, [providers]);
+
+  const open = (target: string | null, kind: OrderPanelKind) => {
+    openPanel(target, kind);
+    onOpened();
+  };
   const [bulkLevel, setBulkLevel] = useState<ProviderLevel>('LEVEL_1');
   const [bulkLocked, setBulkLocked] = useState(true);
   const [bulkReason, setBulkReason] = useState('');
@@ -73,6 +95,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOp
         onSuccess: () => {
           setSelected(new Set());
           setBulkReason('');
+          setIsBulkMode(false);
         },
       },
     );
@@ -90,76 +113,89 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOp
         activeFilterChip={filter}
         onSelectFilterChip={setFilter}
         categoryNames={FILTERS}
+        chipCounts={chipCounts}
+        topSlot={topSlot}
         isSearchCollapsed={false}
         searchPlaceholder="প্রোভাইডার বা নম্বর দিয়ে খুঁজুন..."
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        <section className="mb-[8px] mt-[4px] rounded-[14px] bg-secondary/40 p-[14px]">
-          <p className="text-[13px] font-semibold text-ink">লেভেল অনুযায়ী প্রোভাইডার</p>
-          <div className="mt-[8px] grid grid-cols-4 gap-[6px] text-center">
-            {LEVELS.map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => setFilter(LEVEL_LABEL[level])}
-                className={`cursor-pointer rounded-[10px] bg-white px-[4px] py-[8px] ${filter === LEVEL_LABEL[level] ? 'ring-2 ring-primary' : ''}`}
-              >
-                <span className="block text-[18px] font-semibold text-ink">{stats ? bnNumber(stats.distribution[level] ?? 0) : '–'}</span>
-                <span className="block text-[11px] font-medium text-muted">{LEVEL_LABEL[level]}</span>
-              </button>
-            ))}
-          </div>
-          <div className="mt-[10px] flex flex-wrap gap-[8px]">
+        {/* Settings: one row per page, each saying in one line what it is for. */}
+        <section className="mt-[4px] overflow-hidden rounded-[14px] border border-line bg-white">
+          <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">সেটিংস (সব প্রোভাইডারের জন্য একটাই)</p>
+          <SettingRow
+            icon={Target02Icon}
+            title={canManageLevels ? 'লেভেলের টার্গেট' : 'লেভেলের টার্গেট (দেখুন)'}
+            hint="কোন লেভেলে উঠতে কত কাজ, রেটিং ইত্যাদি লাগবে"
+            isOpen={openKind === 'adminLevelTargets'}
+            onClick={() => open('targets', 'adminLevelTargets')}
+          />
+          {/* Admin only: who gets new orders first (the backend allows only ADMIN too). */}
+          {canManageLevels && (
+            <SettingRow
+              icon={RankingIcon}
+              title="অর্ডার বণ্টনের নিয়ম"
+              hint="নতুন অর্ডার কোন প্রোভাইডার আগে পাবেন"
+              isOpen={openKind === 'adminDispatchRanking'}
+              onClick={() => open(null, 'adminDispatchRanking')}
+            />
+          )}
+          {/* Admin only: the terms providers accept (the backend allows only ADMIN to publish). */}
+          {canReviewKyc && (
+            <SettingRow
+              icon={LegalDocument01Icon}
+              title="প্রোভাইডারের শর্তাবলি"
+              hint="যে নিয়ম মেনে প্রোভাইডার কাজ করতে রাজি হন"
+              isOpen={openKind === 'adminProviderTerms'}
+              onClick={() => open(null, 'adminProviderTerms')}
+            />
+          )}
+        </section>
+
+        {/* When levels change, and the manual "work them out now". */}
+        <div className="mt-[8px] flex items-center gap-[10px] rounded-[14px] bg-secondary/30 px-[14px] py-[10px]">
+          <HugeiconsIcon icon={Calculator01Icon} size={20} strokeWidth={1.8} className="shrink-0 text-primary" />
+          <p className="min-w-0 flex-1 text-[12px] font-medium leading-[1.45] text-muted">
+            প্রতি মাসের ১ তারিখে লেভেল নিজে থেকে হিসাব হয়। লক করা লেভেল বদলায় না।
+          </p>
+          {canManageLevels && (
+            <button
+              type="button"
+              disabled={run.isPending}
+              onClick={() => {
+                if (window.confirm('টার্গেট অনুযায়ী এখনই সব প্রোভাইডারের লেভেল আবার হিসাব হবে (লক করাগুলো বাদে)। চালাবেন?')) run.mutate();
+              }}
+              className="h-[32px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[10px] text-[12px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed"
+            >
+              {run.isPending ? 'হিসাব হচ্ছে...' : 'এখনই হিসাব'}
+            </button>
+          )}
+        </div>
+
+        {/* The list: who is where. A row opens that provider's level page; bulk change only on request. */}
+        <div className="mt-[12px] flex items-center justify-between gap-[8px] px-[4px]">
+          <p className="text-[13px] font-semibold text-ink">
+            প্রোভাইডার ({bnNumber(visible.length)})
+          </p>
+          {canManageLevels && providers.length > 0 && (
             <button
               type="button"
               onClick={() => {
-                openPanel('targets', 'adminLevelTargets');
-                onOpened();
+                setIsBulkMode((on) => !on);
+                setSelected(new Set());
               }}
-              className={primaryButton}
+              className="h-[32px] cursor-pointer rounded-[10px] px-[10px] text-[12px] font-semibold text-primary hover:bg-surface"
             >
-              {canManageLevels ? 'লেভেলের টার্গেট সেট করুন' : 'লেভেলের টার্গেট দেখুন'}
+              {isBulkMode ? 'বাতিল' : 'একসাথে লেভেল দিন'}
             </button>
-            {canManageLevels && (
-              <button type="button" disabled={run.isPending} onClick={() => run.mutate()} className={secondaryButton}>
-                {run.isPending ? 'হিসাব হচ্ছে...' : 'এখনই হিসাব করুন'}
-              </button>
-            )}
-            {/* Admin only: who gets new orders first (the backend allows only ADMIN too). */}
-            {canManageLevels && (
-              <button
-                type="button"
-                onClick={() => {
-                  openPanel(null, 'adminDispatchRanking');
-                  onOpened();
-                }}
-                className={secondaryButton}
-              >
-                অর্ডার বণ্টনের নিয়ম
-              </button>
-            )}
-            {/* Admin only: the terms providers accept (the backend allows only ADMIN to publish). */}
-            {canReviewKyc && (
-              <button
-                type="button"
-                onClick={() => {
-                  openPanel(null, 'adminProviderTerms');
-                  onOpened();
-                }}
-                className={secondaryButton}
-              >
-                প্রোভাইডারের শর্তাবলি
-              </button>
-            )}
-          </div>
-          <p className="mt-[8px] text-[12px] font-medium text-muted">
-            টার্গেট সব প্রোভাইডারের জন্য একটাই। প্রতি মাসের ১ তারিখে নিজে থেকে লেভেল হিসাব হয়; লক করা লেভেল বদলায় না।
-          </p>
-        </section>
+          )}
+        </div>
+        <p className="px-[4px] pb-[4px] text-[12px] font-medium text-muted">
+          {isBulkMode ? 'যাদের লেভেল বদলাবেন, টিক দিন। নিচে লেভেল বেছে সেভ করুন।' : 'কারো নামে চাপুন: ডানে তার লেভেল, অগ্রগতি আর লেভেল বদলানোর অপশন খুলবে।'}
+        </p>
 
-        {canManageLevels && visible.length > 0 && (
+        {isBulkMode && visible.length > 0 && (
           <label className="flex cursor-pointer items-center gap-[8px] px-[10px] py-[8px] text-[13px] font-semibold text-ink">
             <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="size-[16px] cursor-pointer accent-primary" />
             দেখানো সবাইকে নির্বাচন ({bnNumber(visible.length)})
@@ -174,7 +210,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOp
           const isOpen = openKind === 'adminProviderLevel' && openTarget === row.userId;
           return (
             <div key={row.userId} className={`flex items-center gap-[10px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${isOpen ? 'bg-surface' : ''}`}>
-              {canManageLevels && (
+              {isBulkMode && (
                 <input
                   type="checkbox"
                   checked={selected.has(row.userId)}
@@ -207,7 +243,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOp
         })}
       </div>
 
-      {canManageLevels && selected.size > 0 && (
+      {isBulkMode && selected.size > 0 && (
         <div className="shrink-0 border-t border-line bg-white px-[16px] py-[12px]">
           <p className="text-[13px] font-semibold text-ink">{bnNumber(selected.size)} জন নির্বাচিত: একসাথে লেভেল দিন</p>
           <div className="mt-[8px] flex gap-[8px]">
@@ -240,5 +276,25 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOp
         </div>
       )}
     </>
+  );
+}
+
+/** One settings page: icon, name, one line on what it is for, and an arrow. Highlighted while its panel is open. */
+function SettingRow({ icon, title, hint, isOpen, onClick }: { icon: IconSvgElement; title: string; hint: string; isOpen: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex w-full cursor-pointer items-center gap-[12px] border-t border-line px-[14px] py-[10px] text-left transition-colors first-of-type:border-t-0 ${isOpen ? 'bg-surface' : 'hover:bg-surface/60'}`}
+    >
+      <span className="flex size-[36px] shrink-0 items-center justify-center rounded-full chip-soft text-ink">
+        <HugeiconsIcon icon={icon} size={18} strokeWidth={1.8} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[14px] font-semibold text-ink">{title}</span>
+        <span className="truncate text-[12px] font-medium text-muted">{hint}</span>
+      </span>
+      <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={1.8} className="shrink-0 text-muted" />
+    </button>
   );
 }

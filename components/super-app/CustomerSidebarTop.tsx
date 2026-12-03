@@ -42,6 +42,8 @@ interface CustomerSidebarTopProps {
   chipsTrailing?: ReactNode;
   /** Staff: right-click on a category chip (edit / delete). */
   onFilterChipContextMenu?: (chip: FilterChip, event: MouseEvent) => void;
+  /** Under the header, above the search: e.g. the providers tab's "চ্যাট | লেভেল" switch. */
+  topSlot?: ReactNode;
 }
 
 /* Brand header, search pill and filter chips of the Figma customer sidebar. */
@@ -66,6 +68,7 @@ export function CustomerSidebarTop({
   profileSlot,
   chipsTrailing,
   onFilterChipContextMenu,
+  topSlot,
 }: CustomerSidebarTopProps) {
   const filterChips: FilterChip[] = ['All', ...categoryNames];
 
@@ -122,6 +125,8 @@ export function CustomerSidebarTop({
       )}
         </div>
       )}
+
+      {topSlot}
 
       {/* Animating grid rows from 1fr to 0fr collapses to the content's natural height without measuring it */}
       <div

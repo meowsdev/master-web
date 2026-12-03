@@ -11,6 +11,7 @@ import { StaffSidebar } from './admin/staff/StaffSidebar';
 import { WithdrawalsSidebar } from './admin/withdrawals/WithdrawalsSidebar';
 import { AdminEarningsSidebar } from './admin/earnings/AdminEarningsSidebar';
 import { LevelsSidebar } from './admin/levels/LevelsSidebar';
+import { ProvidersTabSidebar } from './admin/levels/ProvidersTabSidebar';
 import { DuesSidebar } from './admin/dues/DuesSidebar';
 import { ServiceList } from './ServiceList';
 import { CustomerSidebarTop } from './CustomerSidebarTop';
@@ -114,7 +115,10 @@ export function SuperAppSidebar({
       } flex-col w-full md:w-[380px] lg:w-[420px] border-r shrink-0 h-full relative z-10 ${bgSidebar}`}
       style={{ fontFamily: 'var(--font-brand)' }}
     >
-      {isStaff && user && memberChatRole ? (
+      {isStaff && user && memberChatRole === 'PROVIDER' ? (
+        /* Staff: the providers tab, "চ্যাট | লেভেল" (levels only for those who may see them) */
+        <ProvidersTabSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
+      ) : isStaff && user && memberChatRole ? (
         /* Staff: direct chat with providers, technicians or customers */
         <SupportDirectorySidebar user={user} role={memberChatRole} onMemberOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canManageStaff && activeRailTab === 'STAFF' ? (

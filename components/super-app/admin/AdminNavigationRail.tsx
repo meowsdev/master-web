@@ -22,7 +22,7 @@ interface AdminNavigationRailProps {
 }
 
 const SUPPORT_CHAT_TABS: Array<{ tab: RailTab; title: string; icon: IconSvgElement }> = [
-  { tab: 'SUPPORT_PROVIDERS', title: 'Chat with providers', icon: CustomerSupportIcon },
+  { tab: 'SUPPORT_PROVIDERS', title: 'Providers: chat & levels', icon: CustomerSupportIcon },
   { tab: 'SUPPORT_TECHNICIANS', title: 'Technicians', icon: UserGroupIcon },
   { tab: 'SUPPORT_CUSTOMERS', title: 'Chat with customers', icon: UserSharingIcon },
 ];
@@ -149,8 +149,9 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           </button>
         )}
 
-        {/* Levels: every provider's level and the global targets. Admin edits, manager views. */}
-        {canViewLevels && (
+        {/* Levels: every provider's level and the global targets. Admin edits, manager views. Staff who chat with
+            providers find it in the providers tab ("চ্যাট | লেভেল"), so the icon is only for those who cannot. */}
+        {canViewLevels && !canChatWithMembers && (
           <button
             type="button"
             onClick={() => {

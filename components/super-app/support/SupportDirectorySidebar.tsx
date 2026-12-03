@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { useSupportDirectory } from '@/hooks/useSupportChat';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -17,6 +17,8 @@ interface SupportDirectorySidebarProps {
   role: SupportMemberRole;
   onMemberOpened: () => void;
   onOpenAuth: () => void;
+  /** Under the header: the providers tab's "চ্যাট | লেভেল" switch. */
+  topSlot?: ReactNode;
 }
 
 const LABELS: Record<SupportMemberRole, { plural: string; placeholder: string }> = {
@@ -28,7 +30,7 @@ const LABELS: Record<SupportMemberRole, { plural: string; placeholder: string }>
 const ROLE_LABELS: Record<string, string> = { PROVIDER: 'Provider', TECHNICIAN: 'Technician', CUSTOMER: 'Customer' };
 
 /* Staff's left list: every provider or customer, people you already talk to first, with an unread badge. */
-export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth }: SupportDirectorySidebarProps) {
+export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth, topSlot }: SupportDirectorySidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
   const { data: members = [], isLoading } = useSupportDirectory(user.id, role, searchQuery);
@@ -61,6 +63,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         chipCounts={role === 'PROVIDER' ? { [KYC_REQUEST_FILTER]: requestCount } : undefined}
         isSearchCollapsed={false}
         searchPlaceholder={labels.placeholder}
+        topSlot={topSlot}
         profileSlot={
           // Adds one person of this kind. Only an admin may add a technician.
           <StaffSidebarHeader user={user} action={(role === 'TECHNICIAN' ? canManageTechnicians : canAddMembers) ? { label: `Add ${role.toLowerCase()}`, onClick: () => openPanel(role, 'adminAddMember') } : undefined} />
