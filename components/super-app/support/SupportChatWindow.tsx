@@ -24,6 +24,11 @@ interface SupportChatWindowProps {
   emptyHint: string;
   /** Staff: a card after the messages, e.g. a provider's verification request to review in the chat. */
   footerCard?: ReactNode;
+  /**
+   * A visitor who is not logged in: the messages area shows the hint, and a tap anywhere on the message box opens
+   * the login (number + OTP) on the right instead of typing. Once logged in, the same chat works as usual.
+   */
+  onRequireAuth?: () => void;
 }
 
 const formatTime = (isoDate: string) =>
@@ -39,7 +44,7 @@ function SupportBubble({ message, isMine }: { message: SupportMessage; isMine: b
 }
 
 /* One support conversation: header, messages and the message box. Used by staff and by providers/customers alike. */
-export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard }: SupportChatWindowProps) {
+export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth }: SupportChatWindowProps) {
   const [draft, setDraft] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const { data: messages = [], isLoading } = useSupportMessages(userId, threadId);
@@ -94,7 +99,15 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
         <div ref={bottomRef} />
       </div>
 
-      <OrderChatComposer draft={draft} onDraftChange={setDraft} onSubmit={handleSend} canSend={draft.trim().length > 0 && threadId !== null && !sendMessage.isPending} isDisabled={threadId === null} />
+      {onRequireAuth ? (
+        <div className="relative">
+          <OrderChatComposer draft="" onDraftChange={() => {}} onSubmit={() => {}} canSend={false} isDisabled disabledHint="মেসেজ লিখতে লগ ইন করুন" />
+          {/* Covers the whole box, so any tap (text, attach, voice, send) asks for the login. */}
+          <button type="button" onClick={onRequireAuth} aria-label="মেসেজ লিখতে লগ ইন করুন" className="absolute inset-0 cursor-pointer" />
+        </div>
+      ) : (
+        <OrderChatComposer draft={draft} onDraftChange={setDraft} onSubmit={handleSend} canSend={draft.trim().length > 0 && threadId !== null && !sendMessage.isPending} isDisabled={threadId === null} />
+      )}
     </>
   );
 }

@@ -5,7 +5,8 @@ import { useMySupportThread } from '@/hooks/useSupportChat';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 
 interface SupportChatRowProps {
-  userId: string;
+  /** null for a visitor who is not logged in: the row shows, with no messages or unread count. */
+  userId: string | null;
   isActive: boolean;
   onOpen: () => void;
 }
@@ -21,7 +22,7 @@ const formatDay = (isoDate: string) => {
  * pinned chat. It sits outside the search and the filter chips, so it is on top in every category.
  */
 export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps) {
-  const { data: support } = useMySupportThread(userId, true);
+  const { data: support } = useMySupportThread(userId ?? '', userId !== null);
   const unreadCount = support?.unreadCount ?? 0;
   const lastMessage = support?.lastMessage ?? null;
   // The logo the admin uploads on the Company Profile; until there is one (or if it fails to load), the green "S".

@@ -93,9 +93,14 @@ export function MainCanvasArea({
         mobileView === 'CHAT' ? 'flex' : 'hidden md:flex'
       } flex-col flex-1 h-full relative z-0 min-w-0 transition-[padding] duration-200 ${isSidePanelOpen ? SIDE_PANEL_RESERVE_CLASS : ''}`}
     >
-      {activeRailTab === 'SUPPORT' && user && (activeRole === 'CUSTOMER' || activeRole === 'PROVIDER' || activeRole === 'TECHNICIAN') ? (
-        /* 1a. Provider/customer: direct chat with the platform's support staff */
-        <MemberSupportCanvas userId={user.id} onBack={() => setMobileView('LIST')} />
+      {activeRailTab === 'SUPPORT' && (!user || activeRole === 'CUSTOMER' || activeRole === 'PROVIDER' || activeRole === 'TECHNICIAN') ? (
+        /* 1a. Provider/customer: direct chat with the platform's support staff. A visitor who is not logged in sees
+           the company info and logs in (number + OTP, on the right) when they tap the message box. */
+        <MemberSupportCanvas
+          userId={user?.id ?? null}
+          onBack={() => setMobileView('LIST')}
+          onRequireAuth={user ? undefined : () => handleOpenAuth('LOGIN')}
+        />
       ) : activeRole === 'TECHNICIAN' && user ? (
         /* 1c. Technician: the job they opened and nothing else */
         <TechnicianCanvas userId={user.id} onBack={() => setMobileView('LIST')} onStartCall={handleStartCall} />

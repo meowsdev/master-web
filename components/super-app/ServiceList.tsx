@@ -119,9 +119,10 @@ export function ServiceList({
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
       {/* Scrollable List Container */}
       <div className="flex-1 overflow-y-auto px-[16px]" onScroll={handleScroll}>
-        {isAuthenticated && user && onOpenSupport && (
+        {/* Visitors who are not logged in see Support too: its company info is open to all; writing asks them to log in. */}
+        {onOpenSupport && (
           <div className="pt-[8px]">
-            <SupportChatRow userId={user.id} isActive={isSupportOpen} onOpen={onOpenSupport} />
+            <SupportChatRow userId={isAuthenticated && user ? user.id : null} isActive={isSupportOpen} onOpen={onOpenSupport} />
           </div>
         )}
         {isLoading ? (
