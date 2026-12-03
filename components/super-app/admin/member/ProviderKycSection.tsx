@@ -54,6 +54,8 @@ export function ProviderKycSection({ adminId, memberId, canReview }: { adminId: 
       // The rail's request count and the providers list's request chip.
       void queryClient.invalidateQueries({ queryKey: ['kyc-request-count'] });
       void queryClient.invalidateQueries({ queryKey: ['support-directory'] });
+      // Approved: they now have a level (Level 0) and show in the Levels list.
+      void queryClient.invalidateQueries({ queryKey: ['level-providers'] });
     },
     onError: (error) => toast.error(apiError(error, 'করা যায়নি।')),
   });

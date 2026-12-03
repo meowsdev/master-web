@@ -82,6 +82,8 @@ export interface LevelProviderRow {
   levelLockReason: string | null;
   rating: number;
   totalCompletedOrders: number;
+  /** false = working from before KYC, inside the grace period ("KYC বাকি"). Older backends leave it out. */
+  isKycApproved?: boolean;
 }
 
 /** GET /provider-leveling/stats. */

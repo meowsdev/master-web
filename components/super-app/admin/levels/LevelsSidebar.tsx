@@ -233,8 +233,14 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
                     <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{row.name}</span>
                     <LevelChip level={row.level} isLocked={row.isLevelLocked} />
                   </span>
-                  <span className="truncate text-[12px] font-medium text-muted">
-                    {row.mobileNumber} · {bnNumber(row.totalCompletedOrders)} কাজ{row.rating > 0 ? ` · ★ ${bnNumber(row.rating, 1)}` : ''}
+                  <span className="flex min-w-0 items-center gap-[6px]">
+                    <span className="truncate text-[12px] font-medium text-muted">
+                      {row.mobileNumber} · {bnNumber(row.totalCompletedOrders)} কাজ{row.rating > 0 ? ` · ★ ${bnNumber(row.rating, 1)}` : ''}
+                    </span>
+                    {/* Working from before KYC, still in the grace period: they get orders but must verify. */}
+                    {row.isKycApproved === false && (
+                      <span className="shrink-0 rounded-full bg-[#fff4e5] px-[6px] py-[1px] text-[11px] font-semibold text-[#b7791f]">KYC বাকি</span>
+                    )}
                   </span>
                 </span>
               </button>

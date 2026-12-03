@@ -44,6 +44,8 @@ interface CustomerSidebarTopProps {
   onFilterChipContextMenu?: (chip: FilterChip, event: MouseEvent) => void;
   /** Under the header, above the search: e.g. the providers tab's "চ্যাট | লেভেল" switch. */
   topSlot?: ReactNode;
+  /** A list that is already one filter (e.g. waiting providers) shows no chips. */
+  hideChips?: boolean;
 }
 
 /* Brand header, search pill and filter chips of the Figma customer sidebar. */
@@ -69,6 +71,7 @@ export function CustomerSidebarTop({
   chipsTrailing,
   onFilterChipContextMenu,
   topSlot,
+  hideChips = false,
 }: CustomerSidebarTopProps) {
   const filterChips: FilterChip[] = ['All', ...categoryNames];
 
@@ -153,7 +156,7 @@ export function CustomerSidebarTop({
       </label>
 
       {/* Many categories overflow the row: wheel, drag and the arrows all scroll it sideways. */}
-      <ChipRow
+      {hideChips ? <div className="h-[2px]" /> : <ChipRow
         label="categories"
         chips={filterChips.map((chip) => ({ id: chip, label: chipCounts?.[chip] !== undefined ? `${chip} (${chipCounts[chip]})` : chip }))}
         activeId={activeFilterChip}
@@ -161,7 +164,7 @@ export function CustomerSidebarTop({
         trailing={chipsTrailing}
         rowClassName="py-[12px]"
         onChipContextMenu={onFilterChipContextMenu}
-      />
+      />}
         </div>
         </div>
       </div>
