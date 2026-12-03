@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AppStoreIcon, PlayStoreIcon } from '@hugeicons/core-free-icons';
 import { SupportAvatar } from './SupportAvatar';
+import { SectionHeading, ShowcaseApp, ShowcaseHotline, ShowcaseHowItWorks, ShowcaseStats, ShowcaseStories, ShowcaseWhyUs } from './CompanyShowcaseView';
+import { showcaseOf } from '@/lib/company-showcase';
 import { COMPANY_REVIEWS_QUERY_KEY, CompanyProfile, CompanyReview, ReviewSource, companyReviewsService } from '@/services/company-profile.service';
 
 export const REVIEW_SOURCE_LABEL: Record<ReviewSource, string> = { PLAY_STORE: 'Google Play', APP_STORE: 'App Store' };
@@ -51,12 +53,15 @@ export function useCompanyReviews() {
 }
 
 /*
- * The company's info as members see it in the Support drawer: name, tagline, about, and the store reviews with their
- * average. The admin's Company Profile shows the very same view as its preview.
+ * The company's info as members (and visitors) see it in the Support drawer, top to bottom in the order people decide
+ * to trust a service: who we are → our numbers → why choose us → how it works → customer stories → store reviews →
+ * about us → get the app → call us. A section an admin has not filled is left out. The admin's Company Profile shows
+ * the very same view as its preview.
  */
 export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
   const { data: reviews = [], isLoading } = useCompanyReviews();
   const average = reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
+  const showcase = showcaseOf(profile.showcase);
 
   return (
     <div className="flex w-full flex-col gap-[32px]">
@@ -65,19 +70,15 @@ export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
         <p className="text-[15px] font-medium text-muted">{profile.tagline || 'Chat with our team'}</p>
       </div>
 
-      {profile.bio ? (
-        <section className="flex w-full flex-col gap-[8px]">
-          <h3 className="text-[13px] font-semibold text-muted">About us</h3>
-          <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{profile.bio}</p>
-        </section>
-      ) : (
-        <p className="w-full text-center text-[14px] font-medium text-muted">Write to us in the Support chat. Our team will reply there.</p>
-      )}
+      <ShowcaseStats stats={showcase.stats} />
+      <ShowcaseWhyUs whyUs={showcase.whyUs} />
+      <ShowcaseHowItWorks howItWorks={showcase.howItWorks} />
+      <ShowcaseStories stories={showcase.stories} />
 
       {(isLoading || reviews.length > 0) && (
         <section className="flex w-full flex-col gap-[12px]">
-          <div className="flex items-baseline justify-between gap-[8px]">
-            <h3 className="text-[13px] font-semibold text-muted">Reviews</h3>
+          <div className="flex items-end justify-between gap-[8px]">
+            <SectionHeading eyebrow="অ্যাপ রিভিউ" />
             {reviews.length > 0 && (
               <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
                 <ReviewStars rating={Math.round(average)} className="text-[13px]" />
@@ -96,6 +97,18 @@ export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
           )}
         </section>
       )}
+
+      {profile.bio ? (
+        <section className="flex w-full flex-col gap-[10px]">
+          <SectionHeading eyebrow="আমাদের সম্পর্কে" />
+          <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{profile.bio}</p>
+        </section>
+      ) : (
+        <p className="w-full text-center text-[14px] font-medium text-muted">Write to us in the Support chat. Our team will reply there.</p>
+      )}
+
+      <ShowcaseApp app={showcase.app} />
+      <ShowcaseHotline hotline={showcase.hotline} />
     </div>
   );
 }

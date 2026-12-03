@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/axios';
+import type { CompanyShowcase } from '@/lib/company-showcase';
 
 /** The company's public profile: what customers, technicians and providers see in their Support chat. */
 export interface CompanyProfile {
@@ -6,11 +7,13 @@ export interface CompanyProfile {
   tagline: string | null;
   bio: string | null;
   logoUrl: string | null;
+  /** The Support drawer's sections; null (or left out by an older backend) until an admin saves them. */
+  showcase?: CompanyShowcase | null;
   updatedAt: string | null;
 }
 
-/** A field left out stays as it is; an empty string clears it. */
-export type CompanyProfileInput = Partial<Record<'name' | 'tagline' | 'bio' | 'logoUrl', string>>;
+/** A field left out stays as it is; an empty string clears it. `showcase` is sent whole. */
+export type CompanyProfileInput = Partial<Record<'name' | 'tagline' | 'bio' | 'logoUrl', string>> & { showcase?: CompanyShowcase };
 
 export const COMPANY_PROFILE_QUERY_KEY = ['company-profile'] as const;
 
