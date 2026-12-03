@@ -118,12 +118,12 @@ export function CustomServiceSection({
 }
 
 /** The price of a custom order: digits only, within the backend's bounds (shown in red when outside them). */
-export function CustomPriceField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function CustomPriceField({ value, onChange, isOptional = false }: { value: string; onChange: (value: string) => void; isOptional?: boolean }) {
   const isPriceOutOfRange = value !== '' && parseCustomOrderPrice(value) === null;
   return (
     <>
       <label htmlFor="custom-order-price" className="mt-[20px] block text-[13px] font-semibold text-ink">
-        দাম
+        দাম{isOptional && <span className="font-medium text-muted"> (ঐচ্ছিক)</span>}
       </label>
       <div className={`mt-[6px] flex items-center gap-[8px] rounded-[12px] border-2 px-[12px] py-[8px] ${isPriceOutOfRange ? 'border-[#d64545]' : 'border-primary'}`}>
         <span className="text-[22px] font-semibold text-primary">৳</span>

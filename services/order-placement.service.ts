@@ -10,7 +10,8 @@ export interface AdminCustomOrderRequest {
   mainServiceName: string;
   subServiceName: string;
   description?: string;
-  price: number;
+  /** Left out: the order waits for the price the provider sends after the visit. */
+  price?: number;
   districtId: number;
   upazilaId: number;
   addressDetail: string;

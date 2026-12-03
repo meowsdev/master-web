@@ -15,9 +15,10 @@ import { usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
 import { CustomerLookup, OrderBooker, orderPlacementService } from '@/services/order-placement.service';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { Order } from '@/types/order.types';
-import { LayersIcon, UserIcon } from '@hugeicons/core-free-icons';
-import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
+import { UserIcon } from '@hugeicons/core-free-icons';
+import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { FormPart } from '@/components/modals/place-order/FormPart';
 import { CustomPriceField, CustomServiceForm, CustomServiceSection, EMPTY_CUSTOM_SERVICE, customServiceMissing, parseCustomOrderPrice } from './CustomServiceSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from '@/components/modals/catalog/CustomProblemSection';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems } from '../../order-chat/QuoteItemsEditor';
@@ -28,12 +29,6 @@ import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQu
  * the customer accepts it in the order chat (the + button's Quotation).
  */
 export type OrderKind = 'EXISTING' | 'CUSTOM' | 'QUOTATION';
-
-const ORDER_KIND_OPTIONS: Array<{ value: OrderKind; label: string }> = [
-  { value: 'EXISTING', label: 'চালু সার্ভিস থেকে (Existing)' },
-  { value: 'CUSTOM', label: 'কাস্টম সার্ভিস (Custom)' },
-  { value: 'QUOTATION', label: 'Quotation (দামের হিসাব)' },
-];
 
 const apiErrorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -70,7 +65,7 @@ export function AdminCreateOrderPanel({
   adminId,
   onClose,
   booker = 'admin',
-  initialKind = 'EXISTING',
+  initialKind = 'CUSTOM',
   isTechnician = false,
 }: {
   adminId: string;
@@ -117,7 +112,8 @@ export function AdminCreateOrderPanel({
       }, booker),
   });
 
-  const [orderKind, setOrderKind] = useState<OrderKind>(isTechnician ? 'CUSTOM' : initialKind);
+  // No choice of kind in the form: New order is always Custom; the + button's Quotation opens it as a Quotation.
+  const orderKind: OrderKind = isTechnician ? 'CUSTOM' : initialKind;
   const [custom, setCustom] = useState<CustomServiceForm>(EMPTY_CUSTOM_SERVICE);
   const [isPlacingCustom, setIsPlacingCustom] = useState(false);
   const isQuotation = orderKind === 'QUOTATION';
@@ -135,19 +131,20 @@ export function AdminCreateOrderPanel({
   const cannotOrderFor = lookup?.found === true && (lookup.role !== 'CUSTOMER' || lookup.status !== 'ACTIVE');
   // A custom order is checked here: the catalog form's "problem" does not apply; place and time still do.
   const placeAndTimeMissing = state.missingFields.filter((field) => field !== 'সমস্যা');
+  const customPrice = parseCustomOrderPrice(custom.price);
+  // Custom: the price is optional (left empty, the provider sends it after the visit); a typed one must be valid.
   const formMissing = isPlainCustom
-    ? [...problem.missing, ...(parseCustomOrderPrice(custom.price) === null ? ['দাম'] : []), ...placeAndTimeMissing]
+    ? [...problem.missing, ...(custom.price !== '' && customPrice === null ? ['দাম'] : []), ...placeAndTimeMissing]
     : isCustom
     ? [...customServiceMissing(custom, !isQuotation), ...(quoteProblem ? ['Quotation-এর লাইন'] : []), ...placeAndTimeMissing]
     : state.missingFields;
   const isSubmitting = isCustom ? isPlacingCustom : state.isSubmitting;
   const canSubmit = isPhoneValid && !cannotOrderFor && formMissing.length === 0 && !isSubmitting;
   const missing = [...(isPhoneValid ? [] : ['কাস্টমারের নম্বর']), ...formMissing];
-  const customPrice = parseCustomOrderPrice(custom.price);
 
   const submitCustom = async () => {
     if (!canSubmit || !state.districtId || !state.upazilaId) return;
-    if (!isQuotation && customPrice === null) return;
+    if (!isQuotation && !isPlainCustom && customPrice === null) return;
     setIsPlacingCustom(true);
     try {
       const fields = {
@@ -169,7 +166,7 @@ export function AdminCreateOrderPanel({
       };
       const { order } = isQuotation
         ? await orderPlacementService.placeQuotationOrder({ ...fields, items: toQuoteItems(quoteRows), ...(quoteNote.trim() ? { note: quoteNote.trim() } : {}) }, booker)
-        : await orderPlacementService.placeCustomOrderForCustomer({ ...fields, price: customPrice! }, booker);
+        : await orderPlacementService.placeCustomOrderForCustomer({ ...fields, ...(customPrice !== null ? { price: customPrice } : {}) }, booker);
       handlePlaced(order);
     } catch (error) {
       if (!showAreaNotCovered(error)) toast.error(apiErrorMessage(error));
@@ -232,32 +229,19 @@ export function AdminCreateOrderPanel({
           </OrderField>
         </div>
 
-        {/* First the kind of order: a catalog service, or one typed by hand. The rest of the form follows it. */}
-        <section className="mt-[16px] rounded-[16px] border border-line bg-white px-[16px] pb-[16px] pt-[1px]">
-          {/* A technician creates Custom orders only, so there is nothing to choose. */}
-          <OrderSelect
-            icon={LayersIcon}
-            placeholder="অর্ডারের ধরন"
-            value={orderKind}
-            options={isTechnician ? ORDER_KIND_OPTIONS.filter((option) => option.value === 'CUSTOM') : ORDER_KIND_OPTIONS}
-            onChange={(value) => setOrderKind(isTechnician ? 'CUSTOM' : value === 'CUSTOM' || value === 'QUOTATION' ? value : 'EXISTING')}
-            disabled={isTechnician}
-          />
-          <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-            {isQuotation
-              ? isProvider
-                ? 'অর্ডার এখনই আপনার নামে তৈরি হবে, দাম থাকবে বাকি। কাস্টমার চ্যাটে হিসাব দেখে প্রশ্ন করবেন; কথা বলে দাম বাড়ানো-কমানো যাবে, Accept করলে সেটাই দাম। ৭২ ঘণ্টায় Accept না হলে অর্ডার Hold হবে।'
-                : 'অর্ডার তৈরি হয়ে প্রোভাইডারদের কাছে যাবে, দাম থাকবে বাকি। একজন প্রোভাইডার নিলে চ্যাট চালু হবে: কাস্টমার প্রশ্ন করবেন, আপনি ও প্রোভাইডার উত্তর দেবেন, দরকারে দাম বদলাবেন। কাস্টমার Accept করলে সেটাই দাম। ৭২ ঘণ্টায় Accept না হলে অর্ডার Hold হবে।'
-              : isCustom
-                ? 'কাস্টমারের Custom Request-এর মতো: ক্যাটাগরি ও সার্ভিস বেছে নিন, সমস্যা লিখুন, তারপর দাম দিন।'
-                : 'লিস্ট থেকে সার্ভিস বেছে নিন, দাম নিজে থেকে হিসাব হবে।'}
-          </p>
-        </section>
-
         {isPlainCustom ? (
-          <CustomProblemSection problem={problem} isDone={problem.isDone && customPrice !== null}>
-            <CustomPriceField value={custom.price} onChange={(price) => setCustom({ ...custom, price })} />
-          </CustomProblemSection>
+          <>
+            <CustomProblemSection problem={problem} />
+            {/* Below the service: the price, if it is known. Empty = the provider sends it after the visit. */}
+            <FormPart step={2} title="দাম" hint="ঐচ্ছিক" isDone={customPrice !== null}>
+              <CustomPriceField value={custom.price} onChange={(price) => setCustom({ ...custom, price })} isOptional />
+              {custom.price === '' && (
+                <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+                  দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে প্রোভাইডার চ্যাটে দাম পাঠাবেন, কাস্টমার Accept করলে সেটাই দাম।
+                </p>
+              )}
+            </FormPart>
+          </>
         ) : isCustom ? (
           <CustomServiceSection form={custom} onChange={setCustom} withPrice={!isQuotation} />
         ) : (
