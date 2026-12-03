@@ -110,7 +110,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
             onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
             aria-label="Order actions"
             aria-expanded={isMenuOpen}
-            className="btn-raised flex size-[40px] cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+            className="plus-outline flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105"
           >
             <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
           </button>

@@ -19,8 +19,8 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
 
   if (!lines || lines.length === 0) {
     return (
-      <div className="flex h-[56px] items-center justify-center gap-[8px] rounded-[14px] border border-dashed border-secondary bg-secondary text-[14px] font-medium text-muted">
-        <HugeiconsIcon icon={Calendar03Icon} size={18} className="text-primary" />
+      <div className="flex h-[56px] items-center justify-center gap-[8px] rounded-[14px] border border-dashed border-brand-red/30 bg-brand-pink/10 text-[14px] font-medium text-muted">
+        <HugeiconsIcon icon={Calendar03Icon} size={18} className="text-brand-red" />
         একটা অপশন Add করুন, তারপর এখানে Schedule করুন
       </div>
     );

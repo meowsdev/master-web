@@ -58,7 +58,8 @@ export function CustomerProfileHeader({ user, onStartNewOrder }: CustomerProfile
         onClick={onStartNewOrder}
         title="Start a new order"
         aria-label="Start a new order"
-        className="btn-raised flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+        // No btn-raised here: this + has no white border, only btn-warm's own soft pink shadow.
+        className="btn-warm flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
       >
         <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />
       </button>

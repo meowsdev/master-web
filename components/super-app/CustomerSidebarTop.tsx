@@ -101,7 +101,7 @@ export function CustomerSidebarTop({
                   onClick={onStartNewOrder}
                   title="Start a new order"
                   aria-label="Start a new order"
-                  className="btn-raised flex size-[40px] cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+                  className="btn-raised btn-warm flex size-[40px] cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
                 >
                   <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2.5} />
                 </button>

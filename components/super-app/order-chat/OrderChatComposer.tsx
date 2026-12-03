@@ -104,7 +104,7 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
           disabled={isDisabled}
           aria-label="More"
           title="More"
-          className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:bg-primary-disabled disabled:hover:scale-100"
+          className="plus-outline flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
         </button>
@@ -118,7 +118,7 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
             aria-label="More"
             aria-expanded={isPlusMenuOpen}
             title="More"
-            className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+            className="plus-outline flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105"
           >
             <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
           </button>

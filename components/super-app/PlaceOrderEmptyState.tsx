@@ -8,8 +8,8 @@ interface PlaceOrderEmptyStateProps {
 }
 
 /*
- * What a signed-in customer sees before opening any chat: a blank canvas with one
- * action. The faint white-to-mint gradient is the Figma card fill.
+ * What a signed-in customer sees before opening any chat: a blank canvas with one action. A white card fading to a
+ * faint mint, a white border, the outlined gradient + (`plus-outline`) and a quiet label, with room to breathe.
  */
 export function PlaceOrderEmptyState({ onPlaceOrder }: PlaceOrderEmptyStateProps) {
   return (
@@ -17,12 +17,12 @@ export function PlaceOrderEmptyState({ onPlaceOrder }: PlaceOrderEmptyStateProps
       <button
         type="button"
         onClick={onPlaceOrder}
-        className="flex h-[80px] w-[92px] cursor-pointer flex-col items-center justify-center gap-[6px] rounded-[8px] bg-gradient-to-b from-white to-secondary transition-shadow hover:shadow-md"
+        className="group flex h-[148px] w-[168px] cursor-pointer flex-col items-center justify-center gap-[16px] rounded-[16px] border-2 border-white bg-gradient-to-b from-white to-secondary/20 shadow-[0_2px_10px_rgba(32,41,57,0.05)] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_10px_24px_rgba(51,136,254,0.12)]"
       >
-        <span className="btn-raised flex size-[36px] items-center justify-center rounded-full bg-primary text-white">
-          <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2} />
+        <span className="plus-outline flex size-[56px] items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105">
+          <HugeiconsIcon icon={PlusSignIcon} size={24} strokeWidth={2.5} />
         </span>
-        <span className="text-[13px] font-medium text-ink">Place Order</span>
+        <span className="text-[16px] font-medium tracking-[-0.2px] text-muted transition-colors group-hover:text-ink">Place Order</span>
       </button>
     </div>
   );

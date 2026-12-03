@@ -259,6 +259,28 @@ button:is(.bg-primary, .bg-ink, .bg-black):disabled {
   color: #202939;
 }
 
+/*
+ * Outlined + circle (the chat's +): white inside, a gradient ring, and the + itself drawn in the gradient (its strokes
+ * use the shared `#supeer-gradient`, defined once in app/layout.tsx).
+ */
+.plus-outline {
+  border: 2px solid transparent;
+  background: linear-gradient(#ffffff, #ffffff) padding-box, var(--gradient-primary) border-box;
+  filter: var(--shadow-primary);
+  transition: filter 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+.plus-outline svg,
+.plus-outline svg * {
+  stroke: url(#supeer-gradient);
+}
+.plus-outline:not(:disabled):hover {
+  filter: brightness(1.03) var(--shadow-primary);
+}
+.plus-outline:disabled {
+  opacity: 0.5;
+  filter: none;
+}
+
 @utility chip-soft {
   background-color: #ffffff;
   background-image: var(--gradient-soft);

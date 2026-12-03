@@ -47,8 +47,11 @@ Rules:
 - Opacity of a palette color (`bg-secondary/60`, `bg-muted/40`) is allowed. A new hue is not.
 - A disabled primary button uses `disabled:bg-primary-disabled`, not `disabled:opacity-50`.
 - Text on a primary or secondary fill is white or `text-ink`.
-- Every + button and the Join Now button use `btn-raised bg-primary` (2px white border, soft shadow, the primary
-  gradient): a filled circle with a white +.
+- + buttons come in three looks:
+  - Customer's "new order" + (sidebar header): `btn-raised btn-warm` (pink → red).
+  - Every chat message box's + (`OrderChatComposer`, the provider / technician + menu): `plus-outline` (white, a
+    gradient ring, the + drawn in the gradient through `#supeer-gradient` in `app/layout.tsx`).
+  - Every other + and the Join Now button: `btn-raised bg-primary` (2px white border, soft shadow, primary gradient).
 
 Allowed exceptions (meaning, not decoration). Use these only for the purpose given:
 

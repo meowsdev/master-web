@@ -55,6 +55,16 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-surface dark:bg-[#0b141a] text-ink dark:text-[#F7F5F3]">
+        {/* The brand gradient for icon strokes (`stroke: url(#supeer-gradient)`, e.g. the outlined + in globals.css). */}
+        <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
+          <defs>
+            <linearGradient id="supeer-gradient" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="20" y2="20">
+              <stop offset="0.06" stopColor="#FFD60C" />
+              <stop offset="0.52" stopColor="#38C792" />
+              <stop offset="0.94" stopColor="#3388FE" />
+            </linearGradient>
+          </defs>
+        </svg>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
