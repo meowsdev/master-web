@@ -61,8 +61,9 @@ export function ServiceListItem({
   return (
     <div
       onClick={() => onSelect(service)}
-      className={`flex h-[92px] cursor-pointer select-none items-center gap-[14px] rounded-[16px] px-[20px] transition-colors ${
-        isSelected ? 'bg-surface' : 'hover:bg-surface'
+      // A 4px gap between rows, and hover lighter than selected, so a hovered row never merges with the selected one.
+      className={`mb-[4px] flex h-[92px] cursor-pointer select-none items-center gap-[14px] rounded-[16px] px-[20px] transition-colors ${
+        isSelected ? 'bg-surface' : 'hover:bg-surface/60'
       }`}
     >
       <div className="relative size-[56px] shrink-0">

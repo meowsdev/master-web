@@ -38,7 +38,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
       type="button"
       onClick={onOpen}
       aria-current={isActive ? 'page' : undefined}
-      className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${isActive ? 'bg-surface' : ''}`}
+      className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors ${isActive ? 'bg-surface' : 'hover:bg-surface/60'}`}
     >
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- logo URLs come from arbitrary upload hosts

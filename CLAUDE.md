@@ -67,7 +67,7 @@ Allowed exceptions (meaning, not decoration). Use these only for the purpose giv
 - One exception: the completed / verified mark is the brand file `public/chat-list/verify-icon.svg`, always through
   `VerifiedMark` (`components/super-app/VerifiedMark.tsx`).
 - Left-rail icons use `RailIconButton` / `railIconClass` (`components/super-app/RailIconButton.tsx`):
-  selected = `bg-secondary` circle with a white border around it; not selected = no background.
+  selected = `chip-soft` circle (the airy brand tint) with a white border around it; not selected = no background.
 
 # One layout (mandatory)
 

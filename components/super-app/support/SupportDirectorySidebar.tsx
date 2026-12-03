@@ -87,7 +87,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                 select({ id: member.id, role, name: displayName, roleLabel: ROLE_LABELS[member.role] ?? 'Customer', photo: member.profilePhoto });
                 onMemberOpened();
               }}
-              className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${isSelected ? 'bg-surface' : ''}`}
+              className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left mb-[4px] transition-colors ${isSelected ? 'bg-surface' : 'hover:bg-surface/60'}`}
             >
               <SupportAvatar name={displayName} photo={member.profilePhoto} />
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">

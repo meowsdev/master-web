@@ -23,6 +23,7 @@ interface NavigationRailProps {
   onSelectTab: (tab: RailTab) => void;
   onOpenProfile: () => void;
   onOpenAuth: () => void;
+  /** Kept for callers: a customer's + now lives only in the sidebar header, not on the rail. */
   onStartNewOrder?: () => void;
   user: User | null;
   activeRole: string | null;
@@ -32,7 +33,7 @@ interface NavigationRailProps {
 }
 
 /* One rail per kind of person: staff get the workspace rail (tabs by permission); everyone else the slim one. */
-export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOpenAuth, onStartNewOrder, user, activeRole, runningCount = 0, onGoHome }: NavigationRailProps) {
+export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOpenAuth, user, activeRole, runningCount = 0, onGoHome }: NavigationRailProps) {
   if (isStaffRole(activeRole)) {
     return <AdminNavigationRail selection={activeRailTab} onSelectTab={onSelectTab} profilePhoto={user?.profilePhoto} onOpenAccount={onOpenProfile} onGoHome={onGoHome} />;
   }
@@ -45,8 +46,8 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
       selection={activeRailTab}
       onSelectTab={onSelectTab}
       // Providers' + opens their own New order form; a technician's opens the same form for a Custom order only
-      // (made for their provider and given to them).
-      onStartNewOrder={isWorkerView ? openProviderNewOrder : onStartNewOrder}
+      // (made for their provider and given to them). Customers have no + on the rail: theirs is in the sidebar header.
+      onStartNewOrder={isWorkerView ? openProviderNewOrder : undefined}
       newMenu={activeRole === 'PROVIDER' ? providerPlusMenu() : undefined}
       showOrdersTab={!isWorkerView}
       profilePhoto={user?.profilePhoto}

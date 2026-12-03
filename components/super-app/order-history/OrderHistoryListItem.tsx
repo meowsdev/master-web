@@ -38,7 +38,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
       type="button"
       onClick={() => onSelect(order)}
       aria-current={isSelected ? 'true' : undefined}
-      className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[16px] px-[12px] py-[10px] text-left transition-colors ${
+      className={`mb-[4px] flex w-full cursor-pointer items-center gap-[12px] rounded-[16px] px-[12px] py-[10px] text-left transition-colors ${
         isSelected ? 'bg-surface' : 'hover:bg-surface/60'
       }`}
     >
