@@ -97,9 +97,10 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
               onClick={() => openPanel(null, 'providerOrder')}
               title="New custom order"
               aria-label="New custom order"
-              className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105 md:hidden"
+              // The customer's new-order + (same place, same look): no white border, only btn-warm's soft shadow.
+              className="btn-warm flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
             >
-              <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2.5} />
+              <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />
             </button>
           </div>
         }

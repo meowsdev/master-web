@@ -86,7 +86,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="Search all orders..."
-        profileSlot={<StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations) } : undefined} />}
+        profileSlot={<StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations), tone: 'warm' } : undefined} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">

@@ -48,7 +48,9 @@ Rules:
 - A disabled primary button uses `disabled:bg-primary-disabled`, not `disabled:opacity-50`.
 - Text on a primary or secondary fill is white or `text-ink`.
 - + buttons come in three looks:
-  - Customer's "new order" + (sidebar header): `btn-raised btn-warm` (pink → red).
+  - The + that creates an order from a sidebar header: `btn-warm`, 44px, no white border (pink → red). The customer's
+    "new order" +, the admin's order + (`StaffSidebarHeader` with `tone: 'warm'`) and the technician's + (sidebar
+    header, same place as the customer's; technicians have no + on the rail).
   - Every chat message box's + (`OrderChatComposer`, the provider / technician + menu): `plus-outline` (white, a
     gradient ring, the + drawn in the gradient through `#supeer-gradient` in `app/layout.tsx`).
   - Every other + and the Join Now button: `btn-raised bg-primary` (2px white border, soft shadow, primary gradient).

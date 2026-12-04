@@ -31,19 +31,32 @@ export function AdminProfileHeader({ user }: { user: User }) {
  * The top of every staff sidebar (Orders, Services, member chats, Staff): the profile header and, when the tab has
  * one, the green + on the right. One component, so the tabs cannot drift apart in size or colour.
  */
-export function StaffSidebarHeader({ user, action }: { user: User; action?: { label: string; onClick: () => void; /** A choice instead of one action, e.g. New order or Quotation. */ menu?: PlusMenuItem[] } }) {
+export function StaffSidebarHeader({
+  user,
+  action,
+}: {
+  user: User;
+  action?: {
+    label: string;
+    onClick: () => void;
+    /** A choice instead of one action, e.g. New order or Quotation. */
+    menu?: PlusMenuItem[];
+    /** warm: the + that creates an order, in the customer's new-order look (pink → red, no border). */
+    tone?: 'primary' | 'warm';
+  };
+}) {
   return (
     <div className="flex items-center justify-between">
       <AdminProfileHeader user={user} />
       {action?.menu ? (
-        <PlusMenuButton items={action.menu} label={action.label} />
+        <PlusMenuButton items={action.menu} label={action.label} tone={action.tone} />
       ) : action && (
         <button
           type="button"
           onClick={action.onClick}
           title={action.label}
           aria-label={action.label}
-          className="btn-raised flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+          className={`flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105 ${action.tone === 'warm' ? 'btn-warm' : 'btn-raised bg-primary'}`}
         >
           <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />
         </button>

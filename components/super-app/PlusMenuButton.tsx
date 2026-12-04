@@ -15,7 +15,20 @@ export interface PlusMenuItem {
  * plain +. `opens` says where the menu goes: next to a button on the left rail ("right") or under a header
  * button on the right ("down").
  */
-export function PlusMenuButton({ items, label, opens = 'down', className = '' }: { items: PlusMenuItem[]; label: string; opens?: 'down' | 'right'; className?: string }) {
+export function PlusMenuButton({
+  items,
+  label,
+  opens = 'down',
+  className = '',
+  tone = 'primary',
+}: {
+  items: PlusMenuItem[];
+  label: string;
+  opens?: 'down' | 'right';
+  className?: string;
+  /** warm: the customer's new-order + (pink → red, 44px, no white border), for the + that creates an order. */
+  tone?: 'primary' | 'warm';
+}) {
   const [isOpen, setIsOpen] = useState(false);
   // Placed on the screen from the button's position, so a rail or header that clips its overflow cannot cut it off.
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
@@ -62,9 +75,13 @@ export function PlusMenuButton({ items, label, opens = 'down', className = '' }:
         aria-label={label}
         aria-haspopup={items.length > 1 ? 'menu' : undefined}
         aria-expanded={items.length > 1 ? isOpen : undefined}
-        className="btn-raised flex size-[40px] cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
+        className={
+          tone === 'warm'
+            ? 'btn-warm flex size-[44px] cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105'
+            : 'btn-raised flex size-[40px] cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105'
+        }
       >
-        <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2.5} />
+        <HugeiconsIcon icon={PlusSignIcon} size={tone === 'warm' ? 22 : 20} strokeWidth={2.5} />
       </button>
       {isOpen && (
         <div
