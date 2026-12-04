@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderChat } from '@/hooks/useOrderChat';
-import { useOrderTimeline } from '@/hooks/useOrderTimeline';
+import { TimelineEntry, useOrderTimeline } from '@/hooks/useOrderTimeline';
+import { mergeByTime, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
 import { useOrderTiming } from '@/hooks/useOrderTiming';
 import { Order, OrderStatus } from '@/types/order.types';
 import { ConversationHeader } from '../ConversationHeader';
@@ -63,9 +64,47 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   const workComplete = workCompleteState(order);
   // "পৌঁছেছি, কাজ শুরু" from the + menu (the timing card has the same button).
   const { markArrived } = useOrderTiming(order, userId);
+  const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
+
+  const renderEntry = (entry: TimelineEntry) => {
+    switch (entry.kind) {
+      case 'order':
+        return <ProviderOrderInfoCard order={order} actions={<ProviderPendingActions order={order} userId={userId} onUpdateStatus={onUpdateStatus} isUpdatingStatus={isUpdatingStatus} />} />;
+      case 'extraCharge':
+        return <ExtraChargeCard request={entry.request} viewer="PROVIDER" isAnswering={false} onApprove={() => {}} onReject={() => {}} />;
+      case 'advance':
+        return <AdvancePaymentCard order={order} index={entry.index} viewer="PROVIDER" />;
+      case 'completion':
+        return <ProviderPaymentNote order={order} />;
+      case 'review':
+        return order.providerReview ? <ReviewCard order={order} userId={userId} /> : null;
+      case 'message':
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} />;
+      default:
+        return null;
+    }
+  };
+
+  // Messages and cards in the order they happened (oldest first); a card's new action brings it back to the bottom.
+  const items = mergeByTime(
+    timeline.map((entry) => ({ key: entry.key, at: entry.at, node: renderEntry(entry) })),
+    [
+      // Completed: the provider or technician rates the customer (whoever rates first, once per order).
+      { key: 'rating', at: cardAt.rating, node: <CustomerRatingCard order={order} userId={userId} /> },
+      { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="PROVIDER" /> },
+      // Provider or technician: "arrived, work started", the deadlines, and asking for more time.
+      { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="PROVIDER" /> },
+      // 7-day warranty: what the customer sent back. Finished with "Revision Done" in the + menu.
+      { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
+      // After the job: parts / costs for the admin to review (commission is then taken on total - costs).
+      { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer={viewer} /> },
+      { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} showRequests /> },
+    ],
+  );
+  const lastKey = items.at(-1)?.key;
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [timeline.length]);
+  }, [items.length, lastKey]);
 
   return (
     <>
@@ -96,35 +135,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       <OrderStatusRequestBar order={order} />
 
       <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
-        {timeline.map((entry) => {
-          switch (entry.kind) {
-            case 'order':
-              return <ProviderOrderInfoCard key={entry.key} order={order} actions={<ProviderPendingActions order={order} userId={userId} onUpdateStatus={onUpdateStatus} isUpdatingStatus={isUpdatingStatus} />} />;
-            case 'extraCharge':
-              return <ExtraChargeCard key={entry.key} request={entry.request} viewer="PROVIDER" isAnswering={false} onApprove={() => {}} onReject={() => {}} />;
-            case 'advance':
-              return <AdvancePaymentCard key={entry.key} order={order} index={entry.index} viewer="PROVIDER" />;
-            case 'completion':
-              return <ProviderPaymentNote key={entry.key} order={order} />;
-            case 'review':
-              return order.providerReview ? <ReviewCard key={entry.key} order={order} userId={userId} /> : null;
-            case 'message':
-              return <MessageBubble key={entry.key} message={entry.message} isMine={entry.message.senderId === userId} />;
-            default:
-              return null;
-          }
-        })}
-        {/* Completed: the provider rates the customer. */}
-        {/* Provider or technician: whoever rates first, once per order. */}
-        <CustomerRatingCard order={order} userId={userId} />
-        {/* 7-day warranty: what the customer sent back. Finished with "Revision Done" in the + menu. */}
-        <QuoteCard order={order} userId={userId} viewer="PROVIDER" />
-        {/* Provider or technician: "arrived, work started", the deadlines, and asking for more time. */}
-        <OrderTimingCard order={order} userId={userId} viewer="PROVIDER" />
-        <RevisionCard order={order} />
-        {/* After the job: parts / costs for the admin to review (commission is then taken on total - costs). */}
-        <ExpenseClaimsCard order={order} userId={userId} viewer={viewer} />
-        <OrderStatusHistory orderId={order.id} showRequests />
+        {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
         <div ref={bottomRef} />
       </div>
 

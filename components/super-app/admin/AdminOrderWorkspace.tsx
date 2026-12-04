@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Invoice02Icon, Invoice03Icon } from '@hugeicons/core-free-icons';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderDetailsPanel } from '@/hooks/useOrderDetailsPanel';
 import { OrderDetailsPanel } from '../order-chat/OrderDetailsPanel';
 import { useOrderChat } from '@/hooks/useOrderChat';
-import { useOrderTimeline } from '@/hooks/useOrderTimeline';
+import { TimelineEntry, useOrderTimeline } from '@/hooks/useOrderTimeline';
+import { mergeByTime, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -63,9 +64,48 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const panelKind = useOrderPanelStore((state) => state.kind);
   const panelOrderId = useOrderPanelStore((state) => state.orderId);
   const closePanel = useOrderPanelStore((state) => state.close);
+  const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
+
+  const renderEntry = (entry: TimelineEntry) => {
+    switch (entry.kind) {
+      case 'order':
+        return <ProviderOrderInfoCard order={order} showParties />;
+      case 'extraCharge':
+        return <ExtraChargeCard request={entry.request} viewer="PROVIDER" isAnswering={false} onApprove={() => {}} onReject={() => {}} />;
+      case 'advance':
+        return <AdvancePaymentCard order={order} index={entry.index} viewer="PROVIDER" />;
+      case 'completion':
+        return <ProviderPaymentNote order={order} viewer="ADMIN" />;
+      case 'review':
+        return order.providerReview ? <ReviewCard order={order} userId={userId} /> : null;
+      case 'message':
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} />;
+      default:
+        return null;
+    }
+  };
+
+  // Messages and cards in the order they happened (oldest first); a card's new action brings it back to the bottom.
+  const items = mergeByTime(
+    timeline.map((entry) => ({ key: entry.key, at: entry.at, node: renderEntry(entry) })),
+    [
+      // A custom order's price, or a quotation order's quotation, and the customer's answer.
+      { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="ADMIN" /> },
+      // Deadlines and lateness; admins and managers decide "did not come" reports and may answer time requests.
+      { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="ADMIN" canResolveDispute={canHoldOrders} /> },
+      // Completed: the provider's rating of the customer.
+      { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="ADMIN" /> },
+      // 7-day warranty: staff who may (admin) can send it back for revision.
+      { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
+      // The provider's job costs; an admin reviews and approves them.
+      { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer="ADMIN" /> },
+      { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} showRequests /> },
+    ],
+  );
+  const lastKey = items.at(-1)?.key;
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [timeline.length]);
+  }, [items.length, lastKey]);
 
   return (
     <>
@@ -111,35 +151,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       )}
 
       <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
-        {timeline.map((entry) => {
-          switch (entry.kind) {
-            case 'order':
-              return <ProviderOrderInfoCard key={entry.key} order={order} showParties />;
-            case 'extraCharge':
-              return <ExtraChargeCard key={entry.key} request={entry.request} viewer="PROVIDER" isAnswering={false} onApprove={() => {}} onReject={() => {}} />;
-            case 'advance':
-              return <AdvancePaymentCard key={entry.key} order={order} index={entry.index} viewer="PROVIDER" />;
-            case 'completion':
-              return <ProviderPaymentNote key={entry.key} order={order} viewer="ADMIN" />;
-            case 'review':
-              return order.providerReview ? <ReviewCard key={entry.key} order={order} userId={userId} /> : null;
-            case 'message':
-              return <MessageBubble key={entry.key} message={entry.message} isMine={entry.message.senderId === userId} />;
-            default:
-              return null;
-          }
-        })}
-        {/* A custom order's price, or a quotation order's quotation, and the customer's answer. */}
-        <QuoteCard order={order} userId={userId} viewer="ADMIN" />
-        {/* Deadlines and lateness; admins and managers decide "did not come" reports and may answer time requests. */}
-        <OrderTimingCard order={order} userId={userId} viewer="ADMIN" canResolveDispute={canHoldOrders} />
-        {/* Completed: the provider's rating of the customer. */}
-        <CustomerRatingNote order={order} viewer="ADMIN" />
-        {/* 7-day warranty: staff who may (admin) can send it back for revision. */}
-        <RevisionCard order={order} />
-        {/* The provider's job costs; an admin reviews and approves them. */}
-        <ExpenseClaimsCard order={order} userId={userId} viewer="ADMIN" />
-        <OrderStatusHistory orderId={order.id} showRequests />
+        {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
         <div ref={bottomRef} />
       </div>
 
