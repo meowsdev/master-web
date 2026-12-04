@@ -12,6 +12,7 @@ import { ChatEmptyHeader } from './ChatEmptyHeader';
 import { AdminCanvas } from './admin/AdminCanvas';
 import { MemberSupportCanvas } from './support/MemberSupportCanvas';
 import { TechnicianCanvas } from './technician/TechnicianCanvas';
+import { SwitchOption } from './switch-account/useSwitchAccount';
 import { CustomerOrdersCanvas } from './order-history/CustomerOrdersCanvas';
 import { CustomerChatCanvas } from './CustomerChatCanvas';
 import { WelcomeScreen } from './WelcomeScreen';
@@ -50,6 +51,9 @@ interface MainCanvasAreaProps {
   onSelectOrderTab: (orderId: string | null) => void;
   /** Switch Account: customer ⇄ provider, or "become a provider?" (customers and providers only). */
   onSwitchAccount: () => void;
+  /** A technician's Switch Account dropdown (null for everyone else). */
+  switchOptions?: SwitchOption[] | null;
+  onChooseSwitch?: (option: SwitchOption) => void;
   handleLogout: () => void;
   isDarkMode: boolean;
   user: User | null;
@@ -82,6 +86,8 @@ export function MainCanvasArea({
   selectedOrderId,
   onSelectOrderTab,
   onSwitchAccount,
+  switchOptions,
+  onChooseSwitch,
   handleLogout,
   isDarkMode,
   user,
@@ -103,7 +109,7 @@ export function MainCanvasArea({
         />
       ) : activeRole === 'TECHNICIAN' && user ? (
         /* 1c. Technician: the job they opened and nothing else */
-        <TechnicianCanvas userId={user.id} onBack={() => setMobileView('LIST')} onStartCall={handleStartCall} />
+        <TechnicianCanvas userId={user.id} onBack={() => setMobileView('LIST')} onStartCall={handleStartCall} onSwitchAccount={onSwitchAccount} switchOptions={switchOptions} onChooseSwitch={onChooseSwitch} />
       ) : isStaffRole(activeRole) && user ? (
         /* 1b. Staff: one order's full picture and chat, or the empty landing canvas; tabs by permission */
         <AdminCanvas userId={user.id} activeRailTab={activeRailTab} onBack={() => setMobileView('LIST')} />
@@ -120,7 +126,7 @@ export function MainCanvasArea({
       ) : isProvider ? (
         /* 2a. Provider landing: nothing open yet, just the header with Switch Account */
         <>
-          <ChatEmptyHeader onSwitchAccount={onSwitchAccount} menuItems={[]} />
+          <ChatEmptyHeader onSwitchAccount={onSwitchAccount} switchOptions={switchOptions} onChooseSwitch={onChooseSwitch} menuItems={[]} />
           <div className="flex-1 bg-surface" />
         </>
       ) : activeRailTab === 'ORDERS' && !isProvider && user ? (

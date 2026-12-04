@@ -38,6 +38,7 @@ import { ProviderTermsGate } from '@/components/super-app/kyc/ProviderTermsGate'
 import { SwitchAccountDialog } from '@/components/super-app/switch-account/SwitchAccountDialog';
 import { AreaNotCoveredDialog } from '@/components/super-app/AreaNotCoveredDialog';
 import { useSwitchAccount } from '@/components/super-app/switch-account/useSwitchAccount';
+import { UserRole } from '@/types/auth.types';
 
 const emptySubscribe = () => () => {};
 
@@ -339,6 +340,8 @@ export default function SuperAppPage() {
         selectedOrderId={selectedOrderId}
         onSelectOrderTab={selectOrderTab}
         onSwitchAccount={switchAccount.start}
+        switchOptions={switchAccount.options}
+        onChooseSwitch={(option) => void switchAccount.choose(option.role)}
         handleLogout={handleLogout}
         isDarkMode={isDarkMode}
         user={user}
@@ -387,7 +390,15 @@ export default function SuperAppPage() {
       {/* A verified provider accepts newly published provider terms once, before carrying on. */}
       {user && activeRole === 'PROVIDER' && <ProviderTermsGate userId={user.id} />}
       {switchAccount.prompt && (
-        <SwitchAccountDialog prompt={switchAccount.prompt} isBusy={switchAccount.isBusy} onConfirm={switchAccount.confirm} onCancel={switchAccount.cancel} />
+        <SwitchAccountDialog
+          prompt={switchAccount.prompt}
+          isBusy={switchAccount.isBusy}
+          onConfirm={switchAccount.confirm}
+          onCancel={switchAccount.cancel}
+          options={switchAccount.options ?? []}
+          onChoose={(option) => void switchAccount.choose(option.role)}
+          isTechnician={Boolean(user && (user.role === UserRole.TECHNICIAN || user.availableRoles?.includes(UserRole.TECHNICIAN)))}
+        />
       )}
 
       {/* An order no provider could take: the area is not covered yet, the request was kept. */}
