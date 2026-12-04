@@ -58,9 +58,9 @@ export function PlaceOrderPanel({ initialServiceId, onClose, onPlaced }: PlaceOr
             type="button"
             onClick={state.submit}
             disabled={!state.isReady || state.isSubmitting}
-            className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+            className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
           >
-            {state.isSubmitting ? 'Placing order...' : 'Confirm & Chat'}
+            {state.isSubmitting ? 'Placing order...' : 'Confirm Order'}
           </button>
         </div>
         {!state.isReady && state.missingFields.length > 0 && (

@@ -165,9 +165,9 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               type="button"
               onClick={submit}
               disabled={!place.values || !quote || isSubmitting || missing.length > 0}
-              className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+              className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
             >
-              {isSubmitting ? 'Placing order...' : 'Confirm & Chat'}
+              {isSubmitting ? 'Placing order...' : 'Confirm Order'}
             </button>
           </div>
           )}

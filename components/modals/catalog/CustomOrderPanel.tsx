@@ -68,9 +68,9 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
             type="button"
             onClick={submit}
             disabled={!place.values || !isProblemDone || isSubmitting}
-            className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+            className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
           >
-            {isSubmitting ? 'Sending...' : 'Confirm'}
+            {isSubmitting ? 'Sending...' : 'Confirm Order'}
           </button>
         </div>
         )}
