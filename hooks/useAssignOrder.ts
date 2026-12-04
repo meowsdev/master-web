@@ -14,6 +14,35 @@ export function useAssignableProviders(adminId: string, orderId: string) {
   });
 }
 
+/** An order's provider changes, with an offer still waiting; only fetched while the order may still change hands. */
+export function useOrderReassignments(adminId: string, orderId: string, isEnabled: boolean) {
+  return useQuery({
+    queryKey: ['admin-reassignments', adminId, orderId],
+    queryFn: () => adminOrdersService.getReassignments(orderId),
+    enabled: isEnabled,
+    refetchInterval: isEnabled ? 15000 : false,
+  });
+}
+
+export function useReassignOrder(adminId: string, orderId: string, onSent: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ providerId, mode, reason }: { providerId: string; mode: AssignmentMode; reason: string }) => adminOrdersService.reassign(orderId, providerId, mode, reason),
+    onSuccess: (_result, { mode }) => {
+      void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-reassignments', adminId, orderId] });
+      void queryClient.invalidateQueries({ queryKey: ['order-status-log', orderId] });
+      toast.success(mode === 'OFFER' ? 'নতুন পার্টনারকে অফার পাঠানো হয়েছে। গ্রহণ করলে অর্ডার তার কাছে যাবে।' : 'পার্টনার বদল হয়েছে। আগের পার্টনার সরে গেছেন।');
+      onSent();
+    },
+    onError: (error: unknown) => {
+      const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'পার্টনার বদল করা যায়নি');
+      void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
+    },
+  });
+}
+
 export function useAssignOrder(adminId: string, orderId: string, onSent: () => void) {
   const queryClient = useQueryClient();
   return useMutation({

@@ -47,6 +47,8 @@ export function AdminPanels() {
   }
   // One panel per order: another order gets a fresh list and mode.
   if (kind === 'adminAssign' && target && adminId) return <AdminAssignOrderPanel key={target} adminId={adminId} orderId={target} onClose={close} />;
+  // A running order whose provider has not arrived (usually late): to another provider, removing the old one.
+  if (kind === 'adminReassign' && target && adminId) return <AdminAssignOrderPanel key={`re-${target}`} adminId={adminId} orderId={target} isReassign onClose={close} />;
   if (kind === 'adminOrder' && adminId) return <AdminCreateOrderPanel key="order" adminId={adminId} onClose={close} />;
   // The + button's Quotation: the same form, in its Quotation mode.
   if (kind === 'quotation' && adminId && canIssueQuotations) return <AdminCreateOrderPanel key="quotation" adminId={adminId} initialKind="QUOTATION" onClose={close} />;

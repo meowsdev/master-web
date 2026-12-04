@@ -36,13 +36,20 @@ export function useProviderOfferAlerts({ isProvider, userId, pendingCount, playS
       playSound('offer');
       toast.info(`📌 An order was assigned to you${info.serviceName ? `: ${info.serviceName}` : ''}${info.referenceCode ? ` (#${info.referenceCode})` : ''}`, { duration: 8000 });
     };
+    // An admin gave one of this provider's orders to someone else (they had not arrived): it leaves their list.
+    const handleRemoved = (info: { referenceCode?: string | null }) => {
+      refreshOrders();
+      toast.warning(`অর্ডার${info.referenceCode ? ` #${info.referenceCode}` : ''} অন্য পার্টনারকে দেওয়া হয়েছে। এটি আর আপনার তালিকায় থাকবে না।`, { duration: 10000 });
+    };
     socket.on('orderOffer', refreshOrders);
     socket.on('orderAssigned', handleAssigned);
+    socket.on('orderRemoved', handleRemoved);
     // An offer sent while the connection was down is picked up as soon as it is back.
     socket.on('connect', refreshOrders);
     return () => {
       socket.off('orderOffer', refreshOrders);
       socket.off('orderAssigned', handleAssigned);
+      socket.off('orderRemoved', handleRemoved);
       socket.off('connect', refreshOrders);
     };
   }, [isProvider, userId, queryClient, playSound]);

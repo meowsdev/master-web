@@ -16,6 +16,8 @@ const ROLE_LABEL: Record<string, string> = {
 /** "In progress → Cancelled", or "Hold" / "Resume" when only the hold changed. */
 function changeText(entry: OrderStatusLogEntry) {
   if (entry.fromStatus === entry.toStatus && entry.wasOnHold !== entry.isOnHold) return entry.isOnHold ? 'Hold' : 'Resume';
+  // Neither the status nor the hold changed: an admin gave the order to another provider (the reason says who).
+  if (entry.fromStatus === entry.toStatus) return 'পার্টনার বদল';
   const from = entry.wasOnHold ? 'Hold' : ORDER_STATUS_BOX_LABEL[entry.fromStatus].text;
   return `${from} → ${ORDER_STATUS_BOX_LABEL[entry.toStatus].text}`;
 }

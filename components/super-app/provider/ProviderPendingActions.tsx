@@ -77,6 +77,11 @@ export function ProviderPendingActions({ order, userId, onUpdateStatus, isUpdati
 
   return (
     <div className="flex flex-wrap items-center gap-[8px]">
+      {order.isReassignOffer && (
+        <p className="w-full rounded-[8px] bg-secondary/40 px-[10px] py-[6px] text-[12px] font-medium text-ink">
+          আগের পার্টনার সময়মতো পৌঁছাননি, তাই Admin অর্ডারটা আপনাকে দিচ্ছেন। গ্রহণ করলে পৌঁছানোর সময় এখন থেকে গোনা শুরু হবে।
+        </p>
+      )}
       {sameSlotCount > 0 && (
         <p className="w-full rounded-[8px] bg-[#fff4e5] px-[10px] py-[6px] text-[12px] font-medium text-[#b7791f]">
           এই দিনে, এই সময়ে আপনার আরও {sameSlotCount.toLocaleString('bn-BD')}টি অর্ডার আছে। নিতে পারবেন, কিন্তু প্রতিটিতে সময়মতো পৌঁছাতে হবে, না হলে লেট ধরা হবে।

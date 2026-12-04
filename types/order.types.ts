@@ -186,6 +186,8 @@ export interface Order {
   completedAt?: string | null;
   /** When a provider first took the order; null while it is pending. */
   acceptedAt?: string | null;
+  /** When the provider / technician pressed "arrived" (also on untimed orders, where `timing` is null). */
+  arrivedAt?: string | null;
   assignee?: OrderAssignee;
   assignmentCard?: OrderAssignmentCard | null;
   /** Backend rule: running orders, or a completed one reopened by a revision. */
@@ -252,6 +254,8 @@ export interface Order {
   isAccepted?: boolean;
   /** Provider only: while a new order is offered to them, when their offer runs out. */
   myOfferExpiresAt?: string | null;
+  /** Provider's list: this offer is a running order an admin is moving to them from its late provider. */
+  isReassignOffer?: boolean;
   /** Staff only: pending and nobody holds a live offer, so an admin has to send it to a provider. */
   needsAttention?: boolean;
   /** Staff only: how many providers were offered it so far. */

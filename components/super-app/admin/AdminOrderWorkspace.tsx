@@ -21,6 +21,7 @@ import { StatusRequestReviewPanel } from '../order-chat/StatusRequestReviewPanel
 import { StatusChangePanel } from '../order-chat/StatusChangePanel';
 import { ExpenseClaimPanel } from '../order-chat/ExpenseClaimPanel';
 import { ConversationHeader } from '../ConversationHeader';
+import { OrderReassignBar } from './OrderReassignBar';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
@@ -134,6 +135,9 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       <OrderHoldBanner order={order} />
       {/* A provider's / technician's Hold or Cancel: an admin approves or rejects it here. */}
       <OrderStatusRequestBar order={order} canAnswer={canChangeOrderStatus} />
+
+      {/* Running, nobody arrived yet (often late): give the order to another provider; the old one is removed. */}
+      {canAssignOrders && <OrderReassignBar order={order} adminId={userId} />}
 
       {isWaitingForProvider && (
         <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-line bg-[#fff4e5] px-[16px] py-[8px]">
