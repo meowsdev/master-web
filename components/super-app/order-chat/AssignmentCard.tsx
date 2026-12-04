@@ -3,14 +3,16 @@
 import { ReactNode } from 'react';
 import { avatarTone } from '@/lib/avatar-tone';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Alert02Icon, Calendar03Icon, Store01Icon, UserIcon } from '@hugeicons/core-free-icons';
+import { Alert02Icon, Calendar03Icon, Store01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus } from '@/types/order.types';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { buildOrderTabLabel, formatScheduleDate, formatMessageTime } from './order-labels';
 
 const STATUS_TEXT: Partial<Record<OrderStatus, string>> = {
   [OrderStatus.ACCEPTED]: 'Active',
   [OrderStatus.IN_PROGRESS]: 'Active',
   [OrderStatus.COMPLETED]: 'Complete',
+  [OrderStatus.CANCELLED]: 'Cancel',
 };
 
 function Line({ icon, children }: { icon: IconSvgElement; children: ReactNode }) {
@@ -22,10 +24,25 @@ function Line({ icon, children }: { icon: IconSvgElement; children: ReactNode })
   );
 }
 
+/** A name that opens the person's profile on the right, like a sender's name in the chat (WhatsApp's contact info). */
+function ProfileLink({ userId, children }: { userId?: string | null; children: ReactNode }) {
+  if (!userId) return <>{children}</>;
+  return (
+    <button
+      type="button"
+      onClick={() => useOrderPanelStore.getState().open(userId, 'userProfile')}
+      title="View profile"
+      className="cursor-pointer text-left font-semibold text-ink hover:underline"
+    >
+      {children}
+    </button>
+  );
+}
 
 /*
- * Incoming message that appears once a provider accepts: the technician it was assigned to
- * (or the provider itself), their photo, workshop, shop and the visit time. Everything
+ * Incoming message that appears once a provider has the order (accepted, or assigned by an admin) and stays, also
+ * after a cancel: the provider, the technician when one is assigned, the shop, the workshop and the visit time. Each
+ * name opens that person's profile on the right. Everything
  * shown comes from the backend's customer-safe `assignmentCard`.
  */
 export function AssignmentCard({ order }: { order: Order }) {
@@ -40,9 +57,29 @@ export function AssignmentCard({ order }: { order: Order }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold text-ink">{buildOrderTabLabel(order)}</p>
           <ul className="mt-[12px] flex flex-col gap-[10px]">
-            {card.name && <Line icon={UserIcon}>{roleLabel}: {card.name}</Line>}
+            {card.provider ? (
+              <>
+                {card.provider.name && (
+                  <Line icon={UserIcon}>
+                    প্রোভাইডার: <ProfileLink userId={card.provider.userId}>{card.provider.name}</ProfileLink>
+                  </Line>
+                )}
+                {card.technician?.name && (
+                  <Line icon={Wrench01Icon}>
+                    টেকনিশিয়ান: <ProfileLink userId={card.technician.userId}>{card.technician.name}</ProfileLink>
+                  </Line>
+                )}
+              </>
+            ) : (
+              card.name && <Line icon={UserIcon}>{roleLabel}: {card.name}</Line>
+            )}
             {card.workshopAddress && <Line icon={Alert02Icon}>ওয়ার্কশপ: {card.workshopAddress}</Line>}
-            {card.shopName && <Line icon={Store01Icon}>দোকানের নাম: {card.shopName}</Line>}
+            {/* The shop is the provider's: its profile shows the shop's services, areas and reviews. */}
+            {card.shopName && (
+              <Line icon={Store01Icon}>
+                দোকানের নাম: <ProfileLink userId={card.provider?.userId}>{card.shopName}</ProfileLink>
+              </Line>
+            )}
             {detail && (
               <Line icon={Calendar03Icon}>
                 {formatScheduleDate(detail.scheduledDate)} | {detail.timeSlot}
@@ -63,7 +100,7 @@ export function AssignmentCard({ order }: { order: Order }) {
       </div>
 
       <footer className="mt-[14px] flex items-end justify-between">
-        <time className="text-[12px] font-medium text-muted">{formatMessageTime(order.updatedAt)}</time>
+        <time className="text-[12px] font-medium text-muted">{formatMessageTime(order.acceptedAt ?? order.updatedAt)}</time>
         <span className="rounded-[10px] bg-white px-[14px] py-[8px] text-[14px] font-semibold text-muted shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
           {STATUS_TEXT[order.orderStatus] ?? order.orderStatus}
         </span>

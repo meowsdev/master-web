@@ -112,6 +112,9 @@ export interface OrderAssignmentCard {
   photoUrl: string | null;
   workshopAddress: string | null;
   shopName: string | null;
+  /** Both people by name, to open their profiles (left out by an older backend). */
+  provider?: { userId: string | null; name: string | null } | null;
+  technician?: { userId: string | null; name: string | null } | null;
 }
 
 export interface OrderPriceLine {
