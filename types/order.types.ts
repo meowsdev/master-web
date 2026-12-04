@@ -60,6 +60,8 @@ export interface OrderProvider {
   /** Provider's average rating; 0 until the first review. */
   rating?: string | number;
   companyName?: string | null;
+  /** Admin's toggle: this provider's requests and job costs are approved on their own after an hour unanswered. */
+  autoApproveRequests?: boolean;
   user?: OrderUserProfile;
 }
 
@@ -203,6 +205,8 @@ export interface Order {
   /** The provider's commission percent when they got the order (30 = 30%). */
   commissionRate?: string | number;
   additionalPrice: string | number;
+  /** Cancelled after the customer paid the provider cash: the amount the commission was taken on (null otherwise). */
+  cancelPaidAmount?: string | number | null;
   totalPrice: string | number;
   finalPrice?: string | number;
   priceEditCount: number;
@@ -275,6 +279,9 @@ export interface OrderStatusLogEntry {
   reason: string;
   /** Set when it was a provider's / technician's request that an admin approved. */
   approvedByName?: string | null;
+  /** Hold / cancel: whether the customer had paid (cash) and how much. Null when not asked. */
+  customerPaid?: boolean | null;
+  customerPaidAmount?: string | number | null;
   createdAt: string;
 }
 
@@ -286,6 +293,11 @@ export interface PendingOrderStatusRequest {
   toStatus: OrderStatus | null;
   onHold: boolean;
   reason: string;
+  /** Whether the customer had paid (cash) and how much; null on requests from before this was asked. */
+  customerPaid?: boolean | null;
+  customerPaidAmount?: string | number | null;
+  /** Cancel: the parts / costs written with the request (a claim for the admin once approved). */
+  expenseItems?: Array<{ label: string; amount: number }> | null;
   createdAt: string;
 }
 

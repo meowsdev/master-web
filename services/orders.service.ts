@@ -56,7 +56,19 @@ export const ordersService = {
   },
 
   /** The order's status box: a new status, or hold / resume (onHold). The reason is required and logged. */
-  changeStatus: async (id: string, body: { status?: OrderStatus; onHold?: boolean; reason: string }) => {
+  changeStatus: async (
+    id: string,
+    body: {
+      status?: OrderStatus;
+      onHold?: boolean;
+      reason: string;
+      /** Hold / cancel: did the customer pay (cash), and how much. */
+      customerPaid?: boolean;
+      customerPaidAmount?: number;
+      /** Cancel: parts / costs spent on the job; they go to an admin for approval. */
+      expenses?: Array<{ label: string; amount: number }>;
+    },
+  ) => {
     const response = await apiClient.patch<Order>(`/orders/${id}/status-change`, body);
     return response.data;
   },
@@ -67,8 +79,14 @@ export const ordersService = {
   /** Hold / cancel requests of an order with the admin's answers (provider, technician and staff only). */
   getStatusRequests: async (id: string) => (await apiClient.get<OrderStatusRequestEntry[]>(`/orders/${id}/status-requests`)).data,
 
-  /** Admin: carry out a provider's / technician's hold or cancel request. */
-  approveStatusRequest: async (requestId: string) => (await apiClient.patch<Order>(`/orders/status-requests/${requestId}/approve`)).data,
+  /**
+   * Admin: carry out a provider's / technician's hold or cancel request. With edits, the admin's corrected payment and
+   * costs replace what the requester wrote (and the change is written in the status history).
+   */
+  approveStatusRequest: async (
+    requestId: string,
+    edits?: { customerPaid?: boolean; customerPaidAmount?: number; expenses?: Array<{ label: string; amount: number }>; note?: string },
+  ) => (await apiClient.patch<Order>(`/orders/status-requests/${requestId}/approve`, edits ?? {})).data,
 
   /** Admin: turn the request down, saying why. */
   rejectStatusRequest: async (requestId: string, note: string) => (await apiClient.patch<Order>(`/orders/status-requests/${requestId}/reject`, { note })).data,

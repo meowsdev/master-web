@@ -8,6 +8,7 @@ import { CustomerSections } from './CustomerSections';
 import { Fact, Section, StatusBadges, formatDate } from './MemberParts';
 import { MemberActions } from './MemberActions';
 import { ProviderCommissionControl } from './ProviderCommissionControl';
+import { ProviderAutoApproveControl } from './ProviderAutoApproveControl';
 import { ProviderLevelSection } from './ProviderLevelSection';
 import { ProviderSections } from './ProviderSections';
 import { ProviderPunctualitySection } from './ProviderPunctualitySection';
@@ -63,6 +64,9 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
               globalOwnOrderChargeRate={member.provider.globalOwnOrderChargeRate}
               canChange={canSetCommission}
             />
+          )}
+          {member.provider && (
+            <ProviderAutoApproveControl adminId={adminId} memberId={member.id} isOn={Boolean(member.provider.autoApproveRequests)} canChange={canSetCommission} />
           )}
           {member.provider && <ProviderLevelSection adminId={adminId} providerUserId={member.id} level={member.provider.level} canEdit={canManageLevels} />}
           {member.provider && canViewKyc && <ProviderKycSection adminId={adminId} memberId={member.id} canReview={canReviewKyc} />}

@@ -31,7 +31,6 @@ import { ProviderPaymentNote } from './ProviderPaymentNote';
 import { providerOrderTitle } from './provider-order-filters';
 import { RevisionCard } from '../order-chat/RevisionCard';
 import { ExpenseClaimsCard } from '../order-chat/ExpenseClaimsCard';
-import { useExpenseClaims } from '@/hooks/useExpenseClaims';
 
 interface ProviderOrderWorkspaceProps {
   order: Order;
@@ -58,8 +57,6 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   const invoice = useOrderInvoice(order, userId);
   const openPanel = useOrderPanelStore((state) => state.open);
   const bottomRef = useRef<HTMLDivElement>(null);
-  // Shares the cache with the costs card below, so the + menu knows whether costs can still be sent.
-  const { canSubmit: canSendCosts } = useExpenseClaims(order.id, userId);
   // The status box: the order's provider and technician hold / resume, cancel, and complete (through Work Complete).
   const workComplete = workCompleteState(order);
   // "পৌঁছেছি, কাজ শুরু" from the + menu (the timing card has the same button).
@@ -139,7 +136,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         <div ref={bottomRef} />
       </div>
 
-      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} canSendCosts={canSendCosts} invoice={invoice} arrival={{ canMark: Boolean(order.timing?.canMarkArrived), isPending: markArrived.isPending, mark: () => markArrived.mutate() }} />
+      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} invoice={invoice} arrival={{ canMark: Boolean(order.timing?.canMarkArrived), isPending: markArrived.isPending, mark: () => markArrived.mutate() }} />
       <ProviderOrderPanels order={order} userId={userId} viewer={viewer} />
     </>
   );

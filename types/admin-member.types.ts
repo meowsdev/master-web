@@ -38,6 +38,8 @@ export interface ProviderSection {
   ownOrderChargeRate: number | null;
   /** The global rule for provider-created orders right now (0 while it is off), shown when ownOrderChargeRate is null. */
   globalOwnOrderChargeRate: number;
+  /** Admin's toggle (off by default): hold / cancel requests and job costs unanswered for an hour are approved on their own. */
+  autoApproveRequests?: boolean;
   dueAmount: number;
   totalCompletedOrders: number;
   kyc: { status: string } | null;

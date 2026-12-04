@@ -17,6 +17,9 @@ import { OrderHoldBanner } from '../order-chat/OrderHoldBar';
 import { OrderStatusBox } from '../order-chat/OrderStatusBox';
 import { OrderStatusHistory } from '../order-chat/OrderStatusHistory';
 import { OrderStatusRequestBar } from '../order-chat/OrderStatusRequestBar';
+import { StatusRequestReviewPanel } from '../order-chat/StatusRequestReviewPanel';
+import { StatusChangePanel } from '../order-chat/StatusChangePanel';
+import { ExpenseClaimPanel } from '../order-chat/ExpenseClaimPanel';
 import { ConversationHeader } from '../ConversationHeader';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
@@ -179,6 +182,9 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       {details.isOpen && <OrderDetailsPanel order={order} viewer="ADMIN" onClose={details.close} />}
       {panelKind === 'revision' && panelOrderId === order.id && <RevisionRequestPanel order={order} onClose={closePanel} />}
       {panelKind === 'expenseReview' && panelOrderId === order.id && <ExpenseReviewPanel order={order} userId={userId} onClose={closePanel} />}
+      {panelKind === 'statusRequestReview' && panelOrderId === order.id && <StatusRequestReviewPanel order={order} onClose={closePanel} />}
+      {panelKind === 'statusChange' && panelOrderId === order.id && <StatusChangePanel order={order} onClose={closePanel} />}
+      {panelKind === 'expenseClaim' && panelOrderId === order.id && <ExpenseClaimPanel order={order} userId={userId} viewer="ADMIN" onClose={closePanel} />}
       {panelKind === 'quote' && panelOrderId === order.id && canEditQuotation && <SendQuotePanel order={order} userId={userId} onClose={closePanel} />}
     </>
   );

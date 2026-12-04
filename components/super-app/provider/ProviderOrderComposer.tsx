@@ -19,8 +19,6 @@ interface ProviderOrderComposerProps {
   onChooseAction: (action: OrderPanelKind) => void;
   /** Only the provider picks which technician works an order; a technician does not see "Assign Worker". */
   canAssignWorker?: boolean;
-  /** Costs can be sent: the job is complete and no claim is waiting or approved. */
-  canSendCosts?: boolean;
   /** The completed job's invoice: shown in the + menu when given, enabled once the order is completed. */
   invoice?: { canGenerate: boolean; generate: () => void };
   /** "পৌঁছেছি, কাজ শুরু" in the + menu (same action as the timing card's button). */
@@ -53,7 +51,7 @@ interface PlusAction {
  * the job actions. The menu only asks; the backend decides what
  * is allowed (status flow, who may act, price limits). Entries that do not fit the order's status are greyed.
  */
-export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onChooseAction, canAssignWorker = true, canSendCosts = false, invoice, arrival }: ProviderOrderComposerProps) {
+export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onChooseAction, canAssignWorker = true, invoice, arrival }: ProviderOrderComposerProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -69,9 +67,6 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   const isInProgress = order.orderStatus === OrderStatus.IN_PROGRESS;
   const isWaitingForOnlinePayment = order.paymentAndTip?.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED;
-  // In revision: the job was already paid, so "Work Complete" becomes "Revision Done". The warranty covers the
-  // service only, so parts or a bigger problem found during a revision can still be billed as an Extra Charge.
-  const isInRevision = Boolean(openRevision(order));
   // A customer's custom order has no price yet: the provider sends one after the visit, and the job cannot be
   // completed until the customer accepts it.
   const isPricePending = Boolean(order.isPricePending);
@@ -89,7 +84,6 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
     { id: 'extraCharge', label: 'Extra Charge', icon: Wallet01Icon, isEnabled: isInProgress && !isWaitingForOnlinePayment },
     // After the job: parts bought and other costs, for the admin to review (the backend refuses a second claim).
     // Off while a revision is open: parts found then are billed to the customer as an Extra Charge.
-    { id: 'expenseClaim', label: 'পার্টস / খরচ', icon: Invoice01Icon, isEnabled: Boolean(order.completedAt) && canSendCosts && !isInRevision },
     // The completed job's invoice (built from the order; nothing is saved), any number of times.
     ...(invoice ? [{ id: 'invoice' as const, label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate }] : []),
   ];

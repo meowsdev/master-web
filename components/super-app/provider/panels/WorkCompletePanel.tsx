@@ -9,7 +9,8 @@ import { CompletionPaymentMode, orderCompletionService } from '@/services/order-
 import { Order } from '@/types/order.types';
 import { useOrderRevision } from '@/hooks/useOrderRevision';
 import { openRevision } from '@/lib/revision';
-import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { CostsQuestion, EMPTY_COSTS, costsPayload, isCostsReady } from '@/components/super-app/order-chat/CloseQuestions';
+import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
   { mode: 'ONLINE', title: 'অনলাইন পেমেন্ট', hint: 'কাস্টমারের কাছে পেমেন্ট কার্ড যাবে। সে "Accept & Pay" করলে অর্ডার সম্পন্ন হবে।' },
@@ -85,14 +86,18 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
   const [reason, setReason] = useState('');
   const [wasQualityIssue, setWasQualityIssue] = useState<boolean | null>(null);
   const [paymentMode, setPaymentMode] = useState<CompletionPaymentMode>(canPayOnline(order) ? 'ONLINE' : 'CASH');
+  // Parts of the extra charges billed in this revision (the warranty work itself has no costs to claim).
+  const [costs, setCosts] = useState(EMPTY_COSTS);
 
   const isReasonReady = reason.trim().length >= MIN_REASON_LENGTH;
-  const isReady = isReasonReady && wasQualityIssue !== null;
+  const isCostsAnswered = !isMoneyDue || isCostsReady(costs);
+  const isReady = isReasonReady && wasQualityIssue !== null && isCostsAnswered;
 
   const submit = () => {
     if (!isReady || wasQualityIssue === null) return;
+    const expenses = isMoneyDue ? costsPayload(costs) : undefined;
     finish.mutate(
-      { reason: reason.trim(), wasQualityIssue, ...(isMoneyDue ? { paymentMode } : {}) },
+      { reason: reason.trim(), wasQualityIssue, ...(isMoneyDue ? { paymentMode } : {}), ...(expenses ? { expenses } : {}) },
       { onSuccess: onClose },
     );
   };
@@ -134,6 +139,9 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
           </p>
           <p className="mt-[12px] text-[15px] font-semibold text-ink">কাস্টমার কীভাবে পেমেন্ট করবে?</p>
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
+          <div className="mt-[16px]">
+            <CostsQuestion value={costs} onChange={setCosts} />
+          </div>
         </>
       ) : (
         <p className="mt-[20px] text-[13px] font-medium leading-relaxed text-muted">
@@ -153,7 +161,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          বাকি আছে: {[!isReasonReady && 'কারণ', wasQualityIssue === null && 'কোয়ালিটি'].filter(Boolean).join(', ')}
+          বাকি আছে: {[!isReasonReady && 'কারণ', wasQualityIssue === null && 'কোয়ালিটি', !isCostsAnswered && 'বাড়তি খরচ'].filter(Boolean).join(', ')}
         </p>
       )}
     </SidePanelShell>
@@ -163,13 +171,20 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
 /* The first completion: how the customer pays and, for cash, whether they gave a tip. */
 function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const openPanel = useOrderPanelStore((state) => state.open);
   const [paymentMode, setPaymentMode] = useState<CompletionPaymentMode>(canPayOnline(order) ? 'ONLINE' : 'CASH');
   const [hasCashTip, setHasCashTip] = useState(false);
   const [cashTip, setCashTip] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Like the cancel form: a note on what was done, then the job's parts / costs (written now, there is no later
+  // "send costs"; a forgotten one is added by an admin). The admin approves the costs.
+  const [note, setNote] = useState('');
+  const [costs, setCosts] = useState(EMPTY_COSTS);
+  const isNoteReady = note.trim().length >= 3;
+  const isCostsOver = costs.hasCosts === true && sumAmountRows(costs.rows) > Number(order.totalPrice);
+  const isReady = isNoteReady && isCostsReady(costs) && !isCostsOver;
 
   const submit = async () => {
+    if (!isReady) return;
     const reportedTip = paymentMode === 'CASH' && hasCashTip ? Number(cashTip) : 0;
     if (paymentMode === 'CASH' && hasCashTip && !(reportedTip > 0)) {
       toast.error('টিপসের পরিমাণ লিখুন।');
@@ -177,18 +192,17 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
     }
     setIsSubmitting(true);
     try {
-      await orderCompletionService.complete(order.id, paymentMode, reportedTip || undefined);
+      await orderCompletionService.complete(order.id, paymentMode, reportedTip || undefined, costsPayload(costs), note.trim());
       toast.success(paymentMode === 'CASH' ? 'অর্ডার সম্পন্ন হয়েছে।' : 'কাস্টমারের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।');
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['provider-assigned-orders'] }),
         queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] }),
         // A cash job adds the platform's share to the provider's due, shown in the sidebar header.
         queryClient.invalidateQueries({ queryKey: ['provider-wallet'] }),
+        // The costs written here show on the order's costs card.
+        queryClient.invalidateQueries({ queryKey: ['expense-claims'] }),
       ]);
-      // Cash closes the order now: offer the parts / costs form straight away (it can be closed).
-      // Online closes when the customer pays; the costs card then appears on the order.
-      if (paymentMode === 'CASH') openPanel(order.id, 'expenseClaim');
-      else onClose();
+      onClose();
     } catch (error) {
       toast.error(apiErrorMessage(error));
     } finally {
@@ -231,11 +245,30 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
         </div>
       )}
 
+      <p className="mt-[20px] text-[15px] font-semibold text-ink">কী কাজ করা হয়েছে?</p>
+      <textarea
+        value={note}
+        onChange={(event) => setNote(event.target.value.slice(0, 500))}
+        rows={3}
+        placeholder="যেমন: কম্প্রেসার ক্যাপাসিটর বদলানো হয়েছে, এসি ঠান্ডা হচ্ছে। (সবাই দেখতে পাবে)"
+        className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+      />
+
+      <div className="mt-[16px]">
+        <CostsQuestion value={costs} onChange={setCosts} maxTotal={Number(order.totalPrice)} />
+      </div>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">খরচ শুধু এখনই লেখা যাবে। পরে কিছু যোগ করতে হলে Admin-এর সাথে যোগাযোগ করুন।</p>
+
       <div className="mt-[28px] flex justify-center">
-        <button type="button" onClick={submit} disabled={isSubmitting} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
+        <button type="button" onClick={submit} disabled={isSubmitting || !isReady} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
           {isSubmitting ? 'অপেক্ষা করুন...' : 'কাজ শেষ নিশ্চিত করুন'}
         </button>
       </div>
+      {!isReady && (
+        <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
+          বাকি আছে: {[!isNoteReady && 'কী কাজ করা হয়েছে', !isCostsReady(costs) && 'বাড়তি খরচ'].filter(Boolean).join(', ') || 'খরচ বিলের বেশি'}
+        </p>
+      )}
     </SidePanelShell>
   );
 }

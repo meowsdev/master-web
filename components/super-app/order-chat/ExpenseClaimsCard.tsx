@@ -5,7 +5,7 @@ import { useExpenseClaims } from '@/hooks/useExpenseClaims';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { ExpenseClaim, ExpenseClaimStep, ExpenseItem } from '@/types/expense-claim.types';
-import { Order } from '@/types/order.types';
+import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
 
 export type ExpenseClaimViewer = 'PROVIDER' | 'TECHNICIAN' | 'ADMIN';
@@ -48,7 +48,14 @@ function ClaimHistory({ steps }: { steps: ExpenseClaimStep[] }) {
     <ol className="mt-[8px] flex flex-col gap-[4px] border-l-2 border-line pl-[10px] text-[12px] font-medium text-muted">
       {steps.map((step, index) => (
         <li key={`${step.at}-${index}`}>
-          <span className="font-semibold text-ink">{ROLE_TEXT[step.byRole]}</span> {STEP_TEXT[step.action]} · {formatTaka(step.total)}
+          {step.action === 'ADMIN_APPROVED' && step.byId === '' ? (
+            <span className="font-semibold text-ink">অটো-অনুমোদন (১ ঘণ্টা)</span>
+          ) : (
+            <>
+              <span className="font-semibold text-ink">{ROLE_TEXT[step.byRole]}</span> {STEP_TEXT[step.action]}
+            </>
+          )}{' '}
+          · {formatTaka(step.total)}
           {step.note && <span className="block">“{step.note}”</span>}
         </li>
       ))}
@@ -88,40 +95,33 @@ const buttonClass = 'mt-[12px] h-[36px] cursor-pointer rounded-[10px] bg-primary
  * - admin: reviews what reaches them, and approves or sends it back to the provider.
  */
 export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; userId: string; viewer: ExpenseClaimViewer }) {
-  const { claims, canSubmit } = useExpenseClaims(order.id, userId);
+  const { claims } = useExpenseClaims(order.id, userId);
   const { canReviewExpenses } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
   const waitingFor = (status: ExpenseClaim['status']) => claims.some((claim) => claim.status === status);
-  // Closed while a revision is open: parts found then are billed to the customer as an Extra Charge.
-  const canSend = viewer !== 'ADMIN' && canSubmit && Boolean(order.completedAt) && !openRevision(order);
-
-  if (claims.length === 0 && !canSend) return null;
+  // Costs are written in the Work Complete, Revision Done or Cancel form; this card follows them. A cost the
+  // provider forgot is added by an admin (approved at once), on a closed order with no claim still waiting.
+  const isClosed = Boolean(order.completedAt) || (order.orderStatus === OrderStatus.CANCELLED && Number(order.cancelPaidAmount ?? 0) > 0);
+  const isClaimOpen = claims.some((claim) => claim.status === 'PENDING' || claim.status === 'PROVIDER_REVIEW' || claim.status === 'RETURNED_TO_TECHNICIAN');
+  const canAdminAdd = viewer === 'ADMIN' && canReviewExpenses && isClosed && !isClaimOpen && !openRevision(order);
+  if (claims.length === 0 && !canAdminAdd) return null;
 
   return (
     <article className="w-full max-w-[460px] self-center rounded-[16px] bg-white p-[16px] text-ink shadow-sm">
       <h3 className="text-[13px] font-semibold">পার্টস / খরচের হিসাব</h3>
-      {claims.length === 0 && (
-        <p className="mt-[6px] text-[13px] font-medium text-muted">
-          {viewer === 'TECHNICIAN'
-            ? 'কাজে পার্টস কিনে থাকলে বা অন্য খরচ হলে জমা দিন। প্রোভাইডার দেখে এডমিনের কাছে পাঠাবে।'
-            : 'কাজে পার্টস কিনে থাকলে বা অন্য খরচ হলে জমা দিন। এডমিন অনুমোদন দিলে সেই খরচ বাদ দিয়ে কমিশন হিসাব হবে।'}
-        </p>
-      )}
-
-      {claims.length > 0 && (
+      {claims.length === 0 ? (
+        <p className="mt-[6px] text-[13px] font-medium text-muted">কোনো খরচ লেখা হয়নি। প্রোভাইডার ভুলে গিয়ে থাকলে এখান থেকে যোগ করুন।</p>
+      ) : (
         <div className="mt-[10px] flex flex-col gap-[10px]">
           {claims.map((claim) => <ClaimSummary key={claim.id} claim={claim} />)}
         </div>
       )}
-
-      {canSend && claims.some((claim) => claim.status === 'APPROVED') && (
-        <p className="mt-[10px] text-[13px] font-medium text-muted">রিভিশনে বাড়তি কাজ বিল হয়েছে। সেই কাজে পার্টস বা খরচ লাগলে জমা দিন, একই নিয়মে কমিশন থেকে বাদ যাবে।</p>
-      )}
-      {canSend && (
+      {canAdminAdd && (
         <button type="button" onClick={() => openPanel(order.id, 'expenseClaim')} className={buttonClass}>
-          {claims.length > 0 ? 'আবার খরচ পাঠান' : 'পার্টস / খরচ জমা দিন'}
+          খরচ যোগ করুন
         </button>
       )}
+
       {viewer === 'TECHNICIAN' && waitingFor('RETURNED_TO_TECHNICIAN') && (
         <button type="button" onClick={() => openPanel(order.id, 'expenseClaim')} className={buttonClass}>
           ঠিক করে আবার পাঠান

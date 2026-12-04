@@ -28,6 +28,10 @@ export const adminMembersService = {
   setCommission: async (memberId: string, commissionRate: number | null) =>
     (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/commission`, { commissionRate })).data,
 
+  /** Admin only: this provider's (and their technicians') requests and job costs approved on their own after an hour unanswered. */
+  setAutoApprove: async (memberId: string, enabled: boolean) =>
+    (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/auto-approve`, { enabled })).data,
+
   /** Admin only: a provider's charge on orders they create themselves; null follows the global rule again. */
   setOwnOrderCharge: async (memberId: string, rate: number | null) =>
     (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/own-order-charge`, { rate })).data,

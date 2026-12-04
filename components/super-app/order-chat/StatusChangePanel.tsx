@@ -1,0 +1,124 @@
+'use client';
+
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { SidePanelShell } from '@/components/modals/SidePanelShell';
+import { ordersService } from '@/services/orders.service';
+import { useStatusChangeStore } from '@/store/useStatusChangeStore';
+import { Order, OrderStatus } from '@/types/order.types';
+import { CostsQuestion, CustomerPaidQuestion, EMPTY_COSTS, EMPTY_PAID, costsPayload, isCostsReady, isPaidReady, paidPayload } from './CloseQuestions';
+import { sumAmountRows } from './AmountRowsEditor';
+
+/** Every role's order list and this order's history; each refreshes after a change. */
+const KEYS_TO_REFRESH = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer'];
+
+const apiErrorMessage = (error: unknown) => {
+  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+  return (Array.isArray(message) ? message[0] : message) || 'Status বদলানো যায়নি';
+};
+
+/*
+ * The status box's form, in the right-hand panel: why the status changes (everyone sees it in the status history)
+ * and, on a hold or cancel of a running order, whether the customer paid and (cancel with money paid) the parts
+ * costs. A provider's / technician's hold or cancel is sent to an admin as a request; an admin's change is made now.
+ */
+export function StatusChangePanel({ order, onClose }: { order: Order; onClose: () => void }) {
+  const chosen = useStatusChangeStore((state) => state.chosen);
+  if (!chosen) return null;
+  // A key per option: choosing another one starts an empty form.
+  return <StatusChangeForm key={chosen.label} order={order} onClose={onClose} />;
+}
+
+function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const chosen = useStatusChangeStore((state) => state.chosen)!;
+  const [reason, setReason] = useState('');
+  const [paid, setPaid] = useState(EMPTY_PAID);
+  const [costs, setCosts] = useState(EMPTY_COSTS);
+
+  const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
+  const isCancel = 'status' in chosen.change && chosen.change.status === OrderStatus.CANCELLED;
+  const asksPaid = isRunning && (isCancel || ('onHold' in chosen.change && chosen.change.onHold));
+  const asksCosts = asksPaid && isCancel && paid.paid === true;
+  const isCostsOver = asksCosts && costs.hasCosts === true && sumAmountRows(costs.rows) > Number(paid.amount || 0);
+  const isReasonReady = reason.trim().length >= 3;
+  const isReady = isReasonReady && (!asksPaid || isPaidReady(paid)) && (!asksCosts || (isCostsReady(costs) && !isCostsOver));
+
+  const save = useMutation({
+    mutationFn: () => {
+      const expenses = asksCosts ? costsPayload(costs) : undefined;
+      return ordersService.changeStatus(order.id, {
+        ...chosen.change,
+        reason: reason.trim(),
+        ...(asksPaid ? paidPayload(paid) : {}),
+        ...(expenses ? { expenses } : {}),
+      });
+    },
+    onSuccess: () => {
+      KEYS_TO_REFRESH.forEach((key) => void queryClient.invalidateQueries({ queryKey: [key] }));
+      void queryClient.invalidateQueries({ queryKey: ['order-status-log', order.id] });
+      void queryClient.invalidateQueries({ queryKey: ['order-status-requests', order.id] });
+      void queryClient.invalidateQueries({ queryKey: ['expense-claims'] });
+      toast.success(chosen.needsApproval ? 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে' : 'Status বদলানো হয়েছে');
+      onClose();
+    },
+    onError: (error) => toast.error(apiErrorMessage(error)),
+  });
+
+  const missing = [
+    !isReasonReady && 'কারণ',
+    asksPaid && !isPaidReady(paid) && 'কাস্টমারের টাকা',
+    asksCosts && !isCostsReady(costs) && 'বাড়তি খরচ',
+    isCostsOver && 'খরচ দেওয়া টাকার বেশি',
+  ].filter(Boolean);
+
+  return (
+    <SidePanelShell title="Status বদলান" onClose={onClose}>
+      <p className="text-[15px] font-semibold text-ink">{chosen.label}</p>
+      {chosen.warning && <p className="mt-[10px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">{chosen.warning}</p>}
+      {chosen.needsApproval && (
+        <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
+          এটা Admin-এর কাছে অনুরোধ হিসেবে যাবে। অনুমোদন দিলে তবেই status বদলাবে; ততক্ষণ order আগের মতোই চলবে।
+        </p>
+      )}
+
+      <p className="mt-[20px] text-[14px] font-semibold text-ink">কেন বদলাচ্ছেন?</p>
+      <textarea
+        autoFocus
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        maxLength={500}
+        rows={4}
+        placeholder="কারণ লিখুন (সবাই দেখতে পাবে)"
+        className="mt-[8px] w-full resize-none rounded-[10px] border border-line bg-white p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+      />
+
+      {asksPaid && (
+        <div className="mt-[16px]">
+          <CustomerPaidQuestion value={paid} onChange={setPaid} isCancel={isCancel} />
+        </div>
+      )}
+      {asksCosts && (
+        <div className="mt-[12px]">
+          <CostsQuestion value={costs} onChange={setCosts} maxTotal={Number(paid.amount || 0)} />
+        </div>
+      )}
+
+      <div className="mt-[24px] flex justify-center gap-[10px]">
+        <button type="button" onClick={onClose} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink hover:bg-surface">
+          বাদ দিন
+        </button>
+        <button
+          type="button"
+          disabled={!isReady || save.isPending}
+          onClick={() => save.mutate()}
+          className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+        >
+          {save.isPending ? 'Saving...' : chosen.needsApproval ? 'অনুরোধ পাঠান' : 'Confirm'}
+        </button>
+      </div>
+      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+    </SidePanelShell>
+  );
+}

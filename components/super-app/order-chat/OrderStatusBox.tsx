@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
-import { ordersService } from '@/services/orders.service';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { useStatusChangeStore } from '@/store/useStatusChangeStore';
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { isHeld } from '../order-list-filters';
 import { hasOpenRevision } from '../provider/provider-order-filters';
@@ -36,11 +35,10 @@ function adminMoves(order: Order, isOrderHeld: boolean, isInRevision: boolean): 
   if (order.orderStatus === OrderStatus.PENDING) return [OrderStatus.CANCELLED];
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   if (!isRunning || isInRevision) return [];
-  return isOrderHeld ? [OrderStatus.CANCELLED] : [OrderStatus.COMPLETED, OrderStatus.CANCELLED];
+  // A custom order whose price the customer has not accepted has nothing to bill: it cannot be completed.
+  if (isOrderHeld || order.isPricePending) return [OrderStatus.CANCELLED];
+  return [OrderStatus.COMPLETED, OrderStatus.CANCELLED];
 }
-
-/** Every role's order list and this order's history; each refreshes after a change. */
-const KEYS_TO_REFRESH = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer'];
 
 interface StatusOption {
   key: string;
@@ -75,24 +73,19 @@ interface OrderStatusBoxProps {
   onRequestRevision?: () => void;
 }
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'Status বদলানো যায়নি';
-};
-
 /*
  * The box in an order's header (where the ⋮ menu was), the same on every role's order screen. It always shows the
  * running status, or Hold. Who may change it opens a list: an admin every status, the order's provider and technician
  * Hold / Resume, Cancel and Complete (which opens Work Complete, so the payment is taken as before), managers Hold /
  * Resume. Every change asks why, and the reason is saved in the order's status history. Everyone else only sees it.
  * A provider's or technician's Hold and Cancel are requests: they wait for an admin (one at a time), Resume is at once.
+ * The form (why, did the customer pay, parts costs) opens in the right-hand panel (StatusChangePanel), not here.
  */
 export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision }: OrderStatusBoxProps) {
-  const queryClient = useQueryClient();
   const boxRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [chosen, setChosen] = useState<StatusOption | null>(null);
-  const [reason, setReason] = useState('');
+  const openPanel = useOrderPanelStore((state) => state.open);
+  const chooseChange = useStatusChangeStore((state) => state.choose);
 
   const isOrderHeld = isHeld(order);
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
@@ -159,23 +152,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
     return () => document.removeEventListener('mousedown', closeOnOutsideClick);
   }, [isOpen]);
 
-  const close = () => {
-    setIsOpen(false);
-    setChosen(null);
-    setReason('');
-  };
-
-  const save = useMutation({
-    mutationFn: (change: { status: OrderStatus } | { onHold: boolean }) => ordersService.changeStatus(order.id, { ...change, reason: reason.trim() }),
-    onSuccess: () => {
-      KEYS_TO_REFRESH.forEach((key) => void queryClient.invalidateQueries({ queryKey: [key] }));
-      void queryClient.invalidateQueries({ queryKey: ['order-status-log', order.id] });
-      void queryClient.invalidateQueries({ queryKey: ['order-status-requests', order.id] });
-      toast.success(chosen?.needsApproval ? 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে' : 'Status বদলানো হয়েছে');
-      close();
-    },
-    onError: (error) => toast.error(apiErrorMessage(error)),
-  });
+  const close = () => setIsOpen(false);
 
   const pill = (
     <>
@@ -202,7 +179,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
 
       {isOpen && (
         <div className="absolute right-0 top-[44px] z-30 w-[280px] rounded-[12px] border border-line bg-white p-[6px] shadow-lg">
-          {!chosen ? (
+          {(
             <div role="menu">
               {options.map((option) => (
                 <button
@@ -217,7 +194,10 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
                       else onRequestRevision?.();
                       return;
                     }
-                    setChosen(option);
+                    // The form opens on the right, where there is room for the reason, the payment and the costs.
+                    close();
+                    chooseChange({ change: option.change, label: `${current.text} → ${option.label}`, warning: option.warning, needsApproval: Boolean(option.needsApproval) });
+                    openPanel(order.id, 'statusChange');
                   }}
                   className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                 >
@@ -226,45 +206,6 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
                 </button>
               ))}
             </div>
-          ) : (
-            <form
-              className="flex flex-col gap-[8px] p-[6px]"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (reason.trim().length >= 3 && typeof chosen.change !== 'string') save.mutate(chosen.change);
-              }}
-            >
-              <p className="text-[13px] font-semibold text-ink">
-                {current.text} → {chosen.label}
-              </p>
-              {chosen.warning && <p className="rounded-[8px] bg-[#fdecec] px-[10px] py-[8px] text-[12px] font-medium text-[#d64545]">{chosen.warning}</p>}
-              {chosen.needsApproval && (
-                <p className="rounded-[8px] bg-[#fff4e5] px-[10px] py-[8px] text-[12px] font-medium text-[#b7791f]">
-                  এটা Admin-এর কাছে অনুরোধ হিসেবে যাবে। অনুমোদন দিলে তবেই status বদলাবে; ততক্ষণ order আগের মতোই চলবে।
-                </p>
-              )}
-              <textarea
-                autoFocus
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                maxLength={500}
-                rows={3}
-                placeholder="কেন বদলাচ্ছেন? (সবাই দেখতে পাবে)"
-                className="w-full resize-none rounded-[8px] border border-line bg-white px-[10px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
-              />
-              <div className="flex gap-[8px]">
-                <button type="button" onClick={() => setChosen(null)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-                  পেছনে
-                </button>
-                <button
-                  type="submit"
-                  disabled={reason.trim().length < 3 || save.isPending}
-                  className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
-                >
-                  {save.isPending ? 'Saving...' : chosen.needsApproval ? 'অনুরোধ পাঠান' : 'Confirm'}
-                </button>
-              </div>
-            </form>
           )}
         </div>
       )}

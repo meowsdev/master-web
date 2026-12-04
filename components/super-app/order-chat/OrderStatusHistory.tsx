@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ordersService } from '@/services/orders.service';
 import { OrderStatusLogEntry, OrderStatusRequestEntry } from '@/types/order.types';
 import { ORDER_STATUS_BOX_LABEL } from './OrderStatusBox';
+import { paidText } from './CloseQuestions';
 
 const ROLE_LABEL: Record<string, string> = {
   ADMIN: 'Admin',
@@ -52,13 +53,15 @@ export function OrderStatusHistory({ orderId, showRequests = false }: { orderId:
     refetchInterval: 15_000,
   });
 
+  // Oldest first, newest at the bottom: the same time order as the chat around it.
   const rows: Row[] = [
     ...entries.map((entry) => ({
       key: entry.id,
       at: entry.createdAt,
       title: changeText(entry),
-      reason: entry.reason,
-      byline: `${who(entry.changedByName, entry.changedByRole)}${entry.approvedByName ? ` · ${entry.approvedByName} (Admin) অনুমোদন দিয়েছেন` : ''}`,
+      // Hold / cancel: what was said about the customer's payment.
+      reason: [entry.reason, paidText(entry.customerPaid, entry.customerPaidAmount)].filter(Boolean).join('\n'),
+      byline: `${who(entry.changedByName, entry.changedByRole)}${entry.approvedByName ? (entry.approvedByName.startsWith('অটো') ? ` · ${entry.approvedByName}` : ` · ${entry.approvedByName} (Admin) অনুমোদন দিয়েছেন`) : ''}`,
     })),
     ...(showRequests ? requests : [])
       .filter((request) => request.state === 'REJECTED')
@@ -70,7 +73,7 @@ export function OrderStatusHistory({ orderId, showRequests = false }: { orderId:
         byline: `${who(request.requestedByName, request.requestedByRole)} চেয়েছিলেন · ${request.decidedByName || 'Admin'} বাতিল করেছেন`,
         isRejected: true,
       })),
-  ].sort((first, second) => second.at.localeCompare(first.at));
+  ].sort((first, second) => first.at.localeCompare(second.at));
 
   if (rows.length === 0) return null;
 

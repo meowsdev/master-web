@@ -82,3 +82,19 @@ export function useSetProviderOwnOrderCharge(adminId: string, memberId: string) 
     },
   });
 }
+
+/** Turns a provider's auto-approval (after an hour unanswered) on or off (admin only). */
+export function useSetProviderAutoApprove(adminId: string, memberId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => adminMembersService.setAutoApprove(memberId, enabled),
+    onSuccess: (details) => {
+      queryClient.setQueryData(['admin-member', adminId, memberId], details);
+      toast.success(details.provider?.autoApproveRequests ? 'অটো-অনুমোদন চালু হয়েছে' : 'অটো-অনুমোদন বন্ধ হয়েছে');
+    },
+    onError: (error: unknown) => {
+      const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save');
+    },
+  });
+}

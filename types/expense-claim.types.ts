@@ -16,6 +16,8 @@ export type ExpenseClaimStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'PROVIDER
 export interface ExpenseClaimStep {
   action: 'SUBMITTED' | 'RESUBMITTED' | 'PROVIDER_ACCEPTED' | 'PROVIDER_RETURNED' | 'ADMIN_RETURNED' | 'ADMIN_APPROVED';
   byRole: 'TECHNICIAN' | 'PROVIDER' | 'ADMIN';
+  /** Who did it; empty when approved on its own (the provider's auto-approval, after an hour). */
+  byId?: string;
   items: ExpenseItem[];
   total: number;
   note: string | null;

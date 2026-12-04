@@ -7,7 +7,7 @@ import { fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useExpenseClaims } from '@/hooks/useExpenseClaims';
 import { ExpenseClaim } from '@/types/expense-claim.types';
-import { Order } from '@/types/order.types';
+import { Order, OrderStatus } from '@/types/order.types';
 import { AmountRow, AmountRowsEditor, sumAmountRows, toAmountItems, toAmountRows } from './AmountRowsEditor';
 
 /** Same rule as the backend (commissionAfterExpenses): the order's percent of the profit, (total - costs). */
@@ -43,7 +43,11 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
   const isBusy = approve.isPending || reject.isPending || providerAccept.isPending || providerReturn.isPending;
   const isAdmin = reviewer === 'ADMIN';
 
-  const total = Number(order.totalPrice);
+  // A cancelled order's costs come out of the cash the customer paid (the commission was taken on that), not
+  // its bill: a custom order cancelled before its price was set has a bill of ৳0.
+  const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
+  const total = isCancelled ? Number(order.cancelPaidAmount ?? 0) : Number(order.totalPrice);
+  const totalLabel = isCancelled ? 'কাস্টমারের দেওয়া টাকা (Cancel)' : 'অর্ডারের মোট বিল';
   const commission = Number(order.adminCommission);
   // Orders from before per-provider rates have none on the page yet: they were all 10%.
   const percent = Number(order.commissionRate ?? 10);
@@ -63,7 +67,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
       return null;
     }
     if (allCosts > total) {
-      toast.error('খরচ অর্ডারের মোট বিলের বেশি হতে পারে না।');
+      toast.error(isCancelled ? 'খরচ কাস্টমারের দেওয়া টাকার বেশি হতে পারে না।' : 'খরচ অর্ডারের মোট বিলের বেশি হতে পারে না।');
       return null;
     }
     return items;
@@ -95,13 +99,19 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
           ? 'খরচ যাচাই করুন। দরকার হলে পরিমাণ কমান বা বাড়ান, তারপর অনুমোদন দিন, অথবা ঠিক করা অঙ্কসহ প্রোভাইডারকে ফেরত পাঠান। মোট বিল থেকে অনুমোদিত খরচ বাদ দিয়ে কমিশন হিসাব হবে।'
           : 'খরচ যাচাই করুন। দরকার হলে পরিমাণ কমান বা বাড়ান, তারপর Accept করে এডমিনের কাছে পাঠান।'}
       </p>
+      {isCancelled && (
+        <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
+          অর্ডারটি Cancel হয়েছে। কাস্টমার নগদ {formatTaka(total)} দিয়েছিলেন, কমিশন এই টাকার উপর কাটা হয়েছে। খরচ অনুমোদন দিলে (টাকা − খরচ)-এর উপর
+          কমিশন নতুন করে হিসাব হবে, আর পার্থক্যটা প্রোভাইডারের ওয়ালেটে ফেরত যাবে।
+        </p>
+      )}
       <ClaimContext claim={claim} reviewer={reviewer} />
 
       <AmountRowsEditor rows={rows} onChange={setRows} labelPlaceholder="খরচের নাম" addLabel="খরচ যোগ করুন" maxRows={20} />
 
       {isAdmin ? (
         <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-          <div className="flex justify-between"><span>অর্ডারের মোট বিল</span><span>{formatTaka(total)}</span></div>
+          <div className="flex justify-between"><span>{totalLabel}</span><span>{formatTaka(total)}</span></div>
           {earlierCosts > 0 && (
             <div className="mt-[6px] flex justify-between"><span>আগে অনুমোদিত খরচ</span><span>− {formatTaka(earlierCosts)}</span></div>
           )}
@@ -117,7 +127,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
         </div>
       ) : (
         <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[14px]">
-          <div className="flex justify-between text-[13px] font-medium text-muted"><span>অর্ডারের মোট বিল</span><span>{formatTaka(total)}</span></div>
+          <div className="flex justify-between text-[13px] font-medium text-muted"><span>{totalLabel}</span><span>{formatTaka(total)}</span></div>
           <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink"><span>মোট খরচ</span><span>{formatTaka(costs)}</span></div>
         </div>
       )}
