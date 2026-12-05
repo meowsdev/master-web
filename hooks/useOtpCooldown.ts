@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 const STORAGE_PREFIX = 'master_otp_resend_';
+/** The same countdown, kept apart, for how long the code that was sent still works (the server's expiresInSeconds). */
+export const OTP_EXPIRY_STORAGE_PREFIX = 'master_otp_expiry_';
 
 function readDeadline(storageKey: string | null): number | null {
   if (!storageKey) return null;
@@ -23,8 +25,8 @@ function readDeadline(storageKey: string | null): number | null {
  * sessionStorage, and is recomputed from the clock on tab focus because
  * background tabs throttle timers.
  */
-export function useOtpCooldown(phoneNumber: string) {
-  const storageKey = phoneNumber ? `${STORAGE_PREFIX}${phoneNumber}` : null;
+export function useOtpCooldown(phoneNumber: string, storagePrefix: string = STORAGE_PREFIX) {
+  const storageKey = phoneNumber ? `${storagePrefix}${phoneNumber}` : null;
 
   // Keyed by phone so switching numbers never shows another number's countdown.
   const [deadlineByKey, setDeadlineByKey] = useState<Record<string, number | null>>({});

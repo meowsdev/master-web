@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { authService, formatPhoneNumber } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { User, UserRole } from '@/types/auth.types';
-import { useOtpCooldown } from '@/hooks/useOtpCooldown';
+import { OTP_EXPIRY_STORAGE_PREFIX, useOtpCooldown } from '@/hooks/useOtpCooldown';
 import { parseOtpError } from '@/lib/otp-errors';
 import { getPostAuthRedirectPath } from '@/lib/safe-redirect';
 import { AuthDrawerShell, AuthPrimaryButton, authLinkClass } from '@/components/modals/auth/AuthDrawerShell';
@@ -51,8 +51,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
 
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
-  const [serverCode, setServerCode] = useState<string | null>(null);
-  const [techPassword, setTechPassword] = useState('123456');
+  const [techPassword, setTechPassword] = useState('');
 
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
@@ -60,6 +59,9 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
   const [isSaving, setIsSaving] = useState(false);
   const [isTechLoggingIn, setIsTechLoggingIn] = useState(false);
   const otpCooldown = useOtpCooldown(formatPhoneNumber(phone));
+  // The sent code's own clock (e.g. 3 minutes), apart from the resend wait (e.g. 5 minutes).
+  const codeExpiry = useOtpCooldown(formatPhoneNumber(phone), OTP_EXPIRY_STORAGE_PREFIX);
+  const [hasCodeClock, setHasCodeClock] = useState(false);
 
   // After a finished login/sign-up: close the panel and go back to the page the
   // visitor came from (`?next=`), or home.
@@ -72,8 +74,8 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
   const handlePhoneChange = (value: string) => {
     setPhone(value);
     setOtp('');
-    setServerCode(null);
     setIsOtpSent(false);
+    setHasCodeClock(false);
   };
 
   const requestOtp = async () => {
@@ -86,9 +88,9 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
     try {
       const res = await authService.requestOtp({ phoneNumber: phone });
       otpCooldown.startCooldown(res.retryAfterSeconds);
-      if (res.code) {
-        setServerCode(res.code);
-        setOtp(res.code); // dev convenience: the backend only returns it outside production
+      if (res.expiresInSeconds) {
+        codeExpiry.startCooldown(res.expiresInSeconds);
+        setHasCodeClock(true);
       }
       toast.success(res.message || 'OTP sent successfully!');
       setIsOtpSent(true);
@@ -201,10 +203,9 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
               type="password"
               value={techPassword}
               onChange={(e) => setTechPassword(e.target.value)}
-              placeholder="Password (default: 123456)"
+              placeholder="Password"
               required
             />
-            <p className="pl-[36px] text-[12px] font-medium text-muted">Default technician password: 123456</p>
           </div>
           <AuthPrimaryButton disabled={isTechLoggingIn}>
             {isTechLoggingIn ? 'Logging in...' : 'Login as Technician'}
@@ -225,10 +226,10 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
             isSending: isSendingOtp,
             isVerifying: isVerifyingOtp,
             secondsLeft: otpCooldown.secondsLeft,
+            codeSecondsLeft: codeExpiry.secondsLeft,
+            isCodeExpired: hasCodeClock && !codeExpiry.isCoolingDown,
             onSend: () => void requestOtp(),
             onVerify: () => void verifyOtpCode(otp),
-            serverCode,
-            onUseServerCode: () => serverCode && setOtp(serverCode),
           }}
         />
       )}

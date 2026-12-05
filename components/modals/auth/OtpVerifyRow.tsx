@@ -11,12 +11,15 @@ export interface OtpControls {
   canEnter: boolean;
   isSending: boolean;
   isVerifying: boolean;
+  /** Until another code may be requested (the resend wait). */
   secondsLeft: number;
+  /** How long the code that was sent still works (its real expiry from the server). */
+  codeSecondsLeft?: number;
+  /** The code that was sent has run out: a new one is needed. */
+  isCodeExpired?: boolean;
   onSend: () => void;
   /** Runs only when the user presses Verify (or Enter); typing the code never submits it. */
   onVerify: () => void;
-  serverCode: string | null;
-  onUseServerCode: () => void;
 }
 
 interface OtpVerifyRowProps {
@@ -33,6 +36,11 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
   const isCodeSent = otp.canEnter;
   const canSendOtp = isPhoneValid && !otp.isSending && otp.secondsLeft === 0;
   const canVerify = otp.value.length === OTP_LENGTH && !otp.isVerifying;
+  // Two different clocks: the big one shows how long the sent code works (e.g. 3 minutes), the Resend link how long
+  // until a new code may be asked for (e.g. 5 minutes). Before a code is out, the big one shows the resend wait.
+  const codeSecondsLeft = otp.codeSecondsLeft ?? 0;
+  const showsCodeExpiry = isCodeSent && codeSecondsLeft > 0;
+  const isExpired = isCodeSent && Boolean(otp.isCodeExpired);
 
   return (
     <div className="w-full space-y-[12px]">
@@ -45,8 +53,13 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
           onEnter={() => canVerify && otp.onVerify()}
         />
         <div className="ml-auto flex items-center gap-[12px]">
-          <span className="text-[18px] tracking-[-0.36px] text-muted" aria-live="polite">
-            {formatCountdown(otp.secondsLeft).replace(':', '.')}
+          <span
+            className={`flex items-baseline gap-[6px] text-[18px] tracking-[-0.36px] ${isExpired ? 'text-[#d64545]' : 'text-muted'}`}
+            title={showsCodeExpiry ? 'কোডের মেয়াদ' : isExpired ? undefined : 'আবার OTP চাওয়া যাবে'}
+            aria-live="polite"
+          >
+            {showsCodeExpiry && <span className="text-[12px] font-medium">মেয়াদ</span>}
+            {isExpired ? 'মেয়াদ শেষ' : formatCountdown(showsCodeExpiry ? codeSecondsLeft : otp.secondsLeft).replace(':', '.')}
           </span>
           {isCodeSent ? (
             <button type="button" onClick={otp.onVerify} disabled={!canVerify} className={primaryButtonClass}>
@@ -72,18 +85,6 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
         </button>
       )}
 
-      {otp.serverCode && (
-        <div
-          onClick={otp.onUseServerCode}
-          className="flex w-full cursor-pointer items-center justify-between rounded-[12px] border border-secondary bg-secondary p-[10px] text-[14px] font-medium text-ink"
-          title="Click to auto-fill"
-        >
-          <span>
-            Test mode OTP: <strong>{otp.serverCode}</strong>
-          </span>
-          <span className="text-[12px] underline">Auto-fill</span>
-        </div>
-      )}
     </div>
   );
 }

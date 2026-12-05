@@ -31,6 +31,8 @@ export const authService = {
       /** Only present when the backend runs with OTP_EXPOSE_CODE=true (dev). */
       code?: string;
       retryAfterSeconds: number;
+      /** How long the code works (the backend's OTP_EXPIRES_IN_SECONDS); separate from the resend wait above. */
+      expiresInSeconds?: number;
       nextAllowedAt: string;
     }>(
       '/auth/request-otp',

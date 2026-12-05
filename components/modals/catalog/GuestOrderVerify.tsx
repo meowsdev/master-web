@@ -8,7 +8,7 @@ import { FormPart } from '@/components/modals/place-order/FormPart';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
 import { OtpVerifyRow } from '@/components/modals/auth/OtpVerifyRow';
-import { useOtpCooldown } from '@/hooks/useOtpCooldown';
+import { OTP_EXPIRY_STORAGE_PREFIX, useOtpCooldown } from '@/hooks/useOtpCooldown';
 import { parseOtpError } from '@/lib/otp-errors';
 import { authService, formatPhoneNumber } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -51,19 +51,21 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
-  const [serverCode, setServerCode] = useState<string | null>(null);
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const cooldown = useOtpCooldown(formatPhoneNumber(phone));
+  // The sent code's own clock (e.g. 3 minutes), apart from the resend wait (e.g. 5 minutes).
+  const codeExpiry = useOtpCooldown(formatPhoneNumber(phone), OTP_EXPIRY_STORAGE_PREFIX);
+  const [hasCodeClock, setHasCodeClock] = useState(false);
   const isPhoneValid = phone !== '' && isValidPhoneNumber(phone);
 
   // A code sent to one number is no use for another.
   const changePhone = (value: string) => {
     setPhone(value);
     setOtp('');
-    setServerCode(null);
     setIsOtpSent(false);
+    setHasCodeClock(false);
   };
 
   const sendOtp = async () => {
@@ -72,10 +74,9 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
     try {
       const res = await authService.requestOtp({ phoneNumber: phone });
       cooldown.startCooldown(res.retryAfterSeconds);
-      if (res.code) {
-        // Dev only: the backend returns the code when OTP_EXPOSE_CODE=true.
-        setServerCode(res.code);
-        setOtp(res.code);
+      if (res.expiresInSeconds) {
+        codeExpiry.startCooldown(res.expiresInSeconds);
+        setHasCodeClock(true);
       }
       toast.success(res.message || 'OTP পাঠানো হয়েছে');
       setIsOtpSent(true);
@@ -145,10 +146,10 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
             isSending,
             isVerifying,
             secondsLeft: cooldown.secondsLeft,
+            codeSecondsLeft: codeExpiry.secondsLeft,
+            isCodeExpired: hasCodeClock && !codeExpiry.isCoolingDown,
             onSend: () => void sendOtp(),
             onVerify: () => void verifyAndPlace(),
-            serverCode,
-            onUseServerCode: () => serverCode && setOtp(serverCode),
           }}
         />
       </div>
