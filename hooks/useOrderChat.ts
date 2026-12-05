@@ -10,6 +10,7 @@ import { RecordedVoice } from './useVoiceRecorder';
 import { voiceFileUrl } from '@/lib/voice-message';
 import { compressImage } from '@/lib/image-compress';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
+import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { chatUnreadKey, useChatUnread } from './useChatUnread';
 
 const apiErrorMessage = (error: unknown, fallback: string) => {
@@ -56,6 +57,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     mutationFn: (text: string) => chatService.sendMessage({ conversationId: conversation!.id, orderId: order.id, text }),
     onSuccess: () => {
       setDraft('');
+      useOrderActivityStore.getState().bump(order.id);
       queryClient.invalidateQueries({ queryKey: messagesKey });
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'Message could not be sent')),
@@ -67,7 +69,10 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
       const path = await chatService.uploadVoiceMessage(voice.audio, voice.extension);
       return chatService.sendMessage({ conversationId: conversation!.id, orderId: order.id, type: MessageType.AUDIO, fileUrl: voiceFileUrl(path, voice.seconds) });
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: messagesKey }),
+    onSuccess: () => {
+      useOrderActivityStore.getState().bump(order.id);
+      queryClient.invalidateQueries({ queryKey: messagesKey });
+    },
     onError: (error) => toast.error(apiErrorMessage(error, 'ভয়েস মেসেজ পাঠানো যায়নি')),
   });
 
@@ -83,6 +88,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     },
     onSuccess: (_message, { caption }) => {
       if (caption.trim()) setDraft('');
+      useOrderActivityStore.getState().bump(order.id);
       queryClient.invalidateQueries({ queryKey: messagesKey });
     },
     onError: (error) => toast.error(error instanceof Error && !('response' in error) ? error.message : apiErrorMessage(error, 'ছবি পাঠানো যায়নি')),

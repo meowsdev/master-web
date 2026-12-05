@@ -13,6 +13,7 @@ import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { OrderHistoryListItem } from '../order-history/OrderHistoryListItem';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { providerOrderTitle } from '../provider/provider-order-filters';
+import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { MyRatingButton } from '../reviews/MyRatingButton';
 import { ProfileTrigger } from '../ProfileTrigger';
@@ -43,6 +44,8 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
   const openPanel = useOrderPanelStore((state) => state.open);
   const closePanel = useOrderPanelStore((state) => state.close);
 
+  // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
+  const activityBumps = useOrderActivityStore((state) => state.bumps);
   const visibleOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return orders
@@ -52,8 +55,8 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
         const customer = order.customer?.user;
         return `${order.referenceCode} ${customer?.name ?? ''} ${order.service?.name ?? ''}`.toLowerCase().includes(query);
       })
-      .sort(compareOrdersForChip(activeFilterChip));
-  }, [orders, searchQuery, activeFilterChip]);
+      .sort(compareOrdersForChip(activeFilterChip, activityBumps));
+  }, [orders, searchQuery, activeFilterChip, activityBumps]);
 
   return (
     <>

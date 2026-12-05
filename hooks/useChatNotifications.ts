@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
 import { setTabTitleCount } from '@/lib/tab-title';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
+import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { staffPermissions } from '@/lib/roles';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ChatNotification } from '@/types/chat.types';
@@ -73,6 +74,8 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
     const refreshUnread = () => void queryClient.invalidateQueries({ queryKey: chatUnreadKey(userId) });
     const handleNotification = (alert: ChatNotification) => {
       refreshUnread();
+      // The order goes to the top of the lists at once.
+      if (alert.orderId) useOrderActivityStore.getState().bump(alert.orderId, new Date(alert.createdAt).toISOString());
       if (alert.orderId) void queryClient.invalidateQueries({ queryKey: ['order-chat-messages', userId, alert.orderId] });
       // The chat is open and in front: it marks the message read itself; no alert.
       if (alert.orderId && useOpenChatStore.getState().orderId === alert.orderId && isWatching()) return;

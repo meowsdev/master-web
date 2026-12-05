@@ -8,6 +8,7 @@ import { User } from '@/types/auth.types';
 import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { buildOrderTabLabel } from '../order-chat/order-labels';
 import { OrderHistoryListItem } from './OrderHistoryListItem';
+import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 
 interface CustomerOrdersSidebarProps {
@@ -31,13 +32,15 @@ export function CustomerOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpe
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
 
+  // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
+  const activityBumps = useOrderActivityStore((state) => state.bumps);
   const visibleOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return orders
       .filter((order) => matchesOrderListFilter(order, activeFilterChip))
       .filter((order) => !query || `${buildOrderTabLabel(order)} ${order.service?.name ?? ''} ${order.service?.category?.name ?? ''}`.toLowerCase().includes(query))
-      .sort(compareOrdersForChip(activeFilterChip));
-  }, [orders, searchQuery, activeFilterChip]);
+      .sort(compareOrdersForChip(activeFilterChip, activityBumps));
+  }, [orders, searchQuery, activeFilterChip, activityBumps]);
 
   const handleSelect = (order: Order) => {
     selectOrder(user.id, order.id);

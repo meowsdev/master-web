@@ -35,15 +35,22 @@ export function isOrderLate(order: Order, now = Date.now()): boolean {
 /** The booked visit day (YYYY-MM-DD), or null. */
 const visitDay = (order: Order) => order.bookingDetail?.scheduledDate?.slice(0, 10) ?? null;
 
+/** When anyone last did something in the order: the backend's time, or a message just sent / received here. */
+const lastActivityTime = (order: Order, bumps: Record<string, string>) => {
+  const times = [new Date(order.lastActivityAt ?? order.createdAt).getTime(), bumps[order.id] ? new Date(bumps[order.id]).getTime() : 0];
+  return Math.max(...times.map((time) => (Number.isFinite(time) ? time : 0)));
+};
+
 /**
  * The list's order: by the booked visit (soonest first) on Today and Upcoming, so the day reads like a schedule;
- * newest first everywhere else.
+ * everywhere else the order with the latest action on top (a message, a status change, a request... by anyone), like
+ * WhatsApp. `bumps`: messages sent or received here since the last refetch (useOrderActivityStore).
  */
-export function compareOrdersForChip(chip: string) {
+export function compareOrdersForChip(chip: string, bumps: Record<string, string> = {}) {
   if (chip === 'আজ' || chip === 'সামনে') {
     return (a: Order, b: Order) => (a.timing?.slotStart ?? visitDay(a) ?? '').localeCompare(b.timing?.slotStart ?? visitDay(b) ?? '');
   }
-  return (newer: Order, older: Order) => older.createdAt.localeCompare(newer.createdAt);
+  return (a: Order, b: Order) => lastActivityTime(b, bumps) - lastActivityTime(a, bumps) || b.createdAt.localeCompare(a.createdAt);
 }
 
 /** Active: a provider has the order (ACCEPTED is how old orders said it). */

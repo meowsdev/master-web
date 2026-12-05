@@ -13,6 +13,7 @@ import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { OrderHistoryListItem } from '../order-history/OrderHistoryListItem';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { hasOpenRevision, providerOrderTitle } from '../provider/provider-order-filters';
+import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { StaffSidebarHeader } from './AdminProfileHeader';
 import { UnservedRequestsList } from './unserved/UnservedRequestsList';
@@ -49,6 +50,8 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
 
+  // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
+  const activityBumps = useOrderActivityStore((state) => state.bumps);
   const visibleOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return orders
@@ -61,8 +64,8 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         const haystack = `${order.referenceCode} ${customer?.name ?? ''} ${customer?.username ?? ''} ${provider?.name ?? ''} ${provider?.username ?? ''} ${order.isAccepted ? order.provider?.companyName ?? '' : ''} ${order.service?.name ?? ''}`;
         return haystack.toLowerCase().includes(query);
       })
-      .sort(compareOrdersForChip(activeFilterChip));
-  }, [orders, searchQuery, activeFilterChip]);
+      .sort(compareOrdersForChip(activeFilterChip, activityBumps));
+  }, [orders, searchQuery, activeFilterChip, activityBumps]);
 
   const visibleUnserved = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();

@@ -235,6 +235,8 @@ export interface Order {
   timing?: OrderTiming | null;
   createdAt: string;
   updatedAt: string;
+  /** When anyone last did something in the order (a message, a status change, a request...): lists put it on top. */
+  lastActivityAt?: string;
   /** Who created the order (a tag on every screen). Orders from before this was recorded are CUSTOMER. */
   createdByRole?: OrderCreator;
   /** The creator's name for that tag; null on old orders or a deleted account. */

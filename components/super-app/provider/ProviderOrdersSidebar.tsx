@@ -12,6 +12,7 @@ import { SupportChatRow } from '../support/SupportChatRow';
 import { CustomerAvatar } from './CustomerAvatar';
 import { ProviderProfileHeader } from './ProviderProfileHeader';
 import { hasOpenRevision, providerOrderTitle } from './provider-order-filters';
+import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 
 interface ProviderOrdersSidebarProps {
@@ -37,6 +38,8 @@ export function ProviderOrdersSidebar({ user, orders, isLoading, activeOrderId, 
   const panelKind = useOrderPanelStore((state) => state.kind);
   const closePanel = useOrderPanelStore((state) => state.close);
 
+  // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
+  const activityBumps = useOrderActivityStore((state) => state.bumps);
   const visibleOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return orders
@@ -47,8 +50,8 @@ export function ProviderOrdersSidebar({ user, orders, isLoading, activeOrderId, 
         const haystack = `${order.referenceCode} ${customer?.name ?? ''} ${customer?.username ?? ''} ${order.service?.name ?? ''} ${order.service?.category?.name ?? ''}`;
         return haystack.toLowerCase().includes(query);
       })
-      .sort(compareOrdersForChip(activeFilterChip));
-  }, [orders, searchQuery, activeFilterChip]);
+      .sort(compareOrdersForChip(activeFilterChip, activityBumps));
+  }, [orders, searchQuery, activeFilterChip, activityBumps]);
 
   return (
     <>
