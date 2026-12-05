@@ -52,6 +52,11 @@ export interface AdminMainService {
   excluded: string[];
   howToOrder: string[];
   details?: string | null;
+  /** The Custom order card's two lines; null = the standard wording. */
+  customCardTitle?: string | null;
+  customCardSubtitle?: string | null;
+  /** Its background, #RRGGBB; null = white. */
+  customCardColor?: string | null;
   faqs: AdminFaq[];
   services: AdminSubService[];
 }
@@ -94,7 +99,7 @@ export const catalogAdminService = {
   updateGroup: async (id: string, body: Partial<{ name: string; nameBn: string; iconUrl: string; isActive: boolean }>) => (await apiClient.patch(`/catalog/admin/groups/${id}`, body)).data,
   deleteGroup: async (id: string) => (await apiClient.delete(`/catalog/admin/groups/${id}`)).data,
 
-  updateMainService: async (id: string, body: Partial<{ groupId: string; included: string[]; excluded: string[]; howToOrder: string[]; details: string; isActive: boolean }>) =>
+  updateMainService: async (id: string, body: Partial<{ groupId: string; included: string[]; excluded: string[]; howToOrder: string[]; details: string; isActive: boolean; customCardTitle: string; customCardSubtitle: string; customCardColor: string }>) =>
     (await apiClient.patch(`/catalog/admin/main-services/${id}`, body)).data,
   updateSubService: async (id: string, body: Partial<{ included: string[]; excluded: string[]; details: string; isActive: boolean }>) =>
     (await apiClient.patch(`/catalog/admin/sub-services/${id}`, body)).data,

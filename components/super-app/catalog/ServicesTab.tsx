@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -106,6 +107,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
     onError: () => toast.error('Package delete হয়নি'),
   });
   const publish = useAction(({ id, isActive }: { id: string; isActive: boolean }) => catalogAdminService.updateSubService(id, { isActive }), 'Saved');
+  const saveCustomCard = useAction((wording: CustomCardWording) => catalogAdminService.updateMainService(mainServiceId, wording), 'Custom কার্ড সেভ হয়েছে');
 
   const isLoading = canEdit ? staffRead.isLoading : customerRead.isLoading;
   const isError = canEdit ? !staffRead.isLoading && !staffMain : customerRead.isError || (!customerRead.isLoading && !customerRead.data);
@@ -174,7 +176,19 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       Add New Package
     </button>
   );
-  const customCard = !canEdit && <CustomServiceCard onSelect={() => openCustom(mainServiceId)} />;
+  // After the packages, the Custom order card: customers open the Custom request; staff can reword its two lines.
+  const customWording = canEdit
+    ? { title: staffMain?.customCardTitle, subtitle: staffMain?.customCardSubtitle, color: staffMain?.customCardColor }
+    : { title: customerRead.data?.customCardTitle, subtitle: customerRead.data?.customCardSubtitle, color: customerRead.data?.customCardColor };
+  const customCard = (
+    <CustomServiceCard
+      title={customWording.title}
+      subtitle={customWording.subtitle}
+      color={customWording.color}
+      onSelect={() => openCustom(mainServiceId)}
+      onSave={canEdit ? (wording) => saveCustomCard.mutateAsync(wording) : undefined}
+    />
+  );
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
@@ -293,37 +307,160 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
   );
 }
 
+/** The Custom card's two lines as an admin saves them; blank = the standard wording. */
+interface CustomCardWording {
+  customCardTitle?: string;
+  customCardSubtitle?: string;
+  /** #RRGGBB; blank = white. */
+  customCardColor?: string;
+}
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+/** The card's background: the admin's colour when it is a valid #RRGGBB, else white. */
+const cardBackground = (color: string | null | undefined) => (color && HEX_COLOR.test(color) ? color : '#FFFFFF');
+
+const CUSTOM_TITLE_MAX = 60;
+const CUSTOM_SUBTITLE_MAX = 100;
+const DEFAULT_CUSTOM_TITLE = 'লিস্টে নেই? Custom অর্ডার দিন';
+
 /*
- * Customers only: for a problem the list does not have. Laid out exactly like a package card (two lines beside the
- * 64px picture, then the 44px Tap to Schedule bar), so the two sit level in the list. The two lines keep what a
- * customer must know, and every claim matches the backend: the visit is free, the provider sends a price after it,
- * and rejecting that price cancels the order with nothing to pay. The whole card is one button.
+ * After the packages: for a problem the list does not have. Laid out exactly like a package card (two lines beside the
+ * 64px picture, then the 44px Tap to Schedule bar), so the two sit level in the list. Customers: the whole card opens
+ * the Custom request. Staff with service rights: a pencil rewords the two lines for this main service; left blank, the
+ * standard lines show. The standard lines match the backend: the visit is free, the provider sends a price after it,
+ * and rejecting that price cancels the order with nothing to pay. Wording an admin writes must stay just as true.
  */
-function CustomServiceCard({ onSelect }: { onSelect: () => void }) {
+function CustomServiceCard({ title, subtitle, color, onSelect, onSave }: {
+  title?: string | null;
+  subtitle?: string | null;
+  /** Its background, #RRGGBB; none = white. */
+  color?: string | null;
+  onSelect: () => void;
+  /** Staff only: saves new wording (blank = standard). */
+  onSave?: (wording: CustomCardWording) => Promise<unknown>;
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  if (isEditing && onSave) {
+    return <CustomCardEditor title={title ?? ''} subtitle={subtitle ?? ''} color={color ?? ''} onSave={onSave} onClose={() => setIsEditing(false)} />;
+  }
+  // Staff open the editor from the card; customers open the Custom request.
+  const open = onSave ? () => setIsEditing(true) : onSelect;
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="group w-full cursor-pointer rounded-[4px] border border-line bg-white text-left shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 gradient-frame-hover hover:shadow-md focus-visible:outline-none"
-    >
-      <span className="flex items-center gap-[12px] p-[12px]">
+    <div style={{ backgroundColor: cardBackground(color) }} className="group w-full rounded-[4px] border border-line shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 gradient-frame-hover hover:shadow-md">
+      <button type="button" onClick={open} className="flex w-full cursor-pointer items-center gap-[12px] p-[12px] text-left focus-visible:outline-none">
         <span className="flex size-[64px] shrink-0 items-center justify-center rounded-[2px] bg-gradient-to-b from-secondary to-surface text-primary transition-transform duration-200 group-hover:scale-105">
           <HugeiconsIcon icon={PencilEdit02Icon} size={28} strokeWidth={1.6} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
-          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">লিস্টে নেই? Custom অর্ডার দিন</span>
+          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{title?.trim() || DEFAULT_CUSTOM_TITLE}</span>
           <span className="truncate text-[13px] leading-[20px] text-ink">
-            ভিজিট <span className="font-bold text-primary">ফ্রি</span> · দাম পছন্দ না হলে চার্জ নেই
+            {subtitle?.trim() || (
+              <>
+                ভিজিট <span className="font-bold text-primary">ফ্রি</span> · দাম পছন্দ না হলে চার্জ নেই
+              </>
+            )}
           </span>
         </span>
-      </span>
+      </button>
 
-      <span className="flex h-[44px] items-center gap-[10px] border-t border-line px-[14px] text-ink">
-        <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
-        <span className="text-[11px] font-medium">Tap to Schedule</span>
-        <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
-      </span>
-    </button>
+      <div className="flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px] text-ink">
+        <button type="button" onClick={open} className="flex cursor-pointer items-center gap-[10px] text-ink">
+          <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
+          <span className="text-[11px] font-medium">Tap to Schedule</span>
+          <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
+        </button>
+        {onSave && (
+          <button type="button" aria-label="Edit Custom card text" title="Custom কার্ডের লেখা বদলান" onClick={() => setIsEditing(true)} className={iconButton}>
+            <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Staff: the Custom card's two lines for this main service, with how long each may be. */
+function CustomCardEditor({ title, subtitle, color, onSave, onClose }: { title: string; subtitle: string; color: string; onSave: (wording: CustomCardWording) => Promise<unknown>; onClose: () => void }) {
+  const [draftTitle, setDraftTitle] = useState(title);
+  const [draftSubtitle, setDraftSubtitle] = useState(subtitle);
+  // '' = white (no colour saved).
+  const [draftColor, setDraftColor] = useState(color);
+  const isColorValid = draftColor === '' || HEX_COLOR.test(draftColor);
+  const [isSaving, setIsSaving] = useState(false);
+  const save = async (wording: CustomCardWording) => {
+    setIsSaving(true);
+    try {
+      await onSave(wording);
+      onClose();
+    } catch {
+      // useAction already showed the error; the form stays open to try again.
+    } finally {
+      setIsSaving(false);
+    }
+  };
+  const field = 'w-full rounded-[8px] border border-line bg-white px-[10px] py-[8px] text-[14px] text-ink outline-none focus:border-primary';
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!isColorValid) return;
+        void save({ customCardTitle: draftTitle.trim(), customCardSubtitle: draftSubtitle.trim(), customCardColor: draftColor });
+      }}
+      style={{ backgroundColor: cardBackground(isColorValid ? draftColor : color) }}
+      className="gradient-frame flex w-full flex-col gap-[10px] rounded-[4px] border border-line p-[12px]"
+    >
+      <p className="text-[14px] font-semibold text-ink">Custom কার্ডের লেখা</p>
+      <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
+        <span className="flex justify-between">
+          হেডার (প্রথম লাইন) <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
+        </span>
+        <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={DEFAULT_CUSTOM_TITLE} className={field} />
+      </label>
+      <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
+        <span className="flex justify-between">
+          সাব-হেডার (দ্বিতীয় লাইন) <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
+        </span>
+        <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder="ভিজিট ফ্রি · দাম পছন্দ না হলে চার্জ নেই" className={field} />
+      </label>
+      {/* The background: any colour (picker or #RRGGBB); the form itself shows it live. */}
+      <div className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
+        ব্যাকগ্রাউন্ড রঙ
+        <div className="flex items-center gap-[8px]">
+          <input
+            type="color"
+            value={HEX_COLOR.test(draftColor) ? draftColor : '#ffffff'}
+            onChange={(event) => setDraftColor(event.target.value.toUpperCase())}
+            aria-label="ব্যাকগ্রাউন্ড রঙ বাছুন"
+            className="h-[40px] w-[48px] shrink-0 cursor-pointer rounded-[8px] border border-line bg-white p-[3px]"
+          />
+          <input
+            value={draftColor}
+            onChange={(event) => setDraftColor(event.target.value.trim().toUpperCase())}
+            maxLength={7}
+            placeholder="#FFFFFF (সাদা)"
+            aria-invalid={!isColorValid}
+            className={`${field} max-w-[150px] font-mono ${isColorValid ? '' : 'border-[#d64545]'}`}
+          />
+          <button type="button" onClick={() => setDraftColor('')} disabled={draftColor === ''} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
+            সাদা
+          </button>
+        </div>
+        {!isColorValid && <span className="text-[#d64545]">রঙ #RRGGBB আকারে দিন, যেমন #FFFBE7</span>}
+        <span>হালকা রঙ দিন, যাতে লেখা সহজে পড়া যায়।</span>
+      </div>
+      <p className="text-[12px] font-medium text-muted">খালি রাখলে স্ট্যান্ডার্ড লেখা দেখাবে। যা লিখবেন তা সত্যি হতে হবে: ভিজিট ফ্রি, ভিজিটের পর দাম, দাম না নিলে চার্জ নেই।</p>
+      <div className="flex flex-wrap justify-end gap-[8px]">
+        <button type="button" onClick={() => void save({ customCardTitle: '', customCardSubtitle: '', customCardColor: '' })} disabled={isSaving || (!title && !subtitle && !color)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
+          স্ট্যান্ডার্ডে ফেরত
+        </button>
+        <button type="button" onClick={onClose} disabled={isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink">
+          Cancel
+        </button>
+        <button type="submit" disabled={isSaving || !isColorValid} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
+          {isSaving ? 'সেভ হচ্ছে...' : 'Save'}
+        </button>
+      </div>
+    </form>
   );
 }
 

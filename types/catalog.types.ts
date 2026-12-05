@@ -70,6 +70,11 @@ export interface CatalogMainServiceDetail extends Omit<CatalogMainService, 'subS
   excluded: string[];
   howToOrder: string[];
   details?: string | null;
+  /** The Custom order card's two lines, set by an admin; null/absent = the standard wording. */
+  customCardTitle?: string | null;
+  customCardSubtitle?: string | null;
+  /** Its background, #RRGGBB, picked by an admin; null/absent = white. */
+  customCardColor?: string | null;
   faqs: CatalogFaq[];
 }
 
