@@ -8,6 +8,7 @@ import { Order } from '@/types/order.types';
 import { Message, MessageType } from '@/types/chat.types';
 import { RecordedVoice } from './useVoiceRecorder';
 import { voiceFileUrl } from '@/lib/voice-message';
+import { compressImage } from '@/lib/image-compress';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
 import { chatUnreadKey, useChatUnread } from './useChatUnread';
 
@@ -70,6 +71,23 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     onError: (error) => toast.error(apiErrorMessage(error, 'ভয়েস মেসেজ পাঠানো যায়নি')),
   });
 
+  // A photo: shrink it in the browser (about 200-400 KB), upload it, then send its path as an IMAGE message, with what
+  // was typed as its caption.
+  const sendImage = useMutation({
+    mutationFn: async ({ file, caption }: { file: File; caption: string }) => {
+      const image = await compressImage(file).catch(() => {
+        throw new Error('ছবিটা খোলা যায়নি। JPG বা PNG ছবি দিন।');
+      });
+      const path = await chatService.uploadChatImage(image.blob, image.extension);
+      return chatService.sendMessage({ conversationId: conversation!.id, orderId: order.id, type: MessageType.IMAGE, fileUrl: path, text: caption.trim() || undefined });
+    },
+    onSuccess: (_message, { caption }) => {
+      if (caption.trim()) setDraft('');
+      queryClient.invalidateQueries({ queryKey: messagesKey });
+    },
+    onError: (error) => toast.error(error instanceof Error && !('response' in error) ? error.message : apiErrorMessage(error, 'ছবি পাঠানো যায়নি')),
+  });
+
   const unread = useUnreadMarker(order.id, userId, conversation?.id, messages);
 
   const submit = () => {
@@ -85,6 +103,8 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     /** Left out until the chat exists, so the mic says "coming soon" rather than failing. */
     sendVoice: conversation ? (voice: RecordedVoice) => sendVoice.mutate(voice) : undefined,
     isSendingVoice: sendVoice.isPending,
+    sendImage: conversation ? (file: File, caption: string) => sendImage.mutate({ file, caption }) : undefined,
+    isSendingImage: sendImage.isPending,
     /** The messages that were unread when this chat opened (highlighted until it closes), and the first of them. */
     unread,
   };

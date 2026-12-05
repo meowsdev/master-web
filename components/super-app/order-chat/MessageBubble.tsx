@@ -2,6 +2,10 @@ import { Message, MessageType } from '@/types/chat.types';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { formatMessageTime } from './order-labels';
 import { VoiceMessagePlayer } from './VoiceMessagePlayer';
+import { uploadedFileSrc } from '@/lib/voice-message';
+
+/** Only our own chat photo uploads are shown (the backend accepts no other path for a photo). */
+const isChatImagePath = (path: string | null | undefined): path is string => Boolean(path && /^\/uploads\/chat-images\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path));
 
 
 /** WhatsApp gives each group member their own name colour; the same person always gets the same one. */
@@ -71,6 +75,13 @@ export function MessageBubble({ message, isMine, unread }: { message: Message; i
         </p>
       )}
       {message.type === MessageType.AUDIO && message.fileUrl && <VoiceMessagePlayer fileUrl={message.fileUrl} />}
+      {/* A photo: up to 260px wide in the chat; tap it to see it full size in a new tab. */}
+      {message.type === MessageType.IMAGE && isChatImagePath(message.fileUrl) && (
+        <a href={uploadedFileSrc(message.fileUrl)} target="_blank" rel="noopener noreferrer" title="বড় করে দেখুন" className={`block ${message.text ? 'mb-[4px]' : ''}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
+          <img src={uploadedFileSrc(message.fileUrl)} alt="ছবি" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
+        </a>
+      )}
       {message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>}
       <time className={`mt-[2px] flex items-center justify-end gap-[4px] text-[11px] font-medium ${isUnread ? 'text-brand-red' : 'text-muted'}`}>
         {isUnread && <span className="btn-warm size-[6px] rounded-full" />}

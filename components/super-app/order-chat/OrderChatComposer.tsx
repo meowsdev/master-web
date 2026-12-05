@@ -2,7 +2,9 @@
 
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Attachment01Icon, CallIcon, Delete02Icon, Mic01Icon, PlusSignIcon, SentIcon } from '@hugeicons/core-free-icons';
+import { Attachment01Icon, CallIcon, Cancel01Icon, Delete02Icon, Loading03Icon, Mic01Icon, PlusSignIcon, SentIcon } from '@hugeicons/core-free-icons';
+import { toast } from 'sonner';
+import { CHAT_IMAGE_TYPES } from '@/lib/image-compress';
 import { RecordedVoice, useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { formatVoiceTime } from '@/lib/voice-message';
 import { ComingSoonDialog } from '../provider/ComingSoonDialog';
@@ -29,6 +31,13 @@ interface OrderChatComposerProps {
   onSendVoice?: (voice: RecordedVoice) => void;
   /** A voice message is being uploaded and sent. */
   isSendingVoice?: boolean;
+  /**
+   * Given: attach picks a photo (camera or gallery, JPG / PNG), shown small in the box until sent; what is typed goes
+   * with it as its caption. Left out: attach says "coming soon".
+   */
+  onSendImage?: (file: File, caption: string) => void;
+  /** A photo is being shrunk, uploaded and sent. */
+  isSendingImage?: boolean;
 }
 
 export interface ComposerPlusItem {
@@ -45,10 +54,11 @@ const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justif
  * The one message box of every chat, for every role (customer, provider, technician, staff, support): attach, type,
  * voice message, and on the right call (empty box) or send (something typed). Roles add their own buttons through
  * `actions`. Every chat ends with a green +: a role's own + menu, or else this one. Voice: tap the mic to record (the
- * box shows a red dot and the time), then the bin throws it away or send sends it, as in WhatsApp. Attach, call and
+ * box shows a red dot and the time), then the bin throws it away or send sends it, as in WhatsApp. Attach sends a
+ * photo (shrunk in the browser first). Call and
  * this + are not built yet and say so.
  */
-export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false, plusMenu, onSendVoice, isSendingVoice = false }: OrderChatComposerProps) {
+export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false, plusMenu, onSendVoice, isSendingVoice = false, onSendImage, isSendingImage = false }: OrderChatComposerProps) {
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
   const [isPlusMenuOpen, setIsPlusMenuOpen] = useState(false);
   const plusMenuRef = useRef<HTMLDivElement>(null);
@@ -63,6 +73,21 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
   }, [isPlusMenuOpen]);
   const comingSoon = () => setIsComingSoonOpen(true);
   const hasText = draft.trim().length > 0;
+  // The photo picked to send, with a small preview of it in the box.
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(null);
+  useEffect(() => () => {
+    if (photo) URL.revokeObjectURL(photo.previewUrl);
+  }, [photo]);
+  const pickPhoto = (file: File | undefined) => {
+    if (!file) return;
+    if (!CHAT_IMAGE_TYPES.includes(file.type)) {
+      toast.error('শুধু ছবি (JPG বা PNG) পাঠানো যাবে');
+      return;
+    }
+    setPhoto({ file, previewUrl: URL.createObjectURL(file) });
+  };
+  const canSendPhoto = photo !== null && !isDisabled && !isSendingImage;
   const voice = useVoiceRecorder((recorded) => onSendVoice?.(recorded));
   // A chat that closes mid-recording throws the recording away.
   useEffect(() => {
@@ -73,6 +98,12 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        if (photo) {
+          if (!canSendPhoto) return;
+          onSendImage?.(photo.file, draft);
+          setPhoto(null);
+          return;
+        }
         onSubmit();
       }}
       className="flex shrink-0 items-center gap-[10px] bg-surface px-[16px] pb-[16px] pt-[8px]"
@@ -99,16 +130,42 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
         </div>
       ) : (
       <div className="flex h-[48px] min-w-0 flex-1 items-center gap-[6px] rounded-[24px] bg-white px-[8px] shadow-sm">
-        <button type="button" onClick={comingSoon} disabled={isDisabled} aria-label="Attach" title="Attach" className={iconButton}>
-          <HugeiconsIcon icon={Attachment01Icon} size={20} />
-        </button>
+        {/* No capture attribute: a phone offers both the camera and the gallery. */}
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept={CHAT_IMAGE_TYPES.join(',')}
+          className="hidden"
+          onChange={(event) => {
+            pickPhoto(event.target.files?.[0]);
+            // The same photo can be picked again after it is removed.
+            event.target.value = '';
+          }}
+        />
+        {photo ? (
+          <span className="relative size-[36px] shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a local preview (blob: URL) of the picked photo */}
+            <img src={photo.previewUrl} alt="ছবি" className="size-full rounded-[8px] object-cover ring-1 ring-line" />
+            <button type="button" onClick={() => setPhoto(null)} aria-label="Remove photo" title="ছবি বাদ দিন" className="absolute -right-[6px] -top-[6px] flex size-[18px] cursor-pointer items-center justify-center rounded-full bg-ink text-white">
+              <HugeiconsIcon icon={Cancel01Icon} size={11} strokeWidth={2.5} />
+            </button>
+          </span>
+        ) : isSendingImage ? (
+          <span className={`${iconButton} cursor-default text-muted`} title="ছবি পাঠানো হচ্ছে..." aria-label="Sending photo">
+            <HugeiconsIcon icon={Loading03Icon} size={20} className="animate-spin" />
+          </span>
+        ) : (
+          <button type="button" onClick={onSendImage ? () => photoInputRef.current?.click() : comingSoon} disabled={isDisabled} aria-label="Attach photo" title="ছবি পাঠান" className={iconButton}>
+            <HugeiconsIcon icon={Attachment01Icon} size={20} />
+          </button>
+        )}
 
         <input
           value={draft}
           onChange={(event) => onDraftChange(event.target.value)}
           maxLength={1000}
           disabled={isDisabled}
-          placeholder={isDisabled && disabledHint ? disabledHint : 'Type a message'}
+          placeholder={isDisabled && disabledHint ? disabledHint : photo ? 'ছবির সাথে কিছু লিখুন (ঐচ্ছিক)' : 'Type a message'}
           className="min-w-0 flex-1 bg-transparent px-[4px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
         />
 
@@ -116,9 +173,9 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
           <HugeiconsIcon icon={Mic01Icon} size={20} />
         </button>
 
-        {/* Something typed: send it. Nothing typed: call. */}
-        {hasText ? (
-          <button type="submit" disabled={!canSend || isDisabled} aria-label="Send message" title="Send" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary/90 disabled:bg-primary-disabled">
+        {/* Something typed or a photo picked: send it. Nothing: call. */}
+        {hasText || photo ? (
+          <button type="submit" disabled={photo ? !canSendPhoto : !canSend || isDisabled} aria-label="Send message" title="Send" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary/90 disabled:bg-primary-disabled">
             <HugeiconsIcon icon={SentIcon} size={18} />
           </button>
         ) : (

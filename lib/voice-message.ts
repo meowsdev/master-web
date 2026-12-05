@@ -11,6 +11,9 @@ export const VOICE_MAX_SECONDS = 180;
 
 export const voiceFileUrl = (path: string, seconds: number) => `${path}?d=${Math.max(1, Math.round(seconds))}`;
 
+/** A file we uploaded ("/uploads/..."), at the backend's own address. */
+export const uploadedFileSrc = (path: string) => (/^https?:\/\//.test(path) ? path : `${new URL(API_BASE_URL).origin}${path}`);
+
 /** Where to play it from (the backend's own address) and how long it is (0 when unknown). */
 export function readVoiceUrl(fileUrl: string): { src: string; seconds: number } {
   const [path, query = ''] = fileUrl.split('?');

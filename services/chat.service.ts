@@ -90,6 +90,14 @@ export const chatService = {
     return response.data.url;
   },
 
+  /** A chat photo, already shrunk (lib/image-compress.ts): returns its path, to send as an IMAGE message. */
+  uploadChatImage: async (image: Blob, extension: string) => {
+    const form = new FormData();
+    form.append('image', image, `photo${extension}`);
+    const response = await apiClient.post<{ url: string }>('/uploads/chat-image', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return response.data.url;
+  },
+
   sendCustomOffer: async (dto: CustomOfferDto) => {
     const offerPayload = JSON.stringify({
       type: 'OFFER',
