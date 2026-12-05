@@ -42,7 +42,7 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
         <button
           type="button"
           onClick={() => onOpenAuth('LOGIN')}
-          className="btn-raised cursor-pointer whitespace-nowrap rounded-[10px] bg-primary px-[14px] py-[5px] text-[15px] font-semibold tracking-[-0.3px] text-white transition-transform hover:scale-105"
+          className="btn-raised flex h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105"
         >
           Join Now
         </button>

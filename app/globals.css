@@ -184,11 +184,10 @@ body {
 }
 
 /*
- * Raised brand button (every green + and Join Now): a 2px white border around the button and a soft shadow, so it
- * lifts off the page. Use the class `btn-raised` instead of repeating the border and shadow.
+ * Raised brand button (every green +, Join Now, Add): no border, like the red +; the gradient runs to the edge and a
+ * soft shadow lifts it off the page. Use the class `btn-raised` instead of repeating the shadow.
  */
 @utility btn-raised {
-  border: 2px solid #ffffff;
   box-shadow: 0 4px 14px rgba(51, 136, 254, 0.22), 0 1px 3px rgba(32, 41, 57, 0.08);
 }
 

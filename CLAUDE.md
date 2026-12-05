@@ -56,7 +56,8 @@ Rules:
     header, same place as the customer's; technicians have no + on the rail).
   - Every chat message box's + (`OrderChatComposer`, the provider / technician + menu): `plus-outline` (white, a
     gradient ring, the + drawn in the gradient through `#supeer-gradient` in `app/layout.tsx`).
-  - Every other + and the Join Now button: `btn-raised bg-primary` (2px white border, soft shadow, primary gradient).
+  - Every other + and the Join Now button: `btn-raised bg-primary` (soft shadow, primary gradient, no border, like the
+    red +). Join Now is a normal 40px button (`h-[40px] px-[20px] text-[14px] font-semibold rounded-[10px]`).
 
 Allowed exceptions (meaning, not decoration). Use these only for the purpose given:
 

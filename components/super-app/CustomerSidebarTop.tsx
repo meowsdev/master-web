@@ -96,7 +96,7 @@ export function CustomerSidebarTop({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="btn-raised cursor-pointer rounded-[10px] bg-primary px-[14px] py-[5px] text-[15px] font-semibold tracking-[-0.3px] text-white transition-transform hover:scale-105 md:hidden"
+                className="btn-raised flex h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105 md:hidden"
               >
                 Join Now
               </button>
