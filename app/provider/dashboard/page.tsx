@@ -434,7 +434,7 @@ export default function ProviderDashboardPage() {
                   <button
                     type="submit"
                     disabled={rechargeMutation.isPending}
-                    className="px-5 py-2 bg-primary hover:bg-primary text-white text-xs font-semibold rounded-xl shadow-md transition-all disabled:bg-primary-disabled cursor-pointer"
+                    className="btn-solid-ink px-5 py-2 bg-ink text-white text-xs font-semibold rounded-xl shadow-md transition-all cursor-pointer"
                   >
                     {rechargeMutation.isPending ? 'Processing...' : 'Pay & Recharge'}
                   </button>

@@ -111,12 +111,19 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       refreshUnread();
       refreshSupport();
     };
+    // An admin paid or rejected this provider's withdrawal (the words came as a Support message): their lists refresh.
+    const refreshWithdrawals = () => {
+      void queryClient.invalidateQueries({ queryKey: ['provider-withdrawals', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['provider-earnings', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['provider-wallet', userId] });
+    };
 
     socket.on('chatNotification', handleNotification);
     socket.on('chatRead', refreshUnread);
     socket.on('supportNotification', handleSupportNotification);
     socket.on('supportRead', refreshSupport);
     socket.on('supportUpdated', refreshSupport);
+    socket.on('withdrawalUpdated', refreshWithdrawals);
     // Messages sent while the connection was down are counted as soon as it is back.
     socket.on('connect', refreshAll);
     return () => {
@@ -125,6 +132,7 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       socket.off('supportNotification', handleSupportNotification);
       socket.off('supportRead', refreshSupport);
       socket.off('supportUpdated', refreshSupport);
+      socket.off('withdrawalUpdated', refreshWithdrawals);
       socket.off('connect', refreshAll);
     };
   }, [userId, queryClient, playSound]);

@@ -8,6 +8,7 @@ import { ProviderOrdersSidebar } from './provider/ProviderOrdersSidebar';
 import { AdminOrdersSidebar } from './admin/AdminOrdersSidebar';
 import { AdminServicesSidebar } from './admin/AdminServicesSidebar';
 import { StaffSidebar } from './admin/staff/StaffSidebar';
+import { ApprovalsSidebar } from './admin/approvals/ApprovalsSidebar';
 import { WithdrawalsSidebar } from './admin/withdrawals/WithdrawalsSidebar';
 import { AdminEarningsSidebar } from './admin/earnings/AdminEarningsSidebar';
 import { LevelsSidebar } from './admin/levels/LevelsSidebar';
@@ -103,7 +104,7 @@ export function SuperAppSidebar({
   const [isSearchCollapsed, setIsSearchCollapsed] = useState(false);
   const isStaff = isStaffRole(activeRole);
   const isTechnician = activeRole === 'TECHNICIAN';
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels } = useStaffPermissions();
+  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus } = useStaffPermissions();
   const memberChatRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
   const bgSidebar = isDarkMode ? 'bg-[#111b21] border-[#222e35]' : 'bg-white border-line';
   const openAuth = () => onOpenAuth('LOGIN');
@@ -133,6 +134,9 @@ export function SuperAppSidebar({
       ) : isStaff && user && canViewEarnings && activeRailTab === 'EARNINGS' ? (
         /* Admin: the platform's earnings */
         <AdminEarningsSidebar user={user} onPartnerOpened={() => setMobileView('CHAT')} />
+      ) : isStaff && user && canChangeOrderStatus && activeRailTab === 'APPROVALS' ? (
+        /* Admin: Work Complete, Hold, Cancel and costs waiting for an answer */
+        <ApprovalsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canManagePayouts && activeRailTab === 'WITHDRAWALS' ? (
         /* Admin: providers' withdrawal requests */
         <WithdrawalsSidebar user={user} onWithdrawalOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />

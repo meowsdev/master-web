@@ -25,6 +25,8 @@ Buttons and gradients (all in `app/globals.css`):
   `btn-raised bg-primary` + circle gets it automatically. Keep writing `bg-primary`; do not repeat the gradient.
 - **Highlighted action / payment** (pink → red): every dark `bg-ink` / `bg-black` button (Pay Now, Accept & Pay) gets
   it automatically; elsewhere use `btn-warm`, sparingly, so the two kinds stay distinct.
+- **Pay buttons are solid black** (owner's choice, 2026-12-05): every button that pays (Pay Now, Accept & Pay, Pay ৳…,
+  Pay due, Pay & Recharge) is `btn-solid-ink bg-ink text-white`, which opts out of the pink → red highlight.
 - **Outlined action** (the secondary button): every `border-chip bg-white` button (Switch Account, Back, Cancel, না,
   Decline) gets the gradient border automatically: white inside, `text-ink`, a yellow → green → blue border. Write a new
   outlined button as `border border-chip bg-white text-ink`, never `border-ink` / `border-line`; elsewhere (not a

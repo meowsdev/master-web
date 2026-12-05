@@ -62,7 +62,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
             onClick={onPayNow}
             disabled={isPaid || isCancelled || !canPayAdvance}
             title={!canPayAdvance && !isPaid && !isCancelled ? 'You can pay once a provider accepts your order' : undefined}
-            className="cursor-pointer rounded-[8px] bg-ink px-[12px] py-[6px] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
+            className="btn-solid-ink cursor-pointer rounded-[8px] bg-ink px-[12px] py-[6px] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
           >
             {isPaid ? 'Paid' : 'Pay Now'}
           </button>

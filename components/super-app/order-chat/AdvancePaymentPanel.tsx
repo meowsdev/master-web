@@ -83,7 +83,7 @@ export function AdvancePaymentPanel({ order, userId, onClose }: { order: Order; 
           type="button"
           disabled={!isAmountValid || !method || pay.isPending}
           onClick={() => pay.mutate()}
-          className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+          className="btn-solid-ink cursor-pointer rounded-[8px] bg-ink px-[20px] py-[8px] text-[14px] font-semibold text-white disabled:cursor-not-allowed"
         >
           {pay.isPending ? 'Processing...' : `Pay ${formatTaka(amount)}`}
         </button>

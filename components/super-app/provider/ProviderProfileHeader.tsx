@@ -60,7 +60,7 @@ export function ProviderProfileHeader({ user }: { user: User }) {
   const level = levelPage?.level ?? ((user.providerProfile?.level as ProviderLevel | null | undefined) || 'LEVEL_0');
 
   return (
-    <div className="flex items-center justify-between gap-[8px]">
+    <div className="flex items-center justify-between gap-[20px]">
       <div className="flex min-w-0 items-center gap-[10px]">
         <ProfileTrigger className="shrink-0">
           {user.profilePhoto ? (
@@ -73,25 +73,19 @@ export function ProviderProfileHeader({ user }: { user: User }) {
           )}
         </ProfileTrigger>
         <div className="flex min-w-0 flex-col">
-          <div className="flex items-center gap-[8px]">
-            <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
-            {/* Opens "আমার রিভিউ": what each customer said about this provider's work. */}
+          {/* One line: name, rating (opens "আমার রিভিউ"), and their level as customers see it. */}
+          <div className="flex min-w-0 items-center gap-[6px]">
+            <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold leading-[20px] tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
             <MyRatingButton userId={user.id} role="PROVIDER" storedRating={rating} />
-          </div>
-          <span className="flex min-w-0 items-center gap-[6px] text-[13px] font-semibold text-ink">
-            {/* Their level, as customers see it on their profile. */}
             <LevelPill level={level} small />
-            {/* Their balance with the platform: what they will get (৳200, green) or what they owe (-৳200, red, Due). */}
-            {isWalletLoaded && (hasDue ? (
-              <span className="flex shrink-0 items-center gap-[4px] text-[#d64545]" title="প্ল্যাটফর্ম আপনার কাছে পাবে">
-                -{formatTaka(dueAmount)} <span className="rounded-full border border-[#d64545]/50 px-[5px] text-[10px]">Due</span>
-              </span>
-            ) : (
-              <span className={`flex shrink-0 items-center gap-[4px] ${walletBalance > 0 ? 'text-primary' : 'text-muted'}`} title="প্ল্যাটফর্ম থেকে আপনি পাবেন">
-                {formatTaka(walletBalance)} <span className={`rounded-full border px-[5px] text-[10px] ${walletBalance > 0 ? 'border-primary/50' : 'border-muted/40'}`}>Balance</span>
-              </span>
-            ))}
-          </span>
+          </div>
+          {/* Below: their balance with the platform, a white pill with black text: what they owe (৳200 Due) or will get (৳200 Balance). */}
+          {isWalletLoaded && (
+            <span className="mt-[3px] flex w-fit shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title={hasDue ? 'প্ল্যাটফর্ম আপনার কাছে পাবে' : 'প্ল্যাটফর্ম থেকে আপনি পাবেন'}>
+              {formatTaka(hasDue ? dueAmount : walletBalance)}
+              <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">{hasDue ? 'Due' : 'Balance'}</span>
+            </span>
+          )}
         </div>
       </div>
 
@@ -105,7 +99,7 @@ export function ProviderProfileHeader({ user }: { user: User }) {
           <button
             type="button"
             onClick={() => setIsPayOpen(true)}
-            className="shrink-0 cursor-pointer rounded-[10px] bg-ink px-[16px] py-[10px] text-[14px] font-semibold text-white"
+            className="btn-solid-ink shrink-0 cursor-pointer rounded-[10px] bg-ink px-[16px] py-[10px] text-[14px] font-semibold text-white"
           >
             Pay Now
           </button>

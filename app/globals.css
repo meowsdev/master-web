@@ -245,6 +245,18 @@ button:is(.bg-primary, .bg-ink, .bg-black):disabled {
   filter: none;
 }
 
+/* Pay Now stays plain black (the owner's choice): opts out of the warm highlight above. */
+:is(button, a, [role="button"]).btn-solid-ink.btn-solid-ink {
+  background-color: #202939;
+  background-image: none;
+  color: #ffffff;
+  filter: none;
+}
+:is(button, a, [role="button"]).btn-solid-ink.btn-solid-ink:not(:disabled):hover {
+  filter: none;
+  opacity: 0.9;
+}
+
 @utility btn-warm {
   background-color: #FC413D;
   background-image: var(--gradient-warm);

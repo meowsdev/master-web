@@ -3,7 +3,7 @@
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { BrandLogo } from '../BrandLogo';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Analytics01Icon, Image01Icon, Medal01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, UserGroupIcon, UserIcon, UserSharingIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { Analytics01Icon, Image01Icon, TaskDone01Icon, Medal01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, UserGroupIcon, UserIcon, UserSharingIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { providerKycService } from '@/services/provider-kyc.service';
@@ -14,6 +14,8 @@ import { railIconClass, RailUnreadBadge } from '../RailIconButton';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
 import { supportRoleForTab } from '../support/support-tabs';
+import { useAdminRequestCounts, useAdminRequestSocket } from '@/hooks/useAdminRequests';
+import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 
 interface AdminNavigationRailProps {
   selection: RailSelection;
@@ -32,7 +34,7 @@ const SUPPORT_CHAT_TABS: Array<{ tab: RailTab; title: string; icon: IconSvgEleme
 
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome }: AdminNavigationRailProps) {
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canViewKyc, canManageWelcomeBanner } = useStaffPermissions();
+  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canViewKyc, canManageWelcomeBanner, canChangeOrderStatus } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
   // Providers' verifications waiting for an admin: a count on the providers icon.
   const { data: kycRequestCount = 0 } = useQuery({
@@ -54,6 +56,22 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
   const openPanel = useOrderPanelStore((state) => state.open);
   const isBannerOpen = openKind === 'adminWelcomeBanner';
   const isMessagesSelected = selection === 'CHATS' && !openKind?.startsWith('admin');
+  const isApprovalsSelected = selection === 'APPROVALS';
+  // Requests waiting for an admin: red counts on "অনুমোদন" and Withdrawals, live through the socket (with a popup).
+  const canSeeRequests = canChangeOrderStatus || canManagePayouts;
+  const { data: requestCounts } = useAdminRequestCounts(staffId, canSeeRequests);
+  const selectOrder = useOrderHistoryStore((state) => state.select);
+  useAdminRequestSocket(staffId, canSeeRequests, (alert) => {
+    if (alert.kind === 'WITHDRAWAL') {
+      onSelectTab('WITHDRAWALS');
+      openPanel(alert.id, 'adminWithdrawal');
+      return;
+    }
+    if (!alert.orderId || !staffId) return;
+    onSelectTab('APPROVALS');
+    selectOrder(staffId, alert.orderId);
+    openPanel(alert.orderId, alert.kind === 'EXPENSE' ? 'expenseReview' : 'statusRequestReview');
+  });
   // The service form is a panel of the Services tab itself, so it keeps the tab highlighted.
   const isServicesSelected = selection === 'SERVICES' && (!openKind?.startsWith('admin') || openKind === 'adminService');
 
@@ -127,6 +145,24 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             </button>
           );
         })}
+
+        {/* Approvals: Work Complete, Hold, Cancel and costs waiting for an admin, with a red count. Admin only. */}
+        {canChangeOrderStatus && (
+          <button
+            type="button"
+            onClick={() => {
+              closePanel();
+              onSelectTab('APPROVALS');
+            }}
+            title="অনুমোদন"
+            aria-label="Approvals"
+            aria-current={isApprovalsSelected ? 'page' : undefined}
+            className={railIconClass(isApprovalsSelected)}
+          >
+            <HugeiconsIcon icon={TaskDone01Icon} size={22} strokeWidth={isApprovalsSelected ? 2 : 1.7} />
+            <RailUnreadBadge count={requestCounts?.approvals ?? 0} />
+          </button>
+        )}
 
         {/* Staff: office accounts (Manager, Support, HR, Counselor). Admin only. */}
         {canManageStaff && (
@@ -211,6 +247,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             className={railIconClass(isWithdrawalsSelected)}
           >
             <HugeiconsIcon icon={MoneyBag02Icon} size={22} strokeWidth={isWithdrawalsSelected ? 2 : 1.7} />
+            <RailUnreadBadge count={requestCounts?.withdrawals ?? 0} />
           </button>
         )}
 

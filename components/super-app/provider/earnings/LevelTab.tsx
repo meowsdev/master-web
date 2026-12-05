@@ -450,6 +450,14 @@ export function LevelChip({ level, isLocked }: { level: ProviderLevel; isLocked?
  * A provider's level as people see it on a profile: the badge and the full name ("টপ রেটেড প্রোভাইডার") on the soft
  * brand tint. `small` fits the sidebar header under the name.
  */
+/** The small pill (the provider's own header) shows just the level's name, without "প্রোভাইডার" on the end. */
+const PILL_SMALL_LABEL: Record<ProviderLevel, string> = {
+  LEVEL_0: 'নতুন প্রোভাইডার',
+  LEVEL_1: 'লেভেল 1',
+  LEVEL_2: 'লেভেল 2',
+  TOP_RATED: 'টপ রেটেড',
+};
+
 export function LevelPill({ level, small = false }: { level: ProviderLevel; small?: boolean }) {
   return (
     <span
@@ -459,7 +467,7 @@ export function LevelPill({ level, small = false }: { level: ProviderLevel; smal
       }`}
     >
       <LevelBadge level={level} size={small ? 14 : 18} isReached />
-      {LEVEL_LABEL[level]}
+      {small ? PILL_SMALL_LABEL[level] : LEVEL_LABEL[level]}
     </span>
   );
 }

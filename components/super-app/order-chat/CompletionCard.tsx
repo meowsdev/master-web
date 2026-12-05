@@ -108,7 +108,7 @@ export function CompletionCard({ order, userId }: { order: Order; userId: string
             if (!isChoosingMethod) return setIsChoosingMethod(true);
             if (method) pay.mutate({ method, tipAmount });
           }}
-          className="cursor-pointer rounded-[10px] bg-black px-[18px] py-[10px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
+          className="btn-solid-ink cursor-pointer rounded-[10px] bg-black px-[18px] py-[10px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
         >
           {isChoosingMethod ? (pay.isPending ? 'Processing...' : `Pay- ${formatTaka(payableAmount)}`) : `Accept & Pay- ${formatTaka(payableAmount)}`}
         </button>

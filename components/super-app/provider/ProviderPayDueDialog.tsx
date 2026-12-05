@@ -36,7 +36,7 @@ export function ProviderPayDueDialog({ dueAmount, isPaying, onPay, onClose }: Pr
             type="button"
             disabled={!method || isPaying}
             onClick={() => method && onPay(method)}
-            className="cursor-pointer rounded-[10px] bg-ink px-[18px] py-[10px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn-solid-ink cursor-pointer rounded-[10px] bg-ink px-[18px] py-[10px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isPaying ? 'Processing...' : `Pay ${formatTaka(dueAmount)}`}
           </button>

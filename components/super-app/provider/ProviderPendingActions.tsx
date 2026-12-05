@@ -93,11 +93,11 @@ export function ProviderPendingActions({ order, userId, onUpdateStatus, isUpdati
         </p>
       )}
       {hasDue ? (
-        <button type="button" disabled={isBusy || payDue.isPending} onClick={() => setIsPayOpen(true)} className="cursor-pointer rounded-[10px] bg-primary px-[18px] py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
+        <button type="button" disabled={isBusy || payDue.isPending} onClick={() => setIsPayOpen(true)} className="btn-solid-ink cursor-pointer rounded-[10px] bg-ink px-[18px] py-[8px] text-[14px] font-semibold text-white disabled:cursor-not-allowed">
           Pay due {formatTaka(dueAmount)}
         </button>
       ) : (
-        <button type="button" disabled={isBusy} onClick={() => onUpdateStatus(OrderStatus.IN_PROGRESS)} className="cursor-pointer rounded-[10px] bg-primary px-[18px] py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
+        <button type="button" disabled={isBusy} onClick={() => onUpdateStatus(OrderStatus.IN_PROGRESS)} className="btn-solid-ink cursor-pointer rounded-[10px] bg-ink px-[18px] py-[8px] text-[14px] font-semibold text-white disabled:cursor-not-allowed">
           Accept
         </button>
       )}
