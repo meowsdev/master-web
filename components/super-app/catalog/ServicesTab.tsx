@@ -215,11 +215,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
                 </div>
               ))}
             </div>
-            {packages.length === 0 && (
-              <p className="mt-[16px] text-center text-[13px] text-muted">
-                {canEdit ? 'এই main service-এ এখনো কোনো package নেই। Add New Package দিয়ে যোগ করুন।' : 'এই সার্ভিসে এখনো কোনো অপশন যোগ হয়নি। Custom দিয়ে আপনার সমস্যা লিখে পাঠান।'}
-              </p>
-            )}
+        
           </>
         )}
       </div>

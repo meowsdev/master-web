@@ -20,6 +20,12 @@ export interface QuotationMemo {
   customerName: string | null;
   customerAddress: string | null;
   providerName: string | null;
+  /** The header, as on the invoice: the provider's phone and photo, the customer's phone. Optional: older callers. */
+  providerPhone?: string | null;
+  providerPhoto?: string | null;
+  customerPhone?: string | null;
+  /** PENDING (waiting for the customer), ACCEPTED or REJECTED: the stamp. */
+  status?: string;
   items: OrderQuoteItem[];
   totalAmount: number;
   optionalAmount: number;
@@ -40,6 +46,10 @@ export function memoFromOrderQuote(order: Order, quote: OrderQuote, version: num
     customerName: order.customer?.user?.name ?? null,
     customerAddress: order.bookingDetail?.addressDetail ?? null,
     providerName,
+    providerPhone: userPhone(order.provider?.user),
+    providerPhoto: order.provider?.user?.profilePhoto ?? null,
+    customerPhone: userPhone(order.customer?.user),
+    status: quote.status,
     items: quote.items,
     totalAmount: Number(quote.totalAmount),
     optionalAmount,
@@ -69,19 +79,6 @@ const safeImageUrl = (url: string | null | undefined) => (url && /^https?:\/\//i
 const money = (amount: number) => `৳${amount.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-
-function signatureBox(title: string, approval: QuotationApproval | null) {
-  return `
-    <div class="sign">
-      <div class="sign-mark">${
-        approval
-          ? `<span class="approved">✔ Approved in app</span><span>${escapeHtml(approval.name || '')}</span><span class="muted">${escapeHtml(formatDate(approval.at))}</span>`
-          : '<span class="muted">Not approved yet</span>'
-      }</div>
-      <div class="sign-line"></div>
-      <div class="sign-title">${escapeHtml(title)}</div>
-    </div>`;
-}
 
 /** The memo page's look, shared by the quotation and the invoice so both print the same way. */
 const MEMO_STYLE = `
@@ -139,33 +136,56 @@ const MEMO_PRINT_SCRIPT = `  <script>
     })();
   </script>`;
 
+/*
+ * The quotation is the invoice's page with a quotation's content: the same header (the provider's photo and details,
+ * "Quotation" and the order on the right), the same facts row, people, one table, sums and the "Powered by" signature.
+ * Only the items change. Instead of PAID the stamp says where the price stands: ESTIMATE while the customer has not
+ * answered, ACCEPTED (green) or DECLINED (red).
+ */
+const QUOTE_STAMP: Record<string, { text: string; className: string }> = {
+  ACCEPTED: { text: 'ACCEPTED', className: 'paid' },
+  REJECTED: { text: 'DECLINED', className: 'due' },
+  // A newer price took its place.
+  REPLACED: { text: 'REPLACED', className: 'estimate' },
+};
+
 export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProfile | null | undefined): string {
-  const logo = safeImageUrl(company?.logoUrl);
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const logo = safeImageUrl(company?.logoUrl) ?? safeImageUrl(`${origin}/brand/icon.svg`);
+  const photo = safeImageUrl(quotation.providerPhoto);
+  const providerName = quotation.providerName || 'Service provider';
   const needed = quotation.items.filter((item) => !item.isOptional);
   const optional = quotation.items.filter((item) => item.isOptional);
+  const stamp = QUOTE_STAMP[quotation.status ?? ''] ?? { text: 'ESTIMATE', className: 'estimate' };
 
-  const rows = (list: typeof quotation.items, startAt: number) =>
+  const rows = (list: OrderQuoteItem[], startAt: number) =>
     list
-      .map(
-        (item, index) => `
+      .map((item, index) => {
+        const detail = [item.purpose, item.type ? QUOTE_ITEM_TYPE_LABEL[item.type] : null].filter(Boolean).join(' · ');
+        return `
         <tr>
-          <td class="num">${startAt + index}</td>
-          <td><div class="item-name">${escapeHtml(item.label)}</div>${item.purpose ? `<div class="muted small">${escapeHtml(item.purpose)}</div>` : ''}</td>
-          <td>${escapeHtml(item.type ? QUOTE_ITEM_TYPE_LABEL[item.type] : '')}</td>
+          <td class="num muted">${startAt + index}</td>
+          <td><div class="item-name">${escapeHtml(item.label)}</div>${detail ? `<div class="muted small">${escapeHtml(detail)}</div>` : ''}</td>
           <td class="right">${escapeHtml(item.quantity ?? 1)}</td>
           <td class="right">${escapeHtml(money(Number(item.unitPrice ?? item.amount)))}</td>
           <td class="right">${escapeHtml(money(Number(item.amount)))}</td>
-        </tr>`,
-      )
+        </tr>`;
+      })
       .join('');
 
-  const table = (list: typeof quotation.items, startAt: number) => `
-    <table>
-      <thead>
-        <tr><th class="num">#</th><th>বিবরণ (কী ও কেন)</th><th>ধরন</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
-      </thead>
-      <tbody>${rows(list, startAt)}</tbody>
-    </table>`;
+  const statusLines = [
+    quotation.providerApproval ? `${escapeHtml(providerName)} পাঠিয়েছেন · ${escapeHtml(formatDate(quotation.providerApproval.at))}` : '',
+    quotation.customerApproval
+      ? `${escapeHtml(quotation.customerApproval.name || 'কাস্টমার')} অনুমোদন করেছেন · ${escapeHtml(formatDate(quotation.customerApproval.at))}`
+      : quotation.status === 'REJECTED'
+        ? 'কাস্টমার এই দাম নেননি'
+        : quotation.status === 'REPLACED'
+          ? 'এর জায়গায় নতুন দাম পাঠানো হয়েছে'
+          : 'কাস্টমারের অনুমোদনের অপেক্ষায়',
+  ].filter(Boolean);
+
+  const fact = (label: string, value: string) => `<div><div class="label">${escapeHtml(label)}</div><div class="fact-value">${escapeHtml(value)}</div></div>`;
+  const statusText = quotation.status === 'ACCEPTED' ? 'Accepted' : quotation.status === 'REJECTED' ? 'Declined' : quotation.status === 'REPLACED' ? 'Replaced' : 'Awaiting approval';
 
   return `<!doctype html>
 <html lang="bn">
@@ -174,51 +194,78 @@ export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProf
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(quotation.code)} - Quotation</title>
 ${MEMO_FONT}
-<style>${MEMO_STYLE}</style>
+<style>${MEMO_STYLE}${INVOICE_STYLE}</style>
 </head>
 <body>
   <div class="actions"><button type="button" onclick="window.print()">Download PDF / Print</button></div>
-  <div class="page">
-    <div class="head">
-      ${logo ? `<img class="logo" src="${escapeHtml(logo)}" alt="" />` : ''}
-      <p class="company">${escapeHtml(company?.name || 'Support')}</p>
-      ${company?.tagline ? `<div class="muted">${escapeHtml(company.tagline)}</div>` : ''}
-      ${company?.bio ? `<div class="muted small">${escapeHtml(company.bio.length > 220 ? `${company.bio.slice(0, 220)}…` : company.bio)}</div>` : ''}
-    </div>
+  <div class="page inv">
+    <header class="inv-top">
+      <div class="seller">
+        ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(providerName.charAt(0).toUpperCase())}</div>`}
+        <div>
+          <div class="seller-name">${escapeHtml(providerName)}</div>
+          <div>Service provider</div>
+          ${quotation.providerPhone ? `<div>${escapeHtml(quotation.providerPhone)}</div>` : ''}
+        </div>
+      </div>
+      <div class="inv-title-box">
+        <h1 class="inv-heading">Quotation</h1>
+        <div class="inv-number">${escapeHtml(quotation.code)}</div>
+      </div>
+    </header>
 
-    <div class="doc-title">
-      <h1>QUOTATION</h1>
-      <div class="muted">${escapeHtml(quotation.code)}</div>
-    </div>
+    <section class="facts">
+      ${fact('Quotation date', formatDate(quotation.issuedAt))}
+      ${fact('Order', quotation.code)}
+      ${fact('Status', statusText)}
+      ${fact('Amount', money(quotation.totalAmount))}
+    </section>
 
-    <div class="meta">
-      <div><b>Customer</b> ${escapeHtml(quotation.customerName || 'Customer')}</div>
-      <div><b>Issue date</b> ${escapeHtml(formatDate(quotation.issuedAt))}</div>
-      ${quotation.customerAddress ? `<div><b>Address</b> ${escapeHtml(quotation.customerAddress)}</div>` : ''}
-      <div><b>Order</b> ${escapeHtml(quotation.code)}</div>
-      ${quotation.serviceName ? `<div><b>Service</b> ${escapeHtml(quotation.serviceName)}</div>` : ''}
-      ${quotation.providerName ? `<div><b>Provider</b> ${escapeHtml(quotation.providerName)}</div>` : ''}
-    </div>
+    <section class="parties">
+      <div>
+        <div class="label">Quoted for</div>
+        <div class="party-name">${escapeHtml(quotation.customerName || 'Customer')}</div>
+        ${quotation.customerPhone ? `<div class="party-line">${escapeHtml(quotation.customerPhone)}</div>` : ''}
+        ${quotation.customerAddress ? `<div class="party-line">${escapeHtml(quotation.customerAddress)}</div>` : ''}
+      </div>
+      <div>
+        <div class="label">Service</div>
+        <div class="party-name">${escapeHtml(quotation.serviceName || 'Service')}</div>
+      </div>
+    </section>
 
-    <h2>যা লাগবে</h2>
-    ${needed.length > 0 ? table(needed, 1) : '<p class="muted">—</p>'}
-    ${optional.length > 0 ? `<h2>যা লাগতে পারে (প্রয়োজন হলে)</h2>${table(optional, needed.length + 1)}` : ''}
+    <table>
+      <thead>
+        <tr><th class="num">#</th><th>বিবরণ</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
+      </thead>
+      <tbody>${rows(needed, 1)}${optional.length > 0 ? `<tr class="group-row"><td></td><td colspan="4">যা লাগতে পারে (প্রয়োজন হলে)</td></tr>${rows(optional, needed.length + 1)}` : ''}</tbody>
+    </table>
 
-    <div class="totals">
-      <div><span>যা লাগবে, মোট</span><span>${escapeHtml(money(quotation.totalAmount))}</span></div>
-      ${optional.length > 0 ? `<div class="muted"><span>প্রয়োজন হলে, আরও</span><span>${escapeHtml(money(quotation.optionalAmount))}</span></div>` : ''}
-      <div class="grand"><span>Total</span><span>${escapeHtml(money(quotation.totalAmount))}</span></div>
-      ${optional.length > 0 ? `<div class="muted small"><span>সব লাগলে সর্বোচ্চ</span><span>${escapeHtml(money(quotation.totalAmount + quotation.optionalAmount))}</span></div>` : ''}
-    </div>
+    <section class="bottom">
+      <div class="stamp-area">
+        <span class="stamp ${stamp.className}">${stamp.text}</span>
+        <div class="pay-lines">${statusLines.map((line) => `<div>${line}</div>`).join('')}</div>
+        ${quotation.note ? `<div class="quote-note">${escapeHtml(quotation.note)}</div>` : ''}
+      </div>
+      <div class="sums">
+        <div><span class="muted">যা লাগবে</span><span>${escapeHtml(money(quotation.totalAmount))}</span></div>
+        <div class="total"><span>Total</span><span>${escapeHtml(money(quotation.totalAmount))}</span></div>
+        ${optional.length > 0 ? `<div><span class="muted">প্রয়োজন হলে, আরও</span><span>${escapeHtml(money(quotation.optionalAmount))}</span></div><div class="balance"><span>সব লাগলে সর্বোচ্চ</span><span>${escapeHtml(money(quotation.totalAmount + quotation.optionalAmount))}</span></div>` : ''}
+      </div>
+    </section>
 
-    ${quotation.note ? `<div class="note">${escapeHtml(quotation.note)}</div>` : ''}
-
-    <div class="signs">
-      ${signatureBox('Provider approval', quotation.providerApproval)}
-      ${signatureBox('Customer approval', quotation.customerApproval)}
-    </div>
-
-    <p class="foot">This quotation is an estimate. The final bill may differ if the work changes.</p>
+    <footer class="inv-foot">
+      <div>
+        <div class="thanks">আমাদের সেবা বেছে নেওয়ার জন্য ধন্যবাদ।</div>
+        <div class="fine">This quotation is an estimate from the service provider above. The final bill may differ if the work changes. ${BRAND_NAME} is the platform that connected the customer and the provider.</div>
+      </div>
+      <div class="signature">
+        <div class="powered">Powered by:</div>
+        <div class="full-logo">${logo ? `<img src="${escapeHtml(logo)}" alt="" />` : ''}<span>${BRAND_NAME}</span></div>
+        <div class="sign-rule"></div>
+        <div class="sign-caption">${escapeHtml(BRAND_TAGLINE)}</div>
+      </div>
+    </footer>
   </div>
 ${MEMO_PRINT_SCRIPT}
 </body>
@@ -408,6 +455,8 @@ const INVOICE_STYLE = `
   .stamp { display: inline-block; padding: 4px 14px; border: 2px solid currentColor; border-radius: 6px; font-size: 15px; font-weight: 800; letter-spacing: 3px; transform: rotate(-6deg); opacity: 0.85; }
   .stamp.paid { color: #38C792; }
   .stamp.due { color: #d64545; }
+  .stamp.estimate { color: #697586; }
+  .quote-note { margin-top: 14px; max-width: 340px; padding-left: 10px; border-left: 2px solid #E5E5E5; font-size: 12px; color: #4b5565; white-space: pre-wrap; }
   .pay-lines { margin-top: 14px; font-size: 12px; color: #697586; line-height: 1.7; }
   .sums { width: min(100%, 300px); flex-shrink: 0; }
   .sums div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }

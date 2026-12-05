@@ -223,7 +223,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
               const [head, ...rest] = step.split(':');
               return (
                 <li key={`${index}-${step}`} className="flex gap-[12px]">
-                  <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-bold text-white">{index + 1}</span>
+                  <span className="btn-outline-gradient flex size-[28px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold">{index + 1}</span>
                   <p className="pt-[3px] text-[14px] leading-relaxed text-ink">
                     {rest.length ? (
                       <>
