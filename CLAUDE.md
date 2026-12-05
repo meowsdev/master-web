@@ -71,8 +71,8 @@ Allowed exceptions (meaning, not decoration). Use these only for the purpose giv
 - Error or danger (delete, failed, blocked): `#d64545`, with light fills `#fdecec` and `#fde8e8`.
 - Warning (amber `#b7791f`, fill `#fff4e5`).
 - Rating stars: `#f5a524`.
-- The Custom order card's background: white, or the colour an admin picks for that main service (stored data, set in
-  the card's editor). Only that card.
+- The Custom order card's background: white, or the one colour an admin picks for every Custom card (stored in the
+  company profile's showcase, `customCard`, set from the card's editor). Only that card.
 - Payment brand marks: bKash `#e2136e`, Nagad `#f6921e`.
 - The names of chat participants (`NAME_COLORS` in `MessageBubble.tsx`).
 - Dark-mode colors (`dark:` and `isDarkMode` branches) are not covered by this palette yet.

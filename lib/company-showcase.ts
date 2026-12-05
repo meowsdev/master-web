@@ -55,6 +55,12 @@ export interface CompanyShowcase {
   hotline: { text: string; phone: string | null };
   /** Social media pages: small icons beside the logo; a network without a link is not shown. */
   social: Record<SocialNetwork, string | null>;
+  /**
+   * The Custom order card after the packages, the same on every main service: its two lines (empty = the standard
+   * wording), its background (#RRGGBB; null = white) and its picture (an upload; null = the standard icon). An admin
+   * edits it from the card itself.
+   */
+  customCard: { title: string; subtitle: string; color: string | null; iconUrl: string | null };
 }
 
 /** The networks an admin may link, in the order their icons show (the backend keeps the same list). */
@@ -73,6 +79,7 @@ export const EMPTY_SHOWCASE: CompanyShowcase = {
   app: { title: '', text: '', playStoreUrl: null, appStoreUrl: null },
   hotline: { text: '', phone: null },
   social: EMPTY_SOCIAL,
+  customCard: { title: '', subtitle: '', color: null, iconUrl: null },
 };
 
 /** A saved showcase, or the empty one (older backend, nothing saved yet), always with every section present. */
@@ -81,6 +88,8 @@ export const showcaseOf = (value: CompanyShowcase | null | undefined): CompanySh
   ...(value ?? {}),
   // An older backend has no social links: every network starts empty.
   social: { ...EMPTY_SOCIAL, ...(value?.social ?? {}) },
+  // An older backend has no Custom card settings: the standard card.
+  customCard: { ...EMPTY_SHOWCASE.customCard, ...(value?.customCard ?? {}) },
 });
 
 /**
