@@ -25,7 +25,7 @@ import type { ProviderLevel } from '@/types/provider-earnings.types';
  * or the red + that starts a New order / Quotation (nothing due).
  */
 export function ProviderProfileHeader({ user }: { user: User }) {
-  const { dueAmount, isLoaded: isWalletLoaded, payDue } = useProviderWallet(user.id);
+  const { dueAmount, walletBalance, isLoaded: isWalletLoaded, payDue } = useProviderWallet(user.id);
   const [isPayOpen, setIsPayOpen] = useState(false);
   const queryClient = useQueryClient();
 
@@ -81,13 +81,16 @@ export function ProviderProfileHeader({ user }: { user: User }) {
           <span className="flex min-w-0 items-center gap-[6px] text-[13px] font-semibold text-ink">
             {/* Their level, as customers see it on their profile. */}
             <LevelPill level={level} small />
-            {hasDue ? (
-              <>
-                {formatTaka(dueAmount)} <span className="rounded-full border border-ink/40 px-[5px] text-[10px]">Due</span>
-              </>
+            {/* Their balance with the platform: what they will get (৳200, green) or what they owe (-৳200, red, Due). */}
+            {isWalletLoaded && (hasDue ? (
+              <span className="flex shrink-0 items-center gap-[4px] text-[#d64545]" title="প্ল্যাটফর্ম আপনার কাছে পাবে">
+                -{formatTaka(dueAmount)} <span className="rounded-full border border-[#d64545]/50 px-[5px] text-[10px]">Due</span>
+              </span>
             ) : (
-              <span className="text-[12px] font-medium text-muted">No due</span>
-            )}
+              <span className={`flex shrink-0 items-center gap-[4px] ${walletBalance > 0 ? 'text-primary' : 'text-muted'}`} title="প্ল্যাটফর্ম থেকে আপনি পাবেন">
+                {formatTaka(walletBalance)} <span className={`rounded-full border px-[5px] text-[10px] ${walletBalance > 0 ? 'border-primary/50' : 'border-muted/40'}`}>Balance</span>
+              </span>
+            ))}
           </span>
         </div>
       </div>
