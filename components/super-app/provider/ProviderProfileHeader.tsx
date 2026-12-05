@@ -20,11 +20,12 @@ import { providerWalletService } from '@/services/provider-wallet.service';
 import type { ProviderLevel } from '@/types/provider-earnings.types';
 
 /*
- * The provider's header in the sidebar: photo, name, rating, and what they owe the platform
- * with a Pay Now button. With nothing due the button stays but cannot be pressed.
+ * The provider's header in the sidebar: photo, name, rating, and what they owe the platform.
+ * One spot on the right holds either Pay Now (while something is due: no new orders until it is paid)
+ * or the red + that starts a New order / Quotation (nothing due).
  */
 export function ProviderProfileHeader({ user }: { user: User }) {
-  const { dueAmount, payDue } = useProviderWallet(user.id);
+  const { dueAmount, isLoaded: isWalletLoaded, payDue } = useProviderWallet(user.id);
   const [isPayOpen, setIsPayOpen] = useState(false);
   const queryClient = useQueryClient();
 
@@ -95,16 +96,19 @@ export function ProviderProfileHeader({ user }: { user: User }) {
         {/* Phones only: the left rail (where "আমার টিম" lives on wide screens) is hidden there. */}
         <EarningsButton userId={user.id} variant="header" />
         <TeamButton userId={user.id} variant="header" />
-        <button
-          type="button"
-          disabled={!hasDue}
-          onClick={() => setIsPayOpen(true)}
-          className="shrink-0 cursor-pointer rounded-[10px] bg-ink px-[16px] py-[10px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-30"
-        >
-          Pay Now
-        </button>
-        {/* Phones only: the + on the left rail opens the same New order form on wide screens. */}
-        <PlusMenuButton items={providerPlusMenu()} label="New order or quotation" className="md:hidden" />
+        {/* Same spot, one of two: Pay Now while a due is open (no new orders until it is paid), else the red +.
+            Nothing until the wallet has answered, so a provider with a due never sees the + flash first. */}
+        {isWalletLoaded && (hasDue ? (
+          <button
+            type="button"
+            onClick={() => setIsPayOpen(true)}
+            className="shrink-0 cursor-pointer rounded-[10px] bg-ink px-[16px] py-[10px] text-[14px] font-semibold text-white"
+          >
+            Pay Now
+          </button>
+        ) : (
+          <PlusMenuButton items={providerPlusMenu()} label="New order or quotation" tone="warm" />
+        ))}
       </div>
 
       {isPayOpen && (

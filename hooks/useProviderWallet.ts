@@ -29,5 +29,6 @@ export function useProviderWallet(userId: string | undefined) {
     },
   });
 
-  return { dueAmount: data?.dueAmount ?? 0, payDue };
+  // isLoaded: false until the first answer, so callers can wait instead of treating "unknown" as "no due".
+  return { dueAmount: data?.dueAmount ?? 0, isLoaded: data !== undefined, payDue };
 }

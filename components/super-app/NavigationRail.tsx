@@ -45,10 +45,8 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
       isAuthenticated={Boolean(user)}
       selection={activeRailTab}
       onSelectTab={onSelectTab}
-      // Providers' + opens their own New order form. Customers and technicians have no + on the rail: theirs is in the
-      // sidebar header (a technician's opens the same form for a Custom order only, made for their provider).
-      onStartNewOrder={activeRole === 'PROVIDER' ? openProviderNewOrder : undefined}
-      newMenu={activeRole === 'PROVIDER' ? providerPlusMenu() : undefined}
+      // No + on the rail for anyone here: every role's + is in the sidebar header. A provider's sits where Pay Now
+      // goes and shows only while nothing is due (ProviderProfileHeader).
       showOrdersTab={!isWorkerView}
       profilePhoto={user?.profilePhoto}
       onOpenAccount={user ? onOpenProfile : onOpenAuth}
