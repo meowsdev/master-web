@@ -69,7 +69,7 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
         <div className="flex justify-between gap-[12px]"><dt className="text-muted">পদ</dt><dd>{STAFF_ROLE_LABEL[person.role] ?? person.role}</dd></div>
         <div className="flex justify-between gap-[12px]"><dt className="text-muted">অবস্থা</dt><dd className={isOff ? 'text-[#d64545]' : 'text-primary'}>{isOff ? 'বন্ধ' : 'চালু'}</dd></div>
         <div className="flex justify-between gap-[12px]"><dt className="text-muted">লগইন</dt><dd>{person.isVerified ? 'করেছেন' : 'এখনো করেননি'}</dd></div>
-        <div className="flex justify-between gap-[12px]"><dt className="text-muted">যোগ হয়েছেন</dt><dd>{new Date(person.createdAt).toLocaleDateString('bn-BD')}</dd></div>
+        <div className="flex justify-between gap-[12px]"><dt className="text-muted">যোগ হয়েছেন</dt><dd>{new Date(person.createdAt).toLocaleDateString('bn-BD-u-nu-latn')}</dd></div>
       </dl>
 
       {!canEdit && (

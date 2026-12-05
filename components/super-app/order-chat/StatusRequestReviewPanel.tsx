@@ -86,7 +86,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
   const profit = Math.max(0, paidAmount - costsTotal);
   const commission = commissionOf(profit, percent);
   const advancePaid = Number(order.advancePaid ?? 0);
-  const percentLabel = `${percent.toLocaleString('bn-BD', { maximumFractionDigits: 2 })}%`;
+  const percentLabel = `${percent.toLocaleString('bn-BD-u-nu-latn', { maximumFractionDigits: 2 })}%`;
 
   const isEdited = answerKey(paid, costs, isCancel) !== answerKey(sentPaid(request), sentCosts(request), isCancel);
   // Left unanswered (a request from an older app): approved as before, nothing settled.

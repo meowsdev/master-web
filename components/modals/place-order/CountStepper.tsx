@@ -23,7 +23,7 @@ export function CountStepper({ value, max, onChange, label }: CountStepperProps)
       >
         {Array.from({ length: max }, (_, index) => index + 1).map((count) => (
           <option key={count} value={count}>
-            {count.toLocaleString('bn-BD')}
+            {count.toLocaleString('bn-BD-u-nu-latn')}
           </option>
         ))}
       </select>

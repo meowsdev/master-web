@@ -57,7 +57,7 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {!list.isLoading && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">
-            অপেক্ষমাণ মোট: {formatTaka(waitingTotal)} · দেখানো হচ্ছে {visible.length.toLocaleString('bn-BD')}টি
+            অপেক্ষমাণ মোট: {formatTaka(waitingTotal)} · দেখানো হচ্ছে {visible.length.toLocaleString('bn-BD-u-nu-latn')}টি
           </p>
         )}
         {list.isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}

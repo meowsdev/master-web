@@ -56,7 +56,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
   const allCosts = earlierCosts + costs;
   const profit = Math.max(0, total - allCosts);
   const newCommission = previewCommission(total, percent, allCosts);
-  const percentLabel = `${percent.toLocaleString('bn-BD', { maximumFractionDigits: 2 })}%`;
+  const percentLabel = `${percent.toLocaleString('bn-BD-u-nu-latn', { maximumFractionDigits: 2 })}%`;
   const trimmedNote = note.trim() || undefined;
 
   /** The amounts as typed, or null (with a message) when they cannot be sent. */

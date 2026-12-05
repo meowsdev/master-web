@@ -32,8 +32,11 @@ Buttons and gradients (all in `app/globals.css`):
 - **Avatar without a photo**: `avatarTone(id or name)` from `lib/avatar-tone.ts` (a brand colour per person).
 - Badges, dots and progress bars stay solid `bg-primary`: the gradient is for actions only.
 
-Typography: `--font-brand` (Plus Jakarta Sans for Latin, Hind Siliguri for Bangla, loaded in `app/layout.tsx`).
-Use `var(--font-brand)`, never a font of its own.
+Typography: `--font-brand` is Noto Sans Bengali, one font for Bangla and English (loaded in `app/layout.tsx`); the
+mobile app uses the same font. Use `var(--font-brand)`, never a font of its own.
+
+Numbers (prices, counts, dates) use English digits so they read at any size: format with the `bn-BD-u-nu-latn` locale
+(`৳86,980`, `5 ডিসেম্বর, 2026`: Bangla words, English digits), never plain `bn-BD`, which writes Bangla digits.
 
 Layout surfaces:
 

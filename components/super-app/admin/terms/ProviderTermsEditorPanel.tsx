@@ -29,7 +29,7 @@ const toSections = (draft: DraftSection[]) =>
   draft
     .map((section) => ({ heading: section.heading.trim(), points: section.pointsText.split('\n').map((line) => line.trim()).filter(Boolean) }))
     .filter((section) => section.heading && section.points.length > 0);
-const formatDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }) : 'শুরুর লেখা');
+const formatDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }) : 'শুরুর লেখা');
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

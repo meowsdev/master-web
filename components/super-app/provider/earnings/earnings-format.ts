@@ -22,14 +22,14 @@ export const LEVEL_SHORT_LABEL: Record<ProviderLevel, string> = {
 /** Days the success score and response rate look back (REVIEW_WINDOW_DAYS in the backend's level-rules.ts). */
 export const LEVEL_REVIEW_WINDOW_DAYS = 60;
 
-/** Bengali digits, e.g. 4.5 → "৪.৫". */
-export const bnNumber = (value: number, maximumFractionDigits = 0) => value.toLocaleString('bn-BD', { maximumFractionDigits });
+/** A number for Bangla text, in English digits (CLAUDE.md), e.g. 4.5 → "4.5". */
+export const bnNumber = (value: number, maximumFractionDigits = 0) => value.toLocaleString('bn-BD-u-nu-latn', { maximumFractionDigits });
 
 /** "YYYY-MM" → "নভেম্বর ২০২৬". */
 export const bnMonth = (month: string) => {
   const [year, monthNumber] = month.split('-').map(Number);
-  return new Date(year, monthNumber - 1, 1).toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
+  return new Date(year, monthNumber - 1, 1).toLocaleDateString('bn-BD-u-nu-latn', { month: 'long', year: 'numeric' });
 };
 
 /** "২৪ নভেম্বর, ২০২৬". */
-export const bnDate = (iso: string) => new Date(iso).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' });
+export const bnDate = (iso: string) => new Date(iso).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });

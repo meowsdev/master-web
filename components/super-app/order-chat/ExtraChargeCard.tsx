@@ -13,7 +13,7 @@ interface ExtraChargeCardProps {
 }
 
 /** "৩:৪৫ PM": when an app-less customer's request approves itself. */
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('bn-BD', { hour: 'numeric', minute: '2-digit' });
+const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('bn-BD-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
 
 /* The customer's side of an extra-charge request: what was added, the new bill, and Reject / Approve. */
 export function ExtraChargeCard({ request, viewer = 'CUSTOMER', isAnswering, onApprove, onReject }: ExtraChargeCardProps) {

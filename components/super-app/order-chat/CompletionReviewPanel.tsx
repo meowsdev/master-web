@@ -121,7 +121,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
 
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
         <Row label="কে পাঠিয়েছেন" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
-        <Row label="আগে সতর্ক করা হয়েছে" value={warnings > 0 ? `${warnings.toLocaleString('bn-BD')} বার` : 'একবারও না'} />
+        <Row label="আগে সতর্ক করা হয়েছে" value={warnings > 0 ? `${warnings.toLocaleString('bn-BD-u-nu-latn')} বার` : 'একবারও না'} />
         <p className="mt-[8px] text-ink">কী কাজ হয়েছে: &ldquo;{request.reason}&rdquo;</p>
         <p className="mt-[8px]">
           {who} লিখেছেন: বিল {formatTaka(sentBill)}
@@ -131,7 +131,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
       </div>
       {warnings >= 3 && (
         <p className="mt-[8px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">
-          {who} আগে {warnings.toLocaleString('bn-BD')} বার ভুল তথ্য দিয়েছেন। প্রয়োজনে ব্যবস্থা নিন।
+          {who} আগে {warnings.toLocaleString('bn-BD-u-nu-latn')} বার ভুল তথ্য দিয়েছেন। প্রয়োজনে ব্যবস্থা নিন।
         </p>
       )}
 
@@ -170,7 +170,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
         {advancePaid > 0 && <Row label="অ্যাপে আগে দেওয়া (অগ্রিম)" value={`− ${formatTaka(advancePaid)}`} />}
         <Row label="ক্যাশে নেওয়া" value={formatTaka(cash)} />
         {costsTotal > 0 && <Row label="পার্টসের খরচ" value={`− ${formatTaka(costsTotal)}`} />}
-        <Row label="প্ল্যাটফর্মের কমিশন রেট" value={`${percent.toLocaleString('bn-BD', { maximumFractionDigits: 2 })}%`} />
+        <Row label="প্ল্যাটফর্মের কমিশন রেট" value={`${percent.toLocaleString('bn-BD-u-nu-latn', { maximumFractionDigits: 2 })}%`} />
         <Row label="প্ল্যাটফর্ম পাবে (প্রোভাইডারের Due-তে যোগ হবে)" value={formatTaka(commission)} isStrong />
       </div>
 

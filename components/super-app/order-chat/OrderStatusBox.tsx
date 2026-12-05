@@ -137,7 +137,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (onRequestRevision && warrantyDaysLeft !== null) {
     options.push({
       key: 'revision',
-      label: `রিভিশনে পাঠান (আর ${warrantyDaysLeft.toLocaleString('bn-BD')} দিন বাকি)`,
+      label: `রিভিশনে পাঠান (আর ${warrantyDaysLeft.toLocaleString('bn-BD-u-nu-latn')} দিন বাকি)`,
       dot: ORDER_STATUS_BOX_LABEL.REVISION.dot,
       change: 'revision',
     });

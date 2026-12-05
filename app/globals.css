@@ -7,7 +7,7 @@
   --foreground: #202939;
 
   /* supeer.app typography: Plus Jakarta Sans for Latin, Hind Siliguri for Bangla (loaded in app/layout.tsx). */
-  --font-brand: var(--font-jakarta), var(--font-bangla), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-brand: var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* supeer.app brand gradients (rules in CLAUDE.md, "Brand colors"). */
   /* Corner to corner (yellow top-left, blue bottom-right) on any shape, as in the brand sheet. */

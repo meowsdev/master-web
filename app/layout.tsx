@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
 import Script from "next/script";
 import AppProviders from "@/providers/AppProviders";
 import { API_BASE_URL } from "@/lib/api-config";
@@ -17,16 +17,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// supeer.app typography (`--font-brand` in globals.css): Plus Jakarta Sans for Latin text, Hind Siliguri for Bangla.
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-});
-
-const hindSiliguri = Hind_Siliguri({
-  variable: "--font-bangla",
+// supeer.app typography (`--font-brand` in globals.css): one font for everything, Noto Sans Bengali. It holds both
+// Bangla and English, drawn to sit together (same height and weight in mixed text), stays clear at small sizes, and is
+// Android's own Bangla font, so the mobile app can use the very same one. Variable: every weight from one file.
+const notoSansBengali = Noto_Sans_Bengali({
+  variable: "--font-noto-bengali",
   subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 // The built-in icons in public/brand, used when the company has no logo or the API cannot be reached.
@@ -76,7 +72,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${jakarta.variable} ${hindSiliguri.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoSansBengali.variable} h-full antialiased`}
     >
       <head>
         <Script

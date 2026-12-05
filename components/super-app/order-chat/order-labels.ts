@@ -11,7 +11,7 @@ export function buildOrderTabLabel(order: Order): string {
 
 /** The scheduled day in Bengali, e.g. "২০ নভেম্বর ২০২৬". */
 export function formatScheduleDate(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return new Date(isoDate).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 /** "11.14 AM": the time under every chat message and card, in the viewer's time zone. */
