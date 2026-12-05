@@ -43,16 +43,18 @@ export function MessageBubble({ message, isMine, unread }: { message: Message; i
   return (
     <>
     {unread?.firstOfCount ? (
-      <div role="separator" className="flex items-center gap-[10px]">
+      <div role="separator" className="flex shrink-0 items-center gap-[10px] py-[2px]">
         <span className="h-px flex-1 bg-brand-red/25" />
         <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} টি নতুন মেসেজ</span>
         <span className="h-px flex-1 bg-brand-red/25" />
       </div>
     ) : null}
     <div
-      className={`relative max-w-[75%] rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'} ${isUnread ? 'overflow-hidden pl-[16px] ring-1 ring-brand-red/30' : ''}`}
+      // In the scrolling list (a flex column): w-fit, as wide as its text or voice (up to 75%), never stretched across;
+      // shrink-0, it keeps its full height.
+      className={`relative w-fit max-w-[75%] shrink-0 rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'} ${isUnread ? 'pl-[16px] ring-1 ring-brand-red/30' : ''}`}
     >
-      {isUnread && <span aria-label="Unread" className="btn-warm absolute inset-y-0 left-0 w-[4px]" />}
+      {isUnread && <span aria-label="Unread" className="btn-warm absolute inset-y-0 left-0 w-[4px] rounded-l-[12px]" />}
       {!isMine && senderName && (
         <p className="mb-[2px] flex items-baseline gap-[6px] text-[13px] font-semibold leading-tight">
           {/* Tapping the name opens who they are on the right, like WhatsApp's contact info. */}
