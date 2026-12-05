@@ -1,4 +1,6 @@
 import type { CompanyProfile } from '@/services/company-profile.service';
+// The brand line under the logo is the browser tab's title line (lib/brand.ts), never the Company Profile's tagline.
+import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
 import { QUOTE_ITEM_TYPE_LABEL } from '@/components/super-app/order-chat/QuoteItemsEditor';
 import type { OrderQuote, OrderQuoteItem } from '@/types/catalog.types';
 import type { Order } from '@/types/order.types';
@@ -84,8 +86,8 @@ function signatureBox(title: string, approval: QuotationApproval | null) {
 /** The memo page's look, shared by the quotation and the invoice so both print the same way. */
 const MEMO_STYLE = `
   @page { size: A4; margin: 14mm; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #F7F5F3; color: #202939; font-family: "Inter", "Nirmala UI", "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; font-size: 13px; line-height: 1.45; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #F7F5F3; color: #202939; font-family: "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif; font-size: 13px; line-height: 1.45; }
   .page { max-width: 800px; margin: 16px auto; background: #fff; padding: 32px; border-radius: 12px; }
   .head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding-bottom: 16px; border-bottom: 2px solid #38C792; }
   .logo { width: 84px; height: 84px; object-fit: contain; }
@@ -115,10 +117,14 @@ const MEMO_STYLE = `
   .sign-title { font-weight: 600; }
   .foot { margin-top: 28px; text-align: center; font-size: 11px; color: #697586; }
   .actions { max-width: 800px; margin: 16px auto 0; display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px; }
-  .actions button { height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: #38C792; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .actions button { height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: #38C792; background-image: linear-gradient(to bottom right, #FFD60C 6%, #38C792 52%, #3388FE 94%); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   @media (max-width: 600px) { .page { padding: 18px; margin: 8px; } .meta, .signs { grid-template-columns: 1fr; } th, td { padding: 6px 4px; font-size: 11px; } }
   @media print { body { background: #fff; } .page { margin: 0; padding: 0; max-width: none; border-radius: 0; } .actions { display: none; } }
 `;
+
+/** The app's own font (Noto Sans Bengali, Bangla and English), so the memo looks like the app. */
+const MEMO_FONT = `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" />`;
 
 /** Waits for the pictures, then brings up the print dialog. */
 const MEMO_PRINT_SCRIPT = `  <script>
@@ -127,6 +133,8 @@ const MEMO_PRINT_SCRIPT = `  <script>
       var waitFor = images.map(function (img) {
         return img.complete ? Promise.resolve() : new Promise(function (done) { img.onload = img.onerror = done; });
       });
+      // The brand font too (at most 3 seconds: offline, the page prints in the computer's own font).
+      if (document.fonts && document.fonts.ready) waitFor.push(Promise.race([document.fonts.ready, new Promise(function (done) { setTimeout(done, 3000); })]));
       Promise.all(waitFor).then(function () { setTimeout(function () { window.print(); }, 250); });
     })();
   </script>`;
@@ -165,6 +173,7 @@ export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProf
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(quotation.code)} - Quotation</title>
+${MEMO_FONT}
 <style>${MEMO_STYLE}</style>
 </head>
 <body>
@@ -238,7 +247,7 @@ function openMemoTab(html: string): boolean {
  * Invoice: the same memo page, for a completed order. Built from what is already on the order (its people, the
  * accepted price or the booked lines, every approved Extra Charge, the payments), so nothing new is typed or saved:
  * anyone on the order can print it again at any time. The provider is the seller and leads the page; the platform
- * only connected the two sides, so it signs at the bottom ("Powered by SuperApp").
+ * only connected the two sides, so it signs in the bottom corner ("Powered by SupeerApp" over the full logo).
  * ---------------------------------------------------------------------------------------------------------------- */
 
 interface InvoiceLine {
@@ -369,26 +378,70 @@ export function invoiceFromOrder(order: Order, quotes: OrderQuote[], extraCharge
   };
 }
 
+/* The invoice reads like a business's paper invoice: black text on white, thin rules, plenty of space. Colour is kept
+   for meaning only: the brand logo, and the PAID (green) or DUE (red) stamp. */
+
 const INVOICE_STYLE = `
-  .seller { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 2px solid #38C792; }
-  .seller-photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
-  .seller-initial { width: 64px; height: 64px; border-radius: 50%; background: #ADE3CF; color: #202939; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; }
-  .seller-name { font-size: 22px; font-weight: 700; margin: 0; }
-  .seller-role { color: #38C792; font-weight: 600; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
-  .extra-head { display: flex; justify-content: space-between; font-size: 12px; color: #697586; margin: 12px 0 2px; }
-  .paid { margin-left: auto; margin-top: 16px; width: min(100%, 320px); padding: 10px 14px; background: #F7F5F3; border-radius: 10px; }
-  .paid div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
-  .paid .due { border-top: 1px solid #CECECE; margin-top: 4px; padding-top: 8px; font-weight: 700; }
-  .brand { margin-top: 36px; padding-top: 14px; border-top: 1px solid #CECECE; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-  .brand-logo { width: 40px; height: 40px; object-fit: contain; }
-  .brand-name { font-weight: 700; color: #38C792; }
+  .inv { padding: 48px 52px; }
+  .inv-top { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+  .seller { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 12.5px; color: #697586; line-height: 1.6; }
+  .seller-photo { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; object-fit: cover; border: 1px solid #E5E5E5; }
+  .seller-initial { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; background: #F7F5F3; border: 1px solid #E5E5E5; color: #202939; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; }
+  .seller-name { color: #202939; font-size: 16px; font-weight: 700; }
+  .inv-title-box { text-align: right; flex-shrink: 0; }
+  .inv-heading { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; }
+  .inv-number { margin-top: 4px; color: #697586; font-size: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 36px 0 28px; }
+  .label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #697586; margin-bottom: 4px; }
+  .fact-value { font-weight: 600; }
+  .parties { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; padding: 20px 0; border-top: 1px solid #E5E5E5; border-bottom: 1px solid #E5E5E5; }
+  .party-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .party-line { color: #4b5565; font-size: 12.5px; }
+  .inv table { margin-top: 28px; }
+  .inv th { font-size: 10.5px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: #697586; border-bottom: 1px solid #202939; padding: 0 0 8px; }
+  .inv td { border-bottom: 1px solid #E5E5E5; padding: 12px 0; }
+  .inv th.right, .inv td.right { padding-left: 16px; }
+  .inv .num { width: 26px; }
+  .group-row td { padding: 18px 0 6px; border-bottom: 0; font-size: 11.5px; font-weight: 600; color: #697586; }
+  .bottom { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-top: 24px; }
+  .stamp-area { padding-top: 6px; min-width: 0; }
+  .stamp { display: inline-block; padding: 4px 14px; border: 2px solid currentColor; border-radius: 6px; font-size: 15px; font-weight: 800; letter-spacing: 3px; transform: rotate(-6deg); opacity: 0.85; }
+  .stamp.paid { color: #38C792; }
+  .stamp.due { color: #d64545; }
+  .pay-lines { margin-top: 14px; font-size: 12px; color: #697586; line-height: 1.7; }
+  .sums { width: min(100%, 300px); flex-shrink: 0; }
+  .sums div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+  .sums .total { margin-top: 6px; padding-top: 10px; border-top: 1px solid #202939; font-size: 16px; font-weight: 700; }
+  .sums .balance { margin-top: 4px; padding: 10px 0 0; border-top: 1px solid #E5E5E5; font-weight: 700; }
+  .inv-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-top: 64px; }
+  .thanks { font-weight: 600; }
+  .fine { max-width: 340px; margin-top: 4px; font-size: 11px; color: #697586; }
+  .signature { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+  .powered { font-size: 11px; color: #697586; }
+  .full-logo { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+  .full-logo img { width: 28px; height: 28px; object-fit: contain; }
+  .full-logo span { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; }
+  .sign-rule { width: 190px; margin-top: 8px; border-top: 1px solid #202939; }
+  .sign-caption { margin-top: 4px; font-size: 10.5px; color: #697586; }
+  @media (max-width: 600px) {
+    .inv { padding: 24px 18px; }
+    .inv-top, .bottom, .inv-foot { flex-direction: column; align-items: stretch; }
+    .inv-title-box { text-align: left; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .parties { grid-template-columns: 1fr; gap: 16px; }
+    .sums { width: 100%; }
+    .signature { align-items: flex-start; }
+  }
+  @media print { .inv { padding: 0; } }
 `;
 
 const METHOD_LABEL: Record<string, string> = { CASH: 'Cash', ONLINE: 'Online', BKASH: 'bKash', NAGAD: 'Nagad' };
 const methodLabel = (method: string | null) => (method ? (METHOD_LABEL[method.toUpperCase()] ?? method) : '');
 
 export function invoiceMemoHtml(invoice: InvoiceMemo, company: CompanyProfile | null | undefined): string {
-  const logo = safeImageUrl(company?.logoUrl);
+  // The brand heart: the logo uploaded on the Company Profile (the one the app shows), else the built-in one.
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const logo = safeImageUrl(company?.logoUrl) ?? safeImageUrl(`${origin}/brand/icon.svg`);
   const photo = safeImageUrl(invoice.provider.photo);
 
   const rows = (lines: InvoiceLine[], startAt: number) =>
@@ -396,7 +449,7 @@ export function invoiceMemoHtml(invoice: InvoiceMemo, company: CompanyProfile | 
       .map(
         (line, index) => `
         <tr>
-          <td class="num">${startAt + index}</td>
+          <td class="num muted">${startAt + index}</td>
           <td><div class="item-name">${escapeHtml(line.label)}</div>${line.detail ? `<div class="muted small">${escapeHtml(line.detail)}</div>` : ''}</td>
           <td class="right">${escapeHtml(line.quantity)}</td>
           <td class="right">${escapeHtml(money(line.unitPrice))}</td>
@@ -405,31 +458,24 @@ export function invoiceMemoHtml(invoice: InvoiceMemo, company: CompanyProfile | 
       )
       .join('');
 
-  const table = (lines: InvoiceLine[], startAt: number) => `
-    <table>
-      <thead>
-        <tr><th class="num">#</th><th>বিবরণ</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
-      </thead>
-      <tbody>${rows(lines, startAt)}</tbody>
-    </table>`;
-
+  // One table: the main job, then each approved extra charge under its own small heading.
   let lineNumber = invoice.baseLines.length + 1;
-  const extrasHtml = invoice.extras
+  const extraRows = invoice.extras
     .map((extra, index) => {
-      const html = `<div class="extra-head"><span>Extra charge ${index + 1}</span><span>${escapeHtml(formatDate(extra.at))}</span></div>${table(extra.lines, lineNumber)}`;
+      const html = `<tr class="group-row"><td></td><td colspan="4">অতিরিক্ত খরচ ${index + 1} · ${escapeHtml(formatDate(extra.at))}</td></tr>${rows(extra.lines, lineNumber)}`;
       lineNumber += extra.lines.length;
       return html;
     })
     .join('');
 
-  const paidRows = [
-    ...invoice.advances.map(
-      (advance) => `<div><span>Advance (${escapeHtml(methodLabel(advance.method))}, ${escapeHtml(formatDate(advance.at))})</span><span>${escapeHtml(money(advance.amount))}</span></div>`,
-    ),
-    invoice.paidAtCompletion > 0
-      ? `<div><span>কাজ শেষে পরিশোধ${invoice.paymentMode ? ` (${escapeHtml(methodLabel(invoice.paymentMode))})` : ''}</span><span>${escapeHtml(money(invoice.paidAtCompletion))}</span></div>`
-      : '',
-  ].join('');
+  const payLines = [
+    ...invoice.advances.map((advance) => `অগ্রিম ${escapeHtml(money(advance.amount))} · ${escapeHtml(methodLabel(advance.method))}, ${escapeHtml(formatDate(advance.at))}`),
+    invoice.paidAtCompletion > 0 ? `কাজ শেষে ${escapeHtml(money(invoice.paidAtCompletion))}${invoice.paymentMode ? ` · ${escapeHtml(methodLabel(invoice.paymentMode))}` : ''}` : '',
+    invoice.tip > 0 ? `টিপ ${escapeHtml(money(invoice.tip))} (বিলের বাইরে)` : '',
+  ].filter(Boolean);
+  const paidTotal = Math.max(0, invoice.grandTotal - invoice.due);
+
+  const fact = (label: string, value: string) => `<div><div class="label">${escapeHtml(label)}</div><div class="fact-value">${escapeHtml(value)}</div></div>`;
 
   return `<!doctype html>
 <html lang="bn">
@@ -437,59 +483,82 @@ export function invoiceMemoHtml(invoice: InvoiceMemo, company: CompanyProfile | 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(invoice.code)} - Invoice</title>
+${MEMO_FONT}
 <style>${MEMO_STYLE}${INVOICE_STYLE}</style>
 </head>
 <body>
   <div class="actions"><button type="button" onclick="window.print()">Download PDF / Print</button></div>
-  <div class="page">
-    <div class="seller">
-      ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(invoice.provider.name.charAt(0).toUpperCase())}</div>`}
-      <div>
-        <div class="seller-role">Service provider</div>
-        <p class="seller-name">${escapeHtml(invoice.provider.name)}</p>
-        ${invoice.provider.phone ? `<div class="muted">${escapeHtml(invoice.provider.phone)}</div>` : ''}
+  <div class="page inv">
+    <header class="inv-top">
+      <div class="seller">
+        ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(invoice.provider.name.charAt(0).toUpperCase())}</div>`}
+        <div>
+          <div class="seller-name">${escapeHtml(invoice.provider.name)}</div>
+          <div>Service provider</div>
+          ${invoice.provider.phone ? `<div>${escapeHtml(invoice.provider.phone)}</div>` : ''}
+        </div>
       </div>
-    </div>
+      <div class="inv-title-box">
+        <h1 class="inv-heading">Invoice</h1>
+        <div class="inv-number">${escapeHtml(invoice.code)}</div>
+      </div>
+    </header>
 
-    <div class="doc-title">
-      <h1>INVOICE</h1>
-      <div class="muted">${escapeHtml(invoice.code)}</div>
-    </div>
+    <section class="facts">
+      ${fact('Invoice date', formatDate(invoice.generatedAt))}
+      ${fact('Completed', invoice.completedAt ? formatDate(invoice.completedAt) : '—')}
+      ${fact('Order', invoice.code)}
+      ${fact('Amount', money(invoice.grandTotal))}
+    </section>
 
-    <div class="meta">
-      <div><b>Bill to</b> ${escapeHtml(invoice.customer.name)}</div>
-      <div><b>Invoice date</b> ${escapeHtml(formatDate(invoice.generatedAt))}</div>
-      ${invoice.customer.phone ? `<div><b>Phone</b> ${escapeHtml(invoice.customer.phone)}</div>` : ''}
-      <div><b>Order</b> ${escapeHtml(invoice.code)}</div>
-      ${invoice.customer.address ? `<div><b>Address</b> ${escapeHtml(invoice.customer.address)}</div>` : ''}
-      ${invoice.completedAt ? `<div><b>Completed</b> ${escapeHtml(formatDate(invoice.completedAt))}</div>` : ''}
-      ${invoice.serviceName ? `<div><b>Service</b> ${escapeHtml(invoice.serviceName)}</div>` : ''}
-      ${invoice.technicianName ? `<div><b>Technician</b> ${escapeHtml(invoice.technicianName)}</div>` : ''}
-    </div>
+    <section class="parties">
+      <div>
+        <div class="label">Billed to</div>
+        <div class="party-name">${escapeHtml(invoice.customer.name)}</div>
+        ${invoice.customer.phone ? `<div class="party-line">${escapeHtml(invoice.customer.phone)}</div>` : ''}
+        ${invoice.customer.address ? `<div class="party-line">${escapeHtml(invoice.customer.address)}</div>` : ''}
+      </div>
+      <div>
+        <div class="label">Service</div>
+        <div class="party-name">${escapeHtml(invoice.serviceName || 'Service')}</div>
+        ${invoice.technicianName ? `<div class="party-line">Technician: ${escapeHtml(invoice.technicianName)}</div>` : ''}
+      </div>
+    </section>
 
-    <h2>মূল কাজ</h2>
-    ${table(invoice.baseLines, 1)}
+    <table>
+      <thead>
+        <tr><th class="num">#</th><th>বিবরণ</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
+      </thead>
+      <tbody>${rows(invoice.baseLines, 1)}${extraRows}</tbody>
+    </table>
 
-    ${invoice.extras.length > 0 ? `<h2>অতিরিক্ত খরচ (কাজের মাঝে যোগ হয়েছে)</h2>${extrasHtml}` : ''}
+    <section class="bottom">
+      <div class="stamp-area">
+        ${invoice.due > 0 ? '<span class="stamp due">DUE</span>' : '<span class="stamp paid">PAID</span>'}
+        ${payLines.length > 0 ? `<div class="pay-lines">${payLines.map((line) => `<div>${line}</div>`).join('')}</div>` : ''}
+      </div>
+      <div class="sums">
+        <div><span class="muted">মূল কাজ</span><span>${escapeHtml(money(invoice.baseTotal))}</span></div>
+        ${invoice.extras.length > 0 ? `<div><span class="muted">অতিরিক্ত খরচ</span><span>${escapeHtml(money(invoice.extrasTotal))}</span></div>` : ''}
+        ${invoice.adjustment !== 0 ? `<div><span class="muted">সমন্বয় (দাম পরিবর্তন / ছাড়)</span><span>${invoice.adjustment < 0 ? '−' : '+'}${escapeHtml(money(Math.abs(invoice.adjustment)))}</span></div>` : ''}
+        <div class="total"><span>Total</span><span>${escapeHtml(money(invoice.grandTotal))}</span></div>
+        <div><span class="muted">পরিশোধ হয়েছে</span><span>${escapeHtml(money(paidTotal))}</span></div>
+        <div class="balance"><span>বাকি</span><span>${escapeHtml(money(invoice.due))}</span></div>
+      </div>
+    </section>
 
-    <div class="totals">
-      <div><span>মূল কাজ</span><span>${escapeHtml(money(invoice.baseTotal))}</span></div>
-      ${invoice.extras.length > 0 ? `<div><span>অতিরিক্ত খরচ</span><span>${escapeHtml(money(invoice.extrasTotal))}</span></div>` : ''}
-      ${invoice.adjustment !== 0 ? `<div class="muted"><span>সমন্বয় (দাম পরিবর্তন / ছাড়)</span><span>${invoice.adjustment < 0 ? '−' : '+'}${escapeHtml(money(Math.abs(invoice.adjustment)))}</span></div>` : ''}
-      <div class="grand"><span>Total</span><span>${escapeHtml(money(invoice.grandTotal))}</span></div>
-    </div>
-
-    <div class="paid">
-      ${paidRows}
-      ${invoice.tip > 0 ? `<div class="muted"><span>Tip (বিলের বাইরে)</span><span>${escapeHtml(money(invoice.tip))}</span></div>` : ''}
-      <div class="due"><span>${invoice.due > 0 ? 'বাকি (Due)' : 'Paid in full'}</span><span>${escapeHtml(money(invoice.due))}</span></div>
-    </div>
-
-    <div class="brand">
-      ${logo ? `<img class="brand-logo" src="${escapeHtml(logo)}" alt="" />` : ''}
-      <div>Powered by <span class="brand-name">SuperApp</span></div>
-      <div class="muted small">This invoice is issued by the service provider above. SuperApp is the platform that connected the customer and the provider.</div>
-    </div>
+    <footer class="inv-foot">
+      <div>
+        <div class="thanks">সেবা নেওয়ার জন্য ধন্যবাদ।</div>
+        <div class="fine">This invoice is issued by the service provider above. ${BRAND_NAME} is the platform that connected the customer and the provider.</div>
+      </div>
+      <div class="signature">
+        <div class="powered">Powered by:</div>
+        <div class="full-logo">${logo ? `<img src="${escapeHtml(logo)}" alt="" />` : ''}<span>${BRAND_NAME}</span></div>
+        <div class="sign-rule"></div>
+        <div class="sign-caption">${escapeHtml(BRAND_TAGLINE)}</div>
+      </div>
+    </footer>
   </div>
 ${MEMO_PRINT_SCRIPT}
 </body>

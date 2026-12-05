@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
 import Script from "next/script";
 import AppProviders from "@/providers/AppProviders";
 import { API_BASE_URL } from "@/lib/api-config";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { companyFaviconHref } from "@/lib/company-favicon";
 import type { CompanyProfile } from "@/services/company-profile.service";
 import "./globals.css";
@@ -57,7 +58,7 @@ async function loadIcons(): Promise<Metadata["icons"]> {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "SupeerApp | Fast, Trusted & Chat-Simple Services.",
+    title: `${BRAND_NAME} | ${BRAND_TAGLINE}.`,
     description: "Super app - On-demand services and instant consultation",
     icons: await loadIcons(),
   };
