@@ -92,3 +92,24 @@ export interface ChatSession {
     messages: number;
   };
 }
+
+/** GET /chat/unread: per order tab, the messages from others after this person's last read. */
+export interface ChatUnread {
+  orders: Record<string, { count: number; lastReadAt: string | null }>;
+  total: number;
+}
+
+/** Socket `chatNotification`: a new message in a chat this person is a member of (never their own). */
+export interface ChatNotification {
+  messageId: string;
+  conversationId: string;
+  orderId: string | null;
+  orderRef: string | null;
+  serviceName: string | null;
+  senderId: string;
+  senderName: string | null;
+  senderRole: string | null;
+  type: MessageType;
+  preview: string;
+  createdAt: string;
+}

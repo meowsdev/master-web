@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { chatService } from '@/services/chat.service';
 import { Order } from '@/types/order.types';
-import { MessageType } from '@/types/chat.types';
+import { Message, MessageType } from '@/types/chat.types';
 import { RecordedVoice } from './useVoiceRecorder';
 import { voiceFileUrl } from '@/lib/voice-message';
+import { useOpenChatStore } from '@/store/useOpenChatStore';
+import { chatUnreadKey, useChatUnread } from './useChatUnread';
 
 const apiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -68,6 +70,8 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     onError: (error) => toast.error(apiErrorMessage(error, 'ভয়েস মেসেজ পাঠানো যায়নি')),
   });
 
+  const unread = useUnreadMarker(order.id, userId, conversation?.id, messages);
+
   const submit = () => {
     if (draft.trim() && conversation) sendMessage.mutate(draft.trim());
   };
@@ -81,5 +85,93 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     /** Left out until the chat exists, so the mic says "coming soon" rather than failing. */
     sendVoice: conversation ? (voice: RecordedVoice) => sendVoice.mutate(voice) : undefined,
     isSendingVoice: sendVoice.isPending,
+    /** The messages that were unread when this chat opened (highlighted until it closes), and the first of them. */
+    unread,
   };
+}
+
+const isWatching = () => typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus();
+
+/*
+ * Unread in an open chat, like WhatsApp: the messages from others that came after this person last read the tab are
+ * remembered when it opens and stay highlighted, under an "N unread" line, while it is open. Meanwhile the tab is
+ * marked read (for this person only) whenever it is on screen and something new came in; a message that arrives
+ * while it is on screen is never highlighted. The tab in the background keeps new messages unread.
+ */
+function useUnreadMarker(orderId: string, userId: string, conversationId: string | undefined, messages: Message[]) {
+  const queryClient = useQueryClient();
+  const summary = useChatUnread();
+  // The highlighted batch: messages from others with from < time <= to. `to` stays open (Infinity) until the chat is
+  // first seen on screen; then it freezes, so what arrives while watching is not highlighted.
+  const [batch, setBatch] = useState<{ orderId: string; from: number; to: number } | null>(null);
+  const markedUpTo = useRef<{ orderId: string; at: number }>({ orderId, at: 0 });
+  const [isOnScreen, setIsOnScreen] = useState(isWatching);
+  const wasAway = useRef(false);
+  useEffect(() => {
+    if (!isOnScreen) wasAway.current = true;
+  }, [isOnScreen]);
+
+  // This chat is the open one: a new message here does not ring (useChatNotifications).
+  useEffect(() => {
+    useOpenChatStore.getState().setOrderId(orderId);
+    return () => {
+      if (useOpenChatStore.getState().orderId === orderId) useOpenChatStore.getState().setOrderId(null);
+    };
+  }, [orderId]);
+
+  useEffect(() => {
+    const update = () => setIsOnScreen(isWatching());
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('focus', update);
+    window.addEventListener('blur', update);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+      window.removeEventListener('focus', update);
+      window.removeEventListener('blur', update);
+    };
+  }, []);
+
+  // Once, when the chat opens: where this person's unread starts (nothing unread: nothing to highlight). Set while
+  // rendering, React's way to derive state from new data without an extra effect pass.
+  if (summary.isLoaded && (!batch || batch.orderId !== orderId)) {
+    const tab = summary.orders[orderId];
+    const from = tab ? (tab.lastReadAt ? new Date(tab.lastReadAt).getTime() : 0) : Number.POSITIVE_INFINITY;
+    setBatch({ orderId, from, to: Number.POSITIVE_INFINITY });
+  }
+
+  const newestFromOthers = useMemo(
+    () => messages.reduce((latest, message) => (message.senderId !== userId ? Math.max(latest, new Date(message.createdAt).getTime()) : latest), 0),
+    [messages, userId],
+  );
+
+  // On screen and something new from others: read, for this person.
+  useEffect(() => {
+    if (!conversationId || !isOnScreen || newestFromOthers === 0) return;
+    if (!batch || batch.orderId !== orderId) return;
+    const readUpTo = markedUpTo.current.orderId === orderId ? markedUpTo.current.at : 0;
+    if (readUpTo >= newestFromOthers) return;
+    // Back to the chat after new messages came while away: those become the highlighted batch, as in WhatsApp.
+    if (wasAway.current && readUpTo > 0) setBatch({ orderId, from: readUpTo, to: newestFromOthers });
+    else if (batch.to === Number.POSITIVE_INFINITY) setBatch({ ...batch, to: newestFromOthers });
+    wasAway.current = false;
+    markedUpTo.current = { orderId, at: newestFromOthers };
+    void chatService
+      .markTabRead(conversationId, orderId)
+      .then(() => queryClient.invalidateQueries({ queryKey: chatUnreadKey(userId) }))
+      .catch(() => {
+        markedUpTo.current = { orderId, at: 0 };
+      });
+  }, [conversationId, isOnScreen, newestFromOthers, orderId, userId, queryClient, batch]);
+
+  return useMemo(() => {
+    const ids = new Set<string>();
+    if (batch && batch.orderId === orderId) {
+      for (const message of messages) {
+        const at = new Date(message.createdAt).getTime();
+        if (message.senderId !== userId && at > batch.from && at <= batch.to) ids.add(message.id);
+      }
+    }
+    const firstId = messages.find((message) => ids.has(message.id))?.id ?? null;
+    return { ids, firstId, count: ids.size };
+  }, [batch, orderId, messages, userId]);
 }

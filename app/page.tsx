@@ -12,6 +12,7 @@ import { useSuperAppAudio } from '@/hooks/useSuperAppAudio';
 import { useSuperAppChat } from '@/hooks/useSuperAppChat';
 import { useProviderOrders } from '@/hooks/useProviderOrders';
 import { useTechnicianJobAlerts } from '@/hooks/useTechnicianJobAlerts';
+import { useChatNotifications } from '@/hooks/useChatNotifications';
 import { useArrivalReminders } from '@/hooks/useArrivalReminders';
 import { useSuperAppModals } from '@/hooks/useSuperAppModals';
 import { useGuestServicePreview } from '@/hooks/useGuestServicePreview';
@@ -113,6 +114,8 @@ export default function SuperAppPage() {
     isUpdatingStatus,
   } = useProviderOrders({ isProvider, userId: user?.id, playSound });
 
+  // Every role: a new message in any of their chats rings at once (socket), with unread badges and the tab count.
+  useChatNotifications({ userId: isAuthenticated ? user?.id : null, playSound });
   // A technician hears at once when their provider gives them a job or takes one off them.
   useTechnicianJobAlerts({ isTechnician: Boolean(isAuthenticated && activeRole === 'TECHNICIAN'), userId: user?.id, playSound });
   // Provider or technician: "আর ২ ঘণ্টা বাকি" before a taken order's slot starts.

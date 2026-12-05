@@ -50,7 +50,7 @@ interface ProviderOrderWorkspaceProps {
  */
 export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, isUpdatingStatus, viewer = 'PROVIDER' }: ProviderOrderWorkspaceProps) {
   const isProviderViewer = viewer === 'PROVIDER';
-  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice } = useOrderChat(order, userId, 'PROVIDER');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, unread } = useOrderChat(order, userId, 'PROVIDER');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
   // + menu: the invoice of the completed job.
@@ -77,7 +77,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         // The customer's review, read-only (it arrives only once published: blind reviews).
         return <ReceivedReviewCard order={order} viewer="PROVIDER" />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} />;
       default:
         return null;
     }

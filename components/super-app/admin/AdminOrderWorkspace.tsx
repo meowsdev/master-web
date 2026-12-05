@@ -46,7 +46,7 @@ import { providerOrderTitle } from '../provider/provider-order-filters';
  * order itself; only messages are sent.
  */
 export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; userId: string; onBack: () => void }) {
-  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice } = useOrderChat(order, userId, 'ADMIN');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, unread } = useOrderChat(order, userId, 'ADMIN');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
   // + menu: the invoice of the completed job (read-only, nothing is saved).
@@ -83,7 +83,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       case 'review':
         return <ReceivedReviewCard order={order} viewer="ADMIN" />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} />;
       default:
         return null;
     }

@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/axios';
-import { ChatSession, Message, MessageType } from '@/types/chat.types';
+import { ChatSession, ChatUnread, Message, MessageType } from '@/types/chat.types';
 
 export interface SendMessageDto {
   conversationId?: string;
@@ -72,6 +72,14 @@ export const chatService = {
     }
     const response = await apiClient.post<Message>('/chat/messages', payload);
     return response.data;
+  },
+
+  /** The signed-in person's unread messages per order tab (their own read marks). */
+  getUnread: async () => (await apiClient.get<ChatUnread>('/chat/unread')).data,
+
+  /** The signed-in person has seen this order tab up to now. */
+  markTabRead: async (conversationId: string, orderId: string) => {
+    await apiClient.post(`/chat/conversations/${conversationId}/read-mark`, { orderId });
   },
 
   /** A recorded voice message: uploaded first, its path is then sent as an AUDIO message (lib/voice-message.ts). */

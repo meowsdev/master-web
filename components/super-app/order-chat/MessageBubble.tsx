@@ -22,15 +22,37 @@ const ROLE_LABELS: Record<string, string> = {
   COUNSELOR: 'Counselor',
 };
 
-/* A chat message (typed, or a voice message): mine on the right (mint), theirs on the left (white) with the sender's name on top. */
-export function MessageBubble({ message, isMine }: { message: Message; isMine: boolean }) {
+/** What an unread message shows: the highlight, and on the first one the "N unread" line above it. */
+export interface BubbleUnread {
+  isUnread: boolean;
+  /** Set on the first unread message only: how many are unread. */
+  firstOfCount?: number;
+}
+
+/*
+ * A chat message (typed, or a voice message): mine on the right (mint), theirs on the left (white) with the sender's
+ * name on top. Unread (not read yet by me): a red-gradient bar on its edge and a soft red ring, and above the first one
+ * a red-gradient "N টি নতুন মেসেজ" line, like WhatsApp and Messenger; it stays while the chat is open.
+ */
+export function MessageBubble({ message, isMine, unread }: { message: Message; isMine: boolean; unread?: BubbleUnread }) {
   const senderName = message.sender?.displayName || message.sender?.name;
   const roleLabel = message.sender?.role ? ROLE_LABELS[message.sender.role] : undefined;
 
+  const isUnread = Boolean(unread?.isUnread);
+
   return (
+    <>
+    {unread?.firstOfCount ? (
+      <div role="separator" className="flex items-center gap-[10px]">
+        <span className="h-px flex-1 bg-brand-red/25" />
+        <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} টি নতুন মেসেজ</span>
+        <span className="h-px flex-1 bg-brand-red/25" />
+      </div>
+    ) : null}
     <div
-      className={`max-w-[75%] rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'}`}
+      className={`relative max-w-[75%] rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'} ${isUnread ? 'overflow-hidden pl-[16px] ring-1 ring-brand-red/30' : ''}`}
     >
+      {isUnread && <span aria-label="Unread" className="btn-warm absolute inset-y-0 left-0 w-[4px]" />}
       {!isMine && senderName && (
         <p className="mb-[2px] flex items-baseline gap-[6px] text-[13px] font-semibold leading-tight">
           {/* Tapping the name opens who they are on the right, like WhatsApp's contact info. */}
@@ -48,7 +70,11 @@ export function MessageBubble({ message, isMine }: { message: Message; isMine: b
       )}
       {message.type === MessageType.AUDIO && message.fileUrl && <VoiceMessagePlayer fileUrl={message.fileUrl} />}
       {message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>}
-      <time className="mt-[2px] block text-right text-[11px] font-medium text-muted">{formatMessageTime(message.createdAt)}</time>
+      <time className={`mt-[2px] flex items-center justify-end gap-[4px] text-[11px] font-medium ${isUnread ? 'text-brand-red' : 'text-muted'}`}>
+        {isUnread && <span className="btn-warm size-[6px] rounded-full" />}
+        {formatMessageTime(message.createdAt)}
+      </time>
     </div>
+    </>
   );
 }

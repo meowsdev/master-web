@@ -46,7 +46,7 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice } = useOrderChat(order, userId, 'CUSTOMER');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, unread } = useOrderChat(order, userId, 'CUSTOMER');
 
   const { requests: extraCharges, approve, reject, isAnswering } = useExtraCharges(order.id, userId);
 
@@ -84,7 +84,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       case 'review':
         return <ReviewCard order={order} userId={userId} />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} />;
     }
   };
 

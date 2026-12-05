@@ -13,6 +13,7 @@ import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
 import { isHeld, isOrderLate } from '../order-list-filters';
 import { hasOpenRevision } from '../provider/provider-order-filters';
+import { useOrderUnreadCount } from '@/hooks/useChatUnread';
 
 interface OrderHistoryListItemProps {
   order: Order;
@@ -36,6 +37,8 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
     : isOrderLate(order)
       ? { text: 'লেট', className: 'text-[#d64545]' }
       : statusOverride ?? (hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : ORDER_STATUS_LABEL[order.orderStatus]);
+  // Messages in this order's chat I have not read: a red-gradient count, like WhatsApp's green one.
+  const unreadCount = useOrderUnreadCount(order.id);
 
   return (
     <button
@@ -50,7 +53,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
 
       <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
         <div className="flex items-center justify-between gap-[8px]">
-          <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{title ?? buildOrderTabLabel(order)}</span>
+          <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{title ?? buildOrderTabLabel(order)}</span>
           <span className={`flex shrink-0 items-center gap-[4px] text-[12px] font-semibold ${status.className}`}>
             {order.orderStatus === OrderStatus.COMPLETED && (
               <VerifiedMark size={18} />
@@ -70,7 +73,14 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
             <OrderCountdown order={order} variant="row" />
             <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
           </span>
-          <span className="shrink-0">{formatTaka(order.totalPrice)}</span>
+          <span className="flex shrink-0 items-center gap-[6px]">
+            {formatTaka(order.totalPrice)}
+            {unreadCount > 0 && (
+              <span aria-label={`${unreadCount} unread messages`} className="btn-warm flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-[6px] text-[11px] font-bold text-white">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </span>
         </div>
       </div>
     </button>

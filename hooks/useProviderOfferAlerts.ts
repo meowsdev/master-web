@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
+import { setTabTitleCount } from '@/lib/tab-title';
 
 interface ProviderOfferAlertsProps {
   isProvider: boolean;
@@ -54,12 +55,9 @@ export function useProviderOfferAlerts({ isProvider, userId, pendingCount, playS
     };
   }, [isProvider, userId, queryClient, playSound]);
 
+  // Added to the tab title's count with the unread chat messages (lib/tab-title.ts).
   useEffect(() => {
-    if (!isProvider || typeof document === 'undefined') return;
-    const baseTitle = document.title.replace(/^\(\d+\) /, '');
-    document.title = pendingCount > 0 ? `(${pendingCount}) ${baseTitle}` : baseTitle;
-    return () => {
-      document.title = baseTitle;
-    };
+    setTabTitleCount('provider-offers', isProvider ? pendingCount : 0);
+    return () => setTabTitleCount('provider-offers', 0);
   }, [isProvider, pendingCount]);
 }
