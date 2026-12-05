@@ -1,6 +1,8 @@
 'use client';
 
 import { ReactNode, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Megaphone01Icon } from '@hugeicons/core-free-icons';
 import { useSupportDirectory } from '@/hooks/useSupportChat';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -52,7 +54,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const select = useSupportChatStore((state) => state.select);
   const labels = LABELS[role];
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canAddMembers, canManageTechnicians, canViewMemberDetails } = useStaffPermissions();
+  const { canAddMembers, canManageTechnicians, canViewMemberDetails, canSendBroadcasts } = useStaffPermissions();
   const visibleMembers = members
     .filter((member) => matchesMemberFilter(member, activeFilterChip))
     // Requests: the oldest waiting first, so nobody is left behind.
@@ -86,6 +88,17 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+        {/* Admin: one offer or notice to many people of this list (or everyone), now or at a set time. */}
+        {canSendBroadcasts && !requestsOnly && (
+          <button
+            type="button"
+            onClick={() => openPanel(role, 'adminBroadcast')}
+            className="mt-[4px] flex h-[40px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink"
+          >
+            <HugeiconsIcon icon={Megaphone01Icon} size={18} />
+            সবাইকে মেসেজ পাঠান
+          </button>
+        )}
         {!isLoading && requestsOnly && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[12px] font-medium leading-[1.45] text-muted">
             যারা প্রোভাইডার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি নতুন প্রোভাইডার হিসেবে লেভেল লিস্টে চলে যাবেন।

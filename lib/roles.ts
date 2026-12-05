@@ -51,6 +51,8 @@ export interface StaffPermissions {
   canChangeOrderStatus: boolean;
   /** The + button's Quotation, and editing a quotation order's price (backend: order-placement admin/quotation, order-quote, ADMIN). */
   canIssueQuotations: boolean;
+  /** "সবাইকে মেসেজ": offers and notices to many customers / providers / technicians (backend: broadcasts, ADMIN). */
+  canSendBroadcasts: boolean;
 }
 
 const NONE: StaffPermissions = {
@@ -77,6 +79,7 @@ const NONE: StaffPermissions = {
   canHoldOrders: false,
   canChangeOrderStatus: false,
   canIssueQuotations: false,
+  canSendBroadcasts: false,
 };
 
 const MANAGER: StaffPermissions = {
@@ -103,10 +106,11 @@ const MANAGER: StaffPermissions = {
   canHoldOrders: true,
   canChangeOrderStatus: false,
   canIssueQuotations: false,
+  canSendBroadcasts: false,
 };
 
 const PERMISSIONS_BY_ROLE: Record<string, StaffPermissions> = {
-  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true },
+  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true },
   MANAGER,
   // Support chat is open to support staff; member management is not (admin-members is ADMIN/MANAGER).
   SUPPORT: { ...NONE, canChatWithMembers: true },

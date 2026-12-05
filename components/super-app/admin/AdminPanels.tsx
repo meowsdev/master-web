@@ -20,6 +20,7 @@ import { ProviderTermsEditorPanel } from './terms/ProviderTermsEditorPanel';
 import { AdminKycFillPanel } from './member/AdminKycFillPanel';
 import { UnservedRequestPanel } from './unserved/UnservedRequestPanel';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { BroadcastPanel } from './broadcast/BroadcastPanel';
 
 /* The management panel the admin's rail opened, if any. */
 export function AdminPanels() {
@@ -29,7 +30,7 @@ export function AdminPanels() {
   const close = useOrderPanelStore((state) => state.close);
   const open = useOrderPanelStore((state) => state.open);
   const adminId = useAuthStore((state) => state.user?.id);
-  const { canIssueQuotations } = useStaffPermissions();
+  const { canIssueQuotations, canSendBroadcasts } = useStaffPermissions();
 
   if (kind === 'adminService') {
     // 'new' or 'new:<categoryId>' creates; anything else is a service id to edit.
@@ -38,6 +39,11 @@ export function AdminPanels() {
     // Editing waits for the service to load. The key gives each service (or new form) a fresh state.
     if (!isCreating && !service) return null;
     return <AdminServicePanel key={target} service={service} defaultCategoryId={target?.startsWith('new:') ? target.slice(4) : undefined} onClose={close} />;
+  }
+  // "সবাইকে মেসেজ" (target: the list it was opened from, the first audience).
+  if (kind === 'adminBroadcast' && adminId && canSendBroadcasts) {
+    const initialRole = target === 'PROVIDER' || target === 'TECHNICIAN' || target === 'ALL' ? target : 'CUSTOMER';
+    return <BroadcastPanel adminId={adminId} initialRole={initialRole} onClose={close} />;
   }
   if (kind === 'adminCategory') return <AdminCategoryPanel onClose={close} />;
   if (kind === 'adminCatalog') return <AdminCatalogPanel onClose={close} />;

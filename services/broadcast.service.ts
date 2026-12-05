@@ -1,0 +1,62 @@
+import { apiClient } from '@/lib/axios';
+
+export type BroadcastAudienceRole = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ALL';
+export type BroadcastVerification = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
+export type BroadcastPickMode = 'ALL' | 'TOP' | 'SELECTED';
+
+/** Who gets a broadcast. */
+export interface BroadcastAudience {
+  audienceRole: BroadcastAudienceRole;
+  verification: BroadcastVerification;
+  pickMode: BroadcastPickMode;
+  topN?: number;
+  includeIds?: string[];
+  excludeIds?: string[];
+}
+
+export interface BroadcastPerson {
+  id: string;
+  name: string | null;
+  role: 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN';
+  mobileNumber: string;
+  profilePhoto: string | null;
+  isVerified: boolean;
+  completedOrders: number;
+}
+
+export interface BroadcastPreview {
+  count: number;
+  byRole: { CUSTOMER: number; PROVIDER: number; TECHNICIAN: number };
+  sample: BroadcastPerson[];
+}
+
+export interface Broadcast {
+  id: string;
+  message: string;
+  audienceRole: BroadcastAudienceRole;
+  verification: BroadcastVerification;
+  pickMode: BroadcastPickMode;
+  topN: number | null;
+  viaApp: boolean;
+  viaSms: boolean;
+  scheduledAt: string;
+  status: 'SCHEDULED' | 'SENDING' | 'SENT' | 'CANCELLED' | 'FAILED';
+  recipientCount: number;
+  appSent: number;
+  /** NO_GATEWAY: SMS was asked for, but no SMS gateway is set up yet. */
+  smsStatus: string;
+  error: string | null;
+  sentAt: string | null;
+  createdAt: string;
+  createdBy?: { id: string; name: string | null };
+}
+
+/** Admin only: offers and notices to many customers, providers and technicians. */
+export const broadcastService = {
+  list: async () => (await apiClient.get<Broadcast[]>('/broadcasts')).data,
+  candidates: async (role: BroadcastAudienceRole, verification: BroadcastVerification, search: string) =>
+    (await apiClient.get<BroadcastPerson[]>('/broadcasts/candidates', { params: { role, verification, search: search || undefined } })).data,
+  preview: async (audience: BroadcastAudience) => (await apiClient.post<BroadcastPreview>('/broadcasts/preview', audience)).data,
+  create: async (body: BroadcastAudience & { message: string; viaApp: boolean; viaSms: boolean; scheduledAt?: string }) => (await apiClient.post<Broadcast>('/broadcasts', body)).data,
+  cancel: async (id: string) => (await apiClient.post<Broadcast>(`/broadcasts/${id}/cancel`)).data,
+};
