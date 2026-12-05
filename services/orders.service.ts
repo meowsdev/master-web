@@ -85,7 +85,16 @@ export const ordersService = {
    */
   approveStatusRequest: async (
     requestId: string,
-    edits?: { customerPaid?: boolean; customerPaidAmount?: number; expenses?: Array<{ label: string; amount: number }>; note?: string },
+    edits?: {
+      customerPaid?: boolean;
+      customerPaidAmount?: number;
+      expenses?: Array<{ label: string; amount: number }>;
+      note?: string;
+      /** Work Complete: the bill and the cash tip as approved, and whether the requester gave wrong figures. */
+      billAmount?: number;
+      tipAmount?: number;
+      flagWrongInfo?: boolean;
+    },
   ) => (await apiClient.patch<Order>(`/orders/status-requests/${requestId}/approve`, edits ?? {})).data,
 
   /** Admin: turn the request down, saying why. */

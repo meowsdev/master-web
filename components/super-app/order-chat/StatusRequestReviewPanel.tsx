@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { ordersService } from '@/services/orders.service';
-import { Order, PendingOrderStatusRequest } from '@/types/order.types';
+import { Order, OrderStatus, PendingOrderStatusRequest } from '@/types/order.types';
+import { CompletionReview } from './CompletionReviewPanel';
 import { EMPTY_AMOUNT_ROW, sumAmountRows, toAmountRows } from './AmountRowsEditor';
 import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, CustomerPaidQuestion, isCostsReady, isPaidReady, PaidAnswer, paidPayload, paidText } from './CloseQuestions';
 
@@ -60,6 +61,8 @@ export function StatusRequestReviewPanel({ order, onClose }: { order: Order; onC
     );
   }
   // Keyed: another request on the same order starts from its own answer.
+  // A cash Work Complete has its own form: bill, tip, costs and the wrong-info warning.
+  if (request.toStatus === OrderStatus.COMPLETED) return <CompletionReview key={request.id} order={order} request={request} onClose={onClose} />;
   return <RequestReview key={request.id} order={order} request={request} onClose={onClose} />;
 }
 

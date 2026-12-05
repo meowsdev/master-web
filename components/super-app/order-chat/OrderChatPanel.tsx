@@ -25,7 +25,7 @@ import { MessageBubble } from './MessageBubble';
 import { OrderChatComposer } from './OrderChatComposer';
 import { ReviewCard } from './ReviewCard';
 import { OrderDetailCard } from './OrderDetailCard';
-import { OrderHoldBanner } from './OrderHoldBar';
+import { OrderCompletionCheckBanner, OrderHoldBanner } from './OrderHoldBar';
 import { OrderStatusHistory } from './OrderStatusHistory';
 
 interface OrderChatPanelProps {
@@ -112,6 +112,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   return (
     <>
       <OrderHoldBanner order={order} />
+      <OrderCompletionCheckBanner order={order} />
       <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
         {/* Newest at the bottom: the view follows new items like WhatsApp. */}

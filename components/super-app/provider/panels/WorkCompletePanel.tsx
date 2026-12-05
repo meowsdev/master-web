@@ -14,7 +14,7 @@ import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEdito
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
   { mode: 'ONLINE', title: 'অনলাইন পেমেন্ট', hint: 'কাস্টমারের কাছে পেমেন্ট কার্ড যাবে। সে "Accept & Pay" করলে অর্ডার সম্পন্ন হবে।' },
-  { mode: 'CASH', title: 'ক্যাশ / অফলাইন', hint: 'আপনি ক্যাশ বুঝে নিয়েছেন। অর্ডার সাথে সাথে সম্পন্ন হবে, কাস্টমারকে কিছু করতে হবে না।' },
+  { mode: 'CASH', title: 'ক্যাশ / অফলাইন', hint: 'আপনি ক্যাশ বুঝে নিয়েছেন। Admin কাস্টমারের সাথে হিসাব মিলিয়ে অনুমোদন দিলে অর্ডার সম্পন্ন হবে।' },
 ];
 
 /** The backend says no when the customer never verified their number by OTP: they cannot pay in the app. */
@@ -168,10 +168,16 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
   );
 }
 
-/* The first completion: how the customer pays and, for cash, whether they gave a tip. */
+/*
+ * The first completion: how the customer pays. Cash: the bill it was finished for (the order's bill, changeable),
+ * the tip and the costs go to an admin, who checks them with the customer; the order completes once approved.
+ */
 function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [paymentMode, setPaymentMode] = useState<CompletionPaymentMode>(canPayOnline(order) ? 'ONLINE' : 'CASH');
+  const orderBill = Number(order.totalPrice);
+  const advancePaid = Number(order.advancePaid ?? 0);
+  const [billText, setBillText] = useState(String(Math.round(orderBill)));
   const [hasCashTip, setHasCashTip] = useState(false);
   const [cashTip, setCashTip] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -179,9 +185,14 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
   // "send costs"; a forgotten one is added by an admin). The admin approves the costs.
   const [note, setNote] = useState('');
   const [costs, setCosts] = useState(EMPTY_COSTS);
+  const isCash = paymentMode === 'CASH';
+  const bill = Number(billText);
+  // The bill cannot go below what the customer already paid in the app.
+  const isBillReady = !isCash || (billText !== '' && bill >= advancePaid);
+  const costsLimit = isCash ? bill : orderBill;
   const isNoteReady = note.trim().length >= 3;
-  const isCostsOver = costs.hasCosts === true && sumAmountRows(costs.rows) > Number(order.totalPrice);
-  const isReady = isNoteReady && isCostsReady(costs) && !isCostsOver;
+  const isCostsOver = costs.hasCosts === true && sumAmountRows(costs.rows) > costsLimit;
+  const isReady = isNoteReady && isBillReady && isCostsReady(costs) && !isCostsOver;
 
   const submit = async () => {
     if (!isReady) return;
@@ -192,13 +203,13 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
     }
     setIsSubmitting(true);
     try {
-      await orderCompletionService.complete(order.id, paymentMode, reportedTip || undefined, costsPayload(costs), note.trim());
-      toast.success(paymentMode === 'CASH' ? 'অর্ডার সম্পন্ন হয়েছে।' : 'কাস্টমারের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।');
+      await orderCompletionService.complete(order.id, paymentMode, reportedTip || undefined, costsPayload(costs), note.trim(), isCash ? bill : undefined);
+      toast.success(isCash ? 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে। অনুমোদন হলে অর্ডার সম্পন্ন হবে।' : 'কাস্টমারের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।');
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['provider-assigned-orders'] }),
         queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] }),
-        // A cash job adds the platform's share to the provider's due, shown in the sidebar header.
-        queryClient.invalidateQueries({ queryKey: ['provider-wallet'] }),
+        // The cash Work Complete now waits for an admin: the request bar and the status history show it.
+        queryClient.invalidateQueries({ queryKey: ['order-status-requests', order.id] }),
         // The costs written here show on the order's costs card.
         queryClient.invalidateQueries({ queryKey: ['expense-claims'] }),
       ]);
@@ -217,7 +228,26 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
       <p className="mt-[20px] text-[15px] font-semibold text-ink">কাস্টমার কীভাবে পেমেন্ট করবে?</p>
       <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
 
-      {paymentMode === 'CASH' && (
+      {isCash && (
+        <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
+          <p className="text-[14px] font-semibold text-ink">কত টাকায় কাজ শেষ হলো?</p>
+          <input
+            inputMode="numeric"
+            value={billText}
+            onChange={(event) => setBillText(event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 7))}
+            aria-label="Bill amount"
+            className="mt-[10px] w-full border-b border-ink/60 bg-transparent pb-[8px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
+          />
+          <p className={`mt-[6px] text-[12px] font-medium ${isBillReady ? 'text-muted' : 'text-[#d64545]'}`}>
+            {isBillReady
+              ? `অর্ডারের বিল ${formatTaka(orderBill)}। কম-বেশি হলে বদলে দিন; Admin কাস্টমারের সাথে মিলিয়ে দেখবেন।`
+              : `বিল লিখুন (কাস্টমার অ্যাপে ${formatTaka(advancePaid)} আগেই দিয়েছেন, এর কম হবে না)।`}
+            {isBillReady && advancePaid > 0 ? ` ক্যাশে নেওয়ার কথা: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
+          </p>
+        </div>
+      )}
+
+      {isCash && (
         <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
           <p className="text-[14px] font-semibold text-ink">কাস্টমার কি টিপস দিয়েছেন?</p>
           <div className="mt-[10px] flex gap-[10px]">
@@ -255,18 +285,23 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
       />
 
       <div className="mt-[16px]">
-        <CostsQuestion value={costs} onChange={setCosts} maxTotal={Number(order.totalPrice)} />
+        <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} />
       </div>
       <p className="mt-[8px] text-[12px] font-medium text-muted">খরচ শুধু এখনই লেখা যাবে। পরে কিছু যোগ করতে হলে Admin-এর সাথে যোগাযোগ করুন।</p>
+      {isCash && (
+        <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
+          সঠিক তথ্য দিন। Admin কাস্টমারের সাথে কথা বলে বিল, টিপস আর খরচ মিলিয়ে দেখবেন; ভুল তথ্য দিলে সতর্ক করা হবে।
+        </p>
+      )}
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting || !isReady} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isSubmitting ? 'অপেক্ষা করুন...' : 'কাজ শেষ নিশ্চিত করুন'}
+          {isSubmitting ? 'অপেক্ষা করুন...' : isCash ? 'অনুমোদনের জন্য পাঠান' : 'কাজ শেষ নিশ্চিত করুন'}
         </button>
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          বাকি আছে: {[!isNoteReady && 'কী কাজ করা হয়েছে', !isCostsReady(costs) && 'বাড়তি খরচ'].filter(Boolean).join(', ') || 'খরচ বিলের বেশি'}
+          বাকি আছে: {[!isBillReady && 'বিল', !isNoteReady && 'কী কাজ করা হয়েছে', !isCostsReady(costs) && 'বাড়তি খরচ'].filter(Boolean).join(', ') || 'খরচ বিলের বেশি'}
         </p>
       )}
     </SidePanelShell>

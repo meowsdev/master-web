@@ -292,7 +292,10 @@ export interface OrderStatusLogEntry {
   createdAt: string;
 }
 
-/** A provider's / technician's ask to hold (onHold) or cancel (toStatus CANCELLED), waiting for an admin. */
+/**
+ * A provider's / technician's ask to hold (onHold), cancel (toStatus CANCELLED) or finish a cash job (toStatus
+ * COMPLETED: Work Complete), waiting for an admin.
+ */
 export interface PendingOrderStatusRequest {
   id: string;
   requestedByRole: string;
@@ -305,6 +308,9 @@ export interface PendingOrderStatusRequest {
   customerPaidAmount?: string | number | null;
   /** Cancel: the parts / costs written with the request (a claim for the admin once approved). */
   expenseItems?: Array<{ label: string; amount: number }> | null;
+  /** Work Complete only: the bill the job was finished for and the cash tip, as sent. */
+  billAmount?: string | number | null;
+  tipAmount?: string | number | null;
   createdAt: string;
 }
 
@@ -314,4 +320,8 @@ export interface OrderStatusRequestEntry extends PendingOrderStatusRequest {
   decidedByName: string | null;
   decisionNote: string | null;
   decidedAt: string | null;
+  /** Work Complete: the admin flagged wrong figures (a warning was sent). */
+  flaggedWrongInfo?: boolean;
+  /** Staff only: how many times the requester was warned for wrong figures so far. */
+  requesterWarnings?: number;
 }

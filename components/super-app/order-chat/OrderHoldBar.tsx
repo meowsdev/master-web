@@ -1,9 +1,10 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PauseCircleIcon } from '@hugeicons/core-free-icons';
+import { CheckmarkCircle02Icon, PauseCircleIcon } from '@hugeicons/core-free-icons';
 import { Order } from '@/types/order.types';
 import { isOrderOnHold } from '../order-list-filters';
+import { waitingCompletion } from '@/lib/completion-review';
 
 /*
  * Under the order header on every role's screen while the order is held: that it is paused, and why. Holding and
@@ -17,6 +18,22 @@ export function OrderHoldBanner({ order }: { order: Order }) {
       <span className="min-w-0 truncate">
         <span className="font-semibold">Hold-এ আছে</span>
         {order.holdReason ? ` · ${order.holdReason}` : ''}
+      </span>
+    </div>
+  );
+}
+
+/*
+ * The customer's screen while the provider's / technician's Work Complete waits for an admin: the work is done and
+ * the bill is being checked. Rating and review open once it is approved.
+ */
+export function OrderCompletionCheckBanner({ order }: { order: Order }) {
+  if (!waitingCompletion(order)) return null;
+  return (
+    <div className="flex shrink-0 items-center gap-[6px] border-b border-line bg-secondary/60 px-[16px] py-[10px] text-[13px] font-medium text-ink">
+      <HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} strokeWidth={1.8} className="shrink-0 text-primary" />
+      <span className="min-w-0">
+        <span className="font-semibold">কাজ শেষ, যাচাই চলছে</span> · হিসাব মিলিয়ে দেখা হলে অর্ডার সম্পন্ন হবে।
       </span>
     </div>
   );

@@ -6,6 +6,7 @@ import { Invoice01Icon, Invoice03Icon, Location01Icon, PlusSignIcon, UserAdd01Ic
 import { awaitsArrival, mustArriveBeforePricing } from '@/lib/order-countdown';
 import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
+import { waitingCompletion } from '@/lib/completion-review';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { OrderPanelKind } from '@/store/useOrderPanelStore';
 import { isQuotationOrder } from './panels/SendQuotePanel';
@@ -32,9 +33,11 @@ interface ProviderOrderComposerProps {
 export function workCompleteState(order: Order): { label: string; isEnabled: boolean } {
   const isWaitingForOnlinePayment = order.paymentAndTip?.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED;
   const isInRevision = Boolean(openRevision(order));
+  // A cash Work Complete already sent: it waits for an admin's approval.
+  const isWaitingForApproval = Boolean(waitingCompletion(order));
   return {
-    label: isWaitingForOnlinePayment ? 'Waiting for payment...' : isInRevision ? 'Revision Done' : 'Work Complete',
-    isEnabled: order.orderStatus === OrderStatus.IN_PROGRESS && !isWaitingForOnlinePayment && !order.isPricePending && !order.isOnHold,
+    label: isWaitingForOnlinePayment ? 'Waiting for payment...' : isWaitingForApproval ? 'অনুমোদনের অপেক্ষায়...' : isInRevision ? 'Revision Done' : 'Work Complete',
+    isEnabled: order.orderStatus === OrderStatus.IN_PROGRESS && !isWaitingForOnlinePayment && !isWaitingForApproval && !order.isPricePending && !order.isOnHold,
   };
 }
 

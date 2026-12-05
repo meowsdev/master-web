@@ -70,7 +70,7 @@ export function OrderStatusHistory({ orderId, showRequests = false }: { orderId:
       .map((request) => ({
         key: request.id,
         at: request.decidedAt ?? request.createdAt,
-        title: `${request.onHold ? 'Hold' : 'Cancel'}-এর অনুরোধ বাতিল`,
+        title: `${request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel'}-এর অনুরোধ বাতিল`,
         reason: `অনুরোধ: ${request.reason}\nAdmin: ${request.decisionNote ?? ''}`,
         byline: `${who(request.requestedByName, request.requestedByRole)} চেয়েছিলেন · ${request.decidedByName || 'Admin'} বাতিল করেছেন`,
         isRejected: true,

@@ -12,9 +12,18 @@ export interface FinishRevisionRequest {
 }
 
 export const orderCompletionService = {
-  /** Provider: the work is done; cash closes the order, online waits for the customer. */
-  complete: async (orderId: string, paymentMode: CompletionPaymentMode, tipAmount?: number, expenses?: Array<{ label: string; amount: number }>, note?: string) => {
-    const response = await apiClient.post(`/orders/${orderId}/complete`, { paymentMode, tipAmount, ...(expenses ? { expenses } : {}), ...(note ? { note } : {}) });
+  /**
+   * Provider / technician: the work is done. Cash goes to an admin for review with the bill (`billAmount`), tip and
+   * costs, and the order completes once approved; online waits for the customer's Accept & Pay.
+   */
+  complete: async (orderId: string, paymentMode: CompletionPaymentMode, tipAmount?: number, expenses?: Array<{ label: string; amount: number }>, note?: string, billAmount?: number) => {
+    const response = await apiClient.post(`/orders/${orderId}/complete`, {
+      paymentMode,
+      tipAmount,
+      ...(expenses ? { expenses } : {}),
+      ...(note ? { note } : {}),
+      ...(billAmount !== undefined ? { billAmount } : {}),
+    });
     return response.data;
   },
 
