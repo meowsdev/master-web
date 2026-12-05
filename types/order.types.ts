@@ -36,6 +36,8 @@ export interface ProviderReview {
   isPublic: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Null while blind: hidden from the provider side until both reviewed or 72 hours passed. */
+  publishedAt?: string | null;
 }
 
 export interface OrderUserProfile {
@@ -239,7 +241,16 @@ export interface Order {
   createdBy?: { name: string | null } | null;
   providerReview?: ProviderReview | null;
   /** The provider's (or technician's) rating of the customer after completion; null until given. */
-  customerRating?: { rating: number; comment?: string | null; createdAt: string } | null;
+  customerRating?: { rating: number; comment?: string | null; createdAt: string; publishedAt?: string | null } | null;
+  /**
+   * Blind reviews: each side sees the other's review only once both are published (both given, or 72 hours after
+   * completion). The backend leaves the other side's unpublished review out; staff get both.
+   */
+  reviewWindowEndsAt?: string | null;
+  /** Set when the reviews were published; no more reviews after it. */
+  reviewsPublishedAt?: string | null;
+  /** The other side has reviewed (what they said stays hidden until yours is in or the time is up). */
+  counterpartReviewed?: boolean;
   paymentAndTip?: OrderPaymentAndTip | null;
   /** Early payments (before the final settlement), oldest first. */
   advancePayments?: Array<{

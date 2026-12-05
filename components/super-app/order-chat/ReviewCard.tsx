@@ -3,80 +3,58 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Comment01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { reviewService } from '@/services/review.service';
 import { Order } from '@/types/order.types';
+import { isReviewOpen, ReviewCardShell, ReviewComment, ReviewCommentInput, ReviewSubmitButton, ReviewWindowNote, StarRow } from './ReviewCardParts';
 
-const RATING_STEPS = [1, 2, 3, 4, 5];
+const apiErrorMessage = (error: unknown) => {
+  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+  return (Array.isArray(message) ? message[0] : message) || 'রিভিউ পাঠানো যায়নি';
+};
 
 /*
- * The customer's one review of a completed order. Before it is sent: stars, a comment line and
- * Feedback Submit. After: the same card, read-only, so the order history keeps what was said.
+ * The customer's one review of a completed order (blind: the provider side sees it only once both reviewed, or 72
+ * hours after completion). Before it is sent: stars, a comment and the button. After: their own review, read-only,
+ * with when it will be published. Once the time is over without one: a short note.
  */
 export function ReviewCard({ order, userId }: { order: Order; userId: string }) {
   const queryClient = useQueryClient();
   const sentReview = order.providerReview;
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
-  const shownRating = sentReview?.customerRating ?? rating;
 
   const submitReview = useMutation({
     mutationFn: () => reviewService.createReview({ orderId: order.id, customerRating: rating, reviewComment: comment.trim() || undefined }),
     onSuccess: () => {
       toast.success('আপনার রিভিউয়ের জন্য ধন্যবাদ!');
-      queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] });
     },
-    onError: () => toast.error('Review could not be sent'),
+    onError: (error) => toast.error(apiErrorMessage(error)),
   });
 
+  if (sentReview) {
+    return (
+      <ReviewCardShell title="আপনার রিভিউ">
+        <StarRow value={sentReview.customerRating} />
+        <ReviewComment text={sentReview.reviewComment} />
+        <ReviewWindowNote order={order} isMineGiven other="সার্ভিস প্রদানকারী" />
+      </ReviewCardShell>
+    );
+  }
+
+  if (!isReviewOpen(order)) {
+    return <ReviewCardShell title="রিভিউ" hint="এই অর্ডারে রিভিউ দেওয়ার সময় শেষ হয়ে গেছে।" />;
+  }
+
   return (
-    <article className="w-full max-w-[460px] self-center rounded-[16px] bg-gradient-to-b from-white to-secondary p-[16px] text-ink">
-      <h3 className="text-[13px] font-semibold">আপনার মূল্যবান মতামত দিন</h3>
-
-      <div role="radiogroup" aria-label="Rating" className="mt-[10px] flex justify-center gap-[6px]">
-        {RATING_STEPS.map((step) => (
-          <button
-            key={step}
-            type="button"
-            role="radio"
-            aria-checked={shownRating === step}
-            aria-label={`${step} star`}
-            disabled={Boolean(sentReview)}
-            onClick={() => setRating(step)}
-            className="cursor-pointer disabled:cursor-default"
-          >
-            <HugeiconsIcon icon={StarIcon} size={26} className={step <= shownRating ? 'text-[#f5a524]' : 'text-muted'} fill={step <= shownRating ? 'currentColor' : 'none'} />
-          </button>
-        ))}
-      </div>
-
-      <label className="mt-[22px] flex items-start gap-[10px]">
-        <span className="flex h-[22px] shrink-0 items-center">
-          <HugeiconsIcon icon={Comment01Icon} size={18} />
-        </span>
-        <span className="flex min-w-0 flex-1 border-b border-ink/60 pb-[6px]">
-          <input
-            value={sentReview ? sentReview.reviewComment ?? '' : comment}
-            onChange={(event) => setComment(event.target.value)}
-            readOnly={Boolean(sentReview)}
-            maxLength={500}
-            placeholder="মতামত দিন..."
-            className="min-w-0 flex-1 bg-transparent text-[14px] font-medium outline-none placeholder:text-muted"
-          />
-        </span>
-      </label>
-
-      <footer className="mt-[16px] flex justify-end">
-        <button
-          type="button"
-          disabled={Boolean(sentReview) || rating === 0 || submitReview.isPending}
-          onClick={() => submitReview.mutate()}
-          className="cursor-pointer rounded-[10px] bg-black px-[18px] py-[10px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
-        >
-          {sentReview ? 'Feedback Sent' : 'Feedback Submit'}
-        </button>
-      </footer>
-    </article>
+    <ReviewCardShell
+      title="আপনার মূল্যবান মতামত দিন"
+      hint={order.counterpartReviewed ? 'সার্ভিস প্রদানকারী আপনাকে রেটিং দিয়েছেন। আপনি রিভিউ দিলেই দুজনেরটা দেখা যাবে।' : 'কাজটা কেমন হয়েছে?'}
+      footer={<ReviewSubmitButton label={submitReview.isPending ? 'পাঠানো হচ্ছে...' : 'রিভিউ পাঠান'} disabled={rating === 0 || submitReview.isPending} onClick={() => submitReview.mutate()} />}
+    >
+      <StarRow value={rating} onChange={setRating} />
+      <ReviewCommentInput value={comment} onChange={setComment} maxLength={500} />
+      <ReviewWindowNote order={order} isMineGiven={false} other="সার্ভিস প্রদানকারী" />
+    </ReviewCardShell>
   );
 }

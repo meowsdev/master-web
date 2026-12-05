@@ -31,7 +31,7 @@ import { RevisionCard } from '../order-chat/RevisionCard';
 import { RevisionRequestPanel } from '../order-chat/RevisionRequestPanel';
 import { ExpenseClaimsCard } from '../order-chat/ExpenseClaimsCard';
 import { ExpenseReviewPanel } from '../order-chat/ExpenseReviewPanel';
-import { ReviewCard } from '../order-chat/ReviewCard';
+import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
 import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
 import { SendQuotePanel, isQuotationOrder } from '../provider/panels/SendQuotePanel';
@@ -81,7 +81,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       case 'completion':
         return <ProviderPaymentNote order={order} viewer="ADMIN" />;
       case 'review':
-        return order.providerReview ? <ReviewCard order={order} userId={userId} /> : null;
+        return <ReceivedReviewCard order={order} viewer="ADMIN" />;
       case 'message':
         return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} />;
       default:

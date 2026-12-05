@@ -12,7 +12,7 @@ import { ConversationHeader } from '../ConversationHeader';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
-import { ReviewCard } from '../order-chat/ReviewCard';
+import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
 import { CustomerAvatar } from './CustomerAvatar';
 import { CustomerRatingCard } from './CustomerRatingCard';
 import { ProviderOrderComposer, workCompleteState } from './ProviderOrderComposer';
@@ -74,7 +74,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       case 'completion':
         return <ProviderPaymentNote order={order} />;
       case 'review':
-        return order.providerReview ? <ReviewCard order={order} userId={userId} /> : null;
+        // The customer's review, read-only (it arrives only once published: blind reviews).
+        return <ReceivedReviewCard order={order} viewer="PROVIDER" />;
       case 'message':
         return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} />;
       default:
