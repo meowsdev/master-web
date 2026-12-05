@@ -46,7 +46,7 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { messages, draft, setDraft, submit, canSend } = useOrderChat(order, userId, 'CUSTOMER');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice } = useOrderChat(order, userId, 'CUSTOMER');
 
   const { requests: extraCharges, approve, reject, isAnswering } = useExtraCharges(order.id, userId);
 
@@ -125,6 +125,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         onDraftChange={setDraft}
         onSubmit={submit}
         canSend={canSend}
+        onSendVoice={sendVoice}
+        isSendingVoice={isSendingVoice}
         isDisabled={order.isChatOpen === false}
         disabledHint={order.orderStatus === OrderStatus.PENDING ? 'প্রোভাইডার অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
         plusMenu={[{ id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate }]}

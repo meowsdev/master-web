@@ -46,7 +46,7 @@ import { providerOrderTitle } from '../provider/provider-order-filters';
  * order itself; only messages are sent.
  */
 export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; userId: string; onBack: () => void }) {
-  const { messages, draft, setDraft, submit, canSend } = useOrderChat(order, userId, 'ADMIN');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice } = useOrderChat(order, userId, 'ADMIN');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
   // + menu: the invoice of the completed job (read-only, nothing is saved).
@@ -167,6 +167,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         onDraftChange={setDraft}
         onSubmit={submit}
         canSend={canSend}
+        onSendVoice={sendVoice}
+        isSendingVoice={isSendingVoice}
         isDisabled={order.isChatOpen === false}
         plusMenu={[{ id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate }]}
         actions={

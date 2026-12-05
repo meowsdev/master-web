@@ -74,6 +74,14 @@ export const chatService = {
     return response.data;
   },
 
+  /** A recorded voice message: uploaded first, its path is then sent as an AUDIO message (lib/voice-message.ts). */
+  uploadVoiceMessage: async (audio: Blob, extension: string) => {
+    const form = new FormData();
+    form.append('audio', audio, `voice${extension}`);
+    const response = await apiClient.post<{ url: string }>('/uploads/voice-message', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return response.data.url;
+  },
+
   sendCustomOffer: async (dto: CustomOfferDto) => {
     const offerPayload = JSON.stringify({
       type: 'OFFER',

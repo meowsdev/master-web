@@ -5,6 +5,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { chatService } from '@/services/chat.service';
 import { Order } from '@/types/order.types';
+import { MessageType } from '@/types/chat.types';
+import { RecordedVoice } from './useVoiceRecorder';
+import { voiceFileUrl } from '@/lib/voice-message';
 
 const apiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -55,6 +58,16 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     onError: (error) => toast.error(apiErrorMessage(error, 'Message could not be sent')),
   });
 
+  // A voice message: upload the recording, then send its path as an AUDIO message.
+  const sendVoice = useMutation({
+    mutationFn: async (voice: RecordedVoice) => {
+      const path = await chatService.uploadVoiceMessage(voice.audio, voice.extension);
+      return chatService.sendMessage({ conversationId: conversation!.id, orderId: order.id, type: MessageType.AUDIO, fileUrl: voiceFileUrl(path, voice.seconds) });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: messagesKey }),
+    onError: (error) => toast.error(apiErrorMessage(error, 'ভয়েস মেসেজ পাঠানো যায়নি')),
+  });
+
   const submit = () => {
     if (draft.trim() && conversation) sendMessage.mutate(draft.trim());
   };
@@ -65,5 +78,8 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     setDraft,
     submit,
     canSend: Boolean(draft.trim() && conversation) && !sendMessage.isPending,
+    /** Left out until the chat exists, so the mic says "coming soon" rather than failing. */
+    sendVoice: conversation ? (voice: RecordedVoice) => sendVoice.mutate(voice) : undefined,
+    isSendingVoice: sendVoice.isPending,
   };
 }

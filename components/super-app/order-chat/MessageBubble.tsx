@@ -1,6 +1,7 @@
-import { Message } from '@/types/chat.types';
+import { Message, MessageType } from '@/types/chat.types';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { formatMessageTime } from './order-labels';
+import { VoiceMessagePlayer } from './VoiceMessagePlayer';
 
 
 /** WhatsApp gives each group member their own name colour; the same person always gets the same one. */
@@ -21,7 +22,7 @@ const ROLE_LABELS: Record<string, string> = {
   COUNSELOR: 'Counselor',
 };
 
-/* A typed chat message: mine on the right (mint), theirs on the left (white) with the sender's name on top. */
+/* A chat message (typed, or a voice message): mine on the right (mint), theirs on the left (white) with the sender's name on top. */
 export function MessageBubble({ message, isMine }: { message: Message; isMine: boolean }) {
   const senderName = message.sender?.displayName || message.sender?.name;
   const roleLabel = message.sender?.role ? ROLE_LABELS[message.sender.role] : undefined;
@@ -45,7 +46,8 @@ export function MessageBubble({ message, isMine }: { message: Message; isMine: b
           {roleLabel && <span className="shrink-0 text-[11px] font-medium text-muted">{roleLabel}</span>}
         </p>
       )}
-      <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>
+      {message.type === MessageType.AUDIO && message.fileUrl && <VoiceMessagePlayer fileUrl={message.fileUrl} />}
+      {message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>}
       <time className="mt-[2px] block text-right text-[11px] font-medium text-muted">{formatMessageTime(message.createdAt)}</time>
     </div>
   );

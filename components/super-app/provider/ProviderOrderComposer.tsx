@@ -8,6 +8,7 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
 import { waitingCompletion } from '@/lib/completion-review';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
+import { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import { OrderPanelKind } from '@/store/useOrderPanelStore';
 import { isQuotationOrder } from './panels/SendQuotePanel';
 
@@ -17,6 +18,9 @@ interface ProviderOrderComposerProps {
   onDraftChange: (text: string) => void;
   onSubmit: () => void;
   canSend: boolean;
+  /** Sends a recorded voice message (OrderChatComposer's mic). */
+  onSendVoice?: (voice: RecordedVoice) => void;
+  isSendingVoice?: boolean;
   onChooseAction: (action: OrderPanelKind) => void;
   /** Only the provider picks which technician works an order; a technician does not see "Assign Worker". */
   canAssignWorker?: boolean;
@@ -54,7 +58,7 @@ interface PlusAction {
  * the job actions. The menu only asks; the backend decides what
  * is allowed (status flow, who may act, price limits). Entries that do not fit the order's status are greyed.
  */
-export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onChooseAction, canAssignWorker = true, invoice, arrival }: ProviderOrderComposerProps) {
+export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onSendVoice, isSendingVoice, onChooseAction, canAssignWorker = true, invoice, arrival }: ProviderOrderComposerProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -97,6 +101,8 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
       onDraftChange={onDraftChange}
       onSubmit={onSubmit}
       canSend={canSend}
+      onSendVoice={onSendVoice}
+      isSendingVoice={isSendingVoice}
       isDisabled={order.isChatOpen === false}
       disabledHint={order.orderStatus === OrderStatus.PENDING ? 'অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
       hasOwnPlusMenu
