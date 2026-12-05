@@ -3,7 +3,7 @@
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { BrandLogo } from '../BrandLogo';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Analytics01Icon, Medal01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, UserGroupIcon, UserIcon, UserSharingIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { Analytics01Icon, Image01Icon, Medal01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, UserGroupIcon, UserIcon, UserSharingIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { providerKycService } from '@/services/provider-kyc.service';
@@ -32,7 +32,7 @@ const SUPPORT_CHAT_TABS: Array<{ tab: RailTab; title: string; icon: IconSvgEleme
 
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome }: AdminNavigationRailProps) {
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canViewKyc } = useStaffPermissions();
+  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canViewKyc, canManageWelcomeBanner } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
   // Providers' verifications waiting for an admin: a count on the providers icon.
   const { data: kycRequestCount = 0 } = useQuery({
@@ -51,6 +51,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
   const isLevelsSelected = selection === 'LEVELS';
   const openKind = useOrderPanelStore((state) => state.kind);
   const closePanel = useOrderPanelStore((state) => state.close);
+  const openPanel = useOrderPanelStore((state) => state.open);
+  const isBannerOpen = openKind === 'adminWelcomeBanner';
   const isMessagesSelected = selection === 'CHATS' && !openKind?.startsWith('admin');
   // The service form is a panel of the Services tab itself, so it keeps the tab highlighted.
   const isServicesSelected = selection === 'SERVICES' && (!openKind?.startsWith('admin') || openKind === 'adminService');
@@ -209,6 +211,21 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             className={railIconClass(isWithdrawalsSelected)}
           >
             <HugeiconsIcon icon={MoneyBag02Icon} size={22} strokeWidth={isWithdrawalsSelected ? 2 : 1.7} />
+          </button>
+        )}
+
+        {/* The logged-out welcome banner: pictures, videos and audio visitors see before they log in. Admin only.
+            A panel on the right, so the list on the left stays as it is. */}
+        {canManageWelcomeBanner && (
+          <button
+            type="button"
+            onClick={() => (isBannerOpen ? closePanel() : openPanel(null, 'adminWelcomeBanner'))}
+            title="লগইনের আগের ব্যানার"
+            aria-label="Welcome banner"
+            aria-current={isBannerOpen ? 'page' : undefined}
+            className={railIconClass(isBannerOpen)}
+          >
+            <HugeiconsIcon icon={Image01Icon} size={22} strokeWidth={isBannerOpen ? 2 : 1.7} />
           </button>
         )}
       </div>

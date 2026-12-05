@@ -53,6 +53,8 @@ export interface StaffPermissions {
   canIssueQuotations: boolean;
   /** "সবাইকে মেসেজ": offers and notices to many customers / providers / technicians (backend: broadcasts, ADMIN). */
   canSendBroadcasts: boolean;
+  /** The logged-out welcome banner's slides (backend: admin/welcome-banners, ADMIN). */
+  canManageWelcomeBanner: boolean;
 }
 
 const NONE: StaffPermissions = {
@@ -80,6 +82,7 @@ const NONE: StaffPermissions = {
   canChangeOrderStatus: false,
   canIssueQuotations: false,
   canSendBroadcasts: false,
+  canManageWelcomeBanner: false,
 };
 
 const MANAGER: StaffPermissions = {
@@ -107,10 +110,11 @@ const MANAGER: StaffPermissions = {
   canChangeOrderStatus: false,
   canIssueQuotations: false,
   canSendBroadcasts: false,
+  canManageWelcomeBanner: false,
 };
 
 const PERMISSIONS_BY_ROLE: Record<string, StaffPermissions> = {
-  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true },
+  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true, canManageWelcomeBanner: true },
   MANAGER,
   // Support chat is open to support staff; member management is not (admin-members is ADMIN/MANAGER).
   SUPPORT: { ...NONE, canChatWithMembers: true },

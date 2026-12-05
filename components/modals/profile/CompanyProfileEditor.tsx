@@ -11,6 +11,7 @@ import { ChipRow } from '@/components/super-app/ChipRow';
 import { CompanyInfoView, CompanyReviewCard, REVIEW_SOURCE_LABEL, useCompanyReviews } from '@/components/super-app/support/CompanyInfoView';
 import { SupportAvatar } from '@/components/super-app/support/SupportAvatar';
 import { CompanyShowcaseEditor } from './CompanyShowcaseEditor';
+import { WelcomeBannerManager } from './WelcomeBannerManager';
 import { adminService } from '@/services/admin.service';
 import {
   COMPANY_PROFILE_QUERY_KEY,
@@ -107,6 +108,7 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
           {/* Keyed by the saved sections only, so saving the name or logo never wipes unsaved section edits. */}
           <CompanyShowcaseEditor key={JSON.stringify(data.showcase ?? null)} profile={data} />
           <CompanyReviewsManager />
+          <WelcomeBannerManager />
         </>
       )}
     </AuthDrawerShell>
