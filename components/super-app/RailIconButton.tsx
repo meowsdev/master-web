@@ -31,3 +31,13 @@ export function RailIconButton({ icon, label, isActive, onClick, disabled = fals
     </button>
   );
 }
+
+/** Unread messages on a rail icon: a red-gradient count on its corner (the same look as unread in every chat list). */
+export function RailUnreadBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span aria-label={`${count} unread messages`} className="btn-warm absolute -right-[6px] -top-[4px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-[4px] text-[11px] font-bold leading-none text-white ring-2 ring-surface">
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}

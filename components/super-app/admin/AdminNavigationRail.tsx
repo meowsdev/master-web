@@ -10,7 +10,10 @@ import { providerKycService } from '@/services/provider-kyc.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { RailSelection, RailTab } from '@/types/super-app.types';
-import { railIconClass } from '../RailIconButton';
+import { railIconClass, RailUnreadBadge } from '../RailIconButton';
+import { useChatUnread } from '@/hooks/useChatUnread';
+import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
+import { supportRoleForTab } from '../support/support-tabs';
 
 interface AdminNavigationRailProps {
   selection: RailSelection;
@@ -38,6 +41,9 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
     enabled: Boolean(staffId) && canViewKyc && canChatWithMembers,
     refetchInterval: 30000,
   });
+  // Unread messages: order chats I am in (on All orders) and each member list's support chats (on its icon).
+  const orderUnread = useChatUnread().total;
+  const { data: supportUnread } = useSupportUnreadForStaff(staffId, canChatWithMembers);
   const isStaffSelected = selection === 'STAFF';
   const isWithdrawalsSelected = selection === 'WITHDRAWALS';
   const isEarningsSelected = selection === 'EARNINGS';
@@ -70,6 +76,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           className={railIconClass(isMessagesSelected)}
         >
           <HugeiconsIcon icon={BubbleChatIcon} size={22} strokeWidth={isMessagesSelected ? 2 : 1.7} />
+          <RailUnreadBadge count={orderUnread} />
         </button>
 
         {/* Services: a tab of its own. The list takes the left side and the editor the right. */}
@@ -92,6 +99,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         {/* Direct chat: one icon for providers, one for customers. Each is a tab with its own list. */}
         {canChatWithMembers && SUPPORT_CHAT_TABS.map((tab) => {
           const isSelected = selection === tab.tab;
+          const listRole = supportRoleForTab(tab.tab);
+          const unreadCount = listRole ? (supportUnread?.[listRole] ?? 0) : 0;
           return (
             <button
               key={tab.tab}
@@ -106,8 +115,10 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
               className={railIconClass(isSelected)}
             >
               <HugeiconsIcon icon={tab.icon} size={22} strokeWidth={isSelected ? 2 : 1.7} />
+              <RailUnreadBadge count={unreadCount} />
+              {/* Verification requests: the top corner, or the bottom one when unread messages hold the top. */}
               {tab.tab === 'SUPPORT_PROVIDERS' && kycRequestCount > 0 && (
-                <span aria-label={`${kycRequestCount} verification requests`} className="absolute -right-[6px] -top-[4px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-[4px] text-[11px] font-semibold leading-none text-white ring-2 ring-surface">
+                <span aria-label={`${kycRequestCount} verification requests`} className={`absolute -right-[6px] ${unreadCount > 0 ? '-bottom-[4px]' : '-top-[4px]'} flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-[4px] text-[11px] font-semibold leading-none text-white ring-2 ring-surface`}>
                   {kycRequestCount > 99 ? '99+' : kycRequestCount}
                 </span>
               )}

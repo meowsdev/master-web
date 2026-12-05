@@ -6,8 +6,12 @@ import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
 import { setTabTitleCount } from '@/lib/tab-title';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
+import { staffPermissions } from '@/lib/roles';
+import { useAuthStore } from '@/store/useAuthStore';
 import { ChatNotification } from '@/types/chat.types';
+import { SupportNotification } from '@/types/support-chat.types';
 import { chatUnreadKey, useChatUnread } from './useChatUnread';
+import { supportUnreadKey, useMySupportThread, useSupportUnreadForStaff } from './useSupportChat';
 
 interface ChatNotificationsProps {
   userId?: string | null;
@@ -28,10 +32,10 @@ const ROLE_LABEL: Record<string, string> = {
 const isWatching = () => typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus();
 
 /** The browser's own notification (Windows / Android), only while this tab is not in front. */
-function showSystemNotification(alert: ChatNotification, title: string) {
+function showSystemNotification(title: string, body: string, tag: string) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || isWatching()) return;
   try {
-    const notification = new Notification(title, { body: alert.preview, tag: alert.orderId ?? alert.conversationId, icon: '/favicon.ico' });
+    const notification = new Notification(title, { body, tag, icon: '/favicon.ico' });
     notification.onclick = () => {
       window.focus();
       notification.close();
@@ -48,9 +52,18 @@ function showSystemNotification(alert: ChatNotification, title: string) {
  * browser's notification. The tab title counts unread messages. Asked once, on the first click anywhere, for
  * permission to show browser notifications.
  */
+const MEMBER_ROLES = ['PROVIDER', 'TECHNICIAN', 'CUSTOMER'];
+
 export function useChatNotifications({ userId, playSound }: ChatNotificationsProps) {
   const queryClient = useQueryClient();
   const { total } = useChatUnread();
+  // Support chat (staff ⇄ provider, technician or customer) is a separate chat: its own alerts and counts.
+  const role = useAuthStore((state) => state.activeRole ?? state.user?.role ?? null);
+  const isSupportStaff = staffPermissions(role).canChatWithMembers;
+  const isSupportMember = Boolean(role && MEMBER_ROLES.includes(role));
+  const { data: staffSupport } = useSupportUnreadForStaff(userId ?? undefined, Boolean(userId) && isSupportStaff);
+  const { data: mySupport } = useMySupportThread(userId ?? '', Boolean(userId) && isSupportMember);
+  const supportTotal = isSupportStaff ? (staffSupport?.total ?? 0) : isSupportMember ? (mySupport?.unreadCount ?? 0) : 0;
 
   useEffect(() => {
     if (!userId) return;
@@ -69,17 +82,47 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       const title = `💬 ${who || 'নতুন মেসেজ'}`;
       playSound('receive');
       toast(title, { description: where ? `${where}: ${alert.preview}` : alert.preview, duration: 8000 });
-      showSystemNotification(alert, where ? `${title} (${where})` : title);
+      showSystemNotification(where ? `${title} (${where})` : title, alert.preview, alert.orderId ?? alert.conversationId);
+    };
+
+    const refreshSupport = () => {
+      void queryClient.invalidateQueries({ queryKey: supportUnreadKey(userId) });
+      void queryClient.invalidateQueries({ queryKey: ['support-mine', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['support-directory', userId] });
+    };
+    const handleSupportNotification = (alert: SupportNotification) => {
+      refreshSupport();
+      void queryClient.invalidateQueries({ queryKey: ['support-messages', userId, alert.threadId] });
+      // That support chat is open and in front: it marks the message read itself; no alert.
+      if (useOpenChatStore.getState().supportThreadId === alert.threadId && isWatching()) return;
+
+      // Staff see who wrote and from which list; members only ever see "Support".
+      const who = alert.fromSupport ? 'Support' : [alert.memberName, alert.memberRole ? ROLE_LABEL[alert.memberRole] : null].filter(Boolean).join(' · ') || 'নতুন মেসেজ';
+      const title = `💬 ${who}`;
+      const description = alert.fromSupport ? alert.preview : `Support chat: ${alert.preview}`;
+      playSound('receive');
+      toast(title, { description, duration: 8000 });
+      showSystemNotification(title, description, `support-${alert.threadId}`);
+    };
+    const refreshAll = () => {
+      refreshUnread();
+      refreshSupport();
     };
 
     socket.on('chatNotification', handleNotification);
     socket.on('chatRead', refreshUnread);
+    socket.on('supportNotification', handleSupportNotification);
+    socket.on('supportRead', refreshSupport);
+    socket.on('supportUpdated', refreshSupport);
     // Messages sent while the connection was down are counted as soon as it is back.
-    socket.on('connect', refreshUnread);
+    socket.on('connect', refreshAll);
     return () => {
       socket.off('chatNotification', handleNotification);
       socket.off('chatRead', refreshUnread);
-      socket.off('connect', refreshUnread);
+      socket.off('supportNotification', handleSupportNotification);
+      socket.off('supportRead', refreshSupport);
+      socket.off('supportUpdated', refreshSupport);
+      socket.off('connect', refreshAll);
     };
   }, [userId, queryClient, playSound]);
 
@@ -94,4 +137,8 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
   useEffect(() => {
     setTabTitleCount('chat', userId ? total : 0);
   }, [userId, total]);
+
+  useEffect(() => {
+    setTabTitleCount('support', userId ? supportTotal : 0);
+  }, [userId, supportTotal]);
 }

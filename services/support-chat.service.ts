@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/axios';
-import { MySupportThread, SupportDirectoryEntry, SupportMemberRole, SupportMessage } from '@/types/support-chat.types';
+import { MySupportThread, SupportDirectoryEntry, SupportMemberRole, SupportMessage, SupportUnread } from '@/types/support-chat.types';
 
 /* Direct chat between platform staff and a provider/customer. The backend decides who may see which thread. */
 export const supportChatService = {
@@ -14,6 +14,9 @@ export const supportChatService = {
     const response = await apiClient.post<{ threadId: string }>('/support-chat/threads', { memberId });
     return response.data;
   },
+
+  /** Staff: unread member messages per list, for the rail's counts. */
+  getUnreadForStaff: async () => (await apiClient.get<SupportUnread>('/support-chat/unread')).data,
 
   getMine: async () => (await apiClient.get<MySupportThread>('/support-chat/me')).data,
 

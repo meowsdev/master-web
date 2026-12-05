@@ -49,13 +49,13 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-[8px]">
-          <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">Support</span>
-          {lastMessage && <time className={`shrink-0 text-[12px] font-medium ${unreadCount > 0 ? 'text-primary' : 'text-muted'}`}>{formatDay(lastMessage.createdAt)}</time>}
+          <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>Support</span>
+          {lastMessage && <time className={`shrink-0 text-[12px] font-medium ${unreadCount > 0 ? 'text-brand-red' : 'text-muted'}`}>{formatDay(lastMessage.createdAt)}</time>}
         </span>
         <span className="flex items-center justify-between gap-[8px]">
-          <span className="truncate text-[13px] font-medium text-muted">{lastMessage?.text ?? 'Chat with our team'}</span>
+          <span className={`truncate text-[13px] ${unreadCount > 0 ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{lastMessage?.text ?? 'Chat with our team'}</span>
           {unreadCount > 0 && (
-            <span className="flex min-w-[20px] shrink-0 items-center justify-center rounded-full bg-primary px-[6px] py-[1px] text-[12px] font-semibold text-white">{unreadCount}</span>
+            <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{unreadCount}</span>
           )}
         </span>
       </span>

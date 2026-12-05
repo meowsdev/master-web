@@ -119,7 +119,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               <SupportAvatar name={displayName} photo={member.profilePhoto} />
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span className="flex items-center justify-between gap-[8px]">
-                  <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{displayName}</span>
+                  <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${member.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{displayName}</span>
                   {/* Same place and style as an order's status (Complete, Pending...). */}
                   <span className={`shrink-0 text-[12px] font-semibold ${status.className}`}>{status.text}</span>
                 </span>
@@ -128,7 +128,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                     {requestsOnly ? `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}` : member.lastMessage?.text ?? member.mobileNumber ?? 'No messages yet'}
                   </span>
                   {member.unreadCount > 0 && (
-                    <span className="flex min-w-[20px] shrink-0 items-center justify-center rounded-full bg-primary px-[6px] py-[1px] text-[12px] font-semibold text-white">{member.unreadCount}</span>
+                    <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{member.unreadCount}</span>
                   )}
                 </span>
               </span>

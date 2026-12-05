@@ -37,3 +37,24 @@ export interface MySupportThread {
   unreadCount: number;
   lastMessage: { text: string; createdAt: string } | null;
 }
+
+/** Socket `supportNotification`: a new support message for me (staff: from a member; member: from Support). */
+export interface SupportNotification {
+  threadId: string;
+  messageId: string;
+  fromSupport: boolean;
+  /** Staff only. */
+  memberId?: string;
+  memberName?: string | null;
+  memberRole?: string;
+  preview: string;
+  createdAt: string;
+}
+
+/** Staff: unread member messages per list (rail tab). */
+export interface SupportUnread {
+  PROVIDER: number;
+  TECHNICIAN: number;
+  CUSTOMER: number;
+  total: number;
+}

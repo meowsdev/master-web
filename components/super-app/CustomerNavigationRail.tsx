@@ -7,7 +7,10 @@ import { ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { BubbleChatIcon, PlusSignIcon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { RailSelection, RailTab } from '@/types/super-app.types';
-import { RailIconButton, railIconClass } from './RailIconButton';
+import { RailIconButton, railIconClass, RailUnreadBadge } from './RailIconButton';
+import { useChatUnread } from '@/hooks/useChatUnread';
+import { useMySupportThread } from '@/hooks/useSupportChat';
+import { useAuthStore } from '@/store/useAuthStore';
 
 interface CustomerNavigationRailProps {
   isAuthenticated: boolean;
@@ -51,6 +54,12 @@ export function CustomerNavigationRail({
 }: CustomerNavigationRailProps) {
   // The Support chat is a row of the chat list, so Chats stays lit while it is open.
   const isChatsSelected = selection === 'CHATS' || selection === 'SUPPORT';
+  // Every unread message lives under Chats (order chats and the Support row): its count sits on that icon, so a
+  // message is seen from any tab or panel.
+  const userId = useAuthStore((state) => state.user?.id);
+  const orderUnread = useChatUnread().total;
+  const { data: support } = useMySupportThread(userId ?? '', isAuthenticated && Boolean(userId));
+  const unreadCount = isAuthenticated ? orderUnread + (support?.unreadCount ?? 0) : 0;
 
   return (
     <aside className="z-20 hidden h-full w-[64px] shrink-0 select-none flex-col items-center justify-between overflow-clip bg-surface px-[8px] pb-[27px] md:flex">
@@ -63,7 +72,7 @@ export function CustomerNavigationRail({
           </button>
         </div>
 
-        <RailIconButton icon={BubbleChatIcon} label="Chats & Services" isActive={isChatsSelected} onClick={() => onSelectTab('CHATS')} />
+        <RailIconButton icon={BubbleChatIcon} label="Chats & Services" isActive={isChatsSelected} onClick={() => onSelectTab('CHATS')} badge={<RailUnreadBadge count={unreadCount} />} />
 
         {showOrdersTab && (
         // Disabled for guests is a UI hint only; the orders API itself rejects unauthenticated requests.

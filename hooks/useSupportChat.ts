@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supportChatService } from '@/services/support-chat.service';
+import { useOpenChatStore } from '@/store/useOpenChatStore';
 import { SupportMemberRole } from '@/types/support-chat.types';
 
 // New messages arrive by polling: support chat is low-traffic, so no socket room is needed for it.
@@ -16,6 +17,19 @@ export function useSupportDirectory(userId: string, role: SupportMemberRole, sea
     queryKey: ['support-directory', userId, role, search],
     queryFn: () => supportChatService.getDirectory(role, search),
     refetchInterval: LIST_POLL_MS,
+  });
+}
+
+export const supportUnreadKey = (userId: string | undefined) => ['support-unread', userId];
+
+/** Staff: unread member messages per list (providers, technicians, customers), for the rail's counts. */
+export function useSupportUnreadForStaff(userId: string | undefined, isEnabled: boolean) {
+  return useQuery({
+    queryKey: supportUnreadKey(userId),
+    queryFn: supportChatService.getUnreadForStaff,
+    enabled: Boolean(userId) && isEnabled,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
   });
 }
 
@@ -39,12 +53,22 @@ export function useSupportMessages(userId: string, threadId: string | null) {
     refetchInterval: OPEN_CHAT_POLL_MS,
   });
 
+  // While this thread is on screen, a new message in it does not ring an alert (useChatNotifications).
+  useEffect(() => {
+    if (!threadId) return;
+    useOpenChatStore.getState().setSupportThreadId(threadId);
+    return () => {
+      if (useOpenChatStore.getState().supportThreadId === threadId) useOpenChatStore.getState().setSupportThreadId(null);
+    };
+  }, [threadId]);
+
   const messageCount = messagesQuery.data?.length ?? 0;
   useEffect(() => {
     if (!threadId || messageCount === 0) return;
     void supportChatService.markRead(threadId).then(() => {
       void queryClient.invalidateQueries({ queryKey: ['support-directory', userId] });
       void queryClient.invalidateQueries({ queryKey: ['support-mine', userId] });
+      void queryClient.invalidateQueries({ queryKey: supportUnreadKey(userId) });
     });
   }, [threadId, messageCount, userId, queryClient]);
 
