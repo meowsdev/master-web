@@ -72,7 +72,7 @@ export function CustomerOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpe
           </p>
         )}
         {visibleOrders.map((order) => (
-          <OrderHistoryListItem key={order.id} order={order} isSelected={order.id === openOrderId} onSelect={handleSelect} />
+          <OrderHistoryListItem key={order.id} order={order} isSelected={order.id === openOrderId} onSelect={handleSelect} isCustomerList />
         ))}
       </div>
     </>
