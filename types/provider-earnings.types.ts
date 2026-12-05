@@ -108,6 +108,10 @@ export interface ProviderWalletCard {
   minWithdrawal: number;
   /** Days an online credit waits before it can be withdrawn. */
   clearanceDays: number;
+  /** Everything that is theirs now, held online money included (0 with a due). Older servers leave it out. */
+  totalBalance?: number;
+  /** When the held money becomes withdrawable, earliest first. */
+  upcomingClearances?: Array<{ amount: number; availableAt: string }>;
 }
 
 export interface WithdrawalRequest {
