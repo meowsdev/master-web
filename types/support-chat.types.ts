@@ -1,3 +1,13 @@
+/** TEXT, or a voice message / photo / PDF (fileUrl). Older messages have no type: TEXT. */
+export type SupportMessageType = 'TEXT' | 'AUDIO' | 'IMAGE' | 'FILE';
+
+/** What to send: words, or an uploaded file with a caption (photo) or its name (PDF). */
+export interface SendSupportMessageInput {
+  text?: string;
+  type?: SupportMessageType;
+  fileUrl?: string;
+}
+
 /** Who a staff member can write to: one list per kind. */
 export type SupportMemberRole = 'PROVIDER' | 'TECHNICIAN' | 'CUSTOMER';
 
@@ -20,13 +30,15 @@ export interface SupportDirectoryEntry {
   kycStatus?: 'APPROVED' | 'REQUEST' | 'REJECTED' | 'NOT_SENT';
   kycSubmittedAt?: string | null;
   threadId: string | null;
-  lastMessage: { text: string; createdAt: string } | null;
+  lastMessage: { text: string; type?: SupportMessageType; createdAt: string } | null;
   unreadCount: number;
 }
 
 export interface SupportMessage {
   id: string;
   text: string;
+  type?: SupportMessageType;
+  fileUrl?: string | null;
   createdAt: string;
   /** true = written by the platform's staff, false = by the provider/customer. */
   fromSupport: boolean;
@@ -35,7 +47,7 @@ export interface SupportMessage {
 export interface MySupportThread {
   threadId: string | null;
   unreadCount: number;
-  lastMessage: { text: string; createdAt: string } | null;
+  lastMessage: { text: string; type?: SupportMessageType; createdAt: string } | null;
 }
 
 /** Socket `supportNotification`: a new support message for me (staff: from a member; member: from Support). */

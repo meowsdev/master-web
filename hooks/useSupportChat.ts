@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supportChatService } from '@/services/support-chat.service';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
-import { SupportMemberRole } from '@/types/support-chat.types';
+import { SendSupportMessageInput, SupportMemberRole } from '@/types/support-chat.types';
 
 // New messages arrive by polling: support chat is low-traffic, so no socket room is needed for it.
 const OPEN_CHAT_POLL_MS = 4000;
@@ -78,7 +78,7 @@ export function useSupportMessages(userId: string, threadId: string | null) {
 export function useSendSupportMessage(userId: string, threadId: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (text: string) => supportChatService.sendMessage(threadId!, text),
+    mutationFn: (input: string | SendSupportMessageInput) => supportChatService.sendMessage(threadId!, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['support-messages', userId, threadId] });
       void queryClient.invalidateQueries({ queryKey: ['support-directory', userId] });

@@ -292,6 +292,38 @@ button:is(.bg-primary, .bg-ink, .bg-black):disabled {
   filter: none;
 }
 
+/*
+ * A selected or hovered card (a package, the Custom card, an option in the cart): a thin 1px yellow → green → blue frame,
+ * the same gradient as the How to Order numbers. Drawn on top of the card's own 1px border, so nothing inside moves.
+ * `gradient-frame` = always shown; `gradient-frame-hover` = on hover / keyboard focus. A card that clips its content
+ * (overflow-hidden) sets `[--frame-inset:0px]` and a transparent border, so the frame sits just inside.
+ */
+.gradient-frame,
+.gradient-frame-hover {
+  position: relative;
+}
+.gradient-frame::before,
+.gradient-frame-hover::before {
+  content: '';
+  position: absolute;
+  inset: var(--frame-inset, -1px);
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--gradient-primary);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.gradient-frame::before,
+.gradient-frame-hover:hover::before,
+.gradient-frame-hover:focus-visible::before {
+  opacity: 1;
+}
+
 @utility chip-soft {
   background-color: #ffffff;
   background-image: var(--gradient-soft);

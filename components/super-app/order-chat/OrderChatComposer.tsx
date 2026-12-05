@@ -38,7 +38,17 @@ interface OrderChatComposerProps {
   onSendImage?: (file: File, caption: string) => void;
   /** A photo is being shrunk, uploaded and sent. */
   isSendingImage?: boolean;
+  /**
+   * Given (Support chat): attach also takes a PDF (up to 10 MB), sent at once as a document. Left out: photos only, as
+   * in the order chats.
+   */
+  onSendDocument?: (file: File) => void;
+  /** A PDF is being uploaded and sent. */
+  isSendingDocument?: boolean;
 }
+
+const PDF_TYPE = 'application/pdf';
+const PDF_MAX_BYTES = 10 * 1024 * 1024;
 
 export interface ComposerPlusItem {
   id: string;
@@ -58,7 +68,7 @@ const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justif
  * photo (shrunk in the browser first). Call and
  * this + are not built yet and say so.
  */
-export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false, plusMenu, onSendVoice, isSendingVoice = false, onSendImage, isSendingImage = false }: OrderChatComposerProps) {
+export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false, plusMenu, onSendVoice, isSendingVoice = false, onSendImage, isSendingImage = false, onSendDocument, isSendingDocument = false }: OrderChatComposerProps) {
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
   const [isPlusMenuOpen, setIsPlusMenuOpen] = useState(false);
   const plusMenuRef = useRef<HTMLDivElement>(null);
@@ -81,7 +91,16 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
   }, [photo]);
   const pickPhoto = (file: File | undefined) => {
     if (!file) return;
+    if (onSendDocument && (file.type === PDF_TYPE || file.name.toLowerCase().endsWith('.pdf'))) {
+      if (file.size > PDF_MAX_BYTES) toast.error('PDF সর্বোচ্চ 10 MB হতে পারে');
+      else onSendDocument(file);
+      return;
+    }
     if (!CHAT_IMAGE_TYPES.includes(file.type)) {
+      if (onSendDocument) {
+        toast.error('শুধু ছবি (JPG বা PNG) বা PDF পাঠানো যাবে');
+        return;
+      }
       toast.error('শুধু ছবি (JPG বা PNG) পাঠানো যাবে');
       return;
     }
@@ -134,7 +153,7 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
         <input
           ref={photoInputRef}
           type="file"
-          accept={CHAT_IMAGE_TYPES.join(',')}
+          accept={(onSendDocument ? [...CHAT_IMAGE_TYPES, PDF_TYPE] : CHAT_IMAGE_TYPES).join(',')}
           className="hidden"
           onChange={(event) => {
             pickPhoto(event.target.files?.[0]);
@@ -150,12 +169,12 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
               <HugeiconsIcon icon={Cancel01Icon} size={11} strokeWidth={2.5} />
             </button>
           </span>
-        ) : isSendingImage ? (
-          <span className={`${iconButton} cursor-default text-muted`} title="ছবি পাঠানো হচ্ছে..." aria-label="Sending photo">
+        ) : isSendingImage || isSendingDocument ? (
+          <span className={`${iconButton} cursor-default text-muted`} title={isSendingDocument ? 'PDF পাঠানো হচ্ছে...' : 'ছবি পাঠানো হচ্ছে...'} aria-label="Sending file">
             <HugeiconsIcon icon={Loading03Icon} size={20} className="animate-spin" />
           </span>
         ) : (
-          <button type="button" onClick={onSendImage ? () => photoInputRef.current?.click() : comingSoon} disabled={isDisabled} aria-label="Attach photo" title="ছবি পাঠান" className={iconButton}>
+          <button type="button" onClick={onSendImage || onSendDocument ? () => photoInputRef.current?.click() : comingSoon} disabled={isDisabled} aria-label="Attach photo" title={onSendDocument ? 'ছবি বা PDF পাঠান' : 'ছবি পাঠান'} className={iconButton}>
             <HugeiconsIcon icon={Attachment01Icon} size={20} />
           </button>
         )}

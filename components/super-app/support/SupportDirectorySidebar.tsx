@@ -14,6 +14,7 @@ import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { SupportAvatar } from './SupportAvatar';
 import { bnNumber } from '../provider/earnings/earnings-format';
 import { KYC_REQUEST_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
+import { supportMessagePreview } from '@/lib/support-message';
 
 interface SupportDirectorySidebarProps {
   user: User;
@@ -138,7 +139,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                 </span>
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[13px] font-medium text-muted">
-                    {requestsOnly ? `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}` : member.lastMessage?.text ?? member.mobileNumber ?? 'No messages yet'}
+                    {requestsOnly ? `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}` : supportMessagePreview(member.lastMessage) ?? member.mobileNumber ?? 'No messages yet'}
                   </span>
                   {member.unreadCount > 0 && (
                     <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{member.unreadCount}</span>

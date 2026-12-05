@@ -263,7 +263,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
   return (
     <article
       className={`flex flex-col overflow-hidden rounded-[14px] border bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(32,41,57,0.08)] ${
-        inCart ? 'border-primary ring-1 ring-primary/40' : 'border-line'
+        inCart ? 'gradient-frame border-transparent [--frame-inset:0px]' : 'border-line'
       }`}
     >
       <div className={`relative aspect-[4/3] w-full bg-gradient-to-br from-secondary via-secondary to-surface ${isPublished ? '' : 'opacity-50'}`}>

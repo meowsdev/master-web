@@ -32,6 +32,9 @@ Buttons and gradients (all in `app/globals.css`):
   outlined button as `border border-chip bg-white text-ink`, never `border-ink` / `border-line`; elsewhere (not a
   `<button>`) use `btn-outline-gradient`.
 - All gradients run corner to corner (`to bottom right`): yellow top-left, blue bottom-right, on any button shape.
+- **Selected or hovered card** (a package, the Custom card, an option in the cart): `gradient-frame` (always) or
+  `gradient-frame-hover` (hover / focus), a thin 1px yellow → green → blue frame over the card's `border-line`; never
+  `border-primary`. A card with `overflow-hidden` adds `border-transparent [--frame-inset:0px]`.
 - **Selected chip / category pill**: `chip-soft` (airy yellow-mint-blue tint, `text-ink`); `filterChipClass` uses it.
 - **Avatar without a photo**: `avatarTone(id or name)` from `lib/avatar-tone.ts` (a brand colour per person).
 - Badges, dots and progress bars stay solid `bg-primary`: the gradient is for actions only.

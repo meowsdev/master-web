@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/axios';
-import { MySupportThread, SupportDirectoryEntry, SupportMemberRole, SupportMessage, SupportUnread } from '@/types/support-chat.types';
+import { MySupportThread, SendSupportMessageInput, SupportDirectoryEntry, SupportMemberRole, SupportMessage, SupportUnread } from '@/types/support-chat.types';
 
 /* Direct chat between platform staff and a provider/customer. The backend decides who may see which thread. */
 export const supportChatService = {
@@ -25,8 +25,17 @@ export const supportChatService = {
   getMessages: async (threadId: string) =>
     (await apiClient.get<SupportMessage[]>(`/support-chat/threads/${threadId}/messages`)).data,
 
-  sendMessage: async (threadId: string, text: string) =>
-    (await apiClient.post<SupportMessage>(`/support-chat/threads/${threadId}/messages`, { text })).data,
+  /** A plain string is a text message; otherwise a file already uploaded (voice, photo, PDF). */
+  sendMessage: async (threadId: string, input: string | SendSupportMessageInput) =>
+    (await apiClient.post<SupportMessage>(`/support-chat/threads/${threadId}/messages`, typeof input === 'string' ? { text: input } : input)).data,
+
+  /** A PDF for the Support chat (up to 10 MB): returns its path, to send as a FILE message. */
+  uploadDocument: async (file: Blob, name: string) => {
+    const form = new FormData();
+    form.append('file', file, name);
+    const response = await apiClient.post<{ url: string }>('/uploads/chat-document', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return response.data.url;
+  },
 
   markRead: async (threadId: string) => {
     await apiClient.post(`/support-chat/threads/${threadId}/read`);

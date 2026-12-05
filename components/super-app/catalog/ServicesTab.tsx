@@ -239,7 +239,7 @@ const iconButton = 'flex size-[30px] cursor-pointer items-center justify-center 
 
 function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, staff }: SubServiceCardProps) {
   return (
-    <div className={`rounded-[4px] border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] ${isSelected ? 'border-primary' : 'border-line'}`}>
+    <div className={`rounded-[4px] border border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] ${isSelected ? 'gradient-frame' : ''}`}>
       <button
         type="button"
         onClick={onSelect}
@@ -304,7 +304,7 @@ function CustomServiceCard({ onSelect }: { onSelect: () => void }) {
     <button
       type="button"
       onClick={onSelect}
-      className="group w-full cursor-pointer rounded-[4px] border border-line bg-white text-left shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 hover:border-primary hover:shadow-md focus-visible:border-primary focus-visible:outline-none"
+      className="group w-full cursor-pointer rounded-[4px] border border-line bg-white text-left shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 gradient-frame-hover hover:shadow-md focus-visible:outline-none"
     >
       <span className="flex items-center gap-[12px] p-[12px]">
         <span className="flex size-[64px] shrink-0 items-center justify-center rounded-[2px] bg-gradient-to-b from-secondary to-surface text-primary transition-transform duration-200 group-hover:scale-105">

@@ -2,12 +2,18 @@
 
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, Pdf01Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { useSendSupportMessage, useSupportMessages } from '@/hooks/useSupportChat';
-import { SupportMessage } from '@/types/support-chat.types';
+import { SendSupportMessageInput, SupportMessage } from '@/types/support-chat.types';
+import { chatService } from '@/services/chat.service';
+import { supportChatService } from '@/services/support-chat.service';
+import { compressImage } from '@/lib/image-compress';
+import { uploadedFileSrc, voiceFileUrl } from '@/lib/voice-message';
+import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
+import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
 
 interface SupportChatWindowProps {
   userId: string;
@@ -34,10 +40,41 @@ interface SupportChatWindowProps {
 const formatTime = (isoDate: string) =>
   new Date(isoDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
 
+const errorText = (error: unknown, fallback: string) => {
+  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+  return (Array.isArray(message) ? message[0] : message) || (error instanceof Error && error.message) || fallback;
+};
+
+/** Only our own upload folders are shown (the backend accepts no other path for these). */
+const isUploadPath = (path: string | null | undefined, folder: string): path is string =>
+  Boolean(path && path.startsWith(`/uploads/${folder}/`));
+
 function SupportBubble({ message, isMine }: { message: SupportMessage; isMine: boolean }) {
+  const { type = 'TEXT', fileUrl } = message;
   return (
-    <div className={`max-w-[75%] rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'}`}>
-      <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>
+    <div className={`w-fit max-w-[75%] shrink-0 rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'}`}>
+      {type === 'AUDIO' && isUploadPath(fileUrl, 'voice-messages') && <VoiceMessagePlayer fileUrl={fileUrl} />}
+      {/* A photo: up to 260px wide; tap it to see it full size in a new tab. */}
+      {type === 'IMAGE' && isUploadPath(fileUrl, 'chat-images') && (
+        <a href={uploadedFileSrc(fileUrl)} target="_blank" rel="noopener noreferrer" title="বড় করে দেখুন" className={`block ${message.text ? 'mb-[4px]' : ''}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
+          <img src={uploadedFileSrc(fileUrl)} alt="ছবি" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
+        </a>
+      )}
+      {/* A PDF: its name in a card; opens in a new tab (the browser's own PDF viewer, with download). */}
+      {type === 'FILE' && isUploadPath(fileUrl, 'chat-documents') ? (
+        <a href={uploadedFileSrc(fileUrl)} target="_blank" rel="noopener noreferrer" title="PDF খুলুন" className="flex min-w-[200px] items-center gap-[10px] rounded-[8px] bg-white/70 p-[8px] ring-1 ring-line transition-colors hover:bg-white">
+          <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-surface text-[#d64545]">
+            <HugeiconsIcon icon={Pdf01Icon} size={22} />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-[14px] font-semibold">{message.text || 'ডকুমেন্ট'}</span>
+            <span className="text-[12px] font-medium text-muted">PDF · খুলতে চাপুন</span>
+          </span>
+        </a>
+      ) : (
+        message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>
+      )}
       <time className="mt-[2px] block text-right text-[11px] font-medium text-muted">{formatTime(message.createdAt)}</time>
     </div>
   );
@@ -49,6 +86,46 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
   const bottomRef = useRef<HTMLDivElement>(null);
   const { data: messages = [], isLoading } = useSupportMessages(userId, threadId);
   const sendMessage = useSendSupportMessage(userId, threadId);
+  // Which file is being uploaded and sent, so the box shows a spinner on the right button.
+  const [sendingFile, setSendingFile] = useState<'AUDIO' | 'IMAGE' | 'FILE' | null>(null);
+
+  /** Uploads first, then sends the message that points at the upload. */
+  const sendFile = async (kind: 'AUDIO' | 'IMAGE' | 'FILE', upload: () => Promise<SendSupportMessageInput>, fallback: string) => {
+    if (threadId === null || sendingFile) return;
+    setSendingFile(kind);
+    try {
+      await sendMessage.mutateAsync(await upload());
+      return true;
+    } catch (error) {
+      toast.error(errorText(error, fallback));
+      return false;
+    } finally {
+      setSendingFile(null);
+    }
+  };
+
+  const handleSendVoice = (voice: RecordedVoice) =>
+    void sendFile('AUDIO', async () => {
+      const path = await chatService.uploadVoiceMessage(voice.audio, voice.extension);
+      return { type: 'AUDIO', fileUrl: voiceFileUrl(path, voice.seconds) };
+    }, 'ভয়েস মেসেজ পাঠানো যায়নি');
+
+  const handleSendImage = (file: File, caption: string) =>
+    void sendFile('IMAGE', async () => {
+      const image = await compressImage(file).catch(() => {
+        throw new Error('ছবিটা খোলা যায়নি। JPG বা PNG ছবি দিন।');
+      });
+      const path = await chatService.uploadChatImage(image.blob, image.extension);
+      return { type: 'IMAGE', fileUrl: path, text: caption.trim() || undefined };
+    }, 'ছবি পাঠানো যায়নি').then((sent) => {
+      if (sent && caption.trim()) setDraft('');
+    });
+
+  const handleSendDocument = (file: File) =>
+    void sendFile('FILE', async () => {
+      const path = await supportChatService.uploadDocument(file, file.name || 'document.pdf');
+      return { type: 'FILE', fileUrl: path, text: (file.name || 'document.pdf').slice(0, 200) };
+    }, 'PDF পাঠানো যায়নি');
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: 'end' });
@@ -106,7 +183,15 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
           <button type="button" onClick={onRequireAuth} aria-label="মেসেজ লিখতে লগ ইন করুন" className="absolute inset-0 cursor-pointer" />
         </div>
       ) : (
-        <OrderChatComposer draft={draft} onDraftChange={setDraft} onSubmit={handleSend} canSend={draft.trim().length > 0 && threadId !== null && !sendMessage.isPending} isDisabled={threadId === null} />
+        <OrderChatComposer draft={draft} onDraftChange={setDraft} onSubmit={handleSend} canSend={draft.trim().length > 0 && threadId !== null && !sendMessage.isPending}
+          isDisabled={threadId === null}
+          onSendVoice={handleSendVoice}
+          isSendingVoice={sendingFile === 'AUDIO'}
+          onSendImage={handleSendImage}
+          isSendingImage={sendingFile === 'IMAGE'}
+          onSendDocument={handleSendDocument}
+          isSendingDocument={sendingFile === 'FILE'}
+        />
       )}
     </>
   );

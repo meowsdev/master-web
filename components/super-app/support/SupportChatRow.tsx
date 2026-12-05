@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMySupportThread } from '@/hooks/useSupportChat';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
+import { supportMessagePreview } from '@/lib/support-message';
 
 interface SupportChatRowProps {
   /** null for a visitor who is not logged in: the row shows, with no messages or unread count. */
@@ -53,7 +54,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
           {lastMessage && <time className={`shrink-0 text-[12px] font-medium ${unreadCount > 0 ? 'text-brand-red' : 'text-muted'}`}>{formatDay(lastMessage.createdAt)}</time>}
         </span>
         <span className="flex items-center justify-between gap-[8px]">
-          <span className={`truncate text-[13px] ${unreadCount > 0 ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{lastMessage?.text ?? 'Chat with our team'}</span>
+          <span className={`truncate text-[13px] ${unreadCount > 0 ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{supportMessagePreview(lastMessage) ?? 'Chat with our team'}</span>
           {unreadCount > 0 && (
             <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{unreadCount}</span>
           )}
