@@ -244,7 +244,7 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
         >
           {isSending ? 'পাঠানো হচ্ছে...' : 'রিকোয়েস্ট পাঠান'}
         </button>
-        <button type="button" onClick={onCancel} className="h-[40px] cursor-pointer rounded-[10px] border border-line px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
+        <button type="button" onClick={onCancel} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
           বাদ দিন
         </button>
       </div>

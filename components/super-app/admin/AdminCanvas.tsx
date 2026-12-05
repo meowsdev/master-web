@@ -59,7 +59,7 @@ function CatalogCanvas({ onBack, onSwitchAccount }: { onBack: () => void; onSwit
             <button
               type="button"
               onClick={onSwitchAccount}
-              className="h-[36px] cursor-pointer rounded-[10px] border border-ink bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
+              className="h-[36px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
             >
               Switch Account
             </button>

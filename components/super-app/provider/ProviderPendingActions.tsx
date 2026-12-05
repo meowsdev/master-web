@@ -101,7 +101,7 @@ export function ProviderPendingActions({ order, userId, onUpdateStatus, isUpdati
           Accept
         </button>
       )}
-      <button type="button" disabled={isBusy} onClick={() => decline.mutate()} className="cursor-pointer rounded-[10px] border border-line bg-white px-[18px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
+      <button type="button" disabled={isBusy} onClick={() => decline.mutate()} className="cursor-pointer rounded-[10px] border border-chip bg-white px-[18px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
         Decline
       </button>
       {timeLeft && <span className="text-[13px] font-medium text-muted">Respond within {timeLeft}</span>}

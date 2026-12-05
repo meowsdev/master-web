@@ -398,7 +398,7 @@ function VariantForm({ subServiceId, variant, onDone }: { subServiceId: string; 
         <button type="submit" disabled={!isValid || save.isPending} className="flex-1 cursor-pointer rounded-[6px] bg-primary py-[6px] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled">
           {save.isPending ? 'Saving...' : 'Save'}
         </button>
-        <button type="button" onClick={onDone} className="flex-1 cursor-pointer rounded-[6px] border border-line py-[6px] text-[13px] font-semibold text-ink">
+        <button type="button" onClick={onDone} className="flex-1 cursor-pointer rounded-[6px] border border-chip bg-white py-[6px] text-[13px] font-semibold text-ink">
           Cancel
         </button>
       </div>

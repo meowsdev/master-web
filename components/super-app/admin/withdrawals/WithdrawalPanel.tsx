@@ -91,7 +91,7 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
             >
               {markPaid.isPending ? 'সেভ হচ্ছে...' : 'Paid হিসেবে সেভ করুন'}
             </button>
-            <button type="button" onClick={() => setMode('idle')} className="h-[40px] cursor-pointer rounded-[10px] border border-line px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
+            <button type="button" onClick={() => setMode('idle')} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
               বাদ দিন
             </button>
           </div>
@@ -119,7 +119,7 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
             >
               {reject.isPending ? 'রিজেক্ট হচ্ছে...' : 'রিজেক্ট করুন'}
             </button>
-            <button type="button" onClick={() => setMode('idle')} className="h-[40px] cursor-pointer rounded-[10px] border border-line px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
+            <button type="button" onClick={() => setMode('idle')} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
               বাদ দিন
             </button>
           </div>

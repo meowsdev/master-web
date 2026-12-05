@@ -101,7 +101,7 @@ export function MemberActions({ member, canBan, isBusy, onAct }: MemberActionsPr
             >
               Confirm
             </button>
-            <button type="button" onClick={close} className="h-[34px] cursor-pointer rounded-[8px] border border-line bg-white px-[14px] text-[13px] font-semibold text-ink">
+            <button type="button" onClick={close} className="h-[34px] cursor-pointer rounded-[8px] border border-chip bg-white px-[14px] text-[13px] font-semibold text-ink">
               Cancel
             </button>
           </div>

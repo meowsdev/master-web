@@ -132,7 +132,7 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
                   <button type="button" disabled={remind.isPending} onClick={sendToVisible} className={primaryButton}>
                     {remind.isPending ? 'পাঠানো হচ্ছে...' : 'পাঠান'}
                   </button>
-                  <button type="button" onClick={() => setIsComposing(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-line bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
+                  <button type="button" onClick={() => setIsComposing(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
                     বাদ দিন
                   </button>
                 </div>

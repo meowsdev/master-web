@@ -145,7 +145,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
 
       <div className="mt-[24px] flex flex-wrap justify-center gap-[10px]">
         {canSendBack && (
-          <button type="button" disabled={isBusy} onClick={sendBack} className="cursor-pointer rounded-[8px] border border-line bg-white px-[20px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" disabled={isBusy} onClick={sendBack} className="cursor-pointer rounded-[8px] border border-chip bg-white px-[20px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
             {isAdmin ? 'প্রোভাইডারকে ফেরত পাঠান' : 'টেকনিশিয়ানকে ফেরত পাঠান'}
           </button>
         )}

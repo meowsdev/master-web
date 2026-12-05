@@ -26,7 +26,7 @@ export function ChatEmptyHeader({ onSwitchAccount, switchOptions, onChooseSwitch
             aria-haspopup="menu"
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen((open) => !open)}
-            className="h-[36px] cursor-pointer rounded-[10px] border border-ink bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
+            className="h-[36px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
           >
             Switch Account
           </button>
@@ -57,7 +57,7 @@ export function ChatEmptyHeader({ onSwitchAccount, switchOptions, onChooseSwitch
         <button
           type="button"
           onClick={onSwitchAccount}
-          className="h-[36px] cursor-pointer rounded-[10px] border border-ink bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
+          className="h-[36px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
         >
           Switch Account
         </button>
