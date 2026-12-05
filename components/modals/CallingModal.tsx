@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Video, Mic, MicOff, PhoneMissed } from 'lucide-react';
 import { Service } from '@/types/service.types';
 import { EntityPicture } from '@/components/common/EntityPicture';
+import { CanvasDialog } from '@/components/super-app/CanvasDialog';
 
 interface CallingModalProps {
   isOpen: boolean;
@@ -43,7 +44,8 @@ export function CallingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    // Covers only the middle area, not the lists or the right-hand panel.
+    <CanvasDialog backdropClassName="bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
         className={`w-full max-w-sm rounded-3xl p-6 border text-white text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-200 ${
           isDarkMode ? 'bg-[#111b21] border-[#2f3b43]' : 'bg-[#202c33] border-[#2f3b43]'
@@ -103,6 +105,6 @@ export function CallingModal({
           </button>
         </div>
       </div>
-    </div>
+    </CanvasDialog>
   );
 }

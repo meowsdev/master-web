@@ -7,6 +7,8 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { User } from '@/types/auth.types';
 import { ChatMessage, OrderCardData } from '@/types/super-app.types';
 import { SIDE_PANEL_RESERVE_CLASS } from '@/components/modals/side-panel';
+import { useSidePanelPresence } from '@/store/useSidePanelPresence';
+import { CANVAS_OVERLAY_ROOT_ID } from './CanvasDialog';
 import { ProviderOrderWorkspace } from './provider/ProviderOrderWorkspace';
 import { ChatEmptyHeader } from './ChatEmptyHeader';
 import { AdminCanvas } from './admin/AdminCanvas';
@@ -93,12 +95,17 @@ export function MainCanvasArea({
   user,
   activeRole,
 }: MainCanvasAreaProps) {
+  // Any right-hand panel (not only the ones the page tracks) makes the middle shrink beside it, so nothing hides under it.
+  const isAnyPanelOnScreen = useSidePanelPresence((state) => state.openCount > 0);
+  const isPanelBeside = isSidePanelOpen || isAnyPanelOnScreen;
   return (
     <main
       className={`${
         mobileView === 'CHAT' ? 'flex' : 'hidden md:flex'
-      } flex-col flex-1 h-full relative z-0 min-w-0 transition-[padding] duration-200 ${isSidePanelOpen ? SIDE_PANEL_RESERVE_CLASS : ''}`}
+      } flex-col flex-1 h-full relative z-0 min-w-0 transition-[padding] duration-200 ${isPanelBeside ? SIDE_PANEL_RESERVE_CLASS : ''}`}
     >
+      {/* Dialogs of the middle area (call, coming soon) open here, so they cover only the middle, never the lists or the panel. */}
+      <div id={CANVAS_OVERLAY_ROOT_ID} className={`pointer-events-none absolute inset-y-0 left-0 z-40 ${isPanelBeside ? 'right-0 min-[1400px]:right-[570px]' : 'right-0'}`} />
       {activeRailTab === 'SUPPORT' && (!user || activeRole === 'CUSTOMER' || activeRole === 'PROVIDER' || activeRole === 'TECHNICIAN') ? (
         /* 1a. Provider/customer: direct chat with the platform's support staff. A visitor who is not logged in sees
            the company info and logs in (number + OTP, on the right) when they tap the message box. */

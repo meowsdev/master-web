@@ -2,6 +2,7 @@
 
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PlusSignIcon, Search01Icon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
+import { GuestBrandButton } from './GuestBrandButton';
 import { BrandLogo } from './BrandLogo';
 import { MouseEvent, ReactNode } from 'react';
 import { FilterChip } from '@/types/super-app.types';
@@ -86,10 +87,15 @@ export function CustomerSidebarTop({
       )}
       {showBrandRow && !profileSlot && !(isAuthenticated && user && onStartNewOrder) && (
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-[8px]">
-            <BrandLogo alt="" />
-            <span className="text-[18px] font-semibold tracking-[-0.36px] text-ink">SupeerApp</span>
-          </div>
+          {/* Logged out: the full logo, which opens the company info on the right. */}
+          {!isAuthenticated ? (
+            <GuestBrandButton />
+          ) : (
+            <div className="flex items-center gap-[8px]">
+              <BrandLogo alt="" />
+              <span className="text-[18px] font-semibold tracking-[-0.36px] text-ink">SupeerApp</span>
+            </div>
+          )}
           {!isAuthenticated && (
             <div className="flex items-center gap-[8px]">
               {/* On a computer Join Now is in the guest screen's header; a phone shows only this list, so it stays here. */}

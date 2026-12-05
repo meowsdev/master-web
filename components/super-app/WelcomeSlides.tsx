@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, MusicNote01Icon, PauseIcon, PlayIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
-import { BRAND_NAME } from '@/lib/brand';
 import { uploadedFileSrc } from '@/lib/voice-message';
 import { WelcomeSlide } from '@/services/welcome-banner.service';
-import { BrandLogo } from './BrandLogo';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 
 /** How long a picture stays (and an audio slide nobody played). A video stays until it ends. */
@@ -29,8 +27,8 @@ function WholePicture({ src }: { src: string }) {
 
 /*
  * The welcome banner once an admin has uploaded slides: only the pictures, videos and audio themselves, whole (not
- * cropped), with three fixed things on top: the logo and name at the top, Google Play and App Store side by side at
- * the bottom. Pictures move on after 4 seconds, a video when it ends (muted until the visitor turns the sound on),
+ * cropped), with one fixed thing on top: Google Play and App Store side by side at the bottom (no logo: the page's
+ * header carries it). Pictures move on after 4 seconds, a video when it ends (muted until the visitor turns the sound on),
  * audio is its cover with a play button. The arrows (and dots) switch slides by hand. Only the slide on show loads
  * its video or audio, so five videos never download at once.
  */
@@ -98,12 +96,6 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
           </div>
         );
       })}
-
-      {/* Fixed: the logo and name, top centre. */}
-      <div className="absolute left-1/2 top-[16px] z-20 flex -translate-x-1/2 items-center gap-[6px] rounded-full bg-white/90 py-[5px] pl-[6px] pr-[12px] shadow-md">
-        <BrandLogo size={26} alt="" />
-        <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.3px] text-ink">{BRAND_NAME}</span>
-      </div>
 
       {current.kind === 'VIDEO' && (
         <button type="button" onClick={() => setIsMuted((value) => !value)} aria-label={isMuted ? 'Sound on' : 'Sound off'} title={isMuted ? 'সাউন্ড চালু' : 'সাউন্ড বন্ধ'} className={`${roundButtonClass} absolute right-[16px] top-[16px] z-20`}>

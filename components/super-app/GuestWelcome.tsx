@@ -10,10 +10,16 @@ interface GuestWelcomeProps {
   onOpenAuth: (mode?: 'LOGIN' | 'REGISTER') => void;
 }
 
-// Figma card geometry: two 500px cards with a 48px gap, or one 500px card when stacked.
+/**
+ * The QR login card is hidden for now (QR login is not in use); set this to true to bring it back next to the banner.
+ * The card and its code stay in QrLoginCard.tsx.
+ */
+const SHOW_QR_LOGIN = false;
+
+// Figma card geometry: two 500px cards with a 48px gap, or one 500px card when stacked (or when the QR card is off).
 const CARD_SIZE = 500;
 const CARD_GAP = 48;
-const ROW_WIDTH = CARD_SIZE * 2 + CARD_GAP;
+const ROW_WIDTH = SHOW_QR_LOGIN ? CARD_SIZE * 2 + CARD_GAP : CARD_SIZE;
 // Side by side only at full Figma size; anywhere narrower the cards stack (and only
 // shrink once a single 500px card no longer fits), so text is never scaled down needlessly.
 const MIN_ROW_SCALE = 1;
@@ -62,7 +68,7 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
           style={{ gap: CARD_GAP, zoom: scale }}
         >
           <MobileAppPromoCard />
-          <QrLoginCard onOtpLogin={() => onOpenAuth('LOGIN')} />
+          {SHOW_QR_LOGIN && <QrLoginCard onOtpLogin={() => onOpenAuth('LOGIN')} />}
         </div>
       </div>
     </div>

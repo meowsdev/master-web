@@ -10,6 +10,7 @@ import {
   SIDE_PANEL_CLASS,
   SIDE_PANEL_OVERLAY_CLASS,
 } from '@/components/modals/side-panel';
+import { useRegisterSidePanel } from '@/store/useSidePanelPresence';
 
 interface SidePanelShellProps {
   title: string;
@@ -67,6 +68,8 @@ function useOnlyOnePanelOpen(onClose: (() => void) | undefined, blockOutside: bo
  */
 export function SidePanelShell({ title, onClose, children, blockOutside = false, showStoreBadges = false, titleNote, footer, headerAction }: SidePanelShellProps) {
   useOnlyOnePanelOpen(onClose, blockOutside);
+  // The middle canvas makes room beside any open panel (MainCanvasArea).
+  useRegisterSidePanel();
   return (
     <div className={blockOutside ? SIDE_PANEL_BLOCKING_OVERLAY_CLASS : SIDE_PANEL_OVERLAY_CLASS}>
       <aside

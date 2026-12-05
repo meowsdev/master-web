@@ -8,7 +8,8 @@ import { WelcomeSlides } from './WelcomeSlides';
 
 /*
  * Left 500×500 welcome card: "Download Mobile App" promo with store badges. When an admin has uploaded banner slides
- * (pictures, videos, audio) the newest five play instead, with only the logo and the store badges fixed on top.
+ * (pictures, videos, audio) the newest five play instead, with only the store badges fixed on top. No logo on the
+ * banner: the logged-out header shows the full logo.
  * With none (or while they load, or if the server cannot be reached) it is the original photo card.
  */
 export function MobileAppPromoCard() {
@@ -16,7 +17,7 @@ export function MobileAppPromoCard() {
   const shown = slides.slice(0, WELCOME_SLIDES_PUBLIC);
   const hasSlides = shown.length > 0;
 
-  // Slides: only the uploads themselves, with the logo and the store badges fixed on top (see WelcomeSlides).
+  // Slides: only the uploads themselves, with the store badges fixed at the bottom (see WelcomeSlides).
   if (hasSlides) {
     return (
       <div className="relative size-[500px] shrink-0 overflow-clip rounded-[12px] border border-line bg-white">
@@ -45,13 +46,6 @@ export function MobileAppPromoCard() {
             <GooglePlayBadge />
           </div>
         </div>
-      </div>
-
-      <div className="absolute left-[31.45px] top-[31px] z-10 flex items-center gap-[5.333px]">
-        <Image src="/welcome/brand-mark-small.svg" alt="" width={32} height={32} />
-        <p className="whitespace-nowrap text-[16px] font-semibold tracking-[-0.32px] text-ink">
-          SupeerApp
-        </p>
       </div>
     </div>
   );
