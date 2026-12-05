@@ -7,7 +7,7 @@ import { ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { BubbleChatIcon, PlusSignIcon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { RailSelection, RailTab } from '@/types/super-app.types';
-import { RailIconButton, railIconClass, RailUnreadBadge } from './RailIconButton';
+import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, RailIconButton, railIconClass, RailUnreadBadge } from './RailIconButton';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useMySupportThread } from '@/hooks/useSupportChat';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -32,6 +32,8 @@ interface CustomerNavigationRailProps {
   teamSlot?: ReactNode;
   /** The logo: back to the fresh home screen (nothing open). */
   onGoHome?: () => void;
+  /** Phones: true while a chat fills the screen, so the bottom bar steps aside. */
+  hideOnPhone?: boolean;
 }
 
 /*
@@ -51,6 +53,7 @@ export function CustomerNavigationRail({
   showOrdersTab = true,
   teamSlot,
   onGoHome,
+  hideOnPhone = false,
 }: CustomerNavigationRailProps) {
   // The Support chat is a row of the chat list, so Chats stays lit while it is open.
   const isChatsSelected = selection === 'CHATS' || selection === 'SUPPORT';
@@ -62,11 +65,12 @@ export function CustomerNavigationRail({
   const unreadCount = isAuthenticated ? orderUnread + (support?.unreadCount ?? 0) : 0;
 
   return (
-    <aside className="z-20 hidden h-full w-[64px] shrink-0 select-none flex-col items-center justify-between overflow-clip bg-surface px-[8px] pb-[27px] md:flex">
-      <div className="flex w-[40px] flex-col items-center gap-[10px]">
+    // Phones: a few icons, spread evenly along the bottom bar (both groups give their icons to the bar itself).
+    <aside className={`${railContainerClass(hideOnPhone)} max-md:justify-around`}>
+      <div className={`${RAIL_GROUP_CLASS} max-md:contents`}>
         {/* The app logo heads the rail in every role. */}
         {/* Centred in a bar as tall as the headers beside it, so the logo sits on the same line as their titles. */}
-        <div className={`mb-[5px] flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-center`}>
+        <div className={`${RAIL_LOGO_CLASS} ${HEADER_BAR_HEIGHT_CLASS}`}>
           <button type="button" onClick={onGoHome} title="Home" aria-label="Home" className="cursor-pointer">
             <BrandLogo priority />
           </button>
@@ -88,7 +92,7 @@ export function CustomerNavigationRail({
 
       </div>
 
-      <div className="flex flex-col items-center gap-[12px]">
+      <div className="flex shrink-0 items-center gap-[12px] max-md:contents md:flex-col">
         {/* Provider only: "আমার টিম", right above the profile picture. */}
         {isAuthenticated && teamSlot}
         {isAuthenticated && newMenu ? (

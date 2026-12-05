@@ -30,12 +30,14 @@ interface NavigationRailProps {
   runningCount?: number;
   /** The logo: back to the fresh home screen. */
   onGoHome?: () => void;
+  /** Phones: true while a chat fills the screen; the bottom bar steps aside like WhatsApp's. */
+  hideOnPhone?: boolean;
 }
 
 /* One rail per kind of person: staff get the workspace rail (tabs by permission); everyone else the slim one. */
-export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOpenAuth, user, activeRole, runningCount = 0, onGoHome }: NavigationRailProps) {
+export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOpenAuth, user, activeRole, runningCount = 0, onGoHome, hideOnPhone = false }: NavigationRailProps) {
   if (isStaffRole(activeRole)) {
-    return <AdminNavigationRail selection={activeRailTab} onSelectTab={onSelectTab} profilePhoto={user?.profilePhoto} onOpenAccount={onOpenProfile} onGoHome={onGoHome} />;
+    return <AdminNavigationRail selection={activeRailTab} onSelectTab={onSelectTab} profilePhoto={user?.profilePhoto} onOpenAccount={onOpenProfile} onGoHome={onGoHome} hideOnPhone={hideOnPhone} />;
   }
 
   // Providers and technicians work from their order list: no orders tab. Only providers get a new-order button.
@@ -52,6 +54,7 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
       onOpenAccount={user ? onOpenProfile : onOpenAuth}
       runningCount={runningCount}
       onGoHome={onGoHome}
+      hideOnPhone={hideOnPhone}
       accountTitle={user ? `${user.name} (${activeRole})` : 'Profile / Login'}
       teamSlot={
         user && activeRole === 'PROVIDER' ? (

@@ -39,7 +39,9 @@ import { ProviderTermsGate } from '@/components/super-app/kyc/ProviderTermsGate'
 import { SwitchAccountDialog } from '@/components/super-app/switch-account/SwitchAccountDialog';
 import { AreaNotCoveredDialog } from '@/components/super-app/AreaNotCoveredDialog';
 import { useSwitchAccount } from '@/components/super-app/switch-account/useSwitchAccount';
+import { isStaffRole } from '@/lib/roles';
 import { UserRole } from '@/types/auth.types';
+import { isPhoneScreen } from '@/lib/is-phone';
 
 const emptySubscribe = () => () => {};
 
@@ -249,7 +251,9 @@ export default function SuperAppPage() {
   const openProfile = () => modals.setIsProfileEditorOpen(true);
 
   return (
-    <div className={`flex h-screen w-screen overflow-hidden font-sans ${bgMain}`}>
+    // Phones: a column (list or chat, then the rail as a bottom bar); wider screens: rail, list and chat side by side.
+    // h-dvh follows the phone browser's own bars, so the bottom bar and the message box are never hidden under them.
+    <div className={`flex h-dvh w-screen flex-col overflow-hidden font-sans md:flex-row ${bgMain}`}>
       {/* 1. Far-left navigation rail */}
       <NavigationRail
         activeRailTab={modals.isOrdersDrawerOpen ? 'ORDERS' : modals.isProfileEditorOpen || modals.isAuthModalOpen ? 'ACCOUNT' : activeRailTab}
@@ -264,6 +268,7 @@ export default function SuperAppPage() {
         activeRole={activeRole}
         runningCount={runningBadgeCount}
         onGoHome={handleGoHome}
+        hideOnPhone={mobileView === 'CHAT'}
       />
 
       {/* 2. Middle column: the list for this role. Its header photo and name open the profile, like the rail's icon. */}
@@ -308,7 +313,9 @@ export default function SuperAppPage() {
             modals.closeSidePanels();
             handleSelectService(service);
           }
-          if (service.isMainService) useCatalogPanelStore.getState().openMainService(service.id);
+          // Wider screens: its details open beside the packages. Phones: they would cover the packages (the one screen),
+          // so they wait for a tap on the chat's title instead.
+          if (service.isMainService && !isPhoneScreen()) useCatalogPanelStore.getState().openMainService(service.id);
         }}
         serviceMessages={serviceMessages}
         conversationByServiceId={conversationByServiceId}
@@ -371,6 +378,8 @@ export default function SuperAppPage() {
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
         onLogout={handleLogout}
+        // Phones have no empty canvas header to switch from, so the profile offers it. Staff do not switch.
+        onSwitchAccount={isStaffRole(activeRole) ? undefined : switchAccount.start}
         isProfileEditorOpen={modals.isProfileEditorOpen}
         onCloseProfileEditor={() => modals.setIsProfileEditorOpen(false)}
         onUserUpdated={setUser}

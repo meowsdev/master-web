@@ -19,7 +19,8 @@ function Line({ icon, children }: { icon: IconSvgElement; children: ReactNode })
   return (
     <li className="flex items-start gap-[10px] text-[14px] font-semibold text-ink">
       <HugeiconsIcon icon={icon} size={18} className="mt-[2px] shrink-0" />
-      <span className="min-w-0">{children}</span>
+      {/* A long name with no spaces wraps inside the card instead of running under the photo. */}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
     </li>
   );
 }

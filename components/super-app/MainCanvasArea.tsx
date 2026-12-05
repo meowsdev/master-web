@@ -101,8 +101,19 @@ export function MainCanvasArea({
   return (
     <main
       className={`${
-        mobileView === 'CHAT' ? 'flex' : 'hidden md:flex'
-      } flex-col flex-1 h-full relative z-0 min-w-0 transition-[padding] duration-200 ${isPanelBeside ? SIDE_PANEL_RESERVE_CLASS : ''}`}
+        mobileView === 'CHAT'
+          ? 'flex'
+          : // Phones on the list: hidden, except while a panel mounted here (an admin's banner, withdrawal, member, +
+            // order...) is open; it then stays on screen, out of the list's way, behind the full-width panel.
+            isPanelBeside
+            ? 'flex max-md:absolute max-md:inset-0'
+            : 'hidden md:flex'
+      } flex-col flex-1 min-h-0 md:h-full relative min-w-0 transition-[padding] duration-200 ${
+        // A panel opened from here (order details, a provider's job forms, admin panels) belongs above the list and
+        // the phone's bottom bar (z-20): on a tablet it is wider than the room beside the list, and under either its
+        // left side (labels, fields) or its bottom buttons would be cut off.
+        isPanelBeside ? `z-[25] ${SIDE_PANEL_RESERVE_CLASS}` : 'z-0'
+      }`}
     >
       {/* Dialogs of the middle area (call, coming soon) open here, so they cover only the middle, never the lists or the panel. */}
       <div id={CANVAS_OVERLAY_ROOT_ID} className={`pointer-events-none absolute inset-y-0 left-0 z-40 ${isPanelBeside ? 'right-0 min-[1400px]:right-[570px]' : 'right-0'}`} />

@@ -10,7 +10,7 @@ import { providerKycService } from '@/services/provider-kyc.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { RailSelection, RailTab } from '@/types/super-app.types';
-import { railIconClass, RailUnreadBadge } from '../RailIconButton';
+import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, railIconClass, RailUnreadBadge } from '../RailIconButton';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
 import { supportRoleForTab } from '../support/support-tabs';
@@ -24,6 +24,8 @@ interface AdminNavigationRailProps {
   onOpenAccount: () => void;
   /** The logo: back to the fresh home screen (nothing open). */
   onGoHome?: () => void;
+  /** Phones: true while an order or chat fills the screen, so the bottom bar steps aside. */
+  hideOnPhone?: boolean;
 }
 
 const SUPPORT_CHAT_TABS: Array<{ tab: RailTab; title: string; icon: IconSvgElement }> = [
@@ -33,7 +35,7 @@ const SUPPORT_CHAT_TABS: Array<{ tab: RailTab; title: string; icon: IconSvgEleme
 ];
 
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
-export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome }: AdminNavigationRailProps) {
+export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome, hideOnPhone = false }: AdminNavigationRailProps) {
   const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canViewKyc, canManageWelcomeBanner, canChangeOrderStatus } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
   // Providers' verifications waiting for an admin: a count on the providers icon.
@@ -76,9 +78,10 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
   const isServicesSelected = selection === 'SERVICES' && (!openKind?.startsWith('admin') || openKind === 'adminService');
 
   return (
-    <aside className="z-20 hidden h-full w-[64px] shrink-0 select-none flex-col items-center justify-between overflow-clip bg-surface px-[8px] pb-[27px] md:flex">
-      <div className="flex w-[40px] flex-col items-center gap-[10px]">
-        <div className={`mb-[5px] flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-center`}>
+    <aside className={railContainerClass(hideOnPhone)}>
+      {/* Phones: many icons, so the row scrolls sideways (with room at its ends for the count badges). */}
+      <div className={`${RAIL_GROUP_CLASS} max-md:py-[6px] max-md:pl-[2px] max-md:pr-[8px]`}>
+        <div className={`${RAIL_LOGO_CLASS} ${HEADER_BAR_HEIGHT_CLASS}`}>
           <button type="button" onClick={onGoHome} title="Home" aria-label="Home" className="cursor-pointer">
             <BrandLogo priority />
           </button>
@@ -267,7 +270,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         )}
       </div>
 
-      <button type="button" onClick={onOpenAccount} title="Profile" className={profilePhoto ? `size-[40px] cursor-pointer overflow-hidden rounded-full border-2 ${selection === 'ACCOUNT' ? 'border-white ring-2 ring-secondary' : 'border-transparent'}` : railIconClass(selection === 'ACCOUNT')}>
+      <button type="button" onClick={onOpenAccount} title="Profile" aria-label="Profile" className={profilePhoto ? `size-[40px] cursor-pointer overflow-hidden rounded-full border-2 ${selection === 'ACCOUNT' ? 'border-white ring-2 ring-secondary' : 'border-transparent'}` : railIconClass(selection === 'ACCOUNT')}>
         {profilePhoto ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
           <img src={profilePhoto} alt="Account" className="size-full object-cover" />

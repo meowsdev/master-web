@@ -106,6 +106,9 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
 
   return (
     <>
+      {/* A container: whether the countdown fits in the header depends on the chat's own width (narrow on a phone,
+          a tablet, or a laptop with the details panel open beside it), not on the screen's. */}
+      <div className="@container shrink-0">
       <ConversationHeader
         picture={<CustomerAvatar order={order} sizeClass="size-[36px]" />}
         title={providerOrderTitle(order)}
@@ -116,8 +119,10 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         menuItems={[]}
         trailing={
           <div className="flex shrink-0 items-center gap-[8px]">
-            {/* Time left to go / to arrive / of the work, to the second; how late once past. */}
-            <OrderCountdown order={order} variant="header" />
+            {/* Time left to go / to arrive / of the work, to the second; how late once past. A narrow chat: the strip below. */}
+            <span className="@max-[720px]:hidden">
+              <OrderCountdown order={order} variant="header" />
+            </span>
             <OrderStatusBox
               order={order}
               isWorker
@@ -128,6 +133,12 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
           </div>
         }
       />
+      {/* A chat too narrow for both (phones, tablets, a laptop with a panel open): the countdown gets its own strip
+          under the header, so the name and status keep their room. */}
+      <div className="flex items-center border-b border-line bg-white px-[16px] py-[6px] empty:hidden @min-[720px]:hidden">
+        <OrderCountdown order={order} variant="header" />
+      </div>
+      </div>
       <OrderHoldBanner order={order} />
       {/* Their own Hold / Cancel request, waiting for an admin. */}
       <OrderStatusRequestBar order={order} />

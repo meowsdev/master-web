@@ -354,6 +354,15 @@ function CustomCardIcon({ iconUrl }: { iconUrl?: string | null }) {
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 /** The card's background: the admin's colour when it is a valid #RRGGBB, else white. */
 const cardBackground = (color: string | null | undefined) => (color && HEX_COLOR.test(color) ? color : '#FFFFFF');
+/** True for a dark background (relative luminance below the midpoint), where the card's text turns white to stay readable. */
+const isDarkBackground = (color: string | null | undefined) => {
+  if (!color || !HEX_COLOR.test(color)) return false;
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = parseInt(color.slice(at, at + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4;
+};
 
 const CUSTOM_TITLE_MAX = 60;
 const CUSTOM_SUBTITLE_MAX = 100;
@@ -383,24 +392,26 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
   }
   // Staff open the editor from the card; customers open the Custom request.
   const open = onSave ? () => setIsEditing(true) : onSelect;
+  // Any colour an admin picks stays readable: dark backgrounds get white text.
+  const textTone = isDarkBackground(color) ? 'text-white' : 'text-ink';
   return (
     <div style={{ backgroundColor: cardBackground(color) }} className="group w-full rounded-[4px] border border-line shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 gradient-frame-hover hover:shadow-md">
       <button type="button" onClick={open} className="flex w-full cursor-pointer items-center gap-[12px] p-[12px] text-left focus-visible:outline-none">
         <CustomCardIcon iconUrl={iconUrl} />
         <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
-          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{title?.trim() || DEFAULT_CUSTOM_TITLE}</span>
-          <span className="truncate text-[13px] leading-[20px] text-ink">
+          <span className={`truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] ${textTone}`}>{title?.trim() || DEFAULT_CUSTOM_TITLE}</span>
+          <span className={`truncate text-[13px] leading-[20px] ${textTone}`}>
             {subtitle?.trim() || (
               <>
-                ভিজিট <span className="font-bold text-primary">ফ্রি</span> · দাম পছন্দ না হলে চার্জ নেই
+                ভিজিট <span className={`font-bold ${textTone === 'text-white' ? 'text-white' : 'text-primary'}`}>ফ্রি</span> · দাম পছন্দ না হলে চার্জ নেই
               </>
             )}
           </span>
         </span>
       </button>
 
-      <div className="flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px] text-ink">
-        <button type="button" onClick={open} className="flex cursor-pointer items-center gap-[10px] text-ink">
+      <div className={`flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px] ${textTone}`}>
+        <button type="button" onClick={open} className={`flex cursor-pointer items-center gap-[10px] ${textTone}`}>
           <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
           <span className="text-[11px] font-medium">Tap to Schedule</span>
           <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />

@@ -3,12 +3,15 @@
 import { useEffect } from 'react';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 
-/** Same breakpoint as the layout's `md:`: from here the chat and a side panel fit next to each other. */
-const WIDE_SCREEN_QUERY = '(min-width: 768px)';
+/**
+ * From here the chat and a side panel fit next to each other: the same 1400px as SIDE_PANEL_RESERVE_CLASS, below which
+ * a panel covers the chat. (It was 768px, so tablets and laptops opened a panel straight over the order they chose.)
+ */
+const WIDE_SCREEN_QUERY = '(min-width: 1400px)';
 
 /**
  * The "Order details" side panel of one order. Opening an order on a wide screen shows its details on the
- * right at once; on a phone the panel would cover the chat, so it opens only from the header. Moving to
+ * right at once; on a phone, tablet or small laptop the panel would cover the chat, so it opens only from the header. Moving to
  * another order closes whatever panel the previous one had open.
  */
 export function useOrderDetailsPanel(orderId: string) {

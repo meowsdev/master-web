@@ -19,7 +19,7 @@ export function GuestBrandButton() {
   return (
     <>
       <button type="button" onClick={() => setIsOpen((value) => !value)} title="Company Info" aria-label="SupeerApp: company info" className="shrink-0 cursor-pointer transition-opacity hover:opacity-85">
-        <Image src="/auth/FullLogo.png" alt="SupeerApp" width={140} height={26} priority />
+        <Image src="/auth/FullLogo.png" alt="SupeerApp" width={120} height={24} priority />
       </button>
       {isOpen && <CompanyProfileDrawer profile={company ?? NO_COMPANY} onClose={() => setIsOpen(false)} />}
     </>

@@ -29,7 +29,8 @@ export function ConversationHeader({ picture, title, ratingLabel, backLabel, onB
         isDarkMode ? 'border-[#222e35] bg-[#202c33]' : 'border-line bg-white'
       }`}
     >
-      <div className="flex min-w-0 items-center gap-[10px]">
+      {/* Takes the room the right side leaves; the title gives way first (…), so nothing ever runs into the right side. */}
+      <div className="flex min-w-0 flex-1 items-center gap-[10px] overflow-hidden">
         <button type="button" onClick={onBack} aria-label={backLabel} className="cursor-pointer md:hidden">
           <HugeiconsIcon icon={ArrowLeft01Icon} size={22} className="text-ink" />
         </button>

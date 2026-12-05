@@ -78,7 +78,7 @@ export function CountryCodeDropdown({ value, onChange, options, disabled, readOn
   };
 
   return (
-    <div ref={rootRef} className="relative flex w-[160px] shrink-0 items-center gap-[12px]">
+    <div ref={rootRef} className="relative flex w-[128px] shrink-0 items-center gap-[8px] sm:w-[160px] sm:gap-[12px]">
       <Phone className="size-[24px] shrink-0 text-ink" strokeWidth={1.5} />
       <button
         type="button"
@@ -87,12 +87,12 @@ export function CountryCodeDropdown({ value, onChange, options, disabled, readOn
         aria-expanded={isOpen}
         aria-label="Country code"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex flex-1 cursor-pointer items-center justify-between gap-[4px] whitespace-nowrap border-b border-line pb-[8px] text-[18px] tracking-[-0.36px] text-muted transition-colors focus-visible:border-primary disabled:cursor-default"
+        className="flex flex-1 cursor-pointer items-center justify-between gap-[4px] whitespace-nowrap border-b border-line pb-[8px] text-[16px] tracking-[-0.36px] sm:text-[18px] text-muted transition-colors focus-visible:border-primary disabled:cursor-default"
       >
         <span>
           {value} {dialCodeOf(value)}
         </span>
-        {!isLocked && <ChevronDown className="size-[24px] shrink-0 text-ink" strokeWidth={1.5} />}
+        {!isLocked && <ChevronDown className="size-[20px] shrink-0 text-ink sm:size-[24px]" strokeWidth={1.5} />}
       </button>
 
       {isOpen && (

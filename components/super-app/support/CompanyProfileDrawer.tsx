@@ -17,10 +17,13 @@ export function CompanyProfileDrawer({ profile, onClose }: { profile: CompanyPro
       title="Company Info"
       onClose={onClose}
       avatar={
-        // The logo in the middle; the social media icons stacked down the right side beside it.
-        <div className="relative flex w-full justify-center">
-          <ProfilePhoto photoUrl={profile.logoUrl} isLogo />
-          <div className="absolute right-0 top-0">
+        // The logo in the middle; the social media icons stacked down the right side beside it. A grid, so a long
+        // column of icons makes the row taller instead of running over the info below.
+        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-start">
+          <div className="col-start-2">
+            <ProfilePhoto photoUrl={profile.logoUrl} isLogo />
+          </div>
+          <div className="justify-self-end">
             <CompanySocialLinks social={showcaseOf(profile.showcase).social} />
           </div>
         </div>

@@ -13,8 +13,6 @@ import { ProfileTrigger } from '../ProfileTrigger';
 import { providerPlusMenu } from '../NavigationRail';
 import { PlusMenuButton } from '../PlusMenuButton';
 import { ProviderPayDueDialog } from './ProviderPayDueDialog';
-import { TeamButton } from './team/TeamButton';
-import { EarningsButton } from './earnings/EarningsButton';
 import { LevelPill } from './earnings/LevelTab';
 import { providerWalletService } from '@/services/provider-wallet.service';
 import type { ProviderLevel } from '@/types/provider-earnings.types';
@@ -90,9 +88,7 @@ export function ProviderProfileHeader({ user }: { user: User }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-[6px]">
-        {/* Phones only: the left rail (where "আমার টিম" lives on wide screens) is hidden there. */}
-        <EarningsButton userId={user.id} variant="header" />
-        <TeamButton userId={user.id} variant="header" />
+        {/* আয় ও লেভেল and আমার টিম live on the rail: the left column on wide screens, the bottom bar on phones. */}
         {/* Same spot, one of two: Pay Now while a due is open (no new orders until it is paid), else the red +.
             Nothing until the wallet has answered, so a provider with a due never sees the + flash first. */}
         {isWalletLoaded && (hasDue ? (

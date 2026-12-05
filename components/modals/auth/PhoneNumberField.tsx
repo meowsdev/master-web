@@ -19,7 +19,7 @@ const PhoneNumberInput = forwardRef<HTMLInputElement, PhoneNumberInputProps>(fun
       <input
         {...inputProps}
         ref={ref}
-        className="w-full bg-transparent text-[18px] tracking-[-0.36px] text-ink outline-none placeholder:text-muted"
+        className="w-full min-w-0 bg-transparent text-[16px] tracking-[-0.36px] text-ink outline-none placeholder:text-muted sm:text-[18px]"
       />
       {trailing}
     </div>
@@ -56,7 +56,7 @@ export function PhoneNumberField({ value, onChange, readOnly, trailing }: PhoneN
       countrySelectComponent={CountryCodeDropdown}
       inputComponent={PhoneNumberInput}
       numberInputProps={{ trailing }}
-      className="flex w-full items-center gap-[21px]"
+      className="flex w-full items-center gap-[12px] sm:gap-[21px]"
     />
   );
 }

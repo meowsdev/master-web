@@ -38,7 +38,7 @@ const fieldClass =
   'w-full border-b border-line bg-transparent pb-[8px] text-[18px] tracking-[-0.36px] text-ink outline-none transition-colors placeholder:text-muted focus:border-primary';
 
 const secondaryButtonClass =
-  'flex h-[40px] cursor-pointer items-center justify-center gap-[6px] rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-[40px] shrink-0 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
 
 const roundIconClass = 'flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 
@@ -149,9 +149,14 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
   };
 
   return (
-    <div className="relative flex w-full justify-center">
-      <ProfilePhoto photoUrl={logoUrl} onPick={canChange ? (file) => void changeLogo(file) : undefined} isUploading={isUploading} label="Change company logo" isLogo />
-      <div className="absolute right-0 top-0 flex flex-col items-end gap-[10px]">{sideButtons}</div>
+    // The logo in the middle column, the round buttons (mode, sound, social links) in the right one. A grid, not an
+    // absolute column: with the social links the column is taller than the logo, and the row grows with it instead of
+    // running over the note below.
+    <div className="grid w-full grid-cols-[1fr_auto_1fr] items-start">
+      <div className="col-start-2">
+        <ProfilePhoto photoUrl={logoUrl} onPick={canChange ? (file) => void changeLogo(file) : undefined} isUploading={isUploading} label="Change company logo" isLogo />
+      </div>
+      <div className="flex flex-col items-end gap-[10px] justify-self-end">{sideButtons}</div>
     </div>
   );
 }

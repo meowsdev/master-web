@@ -6,7 +6,7 @@ export function OrderDetailLine({ icon, children }: { icon: IconSvgElement; chil
   return (
     <li className="flex items-start gap-[10px] text-[14px] font-medium text-ink">
       <HugeiconsIcon icon={icon} size={18} className="mt-[2px] shrink-0" />
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
     </li>
   );
 }

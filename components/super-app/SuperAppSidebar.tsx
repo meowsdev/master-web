@@ -113,7 +113,7 @@ export function SuperAppSidebar({
     <section
       className={`${
         mobileView === 'LIST' ? 'flex' : 'hidden md:flex'
-      } flex-col w-full md:w-[380px] lg:w-[420px] border-r shrink-0 h-full relative z-10 ${bgSidebar}`}
+      } flex-col w-full md:w-[380px] lg:w-[420px] border-r min-h-0 flex-1 md:flex-none md:shrink-0 md:h-full relative z-10 ${bgSidebar}`}
       style={{ fontFamily: 'var(--font-brand)' }}
     >
       {isStaff && user && memberChatRole === 'PROVIDER' ? (

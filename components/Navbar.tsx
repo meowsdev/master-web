@@ -69,7 +69,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onLocationChange }) => {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
             <Sparkles className="w-5 h-5" />
           </div>
-          <div className="flex flex-col">
+          {/* Phones: the icon alone, so the links and the role switcher keep their room. */}
+          <div className="hidden flex-col sm:flex">
             <span className="text-lg font-bold tracking-tight text-ink dark:text-white leading-tight">
               Master<span className="text-primary">Services</span>
             </span>
@@ -93,9 +94,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onLocationChange }) => {
         </div>
 
         {/* Navigation Links & Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {isAuthenticated ? (
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               {/* Chat Link */}
               <Link
                 href="/chat"

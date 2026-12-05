@@ -19,7 +19,7 @@ import {
 } from '@/services/welcome-banner.service';
 
 const secondaryButtonClass =
-  'flex h-[40px] cursor-pointer items-center justify-center gap-[6px] rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-[40px] shrink-0 cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
 const KIND_LABEL: Record<WelcomeSlideKind, string> = { IMAGE: 'ছবি', VIDEO: 'ভিডিও', AUDIO: 'অডিও' };
 
 const errorMessage = (err: unknown, fallback: string) => {

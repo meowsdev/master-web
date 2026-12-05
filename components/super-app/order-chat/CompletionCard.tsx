@@ -18,7 +18,7 @@ function Line({ icon, children }: { icon: IconSvgElement; children: React.ReactN
   return (
     <li className="flex items-center gap-[10px] text-[14px] font-semibold text-ink">
       <HugeiconsIcon icon={icon} size={18} className="shrink-0" />
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
     </li>
   );
 }

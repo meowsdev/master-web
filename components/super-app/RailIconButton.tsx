@@ -4,6 +4,23 @@ import { ReactNode } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 
 /**
+ * The rail's own box. Wider screens: the 64px column on the left, logo on top, profile at the bottom. Phones: the same
+ * icons as a bar along the bottom of the screen (like WhatsApp / Facebook), hidden while a chat is open so the message
+ * box has the room; `hideOnPhone` says when.
+ */
+export const railContainerClass = (hideOnPhone: boolean) =>
+  `z-20 order-last flex h-[60px] w-full shrink-0 select-none items-center justify-between gap-[8px] overflow-clip border-t border-line bg-surface px-[12px] pb-[env(safe-area-inset-bottom)] md:order-none md:h-full md:w-[64px] md:flex-col md:border-t-0 md:px-[8px] md:pb-[27px] ${
+    hideOnPhone ? 'max-md:hidden' : ''
+  }`;
+
+/** The rail's group of tab icons: a row on phones (scrolling sideways when there are many), a column on wider screens. */
+export const RAIL_GROUP_CLASS =
+  'flex min-w-0 flex-1 items-center gap-[10px] overflow-x-auto [scrollbar-width:none] md:w-[40px] md:flex-none md:flex-col md:overflow-visible';
+
+/** The logo bar on top of the rail: wider screens only (the phone's list header already shows the brand / profile). */
+export const RAIL_LOGO_CLASS = 'hidden md:mb-[5px] md:flex md:shrink-0 md:items-center md:justify-center';
+
+/**
  * The look of one rail icon (Hugeicons). Selected: the airy brand tint (`chip-soft`, yellow → mint → blue) in a circle
  * with a white border around it. Not selected: no circle, just the icon, which darkens on hover.
  */

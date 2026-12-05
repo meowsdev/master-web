@@ -18,6 +18,7 @@ import { AdminMainEntry, useAdminCatalog } from './useAdminCatalog';
 import { StaffSidebarHeader } from './AdminProfileHeader';
 import { CategoryChipMenu, CategoryMenuTarget } from './CategoryChipMenu';
 import { CategoryFormDialog } from './CategoryFormDialog';
+import { isPhoneScreen } from '@/lib/is-phone';
 
 const NO_CATEGORY = 'Category নেই';
 
@@ -95,7 +96,8 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
     selectMainService(entry.id);
     closePanel();
     // Same as the customer: its Overview, FAQ, How to Order, Review and Details open on the right, here with edit.
-    openMainService(entry.id);
+    // Phones: they would cover the packages, so they open from the chat's title instead.
+    if (!isPhoneScreen()) openMainService(entry.id);
     onServiceOpened();
   };
   const newMainService = () => {

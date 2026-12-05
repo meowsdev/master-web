@@ -34,6 +34,8 @@ interface SuperAppModalsProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onLogout: () => void;
+  /** Members only: a Switch Account button in the profile on phones. */
+  onSwitchAccount?: () => void;
   // Profile Editor
   isProfileEditorOpen: boolean;
   onCloseProfileEditor: () => void;
@@ -68,6 +70,7 @@ export function SuperAppModals({
   callType,
   soundEnabled,
   onToggleSound,
+  onSwitchAccount,
   onLogout,
   isProfileEditorOpen,
   onCloseProfileEditor,
@@ -114,6 +117,7 @@ export function SuperAppModals({
         onUserUpdated={onUserUpdated}
         isDarkMode={isDarkMode}
         onLogout={onLogout}
+        onSwitchAccount={onSwitchAccount}
         soundEnabled={soundEnabled}
         onToggleSound={onToggleSound}
       />

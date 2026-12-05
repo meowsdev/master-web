@@ -25,6 +25,8 @@ interface ProfileEditorModalProps {
   /** Message and order sounds on or off: one row above Log out. */
   soundEnabled?: boolean;
   onToggleSound?: () => void;
+  /** Members: phones show a Switch Account button here (wider screens have it in the chat area's header). */
+  onSwitchAccount?: () => void;
 }
 
 /*
@@ -33,10 +35,10 @@ interface ProfileEditorModalProps {
  * (see AuthModal), pre-filled with the signed-in user's details.
  * The content is its own component so every open starts from fresh values.
  */
-export function ProfileEditorModal({ isOpen, onClose, user, onUserUpdated, onLogout, soundEnabled, onToggleSound }: ProfileEditorModalProps) {
+export function ProfileEditorModal({ isOpen, onClose, user, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount }: ProfileEditorModalProps) {
   if (!isOpen || !user) return null;
   return (
-    <ProfileEditorContent key={user.id} user={user} onClose={onClose} onUserUpdated={onUserUpdated} onLogout={onLogout} soundEnabled={soundEnabled} onToggleSound={onToggleSound} />
+    <ProfileEditorContent key={user.id} user={user} onClose={onClose} onUserUpdated={onUserUpdated} onLogout={onLogout} soundEnabled={soundEnabled} onToggleSound={onToggleSound} onSwitchAccount={onSwitchAccount} />
   );
 }
 
@@ -47,9 +49,10 @@ interface ProfileEditorContentProps {
   onLogout?: () => void;
   soundEnabled?: boolean;
   onToggleSound?: () => void;
+  onSwitchAccount?: () => void;
 }
 
-function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEnabled, onToggleSound }: ProfileEditorContentProps) {
+function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount }: ProfileEditorContentProps) {
   // The panel opens on the read-only profile; Edit Profile switches to the form, and saving comes back here.
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const [isSaving, setIsSaving] = useState(false);
@@ -169,6 +172,19 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   if (mode === 'view') {
     return (
       <AuthDrawerShell title="My Profile" onClose={onClose} avatar={avatarRow} headerAction={logoutLink}>
+        {/* Phones only: the chat area's header (where wider screens switch) is not on screen there. */}
+        {onSwitchAccount && (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onSwitchAccount();
+            }}
+            className="mb-[16px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink md:hidden"
+          >
+            Switch Account
+          </button>
+        )}
         <ProfileView user={user} />
       </AuthDrawerShell>
     );
