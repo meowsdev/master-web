@@ -7,7 +7,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, ArrowDown01Icon, ArrowUp01Icon, Delete02Icon, ImageAdd01Icon } from '@hugeicons/core-free-icons';
 import { adminService } from '@/services/admin.service';
 import { COMPANY_PROFILE_QUERY_KEY, CompanyProfile, companyProfileService } from '@/services/company-profile.service';
-import { CompanyShowcase, SHOWCASE_ICON, SHOWCASE_ICONS, SHOWCASE_LIMITS, ShowcaseIcon, showcaseOf } from '@/lib/company-showcase';
+import { CompanyShowcase, SHOWCASE_ICON, SHOWCASE_ICONS, SHOWCASE_LIMITS, SOCIAL_NETWORKS, ShowcaseIcon, showcaseOf } from '@/lib/company-showcase';
+import { SOCIAL_ICON, SOCIAL_LABEL } from '@/components/super-app/support/CompanySocialLinks';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -325,6 +326,24 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
         <Label text="নম্বর" hint="শুধু অঙ্ক, যেমন 16xxx বা +8801XXXXXXXXX">
           <input value={draft.hotline.phone ?? ''} maxLength={40} inputMode="tel" placeholder="16xxx" onChange={(e) => edit((next) => void (next.hotline.phone = e.target.value || null))} className={inputClass} />
         </Label>
+      </EditorSection>
+
+      <EditorSection number={7} title="সোশ্যাল মিডিয়া" hint="লোগোর ডান পাশে ছোট আইকন; লিংক না দিলে সেই আইকন দেখাবে না">
+        {SOCIAL_NETWORKS.map((network) => (
+          <Label key={network} text={SOCIAL_LABEL[network]}>
+            <span className="flex items-center gap-[8px]">
+              <HugeiconsIcon icon={SOCIAL_ICON[network]} size={20} strokeWidth={1.8} className="shrink-0 text-ink" />
+              <input
+                value={draft.social[network] ?? ''}
+                maxLength={500}
+                inputMode="url"
+                placeholder={network === 'whatsapp' ? 'https://wa.me/8801XXXXXXXXX' : 'https://...'}
+                onChange={(e) => edit((next) => void (next.social[network] = e.target.value || null))}
+                className={inputClass}
+              />
+            </span>
+          </Label>
+        ))}
       </EditorSection>
 
       <div className="sticky bottom-0 -mx-[2px] flex items-center justify-end gap-[8px] bg-white/95 py-[10px] backdrop-blur">

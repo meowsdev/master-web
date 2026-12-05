@@ -53,7 +53,15 @@ export interface CompanyShowcase {
   stories: { title: string; items: ShowcaseStory[] };
   app: { title: string; text: string; playStoreUrl: string | null; appStoreUrl: string | null };
   hotline: { text: string; phone: string | null };
+  /** Social media pages: small icons beside the logo; a network without a link is not shown. */
+  social: Record<SocialNetwork, string | null>;
 }
+
+/** The networks an admin may link, in the order their icons show (the backend keeps the same list). */
+export const SOCIAL_NETWORKS = ['facebook', 'youtube', 'instagram', 'tiktok', 'linkedin', 'x', 'whatsapp', 'telegram', 'website'] as const;
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
+
+const EMPTY_SOCIAL = Object.fromEntries(SOCIAL_NETWORKS.map((network) => [network, null])) as Record<SocialNetwork, string | null>;
 
 export const SHOWCASE_LIMITS = { stats: 4, whyUs: 6, steps: 5, stories: 10 } as const;
 
@@ -64,12 +72,15 @@ export const EMPTY_SHOWCASE: CompanyShowcase = {
   stories: { title: '', items: [] },
   app: { title: '', text: '', playStoreUrl: null, appStoreUrl: null },
   hotline: { text: '', phone: null },
+  social: EMPTY_SOCIAL,
 };
 
 /** A saved showcase, or the empty one (older backend, nothing saved yet), always with every section present. */
 export const showcaseOf = (value: CompanyShowcase | null | undefined): CompanyShowcase => ({
   ...EMPTY_SHOWCASE,
   ...(value ?? {}),
+  // An older backend has no social links: every network starts empty.
+  social: { ...EMPTY_SOCIAL, ...(value?.social ?? {}) },
 });
 
 /**

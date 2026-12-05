@@ -24,6 +24,8 @@ import {
   companyProfileService,
   companyReviewsService,
 } from '@/services/company-profile.service';
+import { CompanySocialLinks } from '@/components/super-app/support/CompanySocialLinks';
+import { showcaseOf } from '@/lib/company-showcase';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -86,6 +88,8 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
             <>
               {data && modeButton}
               {sideButtons}
+              {/* The preview shows the social icons where members see them: down the right side. */}
+              {data && mode === 'view' && <CompanySocialLinks social={showcaseOf(data.showcase).social} />}
             </>
           }
         />
