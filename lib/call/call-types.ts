@@ -19,6 +19,8 @@ export interface CallParticipant {
   socketId: string;
   userId: string;
   name: string;
+  /** Profile photo (support staff: the company logo). Optional: an older backend leaves it out. */
+  photo?: string | null;
   joinedAt: string;
   muted: boolean;
   cameraOff: boolean;
@@ -31,7 +33,7 @@ export interface CallSummary {
   mode: CallMode;
   kind: CallKind;
   title: string;
-  caller: { userId: string; name: string };
+  caller: { userId: string; name: string; photo?: string | null };
   createdAt: string;
   startedAt: string | null;
   maxParticipants: number;

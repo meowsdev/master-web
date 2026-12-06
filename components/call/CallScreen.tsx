@@ -18,6 +18,7 @@ import { callEngine } from '@/lib/call/call-engine';
 import type { CallSummary } from '@/lib/call/call-types';
 import { useCall } from '@/hooks/useCall';
 import { PeerLinkState, useCallStore } from '@/store/useCallStore';
+import { useAuthStore } from '@/store/useAuthStore';
 
 const roundButton = 'flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105';
 const smallRound = 'flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105';
@@ -34,12 +35,17 @@ const PEER_STATE_TEXT: Record<PeerLinkState, string | null> = {
   failed: 'সংযোগ হয়নি (নেটওয়ার্ক সমস্যা)',
 };
 
-function Avatar({ seed, name, size = 40, isSpeaking = false }: { seed: string; name: string; size?: number; isSpeaking?: boolean }) {
+function Avatar({ seed, name, photo, size = 40, isSpeaking = false }: { seed: string; name: string; photo?: string | null; size?: number; isSpeaking?: boolean }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  const ring = isSpeaking ? 'ring-2 ring-primary ring-offset-2 ring-offset-white' : '';
+  if (photo && photo !== brokenSrc) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads / any upload host
+      <img src={photo} alt="" onError={() => setBrokenSrc(photo)} className={`shrink-0 rounded-full bg-surface object-cover transition-shadow ${ring}`} style={{ width: size, height: size }} />
+    );
+  }
   return (
-    <span
-      className={`flex shrink-0 items-center justify-center rounded-full font-semibold transition-shadow ${avatarTone(seed)} ${isSpeaking ? 'ring-2 ring-primary ring-offset-2' : ''}`}
-      style={{ width: size, height: size, fontSize: size * 0.4 }}
-    >
+    <span className={`flex shrink-0 items-center justify-center rounded-full font-semibold transition-shadow ${avatarTone(seed)} ${ring}`} style={{ width: size, height: size, fontSize: size * 0.4 }}>
       {initial(name)}
     </span>
   );
@@ -116,7 +122,7 @@ function RemoteAudio({ stream }: { stream: MediaStream }) {
   return <audio ref={ref} autoPlay data-call-audio className="hidden" />;
 }
 
-function VideoTile({ stream, name, seed, isCameraOff, isMine = false }: { stream: MediaStream | null | undefined; name: string; seed: string; isCameraOff: boolean; isMine?: boolean }) {
+function VideoTile({ stream, name, seed, photo, isCameraOff, isMine = false }: { stream: MediaStream | null | undefined; name: string; seed: string; photo?: string | null; isCameraOff: boolean; isMine?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (ref.current && stream && ref.current.srcObject !== stream) ref.current.srcObject = stream;
@@ -128,7 +134,7 @@ function VideoTile({ stream, name, seed, isCameraOff, isMine = false }: { stream
       <video ref={ref} autoPlay playsInline muted className={`size-full object-cover ${isMine ? '-scale-x-100' : ''} ${hasVideo ? '' : 'invisible'}`} />
       {!hasVideo && (
         <span className="absolute inset-0 flex items-center justify-center">
-          <Avatar seed={seed} name={name} size={44} />
+          <Avatar seed={seed} name={name} photo={photo} size={44} />
         </span>
       )}
       <span className="absolute bottom-[6px] left-[6px] max-w-[85%] truncate rounded-[6px] bg-ink/70 px-[6px] py-[2px] text-[12px] font-medium text-white">{name}</span>
@@ -145,7 +151,7 @@ function PersonRow({ socketId }: { socketId: string }) {
   const note = PEER_STATE_TEXT[linkState];
   return (
     <li className="flex items-center gap-[10px]">
-      <Avatar seed={person.userId} name={person.name} size={32} isSpeaking={isSpeaking && !person.muted} />
+      <Avatar seed={person.userId} name={person.name} photo={person.photo} size={32} isSpeaking={isSpeaking && !person.muted} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-medium text-ink">{person.name}</span>
         {note && <span className={`block text-[12px] font-medium ${linkState === 'failed' ? 'text-[#d64545]' : 'text-muted'}`}>{note}</span>}
@@ -155,14 +161,27 @@ function PersonRow({ socketId }: { socketId: string }) {
   );
 }
 
+/** The viewer as the card shows them: their own name and photo, marked "(আপনি)". */
+function useMe() {
+  const user = useAuthStore((state) => state.user);
+  const name = user?.name?.trim() || '';
+  return {
+    seed: user?.id ?? 'me',
+    name: name || 'আ',
+    photo: user?.profilePhoto ?? null,
+    label: name ? `${name} (আপনি)` : 'আপনি',
+  };
+}
+
 function MeRow() {
   const localStream = useCallStore((state) => state.localStream);
   const muted = useCallStore((state) => state.muted);
+  const me = useMe();
   const isSpeaking = useIsSpeaking(localStream);
   return (
     <li className="flex items-center gap-[10px]">
-      <Avatar seed="me" name="আ" size={32} isSpeaking={isSpeaking && !muted} />
-      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">আপনি</span>
+      <Avatar seed={me.seed} name={me.name} photo={me.photo} size={32} isSpeaking={isSpeaking && !muted} />
+      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{me.label}</span>
       {muted && <HugeiconsIcon icon={MicOff01Icon} size={16} className="text-muted" aria-label="Muted" />}
     </li>
   );
@@ -209,11 +228,14 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
   const statusLine = useStatusLine(call);
   const others = Object.values(peers);
   const isVideo = call.kind === 'VIDEO';
+  const me = useMe();
+  // 1-to-1: the header shows the other person's picture; a group call shows the order's initial.
+  const other = call.mode === 'DIRECT' ? others[0] : undefined;
 
   return (
     <div role="dialog" aria-label="Call" className={`${isVideo ? 'w-[420px]' : 'w-[340px]'} max-w-[calc(100vw-32px)] rounded-[16px] border border-line bg-white p-[16px] shadow-lg`}>
       <div className="flex items-center gap-[12px]">
-        <Avatar seed={call.scopeId} name={call.title} size={44} />
+        <Avatar seed={other?.userId ?? call.scopeId} name={other?.name ?? call.title} photo={other?.photo} size={44} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold text-ink">{call.title}</p>
           <p className="text-[13px] font-medium text-muted">
@@ -228,13 +250,13 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
 
       {isVideo ? (
         <div className="mt-[12px] grid grid-cols-2 gap-[6px]">
-          <VideoTile stream={localStream} name="আপনি" seed="me" isCameraOff={cameraOff} isMine />
+          <VideoTile stream={localStream} name={me.label} seed={me.seed} photo={me.photo} isCameraOff={cameraOff} isMine />
           {others.map((person) => (
-            <VideoTile key={person.socketId} stream={remoteStreams[person.socketId]} name={person.name} seed={person.userId} isCameraOff={person.cameraOff} />
+            <VideoTile key={person.socketId} stream={remoteStreams[person.socketId]} name={person.name} seed={person.userId} photo={person.photo} isCameraOff={person.cameraOff} />
           ))}
         </div>
       ) : (
-        <ul className="mt-[12px] flex max-h-[220px] flex-col gap-[8px] overflow-y-auto">
+        <ul className="-mx-[4px] mt-[8px] flex max-h-[228px] flex-col gap-[8px] overflow-y-auto p-[4px]">
           <MeRow />
           {others.map((person) => (
             <PersonRow key={person.socketId} socketId={person.socketId} />
@@ -275,7 +297,7 @@ function IncomingCard({ call }: { call: CallSummary }) {
   const { joinCall, declineCall } = useCall();
   return (
     <div role="alertdialog" aria-label="Incoming call" className="flex w-[340px] max-w-[calc(100vw-32px)] items-center gap-[12px] rounded-[16px] border border-line bg-white p-[14px] shadow-lg">
-      <Avatar seed={call.caller.userId} name={call.caller.name} size={44} />
+      <Avatar seed={call.caller.userId} name={call.caller.name} photo={call.caller.photo} size={44} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-semibold text-ink">{call.caller.name}</p>
         <p className="truncate text-[13px] font-medium text-muted">
