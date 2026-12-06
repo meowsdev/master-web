@@ -36,6 +36,7 @@ import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { UserProfilePanel } from '@/components/super-app/order-chat/UserProfilePanel';
+import { CompanyProfilePanel } from '@/components/super-app/support/CompanyProfilePanel';
 import { ProviderKycPanel } from '@/components/super-app/kyc/ProviderKycPanel';
 import { ProviderTermsGate } from '@/components/super-app/kyc/ProviderTermsGate';
 import { SwitchAccountDialog } from '@/components/super-app/switch-account/SwitchAccountDialog';
@@ -223,6 +224,17 @@ export default function SuperAppPage() {
     setActiveFilterChip('All');
   };
 
+  // The guest's full logo: home first, then Company Info (the Support chat's drawer). Opened by an effect, after the
+  // move home has committed, so a Support chat closing on its way out cannot shut the drawer straight away.
+  const [companyInfoRequest, setCompanyInfoRequest] = useState(0);
+  useEffect(() => {
+    if (companyInfoRequest > 0) useOrderPanelStore.getState().open(null, 'companyProfile');
+  }, [companyInfoRequest]);
+  const handleBrandClick = () => {
+    handleGoHome();
+    setCompanyInfoRequest((count) => count + 1);
+  };
+
   // Switch Account: customer ⇄ provider on the same number, or "become a provider?" → KYC. After a switch the
   // whole app is on the other side, so it starts again from home.
   const switchAccount = useSwitchAccount({
@@ -285,6 +297,7 @@ export default function SuperAppPage() {
         onOpenOrders={modals.openOrders}
         onStartNewOrder={handleStartNewOrder}
         onOpenAuth={modals.handleOpenAuth}
+        onBrandClick={handleBrandClick}
         isAuthenticated={isAuthenticated}
         isProvider={isProvider}
         user={user}
@@ -404,6 +417,8 @@ export default function SuperAppPage() {
 
       {/* The verification (KYC): a provider's, or a customer's who chose to become one through Switch Account. */}
       {kycPanelOpen && user && <ProviderKycPanel userId={user.id} onClose={() => useOrderPanelStore.getState().close()} />}
+      {/* Company Info: one drawer for the Support chat and the guest's full logo. */}
+      <CompanyProfilePanel />
       {/* A chat member's profile, opened by tapping their name on a message (WhatsApp's contact info). */}
       {profileUserId && user && <UserProfilePanel key={profileUserId} viewerId={user.id} userId={profileUserId} onClose={() => useOrderPanelStore.getState().close()} />}
       {/* A verified provider accepts newly published provider terms once, before carrying on. */}

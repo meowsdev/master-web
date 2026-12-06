@@ -47,6 +47,8 @@ interface CustomerSidebarTopProps {
   topSlot?: ReactNode;
   /** A list that is already one filter (e.g. waiting providers) shows no chips. */
   hideChips?: boolean;
+  /** Logged out: the full logo's click (home + Company Info). */
+  onBrandClick?: () => void;
 }
 
 /* Brand header, search pill and filter chips of the Figma customer sidebar. */
@@ -69,6 +71,7 @@ export function CustomerSidebarTop({
   isSearchCollapsed,
   searchPlaceholder = 'Search services...',
   profileSlot,
+  onBrandClick,
   chipsTrailing,
   onFilterChipContextMenu,
   topSlot,
@@ -89,7 +92,7 @@ export function CustomerSidebarTop({
         <div className="flex items-center justify-between">
           {/* Logged out: the full logo, which opens the company info on the right. */}
           {!isAuthenticated ? (
-            <GuestBrandButton />
+            <GuestBrandButton onClick={onBrandClick} />
           ) : (
             <div className="flex items-center gap-[8px]">
               <BrandLogo alt="" />

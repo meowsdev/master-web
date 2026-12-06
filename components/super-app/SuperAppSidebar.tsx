@@ -32,6 +32,8 @@ interface SuperAppSidebarProps {
   isDarkMode: boolean;
   onOpenOrders: () => void;
   onOpenAuth: (mode?: 'LOGIN' | 'REGISTER') => void;
+  /** Logged out: the full logo goes home and opens Company Info. */
+  onBrandClick?: () => void;
   isAuthenticated: boolean;
   isProvider: boolean;
   user: User | null;
@@ -73,6 +75,7 @@ export function SuperAppSidebar({
   isDarkMode,
   onOpenOrders,
   onOpenAuth,
+  onBrandClick,
   isAuthenticated,
   isProvider,
   user,
@@ -184,6 +187,7 @@ export function SuperAppSidebar({
             onSelectFilterChip={setActiveFilterChip}
             categoryNames={categoryNames}
             isSearchCollapsed={isSearchCollapsed}
+            onBrandClick={onBrandClick}
           />
 
           <ServiceList
