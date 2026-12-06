@@ -9,7 +9,7 @@ import { CompanyProfileDrawer } from './support/CompanyProfileDrawer';
 const NO_COMPANY: CompanyProfile = { name: null, tagline: null, bio: null, logoUrl: null, updatedAt: null };
 
 /*
- * The logged-out header's brand: the full logo (mark + "SupeerApp", public/auth/FullLogo.png) where a signed-in
+ * The logged-out header's brand: the full logo (mark + "SupeerApp", public/brand/full-logo.svg) where a signed-in
  * person sees their own photo and name. A click opens the company's info (Company Info) in the right-hand panel.
  */
 export function GuestBrandButton() {
@@ -19,7 +19,7 @@ export function GuestBrandButton() {
   return (
     <>
       <button type="button" onClick={() => setIsOpen((value) => !value)} title="Company Info" aria-label="SupeerApp: company info" className="shrink-0 cursor-pointer transition-opacity hover:opacity-85">
-        <Image src="/auth/FullLogo.png" alt="SupeerApp" width={120} height={24} priority />
+        <Image src="/brand/full-logo.svg" alt="SupeerApp" width={120} height={24} priority />
       </button>
       {isOpen && <CompanyProfileDrawer profile={company ?? NO_COMPANY} onClose={() => setIsOpen(false)} />}
     </>

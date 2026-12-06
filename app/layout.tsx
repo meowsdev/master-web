@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
 import Script from "next/script";
 import AppProviders from "@/providers/AppProviders";
-import { API_BASE_URL } from "@/lib/api-config";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
-import { companyFaviconHref } from "@/lib/company-favicon";
-import type { CompanyProfile } from "@/services/company-profile.service";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,41 +23,24 @@ const notoSansBengali = Noto_Sans_Bengali({
   subsets: ["bengali", "latin"],
 });
 
-// The built-in icons in public/brand, used when the company has no logo or the API cannot be reached.
-const FALLBACK_ICONS: Metadata["icons"] = {
+/*
+ * The favicon is always the brand's own static files in public/brand, never the company logo from the backend
+ * (owner's choice, 2026-12-06): the logo an admin uploads on the Company Profile shows only in Support.
+ * icon.svg (any size, sharp), icon.png (48×48, for browsers without SVG icons), apple-icon.png (180×180, white).
+ */
+const BRAND_ICONS: Metadata["icons"] = {
   icon: [
     { url: "/brand/icon.svg", type: "image/svg+xml" },
-    { url: "/brand/icon.png", type: "image/png" },
+    { url: "/brand/icon.png", type: "image/png", sizes: "48x48" },
   ],
-  apple: "/brand/apple-icon.png",
+  apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
 };
-
-/*
- * The favicon is the company logo from the database (Company Profile → logo, `GET /company-profile`). It is
- * re-read every 5 minutes; `?v=updatedAt` makes browsers drop the old icon once the admin uploads a new one.
- * `FaviconSync` (in AppProviders) swaps it in an open tab right away. Any failure falls back to the built-in icons.
- */
-async function loadIcons(): Promise<Metadata["icons"]> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/company-profile`, {
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!response.ok) return FALLBACK_ICONS;
-    const company = (await response.json()) as CompanyProfile;
-    const href = companyFaviconHref(company);
-    if (!href) return FALLBACK_ICONS;
-    return { icon: href, shortcut: href, apple: href };
-  } catch {
-    return FALLBACK_ICONS;
-  }
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${BRAND_NAME} | ${BRAND_TAGLINE}.`,
     description: "Super app - On-demand services and instant consultation",
-    icons: await loadIcons(),
+    icons: BRAND_ICONS,
   };
 }
 

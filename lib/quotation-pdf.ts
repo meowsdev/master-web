@@ -1,4 +1,3 @@
-import type { CompanyProfile } from '@/services/company-profile.service';
 // The brand line under the logo is the browser tab's title line (lib/brand.ts), never the Company Profile's tagline.
 import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
 import { QUOTE_ITEM_TYPE_LABEL } from '@/components/super-app/order-chat/QuoteItemsEditor';
@@ -149,9 +148,10 @@ const QUOTE_STAMP: Record<string, { text: string; className: string }> = {
   REPLACED: { text: 'REPLACED', className: 'estimate' },
 };
 
-export function quotationMemoHtml(quotation: QuotationMemo, company: CompanyProfile | null | undefined): string {
+export function quotationMemoHtml(quotation: QuotationMemo): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const logo = safeImageUrl(company?.logoUrl) ?? safeImageUrl(`${origin}/brand/icon.svg`);
+  // The brand's full logo (heart + "SupeerApp", a static SVG: sharp at any print size), never the Company Profile logo.
+  const fullLogo = `${origin}/brand/full-logo.svg`;
   const photo = safeImageUrl(quotation.providerPhoto);
   const providerName = quotation.providerName || 'Service provider';
   const needed = quotation.items.filter((item) => !item.isOptional);
@@ -261,7 +261,7 @@ ${MEMO_FONT}
       </div>
       <div class="signature">
         <div class="powered">Powered by:</div>
-        <div class="full-logo">${logo ? `<img src="${escapeHtml(logo)}" alt="" />` : ''}<span>${BRAND_NAME}</span></div>
+        <div class="full-logo"><img src="${escapeHtml(fullLogo)}" alt="${BRAND_NAME}" /></div>
         <div class="sign-rule"></div>
         <div class="sign-caption">${escapeHtml(BRAND_TAGLINE)}</div>
       </div>
@@ -276,8 +276,8 @@ ${MEMO_PRINT_SCRIPT}
  * Opens the memo in a new tab, which brings up the print dialog ("Save as PDF"). Call it straight from a click so
  * the browser allows the tab. Returns false when the tab was blocked.
  */
-export function openQuotationPdf(quotation: QuotationMemo, company: CompanyProfile | null | undefined): boolean {
-  return openMemoTab(quotationMemoHtml(quotation, company));
+export function openQuotationPdf(quotation: QuotationMemo): boolean {
+  return openMemoTab(quotationMemoHtml(quotation));
 }
 
 /** Opens a memo page in a new tab (call it straight from a click). False when the tab was blocked. */
@@ -467,9 +467,8 @@ const INVOICE_STYLE = `
   .fine { max-width: 340px; margin-top: 4px; font-size: 11px; color: #697586; }
   .signature { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
   .powered { font-size: 11px; color: #697586; }
-  .full-logo { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
-  .full-logo img { width: 28px; height: 28px; object-fit: contain; }
-  .full-logo span { font-size: 19px; font-weight: 700; letter-spacing: -0.4px; }
+  .full-logo { margin-top: 6px; }
+  .full-logo img { display: block; width: 140px; height: 28px; }
   .sign-rule { width: 190px; margin-top: 8px; border-top: 1px solid #202939; }
   .sign-caption { margin-top: 4px; font-size: 10.5px; color: #697586; }
   @media (max-width: 600px) {
@@ -487,10 +486,10 @@ const INVOICE_STYLE = `
 const METHOD_LABEL: Record<string, string> = { CASH: 'Cash', ONLINE: 'Online', BKASH: 'bKash', NAGAD: 'Nagad' };
 const methodLabel = (method: string | null) => (method ? (METHOD_LABEL[method.toUpperCase()] ?? method) : '');
 
-export function invoiceMemoHtml(invoice: InvoiceMemo, company: CompanyProfile | null | undefined): string {
-  // The brand heart: the logo uploaded on the Company Profile (the one the app shows), else the built-in one.
+export function invoiceMemoHtml(invoice: InvoiceMemo): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const logo = safeImageUrl(company?.logoUrl) ?? safeImageUrl(`${origin}/brand/icon.svg`);
+  // The brand's full logo (heart + "SupeerApp", a static SVG: sharp at any print size), never the Company Profile logo.
+  const fullLogo = `${origin}/brand/full-logo.svg`;
   const photo = safeImageUrl(invoice.provider.photo);
 
   const rows = (lines: InvoiceLine[], startAt: number) =>
@@ -603,7 +602,7 @@ ${MEMO_FONT}
       </div>
       <div class="signature">
         <div class="powered">Powered by:</div>
-        <div class="full-logo">${logo ? `<img src="${escapeHtml(logo)}" alt="" />` : ''}<span>${BRAND_NAME}</span></div>
+        <div class="full-logo"><img src="${escapeHtml(fullLogo)}" alt="${BRAND_NAME}" /></div>
         <div class="sign-rule"></div>
         <div class="sign-caption">${escapeHtml(BRAND_TAGLINE)}</div>
       </div>
@@ -615,6 +614,6 @@ ${MEMO_PRINT_SCRIPT}
 }
 
 /** Opens the invoice in a new tab with the print dialog ("Save as PDF"). False when the tab was blocked. */
-export function openInvoicePdf(invoice: InvoiceMemo, company: CompanyProfile | null | undefined): boolean {
-  return openMemoTab(invoiceMemoHtml(invoice, company));
+export function openInvoicePdf(invoice: InvoiceMemo): boolean {
+  return openMemoTab(invoiceMemoHtml(invoice));
 }

@@ -1,11 +1,9 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { invoiceFromOrder, openInvoicePdf } from '@/lib/quotation-pdf';
-import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { Order, OrderStatus } from '@/types/order.types';
 
 /**
@@ -16,19 +14,13 @@ import { Order, OrderStatus } from '@/types/order.types';
 export function useOrderInvoice(order: Order, userId: string) {
   const { quotes } = useOrderQuotes(order, userId);
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
-  const { data: company } = useQuery({
-    queryKey: COMPANY_PROFILE_QUERY_KEY,
-    queryFn: companyProfileService.get,
-    staleTime: 5 * 60 * 1000,
-    retry: 1,
-  });
 
   const canGenerate = order.orderStatus === OrderStatus.COMPLETED;
 
   // Called straight from the click, so the browser allows the new tab.
   const generate = () => {
     if (!canGenerate) return;
-    if (!openInvoicePdf(invoiceFromOrder(order, quotes, extraCharges), company)) toast.error('Pop-up blocked. Allow pop-ups for this site to download the invoice.');
+    if (!openInvoicePdf(invoiceFromOrder(order, quotes, extraCharges))) toast.error('Pop-up blocked. Allow pop-ups for this site to download the invoice.');
   };
 
   return { canGenerate, generate };

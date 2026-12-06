@@ -4,9 +4,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
-  // Browsers ask for /favicon.ico on their own (bookmarks, history, some tabs): it is the company logo too.
+  // Browsers ask for /favicon.ico on their own (bookmarks, history, some tabs): the brand's static icon.
   async rewrites() {
-    return [{ source: '/favicon.ico', destination: '/company-icon' }];
+    return [{ source: '/favicon.ico', destination: '/brand/icon.png' }];
   },
   images: {
     remotePatterns: [

@@ -1,13 +1,11 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { FileDownloadIcon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { memoFromOrderQuote, openQuotationPdf } from '@/lib/quotation-pdf';
-import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { Order } from '@/types/order.types';
 import { OrderQuote } from '@/types/catalog.types';
 import { isQuotationOrder } from '../provider/panels/SendQuotePanel';
@@ -36,25 +34,18 @@ const formatDeadline = (iso: string) =>
  * - A customer's own custom order: what the provider wants after the visit. Before any price arrives it says the
  *   visit is free and the price will come here.
  * - A quotation order (the + button's Quotation): the quotation itself, with what each line is for, how many and
- *   at what price, lines that may not be needed, the 72-hour deadline, and Download PDF (a memo with the company's
- *   logo and details and both signatures). The provider or an admin edits it from the order's actions.
+ *   at what price, lines that may not be needed, the 72-hour deadline, and Download PDF (a memo with the brand's
+ *   full logo and details and both signatures). The provider or an admin edits it from the order's actions.
  */
 export function QuoteCard({ order, userId, viewer }: { order: Order; userId: string; viewer: 'CUSTOMER' | 'PROVIDER' | 'ADMIN' }) {
   const { quotes, accept, reject, isAnswering } = useOrderQuotes(order, userId);
   const isQuotation = isQuotationOrder(order);
-  const { data: company } = useQuery({
-    queryKey: COMPANY_PROFILE_QUERY_KEY,
-    queryFn: companyProfileService.get,
-    staleTime: 5 * 60 * 1000,
-    retry: 1,
-    enabled: isQuotation,
-  });
   if (!order.isPricePending && quotes.length === 0) return null;
   // The customer answers once a provider has taken the order (the chat opens then; questions come first).
   const isTaken = order.orderStatus === 'ACCEPTED' || order.orderStatus === 'IN_PROGRESS';
 
   const downloadPdf = (quote: OrderQuote, version: number) => {
-    if (!openQuotationPdf(memoFromOrderQuote(order, quote, version), company)) toast.error('Pop-up blocked. Allow pop-ups for this site to download the PDF.');
+    if (!openQuotationPdf(memoFromOrderQuote(order, quote, version))) toast.error('Pop-up blocked. Allow pop-ups for this site to download the PDF.');
   };
 
   return (
