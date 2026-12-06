@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, MusicNote01Icon, PauseIcon, PlayIcon, VolumeHighIcon, VolumeOffIcon } from '@hugeicons/core-free-icons';
 import { uploadedFileSrc } from '@/lib/voice-message';
 import { WelcomeSlide } from '@/services/welcome-banner.service';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 
 /** How long a picture stays (and an audio slide nobody played). A video stays until it ends. */
@@ -13,14 +14,29 @@ const IDLE_AUDIO_MS = 5000;
 
 const roundButtonClass = 'flex size-[36px] cursor-pointer items-center justify-center rounded-full bg-white/85 text-ink shadow-md transition-transform hover:scale-105';
 
-/** A picture shown whole (never cropped), on a blurred copy of itself so the empty sides are not bare. */
+/** A slide's place while its file downloads: the same light skeleton as the empty banner (on white, not the black). */
+function SlideSkeleton() {
+  return (
+    <span className="absolute inset-0 bg-white">
+      <Skeleton className="size-full" />
+    </span>
+  );
+}
+
+/**
+ * A picture shown whole (never cropped), on a blurred copy of itself so the empty sides are not bare. A skeleton
+ * until it has downloaded (and if it cannot), never a black box or a broken-picture icon.
+ */
 function WholePicture({ src }: { src: string }) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const isLoaded = loadedSrc === src;
   return (
     <>
+      {!isLoaded && <SlideSkeleton />}
       {/* eslint-disable-next-line @next/next/no-img-element -- banner files come from the backend's uploads folder */}
-      <img src={src} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover blur-xl" />
+      <img src={src} alt="" aria-hidden className={`absolute inset-0 size-full scale-110 object-cover blur-xl ${isLoaded ? '' : 'invisible'}`} />
       {/* eslint-disable-next-line @next/next/no-img-element -- banner files come from the backend's uploads folder */}
-      <img src={src} alt="" className="absolute inset-0 size-full object-contain" />
+      <img src={src} alt="" onLoad={() => setLoadedSrc(src)} className={`absolute inset-0 size-full object-contain ${isLoaded ? '' : 'invisible'}`} />
     </>
   );
 }
@@ -36,6 +52,8 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
   const [index, setIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  // The video slide whose first frame has arrived; until then (no cover picture) its place is a skeleton.
+  const [videoReadyId, setVideoReadyId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const position = index % slides.length;
   const current = slides[position];
@@ -78,6 +96,7 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
                 <HugeiconsIcon icon={MusicNote01Icon} size={160} />
               </div>
             )}
+            {slide.kind === 'VIDEO' && isActive && !picture && videoReadyId !== slide.id && <SlideSkeleton />}
             {slide.kind === 'VIDEO' && isActive && (
               <video
                 src={uploadedFileSrc(slide.url)}
@@ -86,6 +105,7 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
                 playsInline
                 loop={slides.length < 2}
                 onEnded={next}
+                onLoadedData={() => setVideoReadyId(slide.id)}
                 onError={() => slides.length > 1 && setTimeout(next, 1000)}
                 className="absolute inset-0 size-full object-contain"
               />

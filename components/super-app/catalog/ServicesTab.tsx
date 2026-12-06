@@ -197,8 +197,9 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   );
   // After the packages, the Custom order card: customers open the Custom request; staff can reword its two lines.
   // Customers open the Custom request from it; admins (staff view) edit it for every main service at once.
+  // Until the company profile (the card's design) has loaded, a skeleton, never the built-in look first.
   const customDesign = showcaseOf(company?.showcase).customCard;
-  const customCard = (!canEdit || isAdmin) && (
+  const customCard = (!canEdit || isAdmin) && (!company ? <div className="h-[134px] w-full animate-pulse rounded-[4px] bg-line" /> : (
     <CustomServiceCard
       title={customDesign.title}
       subtitle={customDesign.subtitle}
@@ -207,7 +208,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       onSelect={() => openCustom(mainServiceId)}
       onSave={canEdit && isAdmin ? (wording) => saveCustomCard.mutateAsync(wording) : undefined}
     />
-  );
+  ));
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">

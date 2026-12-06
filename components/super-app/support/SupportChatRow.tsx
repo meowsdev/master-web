@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useMySupportThread } from '@/hooks/useSupportChat';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { supportMessagePreview } from '@/lib/support-message';
@@ -26,7 +27,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
   const { data: support } = useMySupportThread(userId ?? '', userId !== null);
   const unreadCount = support?.unreadCount ?? 0;
   const lastMessage = support?.lastMessage ?? null;
-  // The logo the admin uploads on the Company Profile; until there is one (or if it fails to load), the green "S".
+  // The logo the admin uploads on the Company Profile; until it has loaded (or if there is none), a skeleton.
   const { data: company } = useQuery({
     queryKey: COMPANY_PROFILE_QUERY_KEY,
     queryFn: companyProfileService.get,
@@ -46,7 +47,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
         // eslint-disable-next-line @next/next/no-img-element -- logo URLs come from arbitrary upload hosts
         <img src={logoUrl} alt="" className="size-[44px] shrink-0 rounded-full bg-white object-cover" />
       ) : (
-        <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-primary text-[18px] font-semibold text-white">S</span>
+        <Skeleton className="size-[44px] shrink-0 rounded-full" />
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-[8px]">

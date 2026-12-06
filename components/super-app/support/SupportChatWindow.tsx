@@ -19,8 +19,8 @@ import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
 interface SupportChatWindowProps {
   userId: string;
   threadId: string | null;
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
   avatar: ReactNode;
   /** true when the person looking at the window is platform staff, so "mine" means the support side. */
   isViewerSupport: boolean;

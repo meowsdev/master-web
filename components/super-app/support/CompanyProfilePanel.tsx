@@ -1,16 +1,16 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { COMPANY_PROFILE_QUERY_KEY, CompanyProfile, companyProfileService } from '@/services/company-profile.service';
+import { AuthDrawerShell } from '@/components/modals/auth/AuthDrawerShell';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { CompanyProfileDrawer } from './CompanyProfileDrawer';
-
-/** Until an admin fills the company profile (or while it loads / cannot load), the drawer shows plain "Support". */
-const NO_COMPANY: CompanyProfile = { name: null, tagline: null, bio: null, logoUrl: null, updatedAt: null };
 
 /*
  * The one Company Info drawer of the page (app/page.tsx), open while the right-hand panel is 'companyProfile'.
  * Everything opens this same drawer: the Support chat (on its own, and from its header) and the guest's full logo.
+ * Until the company profile has come from the server (or if it cannot), the drawer shows a skeleton, no defaults.
  */
 export function CompanyProfilePanel() {
   const isOpen = useOrderPanelStore((state) => state.kind === 'companyProfile');
@@ -22,5 +22,21 @@ export function CompanyProfilePanel() {
     retry: 1,
   });
   if (!isOpen) return null;
-  return <CompanyProfileDrawer profile={company ?? NO_COMPANY} onClose={close} />;
+  if (!company) {
+    return (
+      <AuthDrawerShell title="Company Info" onClose={close} avatar={<Skeleton className="size-[120px] rounded-full" />}>
+        <div className="flex flex-col items-center gap-[10px]">
+          <Skeleton className="h-[18px] w-[160px] rounded-[4px]" />
+          <Skeleton className="h-[12px] w-[220px] rounded-[4px]" />
+        </div>
+        <div className="mt-[24px] grid grid-cols-2 gap-[8px]">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} className="h-[76px] rounded-[12px]" />
+          ))}
+        </div>
+        <Skeleton className="mt-[24px] h-[160px] rounded-[12px]" />
+      </AuthDrawerShell>
+    );
+  }
+  return <CompanyProfileDrawer profile={company} onClose={close} />;
 }

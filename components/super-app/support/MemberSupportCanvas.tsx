@@ -7,6 +7,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { SupportChatWindow } from './SupportChatWindow';
 import { SupportAvatar } from './SupportAvatar';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 /** Wide screens have room for the chat and the drawer side by side; on a phone the drawer would cover the chat. */
 const isWideScreen = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
@@ -55,13 +56,14 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth }: { userId:
       userId={userId ?? ''}
       onRequireAuth={isGuest ? requireAuth : undefined}
       threadId={thread?.threadId ?? null}
-      title={company?.name || 'Support'}
-      subtitle={company?.tagline || 'Chat with our team'}
+      // The company's name, tagline and logo; each is a skeleton until it has come from the server (no defaults).
+      title={company?.name || <Skeleton className="h-[14px] w-[120px] rounded-[4px]" />}
+      subtitle={company?.tagline || <Skeleton className="mt-[4px] h-[10px] w-[160px] rounded-[4px]" />}
       avatar={
         company?.logoUrl ? (
           <SupportAvatar name={company.name || 'Support'} photo={company.logoUrl} sizeClass="size-[36px]" isLogo />
         ) : (
-          <span className="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-primary text-[16px] font-semibold text-white">S</span>
+          <Skeleton className="size-[36px] shrink-0 rounded-full" />
         )
       }
       isViewerSupport={false}
