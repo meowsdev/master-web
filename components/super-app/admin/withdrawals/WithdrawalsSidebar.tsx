@@ -12,6 +12,7 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { bnDate } from '../../provider/earnings/earnings-format';
 import { WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, payoutDestination } from '../../provider/earnings/withdrawal-labels';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const STATUSES: WithdrawalStatus[] = ['PENDING', 'PAID', 'REJECTED', 'CANCELLED'];
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = STATUSES.map((status) => WITHDRAWAL_STATUS_LABEL[status]);
@@ -60,7 +61,7 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
             অপেক্ষমাণ মোট: {formatTaka(waitingTotal)} · দেখানো হচ্ছে {visible.length.toLocaleString('bn-BD-u-nu-latn')}টি
           </p>
         )}
-        {list.isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+        {list.isLoading && <LoadingState />}
         {list.isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">লোড করা যায়নি।</p>}
         {!list.isLoading && !list.isError && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">কোনো উইথড্র রিকোয়েস্ট নেই।</p>}
         {visible.map((item) => {

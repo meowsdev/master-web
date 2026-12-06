@@ -7,6 +7,7 @@ import { useProviderLevel } from '@/hooks/useProviderEarnings';
 import type { LevelMetricKey, ProviderLevel, ProviderLevelProgress } from '@/types/provider-earnings.types';
 import { LEVEL_LABEL, LEVEL_SHORT_LABEL, bnDate, bnNumber } from './earnings-format';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 type Metric = ProviderLevelProgress['metrics'][number];
 
 const LEVEL_STEPS: ProviderLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
@@ -475,7 +476,7 @@ export function LevelPill({ level, small = false }: { level: ProviderLevel; smal
 /* The provider's own "লেভেল" tab. */
 export function LevelTab({ userId }: { userId: string }) {
   const { data, isLoading, isError } = useProviderLevel(userId, true);
-  if (isLoading) return <p className="text-[14px] font-medium text-muted">লেভেল লোড হচ্ছে...</p>;
+  if (isLoading) return <LoadingState />;
   if (isError || !data) return <p className="text-[14px] font-medium text-[#d64545]">লেভেল লোড করা যায়নি।</p>;
   return <LevelView data={data} />;
 }

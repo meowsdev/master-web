@@ -14,6 +14,7 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { bnNumber } from '../../provider/earnings/earnings-format';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = ['রিমাইন্ডার দরকার', 'অর্ডার বন্ধ'] as const;
 const primaryButton = 'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
@@ -98,7 +99,7 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+        {isLoading && <LoadingState />}
         {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">ডিউ লিস্ট লোড করা যায়নি।</p>}
 
         {data && (

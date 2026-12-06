@@ -8,6 +8,7 @@ import { Fact, Section, formatDate } from '../member/MemberParts';
 import { PAYOUT_METHOD_LABEL, WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL } from '../../provider/earnings/withdrawal-labels';
 import { providerDisplayName } from './WithdrawalsSidebar';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const inputClass = 'h-[40px] w-full rounded-[8px] border border-line bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 const primaryButton = 'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
 const dangerButton = 'h-[40px] cursor-pointer rounded-[10px] border border-[#d64545] px-[16px] text-[14px] font-semibold text-[#d64545] hover:bg-[#fdecec] disabled:cursor-not-allowed disabled:opacity-60';
@@ -27,7 +28,7 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
   if (!item) {
     return (
       <SidePanelShell title="উইথড্র রিকোয়েস্ট" onClose={onClose}>
-        <p className="text-[14px] font-medium text-muted">{list.isLoading ? 'লোড হচ্ছে...' : 'রিকোয়েস্টটি পাওয়া যায়নি।'}</p>
+        {list.isLoading ? <LoadingState /> : <p className="text-[14px] font-medium text-muted">রিকোয়েস্টটি পাওয়া যায়নি।</p>}
       </SidePanelShell>
     );
   }

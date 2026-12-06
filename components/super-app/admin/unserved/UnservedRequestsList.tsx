@@ -5,6 +5,7 @@ import { Location01Icon } from '@hugeicons/core-free-icons';
 import { UnservedOrderRequest } from '@/services/unserved-order-requests.service';
 import { UNSERVED_STATUS_LABEL, unservedPlace } from './useUnservedRequests';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 
 /*
@@ -12,7 +13,7 @@ const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { d
  * A row names the service and the area; opening it shows the details and lets staff mark the customer as told.
  */
 export function UnservedRequestsList({ requests, isLoading, selectedId, onSelect }: { requests: UnservedOrderRequest[]; isLoading: boolean; selectedId: string | null; onSelect: (id: string) => void }) {
-  if (isLoading) return <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading...</p>;
+  if (isLoading) return <LoadingState />;
   if (requests.length === 0) return <p className="p-[24px] text-center text-[14px] font-medium text-muted">কভার না হওয়া এলাকার কোনো অর্ডার নেই।</p>;
 
   return (

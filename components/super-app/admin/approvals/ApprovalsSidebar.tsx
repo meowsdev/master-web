@@ -11,6 +11,7 @@ import { CustomerSidebarTop } from '../../CustomerSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const TYPE_LABEL: Record<PendingRequestType, string> = {
   COMPLETED: 'কাজ শেষ',
   HOLD: 'Hold',
@@ -84,7 +85,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth }: { user: User; o
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+        {isLoading && <LoadingState />}
         {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">লোড করা যায়নি।</p>}
         {!isLoading && !isError && visible.length === 0 && (
           <p className="p-[24px] text-center text-[14px] font-medium text-muted">{requests.length === 0 ? 'অনুমোদনের অপেক্ষায় কিছু নেই।' : 'কিছু মেলেনি।'}</p>

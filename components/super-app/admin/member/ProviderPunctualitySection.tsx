@@ -5,6 +5,7 @@ import { formatDhakaTime, formatDuration } from '@/lib/duration';
 import { orderTimingService } from '@/services/order-timing.service';
 import { Fact, Section } from './MemberParts';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const percent = (part: number, whole: number) => (whole > 0 ? `${Math.round((100 * part) / whole)}% (${part}/${whole})` : 'এখনো নেই');
 
 /** Score colour: the watch line is 80 (backend WATCH_SCORE_BELOW). */
@@ -28,7 +29,7 @@ export function ProviderPunctualitySection({ adminId, providerUserId }: { adminI
   return (
     <Section title={`সময়মতো কাজ · গত ${report?.windowDays ?? 60} দিন`}>
       {!report ? (
-        <p className="text-[14px] font-medium text-muted">Loading...</p>
+        <LoadingState />
       ) : (
         <>
           <Fact label="Punctuality score">

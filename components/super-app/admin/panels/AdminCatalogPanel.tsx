@@ -10,6 +10,7 @@ import { AdminGroup, AdminMainService, AdminSubService, catalogAdminService, Reo
 import { PriceUnit } from '@/types/service.types';
 import { inputClass, ServiceContentEditor, smallButton, useAction } from './ServiceContentEditor';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 /*
  * The admin's catalog editor: top-bar categories (add, rename, order, hide), which category each main service sits
  * in, the Overview / How to order / Details / FAQ of main services and sub-services, and every sub-service's
@@ -39,7 +40,7 @@ export function AdminCatalogPanel({ onClose }: { onClose: () => void }) {
         </button>
       </form>
 
-      {isLoading && <p className="mt-[20px] text-center text-[14px] text-muted">Loading...</p>}
+      {isLoading && <LoadingState />}
 
       <div className="mt-[16px] flex flex-col gap-[12px]">
         {groups.map((group, index) => (

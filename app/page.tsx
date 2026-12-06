@@ -46,6 +46,7 @@ import { isStaffRole } from '@/lib/roles';
 import { UserRole } from '@/types/auth.types';
 import { isPhoneScreen } from '@/lib/is-phone';
 
+import { AppShellLoading } from '@/components/ui/AppShellLoading';
 const emptySubscribe = () => () => {};
 
 /*
@@ -249,9 +250,8 @@ export default function SuperAppPage() {
 
   if (!isMounted) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-surface dark:bg-[#0b141a]">
-        <div className="w-10 h-10 rounded-full border-3 border-primary border-t-transparent animate-spin" />
-      </div>
+      // The frame (rail, list, canvas) at once, each area waiting on its own, until the page has started.
+      <AppShellLoading />
     );
   }
 

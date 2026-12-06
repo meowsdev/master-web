@@ -11,6 +11,7 @@ import { ProviderTerms, providerTermsService } from '@/services/provider-terms.s
 import { ChipRow } from '../../ChipRow';
 import { TermsText } from '../../kyc/TermsText';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 /** A section while editing: its points as one line each. */
 interface DraftSection {
   heading: string;
@@ -47,7 +48,7 @@ export function ProviderTermsEditorPanel({ adminId, onClose }: { adminId: string
 
   return (
     <SidePanelShell title="প্রোভাইডারের শর্তাবলি" onClose={onClose}>
-      {isLoading && <p className="text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">শর্তাবলি আনা যায়নি।</p>}
       {/* Keyed by the newest version: after a publish the editor starts again from it. */}
       {versions && versions.length > 0 && <Editor key={versions[0].version} adminId={adminId} versions={versions} />}

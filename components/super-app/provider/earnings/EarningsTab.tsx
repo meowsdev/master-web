@@ -7,6 +7,7 @@ import { bnDate, bnMonth, bnNumber } from './earnings-format';
 import { StatTile } from './StatTile';
 import { WithdrawCard } from './WithdrawCard';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const sectionTitleClass = 'mb-[8px] mt-[22px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted';
 
 function Message({ children, isError = false }: { children: ReactNode; isError?: boolean }) {
@@ -19,7 +20,7 @@ function Message({ children, isError = false }: { children: ReactNode; isError?:
  */
 export function EarningsTab({ userId }: { userId: string }) {
   const { data, isLoading, isError } = useProviderEarnings(userId, true);
-  if (isLoading) return <Message>আয়ের হিসাব লোড হচ্ছে...</Message>;
+  if (isLoading) return <LoadingState label="আয়ের হিসাব লোড হচ্ছে" />;
   if (isError || !data) return <Message isError>আয়ের হিসাব লোড করা যায়নি।</Message>;
 
   const { summary, monthly, transactions } = data;

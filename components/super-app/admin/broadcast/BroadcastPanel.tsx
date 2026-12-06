@@ -11,6 +11,7 @@ import { Broadcast, BroadcastAudience, BroadcastAudienceRole, BroadcastPickMode,
 import { ChipRow, filterChipClass } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const MODES = [
   { id: 'NEW', label: 'নতুন মেসেজ' },
   { id: 'HISTORY', label: 'আগে পাঠানো' },
@@ -328,7 +329,7 @@ function History({ adminId }: { adminId: string }) {
     onError: (error) => toast.error(apiError(error, 'বাতিল করা যায়নি।')),
   });
 
-  if (isLoading) return <p className="text-[14px] font-medium text-muted">লোড হচ্ছে...</p>;
+  if (isLoading) return <LoadingState />;
   if (data.length === 0) return <p className="text-[14px] font-medium text-muted">এখনো কোনো মেসেজ পাঠানো হয়নি।</p>;
   return (
     <ul className="flex flex-col gap-[10px] pb-[24px]">

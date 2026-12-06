@@ -27,6 +27,7 @@ import {
 import { CompanySocialLinks } from '@/components/super-app/support/CompanySocialLinks';
 import { showcaseOf } from '@/lib/company-showcase';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const errorMessage = (err: unknown, fallback: string) => {
@@ -95,7 +96,7 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
         />
       }
     >
-      {isLoading && <p className="text-[14px] font-medium text-muted">Loading...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">Company profile could not be loaded. Try again later.</p>}
       {data && mode === 'view' && (
         <div className="flex w-full flex-col gap-[16px]">

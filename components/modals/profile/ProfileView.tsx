@@ -14,6 +14,7 @@ import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { ProviderOfferingsView } from '@/components/modals/profile/ProviderOfferingsView';
 import { User, UserRole } from '@/types/auth.types';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 /** Staff accounts have no orders or reviews, so their profile shows only the details. */
 const ROLES_WITH_STATS: string[] = [UserRole.CUSTOMER, UserRole.PROVIDER, UserRole.TECHNICIAN];
 
@@ -130,7 +131,7 @@ function ProfileStats({ user }: { user: User }) {
   return (
     <section className="flex w-full flex-col gap-[16px]">
       <h4 className="text-[16px] font-semibold tracking-[-0.32px] text-ink">আমার কার্যক্রম</h4>
-      {isLoading && <p className="text-[14px] font-medium text-muted">Loading...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">তথ্য লোড করা যায়নি।</p>}
       {data && (
         <>

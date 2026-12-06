@@ -12,6 +12,7 @@ import { orderMainServiceId } from '@/lib/main-service';
 import { ServiceListItem } from './ServiceListItem';
 import { SupportChatRow } from './support/SupportChatRow';
 
+import { ListRowsSkeleton } from '@/components/ui/AppShellLoading';
 interface ServiceListProps {
   services: Service[];
   allDbServicesCount: number;
@@ -126,9 +127,9 @@ export function ServiceList({
           </div>
         )}
         {isLoading ? (
-          <div className="p-6 text-center space-y-3">
-            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className={`text-xs ${textSecondary}`}>Loading services from database...</p>
+          // The services' own rows, waiting (the rest of the sidebar is already there).
+          <div className="-mx-[16px]">
+            <ListRowsSkeleton />
           </div>
         ) : allDbServicesCount === 0 ? (
           <div className="p-8 text-center space-y-2">

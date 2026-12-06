@@ -5,6 +5,7 @@ import { formatDuration } from '@/lib/duration';
 import { orderTimingService } from '@/services/order-timing.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 /*
  * "নজর দরকার": providers often late in the last 30 days (more than 3 late orders, or a punctuality score under 80),
  * worst first. The ranking already gives them fewer orders when its "সময়মতো কাজ" factor counts; anything more (a
@@ -25,7 +26,7 @@ export function PunctualityWatchList({ adminId }: { adminId: string }) {
       <p className="text-[13px] font-semibold uppercase tracking-[0.4px] text-muted">নজর দরকার: বারবার লেট</p>
       <p className="mb-[10px] mt-[4px] text-[12px] font-medium text-muted">গত ৩০ দিনে ৩টির বেশি লেট অর্ডার, বা সময়মতো কাজের স্কোর ৮০-র নিচে। নাম চাপলে প্রোভাইডারের প্রোফাইল খুলবে।</p>
       {!rows ? (
-        <p className="text-[14px] font-medium text-muted">লোড হচ্ছে...</p>
+        <LoadingState />
       ) : rows.length === 0 ? (
         <p className="rounded-[10px] bg-secondary/50 px-[12px] py-[10px] text-[13px] font-medium text-ink">এখন কেউ নেই। সবাই মোটামুটি সময়মতো কাজ করছেন।</p>
       ) : (

@@ -7,6 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Delete02Icon, MusicNote01Icon } from '@hugeicons/core-free-icons';
 import { compressImage } from '@/lib/image-compress';
 import { uploadedFileSrc } from '@/lib/voice-message';
+import { LoadingState } from '@/components/ui/BrandLoader';
 import {
   ADMIN_WELCOME_SLIDES_QUERY_KEY,
   WELCOME_SLIDE_MAX_MB,
@@ -147,7 +148,7 @@ export function WelcomeBannerManager() {
         </div>
       )}
 
-      {isLoading && <p className="text-[13px] font-medium text-muted">Loading...</p>}
+      {isLoading && <LoadingState />}
       {!isLoading && slides.length === 0 && <p className="text-[13px] font-medium text-muted">এখনো কিছু নেই; দর্শকরা আগের ছবিটাই দেখছেন।</p>}
       <ul className="grid grid-cols-2 gap-[10px]">
         {slides.map((slide, position) => {

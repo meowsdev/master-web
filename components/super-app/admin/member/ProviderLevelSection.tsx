@@ -9,6 +9,7 @@ import { LEVEL_LABEL } from '../../provider/earnings/earnings-format';
 import type { ProviderLevel } from '@/types/provider-earnings.types';
 import { Section } from './MemberParts';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 /*
  * A provider's Level page inside their details panel: the very page the provider sees (LevelView). Staff with
  * member details can open it; an admin (canManageLevels) can also give this provider a level. The targets are
@@ -36,7 +37,7 @@ export function ProviderLevelSection({ adminId, providerUserId, level, canEdit }
 
       {isOpen && (
         <div className="mt-[16px]">
-          {isLoading && <p className="text-[14px] font-medium text-muted">লেভেল লোড হচ্ছে...</p>}
+          {isLoading && <LoadingState />}
           {isError && <p className="text-[14px] font-medium text-[#d64545]">লেভেল লোড করা যায়নি।</p>}
           {data && (
             <LevelView

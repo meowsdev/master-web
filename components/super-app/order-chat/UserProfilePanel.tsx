@@ -10,6 +10,7 @@ import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { publicProfileService } from '@/services/public-profile.service';
 import { LevelPill } from '@/components/super-app/provider/earnings/LevelTab';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const ROLE_LABELS: Record<string, string> = {
   CUSTOMER: 'Customer',
   PROVIDER: 'Provider',
@@ -55,7 +56,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
 
   return (
     <SidePanelShell title="Profile" onClose={onClose}>
-      {isLoading && <p className="text-[14px] font-medium text-muted">Loading...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">এই প্রোফাইল দেখা যাচ্ছে না।</p>}
       {data && (
         <div className="flex w-full flex-col gap-[24px] pb-[24px]">

@@ -77,6 +77,20 @@ Allowed exceptions (meaning, not decoration). Use these only for the purpose giv
 - The names of chat participants (`NAME_COLORS` in `MessageBubble.tsx`).
 - Dark-mode colors (`dark:` and `isDarkMode` branches) are not covered by this palette yet.
 
+# Loading (mandatory)
+
+Never one full-page spinner: every area (rail, sidebar list, canvas, a panel) waits on its own, so what has loaded
+shows while the rest still loads.
+
+- An area waiting for its data: `LoadingState` (optional `label`) from `components/ui/BrandLoader.tsx`. It shows
+  `BrandLoader`, the supeer heart whose two pieces part and join while it beats.
+- Data-shaped places (list rows, cards, a logo, a banner): `Skeleton` (`components/ui/Skeleton.tsx`) in the shape of
+  the real thing; `ListRowsSkeleton` for sidebar rows. Never show a built-in default picture or wording instead of
+  data that has not loaded.
+- The page's own start (`app/loading.tsx`, `app/page.tsx` before mount): `AppShellLoading`, the frame with each area
+  waiting.
+- A small wait inside a button or field keeps its own small spinner or text (`আপলোড হচ্ছে...`).
+
 # Icons (mandatory)
 
 - Every UI icon comes from Hugeicons (https://hugeicons.com/icons), through `@hugeicons/core-free-icons` and

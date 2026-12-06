@@ -18,6 +18,7 @@ import { KycStatusCard } from './KycStatusCard';
 import { ProviderTerms, providerTermsService } from '@/services/provider-terms.service';
 import { TermsText } from './TermsText';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 export const myKycQueryKey = (userId: string) => ['provider-kyc', userId];
 
 const RELATIONS = ['বাবা', 'মা', 'ভাই', 'বোন', 'স্ত্রী', 'স্বামী', 'ছেলে', 'মেয়ে', 'আত্মীয়', 'বন্ধু'];
@@ -105,7 +106,7 @@ export function ProviderKycPanel({ userId, onClose }: { userId: string; onClose:
 
   return (
     <SidePanelShell title="ভেরিফিকেশন (KYC)" onClose={onClose}>
-      {isLoading && <p className="text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">তথ্য আনা যায়নি, একটু পরে আবার চেষ্টা করুন।</p>}
       {data && (
         <div className="pb-[24px]">

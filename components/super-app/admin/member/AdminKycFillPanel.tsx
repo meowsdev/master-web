@@ -12,6 +12,7 @@ import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { KycGender, MemberKyc, providerKycService } from '@/services/provider-kyc.service';
 import { ContactsStep, DocumentsStep, KycDraft, PersonalStep, emptyKycDraft, kycMissingByStep, localPhone } from '../../kyc/ProviderKycPanel';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 type Area = { districtId: number; upazilaId: number; name?: string | null };
 
 const sectionTitle = 'mb-[2px] mt-[24px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted';
@@ -57,7 +58,7 @@ export function AdminKycFillPanel({ adminId, memberId, onClose }: { adminId: str
 
   return (
     <SidePanelShell title="KYC পূরণ করে ভেরিফাই" onClose={onClose}>
-      {(isLoading || !member) && !isError && <p className="text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+      {(isLoading || !member) && !isError && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">তথ্য আনা যায়নি।</p>}
       {info && member && (
         <FillForm

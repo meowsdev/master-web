@@ -8,6 +8,7 @@ import { useProviderAreas } from '@/hooks/useProviderAreas';
 import { useProviderSkills } from '@/hooks/useProviderSkills';
 import { locationsService } from '@/services/locations.service';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const chipClass = 'flex h-[30px] items-center rounded-full border border-secondary bg-secondary/40 px-[12px] text-[13px] font-medium text-ink';
 
 interface Group {
@@ -74,7 +75,7 @@ export function OfferedServicesView({ title, services, isLoading, emptyText }: {
     <section className="w-full border-t border-line pt-[24px]">
       <h4 className="text-[16px] font-semibold text-ink">{title}</h4>
       {isLoading || (services.length > 0 && isLoadingMains) ? (
-        <p className="mt-[8px] text-[14px] font-medium text-muted">Loading...</p>
+        <LoadingState />
       ) : groups.length === 0 ? (
         <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{emptyText}</p>
       ) : (
@@ -114,7 +115,7 @@ export function ServiceAreasView({ title, areas, isLoading, emptyText }: { title
     <section className="w-full border-t border-line pt-[24px]">
       <h4 className="text-[16px] font-semibold text-ink">{title}</h4>
       {isLoading ? (
-        <p className="mt-[8px] text-[14px] font-medium text-muted">Loading...</p>
+        <LoadingState />
       ) : groups.length === 0 ? (
         <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{emptyText}</p>
       ) : (

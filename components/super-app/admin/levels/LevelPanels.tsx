@@ -7,6 +7,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { LEVEL_REVIEW_WINDOW_DAYS } from '../../provider/earnings/earnings-format';
 import { LevelTargetCards, LevelView } from '../../provider/earnings/LevelTab';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const secondaryButton = 'h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface';
 
 /* The global level targets: one table for every provider, in the Level page's cards. Only an admin edits. */
@@ -20,7 +21,7 @@ export function LevelTargetsPanel({ adminId, onClose }: { adminId: string; onClo
       <p className="mb-[14px] text-[13px] font-medium leading-relaxed text-muted">
         এই টার্গেট সব প্রোভাইডারের জন্য। কোনো লেভেলে যেতে ছয়টা শর্তই পূরণ করতে হয়। বদলালে পরবর্তী মূল্যায়নে (বা &quot;এখনই হিসাব করুন&quot; চাপলে) নতুন টার্গেট দিয়ে সবার লেভেল হিসাব হবে।
       </p>
-      {isLoading && <p className="text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">টার্গেট লোড করা যায়নি।</p>}
       {table && (
         <LevelTargetCards
@@ -44,7 +45,7 @@ export function ProviderLevelPanel({ adminId, providerUserId, onClose }: { admin
 
   return (
     <SidePanelShell title="প্রোভাইডারের লেভেল" onClose={onClose}>
-      {isLoading && <p className="text-[14px] font-medium text-muted">লেভেল লোড হচ্ছে...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">লেভেল লোড করা যায়নি।</p>}
       {data && (
         <LevelView

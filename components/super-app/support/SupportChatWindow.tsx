@@ -16,6 +16,7 @@ import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 interface SupportChatWindowProps {
   userId: string;
   threadId: string | null;
@@ -170,7 +171,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col gap-[8px] overflow-y-auto bg-surface p-[16px]">
-        {isLoading && <p className="m-auto text-[14px] font-medium text-muted">Loading messages...</p>}
+        {isLoading && <LoadingState className="m-auto" />}
         {!isLoading && messages.length === 0 && !footerCard && <p className="m-auto text-center text-[14px] font-medium text-muted">{emptyHint}</p>}
         {messages.map((message) => (
           <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} />

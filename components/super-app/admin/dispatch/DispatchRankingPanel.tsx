@@ -20,6 +20,7 @@ import {
 import { ChipRow } from '../../ChipRow';
 import { PunctualityWatchList } from './PunctualityWatchList';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
   responseRate: { title: '⚡ রেসপন্স রেট', hint: 'গত ৬০ দিনে কত অফারের সময়মতো উত্তর দিয়েছে' },
   responseSpeed: { title: '⏱ রেসপন্সের গতি', hint: 'অফার পেয়ে কত দ্রুত উত্তর দেয়' },
@@ -61,7 +62,7 @@ export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; on
 
   return (
     <SidePanelShell title="অর্ডার বণ্টনের নিয়ম" onClose={onClose}>
-      {isLoading && <p className="text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">সেটিং লোড করা যায়নি।</p>}
       {/* Keyed by the saved values, so the form starts from them again after every save. */}
       {data && <RankingForm key={JSON.stringify([data.isEnabled, data.weights])} adminId={adminId} saved={data} />}

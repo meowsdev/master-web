@@ -14,6 +14,7 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { LEVEL_SHORT_LABEL as LEVEL_LABEL, bnNumber } from '../../provider/earnings/earnings-format';
 import { LevelChip } from '../../provider/earnings/LevelTab';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const LEVELS: ProviderLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
 const LOCKED_FILTER = 'লক করা';
 /** The sidebar adds its own "All" chip first. */
@@ -203,7 +204,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
           </label>
         )}
 
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+        {isLoading && <LoadingState />}
         {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">প্রোভাইডার লিস্ট লোড করা যায়নি।</p>}
         {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">এই ফিল্টারে কেউ নেই।</p>}
 

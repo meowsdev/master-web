@@ -15,6 +15,7 @@ import { PlatformCommissionCard } from './PlatformCommissionCard';
 import { StatTile } from '../../provider/earnings/StatTile';
 import { bnMonth, bnNumber } from '../../provider/earnings/earnings-format';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 type Tab = 'SUMMARY' | 'MONTHLY' | 'PARTNERS';
 const TABS = [
   { id: 'SUMMARY', label: 'সারাংশ' },
@@ -43,7 +44,7 @@ export function AdminEarningsSidebar({ user, onPartnerOpened }: { user: User; on
       <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label="Earnings" />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[24px]">
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">লোড হচ্ছে...</p>}
+        {isLoading && <LoadingState />}
         {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">আয়ের হিসাব লোড করা যায়নি।</p>}
         {data && tab === 'SUMMARY' && <Summary report={data} />}
         {data && tab === 'MONTHLY' && <Monthly report={data} />}

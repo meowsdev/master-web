@@ -11,6 +11,7 @@ import { KycImage } from '../../kyc/KycImage';
 import { KycStatusCard } from '../../kyc/KycStatusCard';
 import { Fact, Section, formatDate } from './MemberParts';
 
+import { LoadingState } from '@/components/ui/BrandLoader';
 const GENDER_LABEL: Record<string, string> = { MALE: 'পুরুষ', FEMALE: 'মহিলা', OTHER: 'অন্যান্য' };
 
 /** Common reasons to send a verification back, one tap each. */
@@ -62,7 +63,7 @@ export function ProviderKycSection({ adminId, memberId, canReview }: { adminId: 
 
   return (
     <Section title="Verification (KYC)">
-      {isLoading && <p className="text-[14px] font-medium text-muted">Loading...</p>}
+      {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">Could not load the verification.</p>}
       {data && <KycStatusCard info={data} />}
       {data && !kyc && <p className="mt-[8px] text-[13px] font-medium text-muted">এখনো জমা দেয়নি।</p>}

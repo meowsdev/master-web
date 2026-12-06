@@ -184,6 +184,45 @@ body {
 }
 
 /*
+ * Brand loader (components/ui/BrandLoader.tsx): the heart's pink piece lifts away and snaps back into the green one,
+ * and the heart beats as they join. No glow behind it (owner's choice). One 1.6s loop, transforms only.
+ */
+@keyframes brand-loader-beat {
+  0%, 40%, 100% { transform: scale(1); }
+  8% { transform: scale(1.1); }
+  18% { transform: scale(0.98); }
+  27% { transform: scale(1.05); }
+}
+@keyframes brand-loader-join {
+  0%, 38% { transform: translate(0, 0) rotate(0deg); }
+  62%, 80% { transform: translate(7%, -7%) rotate(7deg); }
+  96%, 100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes brand-loader-fade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.brand-loader-heart {
+  transform-origin: 50% 55%;
+  animation: brand-loader-beat 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+.brand-loader-piece {
+  transform-box: fill-box;
+  transform-origin: 30% 70%;
+  animation: brand-loader-join 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader-heart,
+  .brand-loader-piece {
+    animation: none;
+  }
+  .brand-loader {
+    animation: brand-loader-fade 1.8s ease-in-out infinite;
+  }
+}
+
+/*
  * Raised brand button (every green +, Join Now, Add): no border, like the red +; the gradient runs to the edge and a
  * soft shadow lifts it off the page. Use the class `btn-raised` instead of repeating the shadow.
  */

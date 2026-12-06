@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { BrandLoader } from '@/components/ui/BrandLoader';
 /**
  * Single Unified WhatsApp Login:
  * Redirects legacy /auth/login route directly to the main WhatsApp Web desktop interface.
@@ -16,7 +17,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-surface dark:bg-[#0b141a]">
-      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <BrandLoader size={56} />
     </div>
   );
 }
