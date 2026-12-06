@@ -79,6 +79,8 @@ class CallEngine {
   private iceServers: { list: RTCIceServer[]; at: number } | null = null;
   private endedTimer: ReturnType<typeof setTimeout> | null = null;
   private rejoinTimer: ReturnType<typeof setTimeout> | null = null;
+  /** People whose audio connected at least once (a drop then reads "reconnecting", never-connected "connecting"). */
+  private everConnected = new Set<string>();
 
   /** Listen on the app's chat socket (useCallSignals does this once). Returns the cleanup. */
   bind(socket: Socket) {
@@ -358,10 +360,12 @@ class CallEngine {
       if (link.repairTimer) clearTimeout(link.repairTimer);
       link.repairTimer = undefined;
       link.repairs = 0;
+      this.everConnected.add(socketId);
       this.setPeerState(socketId, 'connected');
       if (get().status === 'connecting' || get().status === 'outgoing') set({ status: 'active' });
+      void this.logRoute(socketId, link);
     } else if (state === 'disconnected' || state === 'failed') {
-      this.setPeerState(socketId, 'reconnecting');
+      this.setPeerState(socketId, this.everConnected.has(socketId) ? 'reconnecting' : 'connecting');
       this.scheduleRepair(socketId, link.isOfferer ? REPAIR_DELAY_OFFERER_MS : REPAIR_DELAY_ANSWERER_MS);
     }
   }
@@ -383,6 +387,10 @@ class CallEngine {
     const attempt = link.repairs + 1;
     if (attempt > MAX_REPAIRS) {
       this.setPeerState(socketId, 'failed');
+      console.warn(
+        '[call] Audio could not connect to this person after every repair. Usually two networks that cannot reach each other ' +
+          'directly (mobile data, strict routers): a TURN server is needed (docs/calls.md §6).',
+      );
       return;
     }
     if (attempt <= ICE_RESTARTS_BEFORE_REBUILD && link.pc.signalingState === 'stable') {
@@ -398,6 +406,31 @@ class CallEngine {
     const fresh = this.offerTo(socketId, true);
     fresh.repairs = attempt;
     this.scheduleRepair(socketId, REPAIR_RECHECK_MS);
+  }
+
+  /**
+   * Which way the audio goes, in the browser console: host / srflx = straight between the two (STUN), relay = through
+   * the TURN server. Lets the owner check that TURN works (docs/calls.md §6).
+   */
+  private async logRoute(socketId: string, link: PeerLink) {
+    try {
+      const stats = await link.pc.getStats();
+      let localId: string | undefined;
+      let remoteId: string | undefined;
+      stats.forEach((report) => {
+        if (report.type === 'transport' && report.selectedCandidatePairId) {
+          const pair = stats.get(report.selectedCandidatePairId);
+          localId = pair?.localCandidateId;
+          remoteId = pair?.remoteCandidateId;
+        }
+      });
+      const local = localId ? stats.get(localId) : undefined;
+      const remote = remoteId ? stats.get(remoteId) : undefined;
+      const name = get().peers[socketId]?.name ?? socketId;
+      console.info(`[call] Audio connected with ${name}: me=${local?.candidateType ?? '?'} (${local?.protocol ?? '?'}), them=${remote?.candidateType ?? '?'}`);
+    } catch {
+      // Only a diagnostic.
+    }
   }
 
   private addRemoteTrack(socketId: string, track: MediaStreamTrack) {
@@ -433,6 +466,7 @@ class CallEngine {
 
   private dropPeer(socketId: string) {
     this.closeLink(socketId);
+    this.everConnected.delete(socketId);
     set((state) => {
       const peers = { ...state.peers };
       const peerStates = { ...state.peerStates };
@@ -530,6 +564,7 @@ class CallEngine {
     if (this.rejoinTimer) clearTimeout(this.rejoinTimer);
     this.rejoinTimer = null;
     for (const socketId of [...this.links.keys()]) this.closeLink(socketId);
+    this.everConnected.clear();
     get().localStream?.getTracks().forEach((track) => track.stop());
     const { incoming, scopeCalls, clockSkew } = get();
     set({ ...initialCallState, incoming, scopeCalls, clockSkew });

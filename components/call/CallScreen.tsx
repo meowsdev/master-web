@@ -31,7 +31,7 @@ const PEER_STATE_TEXT: Record<PeerLinkState, string | null> = {
   connecting: 'সংযোগ হচ্ছে...',
   connected: null,
   reconnecting: 'আবার সংযোগ হচ্ছে...',
-  failed: 'সংযোগ হয়নি',
+  failed: 'সংযোগ হয়নি (নেটওয়ার্ক সমস্যা)',
 };
 
 function Avatar({ seed, name, size = 40, isSpeaking = false }: { seed: string; name: string; size?: number; isSpeaking?: boolean }) {
