@@ -31,6 +31,8 @@ export interface Message {
   isSend: boolean;
   createdAt: string;
   updatedAt: string;
+  /** The order tab it belongs to (null: the General Chat tab). Sent by the backend; optional for older shapes. */
+  orderId?: string | null;
   /** displayName: name, else @username, else a masked number like "017****4585". */
   sender?: {
     id: string;

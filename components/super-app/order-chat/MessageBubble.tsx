@@ -3,6 +3,9 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { formatMessageTime } from './order-labels';
 import { VoiceMessagePlayer } from './VoiceMessagePlayer';
 import { uploadedFileSrc } from '@/lib/voice-message';
+import { parseCallLog } from '@/lib/call/call-log';
+import { CallLogBubble } from '@/components/call/CallLogBubble';
+import { useAuthStore } from '@/store/useAuthStore';
 
 /** Only our own chat photo uploads are shown (the backend accepts no other path for a photo). */
 const isChatImagePath = (path: string | null | undefined): path is string => Boolean(path && /^\/uploads\/chat-images\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path));
@@ -39,6 +42,32 @@ export interface BubbleUnread {
  * a red-gradient "N টি নতুন মেসেজ" line, like WhatsApp and Messenger; it stays while the chat is open.
  */
 export function MessageBubble({ message, isMine, unread }: { message: Message; isMine: boolean; unread?: BubbleUnread }) {
+  const viewerId = useAuthStore((state) => state.user?.id);
+  const unreadLine = unread?.firstOfCount ? (
+    <div role="separator" className="flex shrink-0 items-center gap-[10px] py-[2px]">
+      <span className="h-px flex-1 bg-brand-red/25" />
+      <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} টি নতুন মেসেজ</span>
+      <span className="h-px flex-1 bg-brand-red/25" />
+    </div>
+  ) : null;
+  // A call's history line (saved by the server when the call ended): its own WhatsApp-style card.
+  const callLog = message.type === MessageType.SYSTEM ? parseCallLog(message.text) : null;
+  if (callLog) {
+    return (
+      <>
+      {unreadLine}
+      <CallLogBubble
+        log={callLog}
+        isMine={isMine}
+        isCaller={callLog.caller.userId === viewerId}
+        wasIn={callLog.joined.some((person) => person.userId === viewerId)}
+        scope="ORDER"
+        scopeId={message.orderId ?? null}
+        at={message.createdAt}
+      />
+      </>
+    );
+  }
   const senderName = message.sender?.displayName || message.sender?.name;
   const roleLabel = message.sender?.role ? ROLE_LABELS[message.sender.role] : undefined;
 
@@ -46,13 +75,7 @@ export function MessageBubble({ message, isMine, unread }: { message: Message; i
 
   return (
     <>
-    {unread?.firstOfCount ? (
-      <div role="separator" className="flex shrink-0 items-center gap-[10px] py-[2px]">
-        <span className="h-px flex-1 bg-brand-red/25" />
-        <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} টি নতুন মেসেজ</span>
-        <span className="h-px flex-1 bg-brand-red/25" />
-      </div>
-    ) : null}
+    {unreadLine}
     <div
       // In the scrolling list (a flex column): w-fit, as wide as its text or voice (up to 75%), never stretched across;
       // shrink-0, it keeps its full height.

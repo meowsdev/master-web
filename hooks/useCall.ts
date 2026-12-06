@@ -3,7 +3,10 @@
 import { useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import { callEngine } from '@/lib/call/call-engine';
-import { scopeKey } from '@/lib/call/call-types';
+import { CALL_EVENTS, scopeKey } from '@/lib/call/call-types';
+import { queryClient } from '@/lib/query-client';
+import { chatUnreadKey } from '@/hooks/useChatUnread';
+import { supportUnreadKey } from '@/hooks/useSupportChat';
 import type { CallScope, CallSummary, CallTarget } from '@/lib/call/call-types';
 import { getChatSocket } from '@/lib/socket';
 import { useCallStore } from '@/store/useCallStore';
@@ -91,7 +94,26 @@ export function useCallSignals(userId: string | null | undefined) {
     const socket = getChatSocket();
     if (!socket) return;
     const unbind = callEngine.bind(socket);
+    // A call ended and its history line is in the chat now: that chat (and its lists and counts) refresh.
+    const handleLogged = ({ scope, scopeId }: { scope: string; scopeId: string }) => {
+      if (scope === 'ORDER') void queryClient.invalidateQueries({ queryKey: ['order-chat-messages', userId, scopeId] });
+      if (scope === 'SUPPORT') {
+        void queryClient.invalidateQueries({ queryKey: ['support-messages', userId, scopeId] });
+        void queryClient.invalidateQueries({ queryKey: ['support-mine', userId] });
+        void queryClient.invalidateQueries({ queryKey: ['support-directory', userId] });
+        void queryClient.invalidateQueries({ queryKey: supportUnreadKey(userId) });
+      }
+      void queryClient.invalidateQueries({ queryKey: chatUnreadKey(userId) });
+    };
+    socket.on(CALL_EVENTS.logged, handleLogged);
+    // The order calls running now, for the "চলমান কল" badge on the order cards; again after every reconnect
+    // (calls may have started or ended while the socket was away). Staff see every order's call without ringing.
+    const loadOrderCalls = () => void callEngine.activeList('ORDER').catch(() => undefined);
+    if (socket.connected) loadOrderCalls();
+    socket.on('connect', loadOrderCalls);
     return () => {
+      socket.off('connect', loadOrderCalls);
+      socket.off(CALL_EVENTS.logged, handleLogged);
       unbind();
       // Logged out or switched user: leave any call of the previous session.
       callEngine.hangUp();

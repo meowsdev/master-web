@@ -17,6 +17,8 @@ import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { parseCallLog } from '@/lib/call/call-log';
+import { CallLogBubble } from '@/components/call/CallLogBubble';
 interface SupportChatWindowProps {
   userId: string;
   threadId: string | null;
@@ -51,8 +53,14 @@ const errorText = (error: unknown, fallback: string) => {
 const isUploadPath = (path: string | null | undefined, folder: string): path is string =>
   Boolean(path && path.startsWith(`/uploads/${folder}/`));
 
-function SupportBubble({ message, isMine }: { message: SupportMessage; isMine: boolean }) {
+function SupportBubble({ message, isMine, threadId }: { message: SupportMessage; isMine: boolean; threadId: string | null }) {
   const { type = 'TEXT', fileUrl } = message;
+  // A call's history line (saved by the server when the call ended). 1-to-1: my side made it when it is on my side;
+  // answered means both sides were in it.
+  const callLog = type === 'CALL' ? parseCallLog(message.text) : null;
+  if (callLog) {
+    return <CallLogBubble log={callLog} isMine={isMine} isCaller={isMine} wasIn={callLog.outcome === 'COMPLETED'} scope="SUPPORT" scopeId={threadId} at={message.createdAt} />;
+  }
   return (
     <div className={`w-fit max-w-[75%] shrink-0 rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'}`}>
       {type === 'AUDIO' && isUploadPath(fileUrl, 'voice-messages') && <VoiceMessagePlayer fileUrl={fileUrl} />}
@@ -174,7 +182,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
         {isLoading && <LoadingState className="m-auto" />}
         {!isLoading && messages.length === 0 && !footerCard && <p className="m-auto text-center text-[14px] font-medium text-muted">{emptyHint}</p>}
         {messages.map((message) => (
-          <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} />
+          <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} />
         ))}
         {footerCard}
         <div ref={bottomRef} />

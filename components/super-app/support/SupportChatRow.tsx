@@ -5,6 +5,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useMySupportThread } from '@/hooks/useSupportChat';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { supportMessagePreview } from '@/lib/support-message';
+import { parseCallLog } from '@/lib/call/call-log';
+import { CallLogPreview } from '@/components/call/CallLogPreview';
 
 interface SupportChatRowProps {
   /** null for a visitor who is not logged in: the row shows, with no messages or unread count. */
@@ -27,6 +29,8 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
   const { data: support } = useMySupportThread(userId ?? '', userId !== null);
   const unreadCount = support?.unreadCount ?? 0;
   const lastMessage = support?.lastMessage ?? null;
+  // A call as the last message: its own arrow (outgoing / incoming / missed), as in the chat. I made it when I am the caller.
+  const lastCall = lastMessage?.type === 'CALL' ? parseCallLog(lastMessage.text) : null;
   // The logo the admin uploads on the Company Profile; until it has loaded (or if there is none), a skeleton.
   const { data: company } = useQuery({
     queryKey: COMPANY_PROFILE_QUERY_KEY,
@@ -55,7 +59,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
           {lastMessage && <time className={`shrink-0 text-[12px] font-medium ${unreadCount > 0 ? 'text-brand-red' : 'text-muted'}`}>{formatDay(lastMessage.createdAt)}</time>}
         </span>
         <span className="flex items-center justify-between gap-[8px]">
-          <span className={`truncate text-[13px] ${unreadCount > 0 ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{supportMessagePreview(lastMessage) ?? 'Chat with our team'}</span>
+          <span className={`truncate text-[13px] ${unreadCount > 0 ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{lastCall ? <CallLogPreview log={lastCall} isCaller={lastCall.caller.userId === userId} wasIn={lastCall.outcome === 'COMPLETED'} /> : supportMessagePreview(lastMessage) ?? 'Chat with our team'}</span>
           {unreadCount > 0 && (
             <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{unreadCount}</span>
           )}

@@ -8,13 +8,15 @@ import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { User } from '@/types/auth.types';
-import { SupportMemberRole } from '@/types/support-chat.types';
+import { SupportMemberRole, SupportMessageType } from '@/types/support-chat.types';
 import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { SupportAvatar } from './SupportAvatar';
 import { bnNumber } from '../provider/earnings/earnings-format';
 import { KYC_REQUEST_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
+import { parseCallLog } from '@/lib/call/call-log';
+import { CallLogPreview } from '@/components/call/CallLogPreview';
 
 interface SupportDirectorySidebarProps {
   user: User;
@@ -139,7 +141,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                 </span>
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[13px] font-medium text-muted">
-                    {requestsOnly ? `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}` : supportMessagePreview(member.lastMessage) ?? member.mobileNumber ?? 'No messages yet'}
+                    {requestsOnly ? `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}` : <MemberLastMessage member={member} />}
                   </span>
                   {member.unreadCount > 0 && (
                     <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{member.unreadCount}</span>
@@ -152,4 +154,14 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
       </div>
     </>
   );
+}
+
+/**
+ * A member row's last-message line. A call shows its own arrow, seen from Support's side: Support made it when the
+ * caller is not the member (outgoing), the member's call is incoming, or missed when nobody from Support answered.
+ */
+function MemberLastMessage({ member }: { member: { id: string; mobileNumber?: string; lastMessage: { text: string; type?: SupportMessageType; createdAt: string } | null } }) {
+  const call = member.lastMessage?.type === 'CALL' ? parseCallLog(member.lastMessage.text) : null;
+  if (call) return <CallLogPreview log={call} isCaller={call.caller.userId !== member.id} wasIn={call.outcome === 'COMPLETED'} className="inline-flex max-w-full align-middle" />;
+  return <>{supportMessagePreview(member.lastMessage) ?? member.mobileNumber ?? 'No messages yet'}</>;
 }

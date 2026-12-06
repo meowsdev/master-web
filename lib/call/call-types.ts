@@ -69,6 +69,8 @@ export const CALL_REQUESTS = {
   signal: 'call:signal',
   media: 'call:media',
   active: 'call:active',
+  /** Every GROUP call running in a scope that I may see, e.g. for the "In call" badge on the order cards. */
+  activeList: 'call:active-list',
 } as const;
 
 /** Socket events: server → client. */
@@ -82,6 +84,8 @@ export const CALL_EVENTS = {
   signal: 'call:signal',
   ended: 'call:ended',
   scopeUpdate: 'call:scope-update',
+  /** A call's history line was saved in its chat (lib/call/call-log.ts): refresh that chat. { scope, scopeId } */
+  logged: 'call:logged',
 } as const;
 
 export const scopeKey = (scope: CallScope, scopeId: string) => `${scope}:${scopeId}`;

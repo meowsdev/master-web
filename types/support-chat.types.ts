@@ -1,5 +1,5 @@
 /** TEXT, or a voice message / photo / PDF (fileUrl). Older messages have no type: TEXT. */
-export type SupportMessageType = 'TEXT' | 'AUDIO' | 'IMAGE' | 'FILE';
+export type SupportMessageType = 'TEXT' | 'AUDIO' | 'IMAGE' | 'FILE' | 'CALL';
 
 /** What to send: words, or an uploaded file with a caption (photo) or its name (PDF). */
 export interface SendSupportMessageInput {

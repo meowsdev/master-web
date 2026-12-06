@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { HeartHandshakeIcon } from '@hugeicons/core-free-icons';
+import { CallIcon, HeartHandshakeIcon } from '@hugeicons/core-free-icons';
 import { VerifiedMark } from '../VerifiedMark';
 import { ReactNode } from 'react';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -14,6 +14,8 @@ import { ORDER_STATUS_LABEL } from './order-status';
 import { isHeld, isOrderLate } from '../order-list-filters';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 import { useOrderUnreadCount } from '@/hooks/useChatUnread';
+import { scopeKey } from '@/lib/call/call-types';
+import { useCallStore } from '@/store/useCallStore';
 
 interface OrderHistoryListItemProps {
   order: Order;
@@ -39,6 +41,9 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
       : statusOverride ?? (hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : ORDER_STATUS_LABEL[order.orderStatus]);
   // Messages in this order's chat I have not read: a red-gradient count, like WhatsApp's green one.
   const unreadCount = useOrderUnreadCount(order.id);
+  // A call runs in this order's chat right now (kept live by useCallSignals): the card says so instead of its status,
+  // so whoever missed the ring (or staff, who never ring) can open the order and join from its "Join" bar.
+  const inCall = useCallStore((state) => (state.scopeCalls[scopeKey('ORDER', order.id)]?.participants.length ?? 0) > 0);
 
   return (
     <button
@@ -54,12 +59,19 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
       <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
         <div className="flex items-center justify-between gap-[8px]">
           <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{title ?? buildOrderTabLabel(order)}</span>
-          <span className={`flex shrink-0 items-center gap-[4px] text-[12px] font-semibold ${status.className}`}>
-            {order.orderStatus === OrderStatus.COMPLETED && (
-              <VerifiedMark size={18} />
-            )}
-            {status.text}
-          </span>
+          {inCall ? (
+            <span className="flex shrink-0 items-center gap-[4px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">
+              <HugeiconsIcon icon={CallIcon} size={13} strokeWidth={2.2} className="animate-pulse" />
+              চলমান কল
+            </span>
+          ) : (
+            <span className={`flex shrink-0 items-center gap-[4px] text-[12px] font-semibold ${status.className}`}>
+              {order.orderStatus === OrderStatus.COMPLETED && (
+                <VerifiedMark size={18} />
+              )}
+              {status.text}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-[8px] text-[13px] font-medium text-muted">

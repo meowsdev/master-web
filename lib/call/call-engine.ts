@@ -9,6 +9,7 @@ import {
   CallAck,
   CallEndReason,
   CallParticipant,
+  CallScope,
   CallScopeUpdate,
   CallSignal,
   CallSummary,
@@ -52,7 +53,7 @@ const END_TEXT: Record<FinishReason, string> = {
   ended: 'কল শেষ',
   cancelled: 'কল বাতিল',
   'no-answer': 'কেউ ধরেননি',
-  declined: 'কল ধরেননি',
+  declined: 'কল কেটে দিয়েছেন',
   moved: 'কলটি অন্য ট্যাবে চলছে',
   failed: 'কল করা যায়নি',
   disconnected: 'সংযোগ বিচ্ছিন্ন, কল শেষ',
@@ -167,6 +168,22 @@ class CallEngine {
     const result = await this.request<{ call: CallSummary | null }>(CALL_REQUESTS.active, target);
     this.onScopeUpdate({ scope: target.scope, scopeId: target.scopeId, call: result.call });
     return result.call;
+  }
+
+  /**
+   * Every running call of a scope I may see (staff: all orders, without ringing; others: the calls they were told
+   * about), put in place of what the store knew for that scope. Later changes arrive as `call:scope-update`.
+   */
+  async activeList(scope: CallScope) {
+    const result = await this.request<{ calls: CallSummary[] }>(CALL_REQUESTS.activeList, { scope });
+    const calls = Array.isArray(result.calls) ? result.calls : [];
+    if (calls[0]) this.noteClock(calls[0]);
+    set((state) => {
+      const scopeCalls = Object.fromEntries(Object.entries(state.scopeCalls).filter(([, call]) => call.scope !== scope));
+      for (const call of calls) scopeCalls[scopeKey(call.scope, call.scopeId)] = call;
+      return { scopeCalls };
+    });
+    return calls;
   }
 
   /** The person tapped "শব্দ চালু করুন" after the browser blocked the call's sound. */
