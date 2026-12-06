@@ -1,5 +1,6 @@
 'use client';
 
+import { useCall } from '@/hooks/useCall';
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Invoice01Icon, Invoice03Icon, Location01Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
@@ -62,6 +63,8 @@ interface PlusAction {
  * is allowed (status flow, who may act, price limits). Entries that do not fit the order's status are greyed.
  */
 export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onSendVoice, isSendingVoice, onSendImage, isSendingImage, onChooseAction, canAssignWorker = true, invoice, arrival }: ProviderOrderComposerProps) {
+  // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
+  const { startCall } = useCall();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +114,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
       isDisabled={order.isChatOpen === false}
       disabledHint={order.orderStatus === OrderStatus.PENDING ? 'অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
       hasOwnPlusMenu
+      onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}
       actions={
         <div ref={menuRef} className="relative shrink-0">
           <button

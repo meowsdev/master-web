@@ -1,5 +1,6 @@
 'use client';
 
+import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { Fragment, useEffect, useRef } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
@@ -142,6 +143,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       <OrderHoldBanner order={order} />
       {/* Their own Hold / Cancel request, waiting for an admin. */}
       <OrderStatusRequestBar order={order} />
+      {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
+      <OngoingCallBar scope="ORDER" scopeId={order.id} />
 
       <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}

@@ -13,6 +13,8 @@ import { useSuperAppChat } from '@/hooks/useSuperAppChat';
 import { useProviderOrders } from '@/hooks/useProviderOrders';
 import { useTechnicianJobAlerts } from '@/hooks/useTechnicianJobAlerts';
 import { useChatNotifications } from '@/hooks/useChatNotifications';
+import { useCallSignals } from '@/hooks/useCall';
+import { CallScreen } from '@/components/call/CallScreen';
 import { useArrivalReminders } from '@/hooks/useArrivalReminders';
 import { useSuperAppModals } from '@/hooks/useSuperAppModals';
 import { useGuestServicePreview } from '@/hooks/useGuestServicePreview';
@@ -118,6 +120,8 @@ export default function SuperAppPage() {
 
   // Every role: a new message in any of their chats rings at once (socket), with unread badges and the tab count.
   useChatNotifications({ userId: isAuthenticated ? user?.id : null, playSound });
+  // Calls (WebRTC): incoming calls ring here for every role, and the one call screen shows on top (docs/calls.md).
+  useCallSignals(isAuthenticated ? user?.id : null);
   // A technician hears at once when their provider gives them a job or takes one off them.
   useTechnicianJobAlerts({ isTechnician: Boolean(isAuthenticated && activeRole === 'TECHNICIAN'), userId: user?.id, playSound });
   // Provider or technician: "আর ২ ঘণ্টা বাকি" before a taken order's slot starts.
@@ -391,6 +395,9 @@ export default function SuperAppPage() {
         onOrderRevisionRequested={handleReopenOrderRevision}
         onSelectServiceById={(id) => { const target = dbServices.find((s) => s.id === id); if (target) handleSelectServiceWithReadSync(target); }}
       />
+
+      {/* Voice / video calls: ringing, the running call and "call ended", for every role. */}
+      {isAuthenticated && <CallScreen />}
 
       {/* 5. The Services tab's right-hand panels (sub-service details, cart checkout, custom request) */}
       <CatalogPanels onOrderPlaced={handleOrderPlaced} />

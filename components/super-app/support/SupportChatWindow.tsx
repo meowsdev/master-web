@@ -1,5 +1,6 @@
 'use client';
 
+import { useCall } from '@/hooks/useCall';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, Pdf01Icon } from '@hugeicons/core-free-icons';
@@ -82,6 +83,8 @@ function SupportBubble({ message, isMine }: { message: SupportMessage; isMine: b
 
 /* One support conversation: header, messages and the message box. Used by staff and by providers/customers alike. */
 export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth }: SupportChatWindowProps) {
+  // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
+  const { startCall } = useCall();
   const [draft, setDraft] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const { data: messages = [], isLoading } = useSupportMessages(userId, threadId);
@@ -191,6 +194,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
           isSendingImage={sendingFile === 'IMAGE'}
           onSendDocument={handleSendDocument}
           isSendingDocument={sendingFile === 'FILE'}
+          onCall={threadId ? () => void startCall({ scope: 'SUPPORT', scopeId: threadId }) : undefined}
         />
       )}
     </>

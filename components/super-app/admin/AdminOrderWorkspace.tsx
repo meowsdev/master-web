@@ -1,5 +1,7 @@
 'use client';
 
+import { OngoingCallBar } from '@/components/call/OngoingCallBar';
+import { useCall } from '@/hooks/useCall';
 import { Fragment, useEffect, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Invoice02Icon, Invoice03Icon } from '@hugeicons/core-free-icons';
@@ -46,6 +48,8 @@ import { providerOrderTitle } from '../provider/provider-order-filters';
  * order itself; only messages are sent.
  */
 export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; userId: string; onBack: () => void }) {
+  // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
+  const { startCall } = useCall();
   const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread } = useOrderChat(order, userId, 'ADMIN');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
@@ -157,6 +161,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         </div>
       )}
 
+      {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
+      <OngoingCallBar scope="ORDER" scopeId={order.id} />
       <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
         <div ref={bottomRef} />
@@ -173,6 +179,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         isSendingImage={isSendingImage}
         isDisabled={order.isChatOpen === false}
         plusMenu={[{ id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate }]}
+        onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}
         actions={
           canEditQuotation ? (
             <button

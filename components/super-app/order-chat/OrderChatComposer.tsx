@@ -45,6 +45,11 @@ interface OrderChatComposerProps {
   onSendDocument?: (file: File) => void;
   /** A PDF is being uploaded and sent. */
   isSendingDocument?: boolean;
+  /**
+   * Given: the call button starts a call (useCall().startCall, docs/calls.md). Left out: it says "coming soon".
+   * Stays usable only while the chat is open, like sending.
+   */
+  onCall?: () => void;
 }
 
 const PDF_TYPE = 'application/pdf';
@@ -65,10 +70,10 @@ const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justif
  * voice message, and on the right call (empty box) or send (something typed). Roles add their own buttons through
  * `actions`. Every chat ends with a green +: a role's own + menu, or else this one. Voice: tap the mic to record (the
  * box shows a red dot and the time), then the bin throws it away or send sends it, as in WhatsApp. Attach sends a
- * photo (shrunk in the browser first). Call and
- * this + are not built yet and say so.
+ * photo (shrunk in the browser first). Call works where the page passes onCall (order chats, support); the
+ * default + is not built yet and says so.
  */
-export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false, plusMenu, onSendVoice, isSendingVoice = false, onSendImage, isSendingImage = false, onSendDocument, isSendingDocument = false }: OrderChatComposerProps) {
+export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isDisabled = false, disabledHint, actions, hasOwnPlusMenu = false, plusMenu, onSendVoice, isSendingVoice = false, onSendImage, isSendingImage = false, onSendDocument, isSendingDocument = false, onCall }: OrderChatComposerProps) {
   const [isComingSoonOpen, setIsComingSoonOpen] = useState(false);
   const [isPlusMenuOpen, setIsPlusMenuOpen] = useState(false);
   const plusMenuRef = useRef<HTMLDivElement>(null);
@@ -198,7 +203,7 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
             <HugeiconsIcon icon={SentIcon} size={18} />
           </button>
         ) : (
-          <button type="button" onClick={comingSoon} disabled={isDisabled} aria-label="Call" title="Call" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary/90 disabled:bg-primary-disabled">
+          <button type="button" onClick={onCall ?? comingSoon} disabled={isDisabled} aria-label="Call" title="Call" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary/90 disabled:bg-primary-disabled">
             <HugeiconsIcon icon={CallIcon} size={18} />
           </button>
         )}
