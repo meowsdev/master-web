@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/axios';
+import { shrinkImageFile } from '@/lib/image-compress';
 import { PriceUnit } from '@/types/service.types';
 
 export interface AdminProvider {
@@ -47,7 +48,7 @@ export const adminService = {
   /** Upload an image file for a service or main service; returns the link to store on it. */
   uploadServicePicture: async (file: File) => {
     const form = new FormData();
-    form.append('image', file);
+    form.append('image', await shrinkImageFile(file, 'picture'));
     return (await apiClient.post<{ url: string }>('/uploads/service-pictures', form, { headers: { 'Content-Type': 'multipart/form-data' } })).data.url;
   },
 

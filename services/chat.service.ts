@@ -46,11 +46,14 @@ export const chatService = {
     return response.data;
   },
 
-  /** `orderId` omitted: General Chat plus every order tab; pass 'general' for General Chat only. */
-  getMessages: async (conversationId: string, orderId?: string) => {
+  /**
+   * Newest first. `orderId` omitted: General Chat plus every order tab; pass 'general' for General Chat only.
+   * `page`: how many, and only those older than message `before` (scrolling up).
+   */
+  getMessages: async (conversationId: string, orderId?: string, page?: { limit: number; before?: string }) => {
     const response = await apiClient.get<Message[]>(
       `/chat/conversations/${conversationId}/messages`,
-      { params: orderId ? { orderId } : undefined }
+      { params: { ...(orderId ? { orderId } : {}), ...(page ? { limit: page.limit, ...(page.before ? { before: page.before } : {}) } : {}) } }
     );
     return response.data;
   },

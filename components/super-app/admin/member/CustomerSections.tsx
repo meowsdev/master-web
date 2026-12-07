@@ -4,6 +4,16 @@ import { MemberDetails } from '@/types/admin-member.types';
 import { ORDER_STATUS_LABEL } from '../../order-history/order-status';
 import { Fact, OrderCounts, ReviewList, Section, formatDate } from './MemberParts';
 
+/**
+ * The server counts per service, and several services share a name (every category has its own hidden "Custom
+ * request"): one chip per name, with the counts added up.
+ */
+function servicesByName(services: Array<{ name: string; count: number }>) {
+  const counts = new Map<string, number>();
+  for (const service of services) counts.set(service.name, (counts.get(service.name) ?? 0) + service.count);
+  return [...counts].map(([name, count]) => ({ name, count }));
+}
+
 /* A customer: how much they order, what for, and each recent order. */
 export function CustomerSections({ customer }: { customer: NonNullable<MemberDetails['customer']> }) {
   return (
@@ -24,7 +34,7 @@ export function CustomerSections({ customer }: { customer: NonNullable<MemberDet
       <Section title="Services they use">
         {customer.services.length === 0 && <p className="text-[14px] font-medium text-muted">Nothing ordered yet.</p>}
         <p className="flex flex-wrap gap-[6px]">
-          {customer.services.map((service) => (
+          {servicesByName(customer.services).map((service) => (
             <span key={service.name} className="rounded-full bg-surface px-[10px] py-[3px] text-[12px] font-semibold text-ink">
               {service.name} × {service.count}
             </span>

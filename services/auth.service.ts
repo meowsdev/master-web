@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/axios';
+import { shrinkImageFile } from '@/lib/image-compress';
 import {
   AuthResponse,
   CompleteProfileDto,
@@ -69,7 +70,7 @@ export const authService = {
   /** Upload a picture for the signed-in user's own profile photo; returns the link to save as profilePhoto. */
   uploadProfilePhoto: async (file: File) => {
     const form = new FormData();
-    form.append('image', file);
+    form.append('image', await shrinkImageFile(file, 'photo'));
     return (await apiClient.post<{ url: string }>('/uploads/profile-photo', form, { headers: { 'Content-Type': 'multipart/form-data' } })).data.url;
   },
 

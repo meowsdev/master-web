@@ -1,18 +1,19 @@
 'use client';
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderChat } from '@/hooks/useOrderChat';
 import { TimelineEntry, useOrderTimeline } from '@/hooks/useOrderTimeline';
-import { mergeByTime, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
+import { mergeByTime, onlyLoaded, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
 import { useOrderTiming } from '@/hooks/useOrderTiming';
 import { Order, OrderStatus } from '@/types/order.types';
 import { ConversationHeader } from '../ConversationHeader';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
+import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
 import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
 import { CustomerAvatar } from './CustomerAvatar';
 import { CustomerRatingCard } from './CustomerRatingCard';
@@ -51,13 +52,12 @@ interface ProviderOrderWorkspaceProps {
  */
 export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, isUpdatingStatus, viewer = 'PROVIDER' }: ProviderOrderWorkspaceProps) {
   const isProviderViewer = viewer === 'PROVIDER';
-  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread } = useOrderChat(order, userId, 'PROVIDER');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread, older } = useOrderChat(order, userId, 'PROVIDER');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
   // + menu: the invoice of the completed job.
   const invoice = useOrderInvoice(order, userId);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const bottomRef = useRef<HTMLDivElement>(null);
   // The status box: the order's provider and technician hold / resume, cancel, and complete (through Work Complete).
   const workComplete = workCompleteState(order);
   // "পৌঁছেছি, কাজ শুরু" from the + menu (the timing card has the same button).
@@ -85,7 +85,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   };
 
   // Messages and cards in the order they happened (oldest first); a card's new action brings it back to the bottom.
-  const items = mergeByTime(
+  const allItems = mergeByTime(
     timeline.map((entry) => ({ key: entry.key, at: entry.at, node: renderEntry(entry) })),
     [
       // Completed: the provider or technician rates the customer (whoever rates first, once per order).
@@ -100,10 +100,10 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} showRequests /> },
     ],
   );
+  // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
+  const items = onlyLoaded(allItems, messages, older.hasMore);
   const lastKey = items.at(-1)?.key;
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [items.length, lastKey]);
+  const lastMessage = messages.at(-1);
 
   return (
     <>
@@ -146,10 +146,17 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
       <OngoingCallBar scope="ORDER" scopeId={order.id} />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
+      <ChatHistoryScroll
+        className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]"
+        firstKey={items[0]?.key}
+        lastKey={lastKey}
+        lastIsMine={Boolean(lastMessage && lastKey === `message-${lastMessage.id}` && lastMessage.senderId === userId)}
+        hasOlder={older.hasMore}
+        isLoadingOlder={older.isLoading}
+        onLoadOlder={older.load}
+      >
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
-        <div ref={bottomRef} />
-      </div>
+      </ChatHistoryScroll>
 
       <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onSendVoice={sendVoice} isSendingVoice={isSendingVoice} onSendImage={sendImage} isSendingImage={isSendingImage} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} invoice={invoice} arrival={{ canMark: Boolean(order.timing?.canMarkArrived), isPending: markArrived.isPending, mark: () => markArrived.mutate() }} />
       <ProviderOrderPanels order={order} userId={userId} viewer={viewer} />

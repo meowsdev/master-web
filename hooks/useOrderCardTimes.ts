@@ -65,6 +65,16 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
   };
 }
 
+/**
+ * While older messages are still on the server, leaves out what happened before the oldest loaded message: it comes
+ * back in its place as the reader scrolls up, so the history reads in order (the order card is at the very top).
+ */
+export function onlyLoaded(items: TimedCard[], messages: { createdAt: string }[], hasOlder: boolean): TimedCard[] {
+  if (!hasOlder || messages.length === 0) return items;
+  const from = new Date(messages[0].createdAt).getTime();
+  return items.filter((item) => item.at >= from);
+}
+
 /** Timeline items and cards in one list, oldest first; on the same moment the timeline item comes first. */
 export function mergeByTime(items: TimedCard[], cards: TimedCard[]): TimedCard[] {
   return [...items, ...cards].sort((first, second) => first.at - second.at);

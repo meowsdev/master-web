@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/axios';
+import { shrinkImageFile } from '@/lib/image-compress';
 
 export type KycStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type KycGender = 'MALE' | 'FEMALE' | 'OTHER';
@@ -86,7 +87,7 @@ export const providerKycService = {
   /** One private picture; the returned key goes into the form. */
   uploadDocument: async (file: File) => {
     const body = new FormData();
-    body.append('file', file);
+    body.append('file', await shrinkImageFile(file, 'document'));
     return (await apiClient.post<{ key: string }>('/provider-kyc/me/documents', body, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
   },
 
@@ -103,7 +104,7 @@ export const providerKycService = {
   /** Admin: one picture for this provider (it is the provider's file, like their own upload). */
   uploadForMember: async (userId: string, file: File) => {
     const body = new FormData();
-    body.append('file', file);
+    body.append('file', await shrinkImageFile(file, 'document'));
     return (await apiClient.post<{ key: string }>(`/provider-kyc/member/${userId}/documents`, body, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
   },
 

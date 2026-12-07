@@ -2,7 +2,7 @@
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useCall } from '@/hooks/useCall';
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Invoice02Icon, Invoice03Icon } from '@hugeicons/core-free-icons';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
@@ -10,7 +10,7 @@ import { useOrderDetailsPanel } from '@/hooks/useOrderDetailsPanel';
 import { OrderDetailsPanel } from '../order-chat/OrderDetailsPanel';
 import { useOrderChat } from '@/hooks/useOrderChat';
 import { TimelineEntry, useOrderTimeline } from '@/hooks/useOrderTimeline';
-import { mergeByTime, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
+import { mergeByTime, onlyLoaded, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -27,6 +27,7 @@ import { OrderReassignBar } from './OrderReassignBar';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
+import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { CustomerRatingNote } from '../order-chat/CustomerRatingNote';
 import { RevisionCard } from '../order-chat/RevisionCard';
@@ -50,12 +51,11 @@ import { providerOrderTitle } from '../provider/provider-order-filters';
 export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; userId: string; onBack: () => void }) {
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
   const { startCall } = useCall();
-  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread } = useOrderChat(order, userId, 'ADMIN');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread, older } = useOrderChat(order, userId, 'ADMIN');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
   const timeline = useOrderTimeline(order, messages, extraCharges);
   // + menu: the invoice of the completed job (read-only, nothing is saved).
   const invoice = useOrderInvoice(order, userId);
-  const bottomRef = useRef<HTMLDivElement>(null);
   const openPanel = useOrderPanelStore((state) => state.open);
   // Who the customer, provider and technician are, and everything else about the order, on the right.
   const details = useOrderDetailsPanel(order.id);
@@ -94,7 +94,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   };
 
   // Messages and cards in the order they happened (oldest first); a card's new action brings it back to the bottom.
-  const items = mergeByTime(
+  const allItems = mergeByTime(
     timeline.map((entry) => ({ key: entry.key, at: entry.at, node: renderEntry(entry) })),
     [
       // A custom order's price, or a quotation order's quotation, and the customer's answer.
@@ -110,10 +110,10 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} showRequests /> },
     ],
   );
+  // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
+  const items = onlyLoaded(allItems, messages, older.hasMore);
   const lastKey = items.at(-1)?.key;
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [items.length, lastKey]);
+  const lastMessage = messages.at(-1);
 
   return (
     <>
@@ -163,10 +163,17 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
 
       {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
       <OngoingCallBar scope="ORDER" scopeId={order.id} />
-      <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
+      <ChatHistoryScroll
+        className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]"
+        firstKey={items[0]?.key}
+        lastKey={lastKey}
+        lastIsMine={Boolean(lastMessage && lastKey === `message-${lastMessage.id}` && lastMessage.senderId === userId)}
+        hasOlder={older.hasMore}
+        isLoadingOlder={older.isLoading}
+        onLoadOlder={older.load}
+      >
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
-        <div ref={bottomRef} />
-      </div>
+      </ChatHistoryScroll>
 
       <OrderChatComposer
         draft={draft}

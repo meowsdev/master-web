@@ -22,8 +22,11 @@ export const supportChatService = {
 
   openOwnThread: async () => (await apiClient.post<{ threadId: string }>('/support-chat/me')).data,
 
-  getMessages: async (threadId: string) =>
-    (await apiClient.get<SupportMessage[]>(`/support-chat/threads/${threadId}/messages`)).data,
+  /** Oldest first. `page`: the newest `limit`, or those older than message `before` (scrolling up). */
+  getMessages: async (threadId: string, page?: { limit: number; before?: string }) =>
+    (await apiClient.get<SupportMessage[]>(`/support-chat/threads/${threadId}/messages`, {
+      params: page ? { limit: page.limit, ...(page.before ? { before: page.before } : {}) } : undefined,
+    })).data,
 
   /** A plain string is a text message; otherwise a file already uploaded (voice, photo, PDF). */
   sendMessage: async (threadId: string, input: string | SendSupportMessageInput) =>

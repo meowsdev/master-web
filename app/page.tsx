@@ -15,6 +15,7 @@ import { useTechnicianJobAlerts } from '@/hooks/useTechnicianJobAlerts';
 import { useChatNotifications } from '@/hooks/useChatNotifications';
 import { useCallSignals } from '@/hooks/useCall';
 import { CallScreen } from '@/components/call/CallScreen';
+import { ImageViewer } from '@/components/ui/ImageViewer';
 import { useArrivalReminders } from '@/hooks/useArrivalReminders';
 import { useSuperAppModals } from '@/hooks/useSuperAppModals';
 import { useGuestServicePreview } from '@/hooks/useGuestServicePreview';
@@ -422,6 +423,9 @@ export default function SuperAppPage() {
         onOrderRevisionRequested={handleReopenOrderRevision}
         onSelectServiceById={(id) => { const target = dbServices.find((s) => s.id === id); if (target) handleSelectServiceWithReadSync(target); }}
       />
+
+      {/* Any picture full screen in this tab, with zoom (chat photos, KYC documents). */}
+      <ImageViewer />
 
       {/* Voice / video calls: ringing, the running call and "call ended", for every role. */}
       {isAuthenticated && <CallScreen />}

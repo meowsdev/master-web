@@ -2,7 +2,7 @@
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useCall } from '@/hooks/useCall';
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Invoice03Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
@@ -11,7 +11,7 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { useOrderChat } from '@/hooks/useOrderChat';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { TimelineEntry, useOrderTimeline } from '@/hooks/useOrderTimeline';
-import { mergeByTime, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
+import { mergeByTime, onlyLoaded, useOrderCardTimes } from '@/hooks/useOrderCardTimes';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { AdvancePaymentCard } from './AdvancePaymentCard';
@@ -24,6 +24,7 @@ import { ExtraChargeCard } from './ExtraChargeCard';
 import { QuoteCard } from './QuoteCard';
 import { OrderTimingCard } from './OrderTimingCard';
 import { MessageBubble } from './MessageBubble';
+import { ChatHistoryScroll } from './ChatHistoryScroll';
 import { OrderChatComposer } from './OrderChatComposer';
 import { ReviewCard } from './ReviewCard';
 import { OrderDetailCard } from './OrderDetailCard';
@@ -50,7 +51,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const { startCall } = useCall();
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread } = useOrderChat(order, userId, 'CUSTOMER');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread, older } = useOrderChat(order, userId, 'CUSTOMER');
 
   const { requests: extraCharges, approve, reject, isAnswering } = useExtraCharges(order.id, userId);
 
@@ -58,7 +59,6 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   // + menu: the invoice of the completed job, printable any number of times.
   const invoice = useOrderInvoice(order, userId);
   const cardAt = useOrderCardTimes(order, userId);
-  const bottomRef = useRef<HTMLDivElement>(null);
 
   const cancelOrder = useMutation({
     mutationFn: () => ordersService.updateStatus(order.id, OrderStatus.CANCELLED),
@@ -93,7 +93,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   };
 
   // Messages and cards in the order they happened (oldest first); a card's new action brings it back to the bottom.
-  const items = mergeByTime(
+  const allItems = mergeByTime(
     timeline.map((entry) => ({ key: entry.key, at: entry.at, node: renderEntry(entry) })),
     [
       // Custom order: the provider's price after the visit, with Accept / Reject.
@@ -108,10 +108,10 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} /> },
     ],
   );
+  // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
+  const items = onlyLoaded(allItems, messages, older.hasMore);
   const lastKey = items.at(-1)?.key;
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [items.length, lastKey]);
+  const lastMessage = messages.at(-1);
 
   return (
     <>
@@ -119,11 +119,17 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       <OrderCompletionCheckBanner order={order} />
       {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
       <OngoingCallBar scope="ORDER" scopeId={order.id} />
-      <div className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]">
+      <ChatHistoryScroll
+        className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]"
+        firstKey={items[0]?.key}
+        lastKey={lastKey}
+        lastIsMine={Boolean(lastMessage && lastKey === `message-${lastMessage.id}` && lastMessage.senderId === userId)}
+        hasOlder={older.hasMore}
+        isLoadingOlder={older.isLoading}
+        onLoadOlder={older.load}
+      >
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
-        {/* Newest at the bottom: the view follows new items like WhatsApp. */}
-        <div ref={bottomRef} />
-      </div>
+      </ChatHistoryScroll>
 
       <CustomerOrderPanels order={order} userId={userId} />
       <OrderChatComposer

@@ -92,3 +92,18 @@ export async function compressImage(file: File): Promise<CompressedImage> {
     image.close();
   }
 }
+
+/**
+ * The same shrink for any picture upload (profile photo, service and company pictures, KYC documents), as a File the
+ * upload endpoints take. Fails safe: anything that cannot be shrunk (an unknown format, an old browser) is sent as it
+ * was, exactly as before.
+ */
+export async function shrinkImageFile(file: File, baseName = 'image'): Promise<File> {
+  if (!CHAT_IMAGE_TYPES.includes(file.type)) return file;
+  try {
+    const { blob, extension } = await compressImage(file);
+    return blob === file ? file : new File([blob], `${baseName}${extension}`, { type: blob.type });
+  } catch {
+    return file;
+  }
+}

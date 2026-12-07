@@ -1,4 +1,5 @@
 import { Message, MessageType } from '@/types/chat.types';
+import { useImageViewerStore } from '@/store/useImageViewerStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { formatMessageTime } from './order-labels';
 import { VoiceMessagePlayer } from './VoiceMessagePlayer';
@@ -98,12 +99,12 @@ export function MessageBubble({ message, isMine, unread }: { message: Message; i
         </p>
       )}
       {message.type === MessageType.AUDIO && message.fileUrl && <VoiceMessagePlayer fileUrl={message.fileUrl} />}
-      {/* A photo: up to 260px wide in the chat; tap it to see it full size in a new tab. */}
+      {/* A photo: up to 260px wide in the chat; tap it to see it full screen here, with zoom (ImageViewer). */}
       {message.type === MessageType.IMAGE && isChatImagePath(message.fileUrl) && (
-        <a href={uploadedFileSrc(message.fileUrl)} target="_blank" rel="noopener noreferrer" title="বড় করে দেখুন" className={`block ${message.text ? 'mb-[4px]' : ''}`}>
+        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(message.fileUrl!))} title="বড় করে দেখুন" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
           <img src={uploadedFileSrc(message.fileUrl)} alt="ছবি" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
-        </a>
+        </button>
       )}
       {message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>}
       <time className={`mt-[2px] flex items-center justify-end gap-[4px] text-[11px] font-medium ${isUnread ? 'text-brand-red' : 'text-muted'}`}>

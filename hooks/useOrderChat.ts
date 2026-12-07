@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { chatService } from '@/services/chat.service';
 import { Order } from '@/types/order.types';
@@ -12,6 +12,10 @@ import { compressImage } from '@/lib/image-compress';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { chatUnreadKey, useChatUnread } from './useChatUnread';
+
+/** Messages per page: the newest this many open the chat; scrolling up loads this many older at a time. */
+export const CHAT_PAGE_SIZE = 15;
+const NO_MESSAGES: Message[] = [];
 
 const apiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -45,13 +49,23 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     refetchInterval: (query) => (query.state.data ? false : 10000),
   });
 
-  const messagesKey = ['order-chat-messages', userId, order.id];
-  const { data: messages = [] } = useQuery({
+  // 'paged': the pages never share a cache entry with the older one-list shape. Refreshes elsewhere (calls, alerts)
+  // name the key without it and still match, as React Query matches the start of a key.
+  const messagesKey = ['order-chat-messages', userId, order.id, 'paged'];
+  // Pages, newest first (the server answers newest first): each next page is older than the last one's oldest. A poll
+  // refreshes the pages already loaded, each from the fresh one before it, so nothing is skipped.
+  const messagesQuery = useInfiniteQuery({
     queryKey: messagesKey,
-    queryFn: () => chatService.getMessages(conversation!.id, order.id),
+    queryFn: ({ pageParam }) => chatService.getMessages(conversation!.id, order.id, { limit: CHAT_PAGE_SIZE, before: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => (page.length < CHAT_PAGE_SIZE ? undefined : page[page.length - 1]?.id),
     enabled: Boolean(conversation),
     refetchInterval: 4000,
   });
+  const pages = messagesQuery.data?.pages;
+  // Oldest first, as the timeline reads them.
+  const messages = useMemo(() => (pages ? pages.flat().reverse() : NO_MESSAGES), [pages]);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = messagesQuery;
 
   const sendMessage = useMutation({
     mutationFn: (text: string) => chatService.sendMessage({ conversationId: conversation!.id, orderId: order.id, text }),
@@ -111,6 +125,8 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 
     isSendingVoice: sendVoice.isPending,
     sendImage: conversation ? (file: File, caption: string) => sendImage.mutate({ file, caption }) : undefined,
     isSendingImage: sendImage.isPending,
+    /** Older messages, loaded a page at a time when the reader scrolls up. */
+    older: { hasMore: Boolean(hasNextPage), isLoading: isFetchingNextPage, load: () => void fetchNextPage() },
     /** The messages that were unread when this chat opened (highlighted until it closes), and the first of them. */
     unread,
   };

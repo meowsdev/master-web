@@ -88,7 +88,7 @@ export function ProviderKycSection({ adminId, memberId, canReview }: { adminId: 
             ].map((picture) => (
               <figure key={picture.label} className="flex flex-col gap-[4px]">
                 {picture.key ? (
-                  <KycImage key={picture.key} fileKey={picture.key} alt={picture.label} className="aspect-[4/3] w-full rounded-[8px]" />
+                  <KycImage key={picture.key} fileKey={picture.key} alt={picture.label} className="aspect-[4/3] w-full rounded-[8px]" zoomable />
                 ) : (
                   <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[8px] bg-surface text-[11px] text-muted">নেই</div>
                 )}

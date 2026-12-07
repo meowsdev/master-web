@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supportChatService } from '@/services/support-chat.service';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
-import { SendSupportMessageInput, SupportMemberRole } from '@/types/support-chat.types';
+import { SendSupportMessageInput, SupportMemberRole, SupportMessage } from '@/types/support-chat.types';
+import { CHAT_PAGE_SIZE } from './useOrderChat';
 
 // New messages arrive by polling: support chat is low-traffic, so no socket room is needed for it.
 const OPEN_CHAT_POLL_MS = 4000;
 const LIST_POLL_MS = 15000;
+const NO_MESSAGES: SupportMessage[] = [];
 
 /* Every query key carries the user id (AGENTS.md §7) so one account never reads another's cache. */
 
@@ -46,12 +48,18 @@ export function useMySupportThread(userId: string, isEnabled: boolean) {
 /** Messages of one thread, kept fresh while it is open, and marked read as new ones arrive. */
 export function useSupportMessages(userId: string, threadId: string | null) {
   const queryClient = useQueryClient();
-  const messagesQuery = useQuery({
-    queryKey: ['support-messages', userId, threadId],
-    queryFn: () => supportChatService.getMessages(threadId!),
+  // Pages, each oldest first: the newest page, then each one older than the oldest message of the one before.
+  const messagesQuery = useInfiniteQuery({
+    // 'paged': never shares a cache entry with the older one-list shape; refreshes by the shorter key still match.
+    queryKey: ['support-messages', userId, threadId, 'paged'],
+    queryFn: ({ pageParam }) => supportChatService.getMessages(threadId!, { limit: CHAT_PAGE_SIZE, before: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => (page.length < CHAT_PAGE_SIZE ? undefined : page[0]?.id),
     enabled: threadId !== null,
     refetchInterval: OPEN_CHAT_POLL_MS,
   });
+  const pages = messagesQuery.data?.pages;
+  const messages = useMemo(() => (pages ? [...pages].reverse().flat() : NO_MESSAGES), [pages]);
 
   // While this thread is on screen, a new message in it does not ring an alert (useChatNotifications).
   useEffect(() => {
@@ -62,17 +70,22 @@ export function useSupportMessages(userId: string, threadId: string | null) {
     };
   }, [threadId]);
 
-  const messageCount = messagesQuery.data?.length ?? 0;
+  // Read again whenever a newer message arrives (not when older ones are loaded).
+  const newestId = messages.at(-1)?.id;
   useEffect(() => {
-    if (!threadId || messageCount === 0) return;
+    if (!threadId || !newestId) return;
     void supportChatService.markRead(threadId).then(() => {
       void queryClient.invalidateQueries({ queryKey: ['support-directory', userId] });
       void queryClient.invalidateQueries({ queryKey: ['support-mine', userId] });
       void queryClient.invalidateQueries({ queryKey: supportUnreadKey(userId) });
     });
-  }, [threadId, messageCount, userId, queryClient]);
+  }, [threadId, newestId, userId, queryClient]);
 
-  return messagesQuery;
+  return {
+    messages,
+    isLoading: messagesQuery.isLoading,
+    older: { hasMore: Boolean(messagesQuery.hasNextPage), isLoading: messagesQuery.isFetchingNextPage, load: () => void messagesQuery.fetchNextPage() },
+  };
 }
 
 export function useSendSupportMessage(userId: string, threadId: string | null) {

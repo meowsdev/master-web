@@ -1,7 +1,8 @@
 'use client';
 
 import { useCall } from '@/hooks/useCall';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { useImageViewerStore } from '@/store/useImageViewerStore';
+import { ReactNode, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, Pdf01Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
@@ -15,6 +16,7 @@ import { uploadedFileSrc, voiceFileUrl } from '@/lib/voice-message';
 import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
+import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { parseCallLog } from '@/lib/call/call-log';
@@ -69,12 +71,12 @@ function SupportBubble({ message, isMine, threadId, onCall }: { message: Support
   return (
     <div className={`w-fit max-w-[75%] shrink-0 rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'}`}>
       {type === 'AUDIO' && isUploadPath(fileUrl, 'voice-messages') && <VoiceMessagePlayer fileUrl={fileUrl} />}
-      {/* A photo: up to 260px wide; tap it to see it full size in a new tab. */}
+      {/* A photo: up to 260px wide; tap it to see it full screen here, with zoom (ImageViewer). */}
       {type === 'IMAGE' && isUploadPath(fileUrl, 'chat-images') && (
-        <a href={uploadedFileSrc(fileUrl)} target="_blank" rel="noopener noreferrer" title="বড় করে দেখুন" className={`block ${message.text ? 'mb-[4px]' : ''}`}>
+        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(fileUrl))} title="বড় করে দেখুন" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
           <img src={uploadedFileSrc(fileUrl)} alt="ছবি" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
-        </a>
+        </button>
       )}
       {/* A PDF: its name in a card; opens in a new tab (the browser's own PDF viewer, with download). */}
       {type === 'FILE' && isUploadPath(fileUrl, 'chat-documents') ? (
@@ -101,8 +103,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
   const { startCall } = useCall();
   const callSupport = threadId ? onCallSupport ?? (() => void startCall({ scope: 'SUPPORT', scopeId: threadId })) : undefined;
   const [draft, setDraft] = useState('');
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const { data: messages = [], isLoading } = useSupportMessages(userId, threadId);
+  const { messages, isLoading, older } = useSupportMessages(userId, threadId);
   const sendMessage = useSendSupportMessage(userId, threadId);
   // Which file is being uploaded and sent, so the box shows a spinner on the right button.
   const [sendingFile, setSendingFile] = useState<'AUDIO' | 'IMAGE' | 'FILE' | null>(null);
@@ -145,10 +146,6 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
       return { type: 'FILE', fileUrl: path, text: (file.name || 'document.pdf').slice(0, 200) };
     }, 'PDF পাঠানো যায়নি');
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length]);
-
   const handleSend = () => {
     const text = draft.trim();
     if (!text || sendMessage.isPending) return;
@@ -184,15 +181,23 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
         </button>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-[8px] overflow-y-auto bg-surface p-[16px]">
+      {/* Paged history: the newest messages first; older ones load as the reader scrolls up. */}
+      <ChatHistoryScroll
+        className="flex min-h-0 flex-1 flex-col gap-[8px] overflow-y-auto bg-surface p-[16px]"
+        firstKey={messages[0]?.id}
+        lastKey={footerCard ? `footer-${messages.at(-1)?.id ?? ''}` : messages.at(-1)?.id}
+        lastIsMine={messages.at(-1)?.fromSupport === isViewerSupport}
+        hasOlder={older.hasMore}
+        isLoadingOlder={older.isLoading}
+        onLoadOlder={older.load}
+      >
         {isLoading && <LoadingState className="m-auto" />}
         {!isLoading && messages.length === 0 && !footerCard && <p className="m-auto text-center text-[14px] font-medium text-muted">{emptyHint}</p>}
         {messages.map((message) => (
           <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} onCall={callSupport} />
         ))}
         {footerCard}
-        <div ref={bottomRef} />
-      </div>
+      </ChatHistoryScroll>
 
       {onRequireAuth ? (
         <div className="relative">
