@@ -8,6 +8,7 @@ import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
 import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { GRANTABLE_STAFF_ROLES, STAFF_ROLE_LABEL, useStaffAccounts } from '@/hooks/useStaffAccounts';
 import { StaffRole } from '@/services/admin-staff.service';
+import { useOrderCounselors, useSetCounselorPaused } from '@/hooks/useOrderCounselors';
 
 const ROLE_OPTIONS = GRANTABLE_STAFF_ROLES.map((role) => ({ value: role, label: STAFF_ROLE_LABEL[role] }));
 
@@ -15,7 +16,7 @@ const ROLE_NOTE: Record<StaffRole, string> = {
   MANAGER: 'সব অর্ডার, সার্ভিস, পার্টনার ও কাস্টমার পরিচালনা করতে পারবেন। ব্যান ও টেকনিশিয়ান পরিচালনা পারবেন না।',
   SUPPORT: 'সব অর্ডার দেখবেন এবং পার্টনার, টেকনিশিয়ান ও কাস্টমারের সাথে চ্যাট করবেন।',
   HR: 'সব অর্ডার ও তার চ্যাট দেখবেন।',
-  COUNSELOR: 'সব অর্ডার ও তার চ্যাট দেখবেন।',
+  COUNSELOR: 'সব অর্ডার ও তার চ্যাট দেখবেন; বাকি কাজ Staff ট্যাবের "কাউন্সেলরের পারমিশন" থেকে আপনি যা চালু করবেন।',
 };
 
 const primaryButton = 'cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
@@ -87,9 +88,12 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
             </button>
           </div>
 
+          {person.role === 'COUNSELOR' && <CounselorOrdersSwitch adminId={adminId} counselorId={person.id} />}
+
           <div className="mt-[28px] border-t border-line pt-[16px]">
             <p className="text-[14px] font-semibold text-ink">{isOff ? 'অ্যাকাউন্ট চালু করুন' : 'অ্যাকাউন্ট বন্ধ করুন'}</p>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">{isOff ? 'আবার লগইন করতে পারবেন।' : 'সাথে সাথে লগআউট হবেন এবং আর লগইন করতে পারবেন না, যতক্ষণ না আবার চালু করা হয়।'}</p>
+            <p className="mt-[4px] text-[12px] font-medium text-muted">{isOff ? 'আবার লগইন করতে পারবেন।' : 'সাথে সাথে লগআউট হবেন এবং আর লগইন করতে পারবেন না, যতক্ষণ না আবার চালু করা হয়।'}
+              {!isOff && person.role === 'COUNSELOR' ? ' তার চলমান অর্ডারগুলো এক মিনিটের মধ্যে বাকি কাউন্সেলরদের মধ্যে সমান ভাগ হয়ে যাবে।' : ''}</p>
             <button
               type="button"
               disabled={update.isPending}
@@ -102,5 +106,41 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
         </>
       )}
     </SidePanelShell>
+  );
+}
+
+/*
+ * A counselor's orders: how many are running, and the admin's "নতুন অর্ডার পাবে না" switch (leave, training...).
+ * Paused: they keep their orders and get no new ones. Turning the account off instead shares their orders out.
+ */
+function CounselorOrdersSwitch({ adminId, counselorId }: { adminId: string; counselorId: string }) {
+  const { data: counselors = [] } = useOrderCounselors(adminId);
+  const setPaused = useSetCounselorPaused(adminId);
+  const counselor = counselors.find((c) => c.id === counselorId);
+  if (!counselor) return null;
+  const isReceiving = !counselor.isPaused;
+
+  return (
+    <div className="mt-[28px] border-t border-line pt-[16px]">
+      <div className="flex items-center gap-[12px]">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[14px] font-semibold text-ink">নতুন অর্ডার পাবে</span>
+          <span className="text-[12px] font-medium text-muted">
+            চলমান অর্ডার: {counselor.runningOrders}টি। বন্ধ করলে তার অর্ডার তার কাছেই থাকবে, শুধু নতুন অর্ডার পাবে না।
+          </span>
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isReceiving}
+          aria-label="নতুন অর্ডার পাবে"
+          disabled={setPaused.isPending}
+          onClick={() => setPaused.mutate({ counselorId, isPaused: isReceiving })}
+          className={`relative h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full transition-colors ${isReceiving ? 'bg-primary' : 'bg-muted/40'}`}
+        >
+          <span className={`absolute top-[3px] size-[16px] rounded-full bg-white shadow transition-all ${isReceiving ? 'left-[21px]' : 'left-[3px]'}`} />
+        </button>
+      </div>
+    </div>
   );
 }

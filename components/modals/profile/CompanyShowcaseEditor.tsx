@@ -10,7 +10,8 @@ import { COMPANY_PROFILE_QUERY_KEY, CompanyProfile, companyProfileService } from
 import { CompanyShowcase, SHOWCASE_ICON, SHOWCASE_ICONS, SHOWCASE_LIMITS, SOCIAL_NETWORKS, ShowcaseIcon, showcaseOf } from '@/lib/company-showcase';
 import { SOCIAL_ICON, SOCIAL_LABEL } from '@/components/super-app/support/CompanySocialLinks';
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+// Before the shrink (lib/image-compress): a camera photo of up to 20MB is made small before upload.
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 const errorMessage = (err: unknown, fallback: string) => {
   const apiMessage = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -89,7 +90,7 @@ function ImageField({ label, value, onChange, aspectClass = 'aspect-[16/9]' }: {
 
   const pick = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('ছবি 5MB-এর বেশি হতে পারবে না');
+      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
       return;
     }
     setIsUploading(true);

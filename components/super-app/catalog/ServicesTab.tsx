@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -16,11 +17,9 @@ import { AdminSubService, catalogAdminService } from '@/services/catalog-admin.s
 import { useCartStore } from '@/store/useCartStore';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
-import { useAuthStore } from '@/store/useAuthStore';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { showcaseOf } from '@/lib/company-showcase';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
-import { UserRole } from '@/types/auth.types';
 import { CatalogSubServiceCard, CatalogVariant } from '@/types/catalog.types';
 import { CartBar } from './CartBar';
 
@@ -113,7 +112,8 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   });
   const publish = useAction(({ id, isActive }: { id: string; isActive: boolean }) => catalogAdminService.updateSubService(id, { isActive }), 'Saved');
   // The Custom card is one design for every main service, kept in the company profile; only admins change it.
-  const isAdmin = useAuthStore((state) => state.activeRole === UserRole.ADMIN);
+  // The Custom card's wording belongs to the company profile: an admin, or a counselor while allowed.
+  const isAdmin = useStaffPermissions().canEditCompanyProfile;
   const { data: company } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: false });
   const saveCustomCard = useMutation({
     // Re-read the profile first and change only this part, so the rest of the showcase stays exactly as saved.

@@ -141,7 +141,14 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                 </span>
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[13px] font-medium text-muted">
-                    {requestsOnly ? `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}` : <MemberLastMessage member={member} />}
+                    {/* Support lock: who is handling this thread now (shown to the other staff). */}
+                    {member.handler && member.handler.id !== user.id ? (
+                      <span className="font-semibold text-[#b7791f]">{member.handler.name ?? 'একজন স্টাফ'} সাপোর্ট দিচ্ছেন</span>
+                    ) : requestsOnly ? (
+                      `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}`
+                    ) : (
+                      <MemberLastMessage member={member} />
+                    )}
                   </span>
                   {member.unreadCount > 0 && (
                     <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{member.unreadCount}</span>

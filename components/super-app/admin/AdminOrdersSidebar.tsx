@@ -5,6 +5,8 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ordersService } from '@/services/orders.service';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { useOrderCounselors } from '@/hooks/useOrderCounselors';
+import { ChipRow } from '../ChipRow';
 import { newOrderMenu } from '@/lib/new-order-menu';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { User } from '@/types/auth.types';
@@ -22,6 +24,13 @@ import { useUnservedRequests } from './unserved/useUnservedRequests';
 /** The chip after the status chips: orders nobody could take because no provider covers the area. */
 const UNSERVED_CHIP = 'Unserved';
 
+/** A counselor's view: their own orders (the default) or every order. */
+type OrderScope = 'MINE' | 'ALL';
+const SCOPE_CHIPS: ReadonlyArray<{ id: OrderScope; label: string }> = [
+  { id: 'MINE', label: 'আমার অর্ডার' },
+  { id: 'ALL', label: 'সব অর্ডার' },
+];
+
 /** Every order on the platform, newest first. The backend returns all of them for an admin. */
 export function useAdminOrders(userId: string | undefined) {
   return useQuery<Order[]>({
@@ -37,7 +46,13 @@ export function useAdminOrders(userId: string | undefined) {
  * order on the platform. The row names the order and the customer; the line under it names the provider.
  */
 export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: User; onOrderOpened: () => void; onOpenAuth: () => void }) {
-  const { data: orders = [], isLoading } = useAdminOrders(user.id);
+  const { data: allOrders = [], isLoading } = useAdminOrders(user.id);
+  const { data: counselors = [] } = useOrderCounselors(user.id);
+  const isCounselor = user.role === 'COUNSELOR';
+  const [scope, setScope] = useState<OrderScope>('MINE');
+  // A counselor starts on their own orders; the status chips and counts follow the chosen scope.
+  const orders = useMemo(() => (isCounselor && scope === 'MINE' ? allOrders.filter((order) => order.counselorId === user.id) : allOrders), [allOrders, isCounselor, scope, user.id]);
+  const counselorName = useMemo(() => new Map(counselors.map((c) => [c.id, c.name ?? ''])), [counselors]);
   const { data: unserved = [], isLoading: isLoadingUnserved } = useUnservedRequests(user.id);
   const openUnservedCount = unserved.filter((request) => request.status === 'OPEN').length;
   const chipCounts = useMemo(() => ({ ...countOrdersByChip(orders), [UNSERVED_CHIP]: openUnservedCount }), [orders, openUnservedCount]);
@@ -61,11 +76,11 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         const customer = order.customer?.user;
         // A pending order has no provider yet, only a stand-in, so it is not searchable by one.
         const provider = order.isAccepted ? order.provider?.user : undefined;
-        const haystack = `${order.referenceCode} ${customer?.name ?? ''} ${customer?.username ?? ''} ${provider?.name ?? ''} ${provider?.username ?? ''} ${order.isAccepted ? order.provider?.companyName ?? '' : ''} ${order.service?.name ?? ''}`;
+        const haystack = `${order.referenceCode} ${customer?.name ?? ''} ${customer?.username ?? ''} ${provider?.name ?? ''} ${provider?.username ?? ''} ${order.isAccepted ? order.provider?.companyName ?? '' : ''} ${order.service?.name ?? ''} ${order.counselorId ? counselorName.get(order.counselorId) ?? '' : ''}`;
         return haystack.toLowerCase().includes(query);
       })
       .sort(compareOrdersForChip(activeFilterChip, activityBumps));
-  }, [orders, searchQuery, activeFilterChip, activityBumps]);
+  }, [orders, searchQuery, activeFilterChip, activityBumps, counselorName]);
 
   const visibleUnserved = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -91,6 +106,8 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         searchPlaceholder="Search all orders..."
         profileSlot={<StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations), tone: 'warm' } : undefined} />}
       />
+
+      {isCounselor && <ChipRow chips={SCOPE_CHIPS} activeId={scope} onSelect={setScope} label="Order scope" rowClassName="px-[16px] pb-[8px]" />}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {activeFilterChip === UNSERVED_CHIP && (

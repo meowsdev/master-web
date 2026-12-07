@@ -7,7 +7,7 @@ import { getChatSocket } from '@/lib/socket';
 import { setTabTitleCount } from '@/lib/tab-title';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
-import { staffPermissions } from '@/lib/roles';
+import { useStaffPermissions } from './useStaffPermissions';
 import { useAuthStore } from '@/store/useAuthStore';
 import { ChatNotification } from '@/types/chat.types';
 import { SupportNotification } from '@/types/support-chat.types';
@@ -60,7 +60,7 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
   const { total } = useChatUnread();
   // Support chat (staff ⇄ provider, technician or customer) is a separate chat: its own alerts and counts.
   const role = useAuthStore((state) => state.activeRole ?? state.user?.role ?? null);
-  const isSupportStaff = staffPermissions(role).canChatWithMembers;
+  const isSupportStaff = useStaffPermissions().canChatWithMembers;
   const isSupportMember = Boolean(role && MEMBER_ROLES.includes(role));
   const { data: staffSupport } = useSupportUnreadForStaff(userId ?? undefined, Boolean(userId) && isSupportStaff);
   const { data: mySupport } = useMySupportThread(userId ?? '', Boolean(userId) && isSupportMember);

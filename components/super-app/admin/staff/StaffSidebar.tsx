@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { UserShield01Icon } from '@hugeicons/core-free-icons';
 import { STAFF_ROLE_LABEL, useStaffAccounts } from '@/hooks/useStaffAccounts';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
@@ -17,6 +19,7 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
   const { staff, isLoading } = useStaffAccounts(user.id);
   const openPanel = useOrderPanelStore((state) => state.open);
   const openId = useOrderPanelStore((state) => (state.kind === 'adminStaff' ? state.orderId : null));
+  const openKind = useOrderPanelStore((state) => state.kind);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<string>('All');
 
@@ -46,6 +49,21 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+        {/* One set of switches for every counselor: what of the admin's work they may do. */}
+        <button
+          type="button"
+          onClick={() => {
+            openPanel(null, 'adminCounselorPermissions');
+            onStaffOpened();
+          }}
+          className={`mt-[4px] flex w-full cursor-pointer items-center gap-[12px] rounded-[14px] border border-line bg-white px-[14px] py-[10px] text-left transition-colors hover:bg-surface ${openKind === 'adminCounselorPermissions' ? 'bg-surface' : ''}`}
+        >
+          <HugeiconsIcon icon={UserShield01Icon} size={22} className="shrink-0 text-primary" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[14px] font-semibold text-ink">কাউন্সেলরের পারমিশন</span>
+            <span className="truncate text-[12px] font-medium text-muted">কাউন্সেলর কোন কোন কাজ করতে পারবেন</span>
+          </span>
+        </button>
         {!isLoading && <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">মোট স্টাফ: {visible.length.toLocaleString('bn-BD-u-nu-latn')}</p>}
         {isLoading && <LoadingState />}
         {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">কোনো স্টাফ পাওয়া যায়নি।</p>}

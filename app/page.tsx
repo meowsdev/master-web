@@ -12,6 +12,7 @@ import { useSuperAppAudio } from '@/hooks/useSuperAppAudio';
 import { useSuperAppChat } from '@/hooks/useSuperAppChat';
 import { useProviderOrders } from '@/hooks/useProviderOrders';
 import { useTechnicianJobAlerts } from '@/hooks/useTechnicianJobAlerts';
+import { useCounselorOrderAlerts } from '@/hooks/useCounselorOrderAlerts';
 import { useChatNotifications } from '@/hooks/useChatNotifications';
 import { useCallSignals } from '@/hooks/useCall';
 import { CallScreen } from '@/components/call/CallScreen';
@@ -128,6 +129,8 @@ export default function SuperAppPage() {
   useCallSignals(isAuthenticated ? user?.id : null);
   // A technician hears at once when their provider gives them a job or takes one off them.
   useTechnicianJobAlerts({ isTechnician: Boolean(isAuthenticated && activeRole === 'TECHNICIAN'), userId: user?.id, playSound });
+  // A counselor hears at once when an order is given or handed to them (popup + sound).
+  useCounselorOrderAlerts({ isCounselor: Boolean(isAuthenticated && user?.role === 'COUNSELOR'), userId: user?.id, playSound });
   // Provider or technician: "আর ২ ঘণ্টা বাকি" before a taken order's slot starts.
   useArrivalReminders({ isEnabled: Boolean(isAuthenticated && (isProvider || activeRole === 'TECHNICIAN')), userId: user?.id, playSound });
 

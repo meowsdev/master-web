@@ -55,6 +55,12 @@ export interface StaffPermissions {
   canSendBroadcasts: boolean;
   /** The logged-out welcome banner's slides (backend: admin/welcome-banners, ADMIN). */
   canManageWelcomeBanner: boolean;
+  /** The company's profile shown to members in Support, its reviews, the Custom card's wording (backend: ADMIN). */
+  canEditCompanyProfile: boolean;
+  /** Members' full phone numbers; other staff see them partly hidden (backend: contact-privacy, ADMIN). */
+  canSeePhoneNumbers: boolean;
+  /** Move an order to another counselor (backend: order-counselor handover; ADMIN, MANAGER). */
+  canHandoverOrders: boolean;
 }
 
 const NONE: StaffPermissions = {
@@ -83,6 +89,9 @@ const NONE: StaffPermissions = {
   canIssueQuotations: false,
   canSendBroadcasts: false,
   canManageWelcomeBanner: false,
+  canEditCompanyProfile: false,
+  canSeePhoneNumbers: false,
+  canHandoverOrders: false,
 };
 
 const MANAGER: StaffPermissions = {
@@ -111,19 +120,34 @@ const MANAGER: StaffPermissions = {
   canIssueQuotations: false,
   canSendBroadcasts: false,
   canManageWelcomeBanner: false,
+  canEditCompanyProfile: false,
+  canSeePhoneNumbers: false,
+  canHandoverOrders: true,
 };
 
 const PERMISSIONS_BY_ROLE: Record<string, StaffPermissions> = {
-  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true, canManageWelcomeBanner: true },
+  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true, canManageWelcomeBanner: true, canEditCompanyProfile: true, canSeePhoneNumbers: true, canHandoverOrders: true },
   MANAGER,
   // Support chat is open to support staff; member management is not (admin-members is ADMIN/MANAGER).
   SUPPORT: { ...NONE, canChatWithMembers: true },
-  // HR and counselors: every order and its chat, nothing else.
+  // HR: every order and its chat, nothing else.
   HR: NONE,
+  // Counselors: every order and its chat, plus whatever the admin switched on for the role (counselorPermissions).
   COUNSELOR: NONE,
 };
+
+/** What an admin can switch on for counselors: everything an admin does, except managing staff and these switches. */
+export type CounselorPermissionKey = Exclude<keyof StaffPermissions, 'canManageStaff'>;
+export type CounselorPermissions = Partial<Record<CounselorPermissionKey, boolean>>;
 
 /** Staff roles share one workspace (orders, chat, and whatever their permissions add). */
 export const isStaffRole = (role?: string | null): boolean => Boolean(role && role in PERMISSIONS_BY_ROLE);
 
-export const staffPermissions = (role?: string | null): StaffPermissions => (role && PERMISSIONS_BY_ROLE[role]) || NONE;
+/**
+ * A role's permissions. COUNSELOR: nothing extra until the admin's switches (from the server) are passed in; the
+ * backend checks the same switches on every request.
+ */
+export const staffPermissions = (role?: string | null, counselor?: CounselorPermissions): StaffPermissions => {
+  if (role === 'COUNSELOR') return counselor ? { ...NONE, ...counselor, canManageStaff: false } : NONE;
+  return (role && PERMISSIONS_BY_ROLE[role]) || NONE;
+};

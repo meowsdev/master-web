@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Building03Icon, Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon, UserCircleIcon } from '@hugeicons/core-free-icons';
@@ -57,14 +58,15 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  // An admin can switch this drawer between their own profile and the company's (shown to members in Support).
-  const canEditCompany = user.role === UserRole.ADMIN;
+  // Who may (an admin; a counselor while allowed) switches this drawer between their own profile and the company's.
+  const canEditCompany = useStaffPermissions().canEditCompanyProfile;
   const [section, setSection] = useState<'me' | 'company'>('me');
 
   // A picture chosen on the profile circle is uploaded and saved at once: no Save button.
   const changePhoto = async (file: File) => {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('ছবি 5MB-এর বেশি হতে পারবে না');
+    // Shrunk before upload (lib/image-compress), so a camera photo of up to 20MB is fine.
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
       return;
     }
     setIsUploadingPhoto(true);

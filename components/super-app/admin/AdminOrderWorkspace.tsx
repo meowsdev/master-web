@@ -24,6 +24,7 @@ import { StatusChangePanel } from '../order-chat/StatusChangePanel';
 import { ExpenseClaimPanel } from '../order-chat/ExpenseClaimPanel';
 import { ConversationHeader } from '../ConversationHeader';
 import { OrderReassignBar } from './OrderReassignBar';
+import { OrderCounselorBar } from './OrderCounselorBar';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
@@ -136,6 +137,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
           />
         }
       />
+      <OrderCounselorBar order={order} userId={userId} />
       <OrderHoldBanner order={order} />
       {/* A provider's / technician's Hold or Cancel: an admin approves or rejects it here. */}
       <OrderStatusRequestBar order={order} canAnswer={canChangeOrderStatus} />

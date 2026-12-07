@@ -544,8 +544,9 @@ function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, upload: u
           const file = event.target.files?.[0];
           event.target.value = '';
           if (!file) return;
-          if (file.size > 5 * 1024 * 1024) {
-            toast.error('ছবি ৫ MB-এর কম হতে হবে।');
+          // Shrunk before upload (lib/image-compress), so a camera photo of up to 20MB is fine.
+          if (file.size > 20 * 1024 * 1024) {
+            toast.error('ছবি 20MB-এর কম হতে হবে।');
             return;
           }
           upload.mutate(file);

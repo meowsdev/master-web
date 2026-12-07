@@ -37,11 +37,7 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
         }
       >
         <HugeiconsIcon icon={UserGroupIcon} size={22} strokeWidth={variant === 'rail' && isOpen ? 2 : 1.7} />
-        {team.length > 0 && (
-          <span className="absolute -right-[2px] -top-[2px] flex min-w-[18px] items-center justify-center rounded-full bg-primary px-[4px] text-[10px] font-semibold text-white">
-            {team.length}
-          </span>
-        )}
+
       </button>
 
       {isOpen && (

@@ -16,6 +16,8 @@ import { AddStaffPanel, StaffDetailsPanel } from './staff/StaffPanels';
 import { WithdrawalPanel } from './withdrawals/WithdrawalPanel';
 import { LevelTargetsPanel, ProviderLevelPanel } from './levels/LevelPanels';
 import { DispatchRankingPanel } from './dispatch/DispatchRankingPanel';
+import { CounselorPermissionsPanel } from './staff/CounselorPermissionsPanel';
+import { CounselorHandoverPanel } from './staff/CounselorHandoverPanel';
 import { ProviderTermsEditorPanel } from './terms/ProviderTermsEditorPanel';
 import { AdminKycFillPanel } from './member/AdminKycFillPanel';
 import { UnservedRequestPanel } from './unserved/UnservedRequestPanel';
@@ -31,7 +33,7 @@ export function AdminPanels() {
   const close = useOrderPanelStore((state) => state.close);
   const open = useOrderPanelStore((state) => state.open);
   const adminId = useAuthStore((state) => state.user?.id);
-  const { canIssueQuotations, canSendBroadcasts, canManageWelcomeBanner } = useStaffPermissions();
+  const { canIssueQuotations, canSendBroadcasts, canManageWelcomeBanner, canManageStaff, canHandoverOrders } = useStaffPermissions();
 
   if (kind === 'adminService') {
     // 'new' or 'new:<categoryId>' creates; anything else is a service id to edit.
@@ -57,6 +59,8 @@ export function AdminPanels() {
   if (kind === 'adminAssign' && target && adminId) return <AdminAssignOrderPanel key={target} adminId={adminId} orderId={target} onClose={close} />;
   // A running order whose provider has not arrived (usually late): to another provider, removing the old one.
   if (kind === 'adminReassign' && target && adminId) return <AdminAssignOrderPanel key={`re-${target}`} adminId={adminId} orderId={target} isReassign onClose={close} />;
+  // Give an order to another counselor (admin, manager, a counselor with the switch on).
+  if (kind === 'counselorHandover' && target && adminId && canHandoverOrders) return <CounselorHandoverPanel key={target} userId={adminId} orderId={target} onClose={close} />;
   if (kind === 'adminOrder' && adminId) return <AdminCreateOrderPanel key="order" adminId={adminId} onClose={close} />;
   // The + button's Quotation: the same form, in its Quotation mode.
   if (kind === 'quotation' && adminId && canIssueQuotations) return <AdminCreateOrderPanel key="quotation" adminId={adminId} initialKind="QUOTATION" onClose={close} />;
@@ -65,6 +69,8 @@ export function AdminPanels() {
   // One panel per request: another one gets a fresh note.
   if (kind === 'adminUnserved' && target && adminId) return <UnservedRequestPanel key={target} staffId={adminId} requestId={target} onClose={close} />;
   if (kind === 'adminAddStaff' && adminId) return <AddStaffPanel adminId={adminId} onClose={close} />;
+  // Admin only: what counselors may do (managing staff and these switches never go to a counselor).
+  if (kind === 'adminCounselorPermissions' && adminId && canManageStaff) return <CounselorPermissionsPanel adminId={adminId} onClose={close} />;
   if (kind === 'adminStaff' && target && adminId) return <StaffDetailsPanel key={target} adminId={adminId} staffId={target} onClose={close} />;
   if (kind === 'adminWithdrawal' && target && adminId) return <WithdrawalPanel key={target} adminId={adminId} withdrawalId={target} onClose={close} />;
   if (kind === 'adminLevelTargets' && adminId) return <LevelTargetsPanel adminId={adminId} onClose={close} />;

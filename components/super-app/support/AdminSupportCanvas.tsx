@@ -9,6 +9,7 @@ import { ChatEmptyHeader } from '../ChatEmptyHeader';
 import { SupportAvatar } from './SupportAvatar';
 import { SupportChatWindow } from './SupportChatWindow';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { useAuthStore } from '@/store/useAuthStore';
 import { KycRequestChatCard } from './KycRequestChatCard';
 
 interface AdminSupportCanvasProps {
@@ -23,6 +24,7 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
   const selected = useSupportChatStore((state) => state.selected);
   const openPanel = useOrderPanelStore((state) => state.open);
   const { canViewMemberDetails, canViewKyc, canReviewKyc } = useStaffPermissions();
+  const viewerRole = useAuthStore((state) => state.user?.role);
   // Only a person of the tab's own role is shown, so switching tabs never keeps the other list's chat open.
   const member = selected && selected.role === role ? selected : null;
 
@@ -53,6 +55,8 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
       subtitle={member.roleLabel}
       avatar={<SupportAvatar name={member.name} photo={member.photo} sizeClass="size-[36px]" />}
       isViewerSupport
+      // Admin and manager may take a thread from the staff member handling it.
+      canTakeOver={viewerRole === 'ADMIN' || viewerRole === 'MANAGER'}
       onBack={onBack}
       onOpenProfile={canViewMemberDetails ? () => openPanel(member.id, 'adminMember') : undefined}
       emptyHint="No messages yet. Say hello!"

@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/axios';
-import { MySupportThread, SendSupportMessageInput, SupportDirectoryEntry, SupportMemberRole, SupportMessage, SupportUnread } from '@/types/support-chat.types';
+import { MySupportThread, SendSupportMessageInput, SupportDirectoryEntry, SupportLock, SupportMemberRole, SupportMessage, SupportUnread } from '@/types/support-chat.types';
 
 /* Direct chat between platform staff and a provider/customer. The backend decides who may see which thread. */
 export const supportChatService = {
@@ -38,6 +38,14 @@ export const supportChatService = {
     form.append('file', file, name);
     const response = await apiClient.post<{ url: string }>('/uploads/chat-document', form, { headers: { 'Content-Type': 'multipart/form-data' } });
     return response.data.url;
+  },
+
+  /** Support lock: who handles the thread now. */
+  getLock: async (threadId: string) => (await apiClient.get<SupportLock>(`/support-chat/threads/${threadId}/lock`)).data,
+  /** Take it (or keep it: open, typing); takeOver: admin / manager, from whoever has it. */
+  claimLock: async (threadId: string, takeOver = false) => (await apiClient.post<SupportLock>(`/support-chat/threads/${threadId}/lock`, takeOver ? { takeOver } : {})).data,
+  releaseLock: async (threadId: string) => {
+    await apiClient.delete(`/support-chat/threads/${threadId}/lock`);
   },
 
   markRead: async (threadId: string) => {

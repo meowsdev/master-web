@@ -32,6 +32,17 @@ export interface SupportDirectoryEntry {
   threadId: string | null;
   lastMessage: { text: string; type?: SupportMessageType; createdAt: string } | null;
   unreadCount: number;
+  /** The staff member handling this thread now (support lock); null or missing = free. */
+  handler?: SupportHandler;
+}
+
+/** Who is handling a support thread now. */
+export type SupportHandler = { id: string; name: string | null } | null;
+
+export interface SupportLock {
+  handler: SupportHandler;
+  /** true when the viewer holds it (they may write and call). */
+  isMine: boolean;
 }
 
 export interface SupportMessage {

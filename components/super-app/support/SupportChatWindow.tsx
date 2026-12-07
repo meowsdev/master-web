@@ -8,6 +8,7 @@ import { ArrowLeft01Icon, Pdf01Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { useSendSupportMessage, useSupportMessages } from '@/hooks/useSupportChat';
+import { useSupportLock } from '@/hooks/useSupportLock';
 import { SendSupportMessageInput, SupportMessage } from '@/types/support-chat.types';
 import { chatService } from '@/services/chat.service';
 import { supportChatService } from '@/services/support-chat.service';
@@ -46,6 +47,8 @@ interface SupportChatWindowProps {
    * whether it is about a running order. Left out (staff): the call starts straight away.
    */
   onCallSupport?: () => void;
+  /** Staff: admin / manager may take the thread from the staff member handling it (support lock). */
+  canTakeOver?: boolean;
 }
 
 const formatTime = (isoDate: string) =>
@@ -98,10 +101,13 @@ function SupportBubble({ message, isMine, threadId, onCall }: { message: Support
 }
 
 /* One support conversation: header, messages and the message box. Used by staff and by providers/customers alike. */
-export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport }: SupportChatWindowProps) {
+export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false }: SupportChatWindowProps) {
+  // Staff: one person handles a thread at a time; the others read only (support lock). Members are never locked.
+  const support = useSupportLock(userId, threadId, isViewerSupport);
+  const isReadOnly = support.isLockedByOther || support.isWaiting;
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
   const { startCall } = useCall();
-  const callSupport = threadId ? onCallSupport ?? (() => void startCall({ scope: 'SUPPORT', scopeId: threadId })) : undefined;
+  const callSupport = threadId && !isReadOnly ? onCallSupport ?? (() => void startCall({ scope: 'SUPPORT', scopeId: threadId })) : undefined;
   const [draft, setDraft] = useState('');
   const { messages, isLoading, older } = useSupportMessages(userId, threadId);
   const sendMessage = useSendSupportMessage(userId, threadId);
@@ -114,6 +120,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
     setSendingFile(kind);
     try {
       await sendMessage.mutateAsync(await upload());
+      support.markMine();
       return true;
     } catch (error) {
       toast.error(errorText(error, fallback));
@@ -150,7 +157,10 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
     const text = draft.trim();
     if (!text || sendMessage.isPending) return;
     sendMessage.mutate(text, {
-      onSuccess: () => setDraft(''),
+      onSuccess: () => {
+        setDraft('');
+        support.markMine();
+      },
       onError: (error) => {
         const message = (error as { response?: { data?: { message?: string | string[] } } }).response?.data?.message;
         toast.error((Array.isArray(message) ? message[0] : message) ?? 'Message could not be sent');
@@ -181,6 +191,20 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
         </button>
       </header>
 
+      {/* Support lock: another staff member is handling this thread; this one reads only. */}
+      {support.isLockedByOther && (
+        <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-line bg-[#fff4e5] px-[16px] py-[8px]">
+          <p className="min-w-0 text-[13px] font-medium text-[#b7791f]">
+            <span className="font-semibold">{support.lock?.handler?.name ?? 'অন্য একজন স্টাফ'}</span> এখন সাপোর্ট দিচ্ছেন। আপনি শুধু মেসেজ দেখতে পারবেন।
+          </p>
+          {canTakeOver && (
+            <button type="button" onClick={support.takeOver} className="h-[34px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[13px] font-semibold text-ink hover:bg-surface">
+              আমি নিচ্ছি
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Paged history: the newest messages first; older ones load as the reader scrolls up. */}
       <ChatHistoryScroll
         className="flex min-h-0 flex-1 flex-col gap-[8px] overflow-y-auto bg-surface p-[16px]"
@@ -206,8 +230,16 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
           <button type="button" onClick={onRequireAuth} aria-label="মেসেজ লিখতে লগ ইন করুন" className="absolute inset-0 cursor-pointer" />
         </div>
       ) : (
-        <OrderChatComposer draft={draft} onDraftChange={setDraft} onSubmit={handleSend} canSend={draft.trim().length > 0 && threadId !== null && !sendMessage.isPending}
-          isDisabled={threadId === null}
+        <OrderChatComposer
+          draft={draft}
+          onDraftChange={(text) => {
+            setDraft(text);
+            support.touch();
+          }}
+          onSubmit={handleSend}
+          canSend={draft.trim().length > 0 && threadId !== null && !sendMessage.isPending && !isReadOnly}
+          isDisabled={threadId === null || isReadOnly}
+          disabledHint={support.isLockedByOther ? `${support.lock?.handler?.name ?? 'অন্য একজন'} সাপোর্ট দিচ্ছেন` : undefined}
           onSendVoice={handleSendVoice}
           isSendingVoice={sendingFile === 'AUDIO'}
           onSendImage={handleSendImage}

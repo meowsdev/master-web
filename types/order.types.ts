@@ -241,6 +241,8 @@ export interface Order {
   createdByRole?: OrderCreator;
   /** The creator's name for that tag; null on old orders or a deleted account. */
   createdBy?: { name: string | null } | null;
+  /** The counselor looking after the order (staff only; the backend leaves it out for everyone else). */
+  counselorId?: string | null;
   providerReview?: ProviderReview | null;
   /** The provider's (or technician's) rating of the customer after completion; null until given. */
   customerRating?: { rating: number; comment?: string | null; createdAt: string; publishedAt?: string | null } | null;

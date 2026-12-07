@@ -28,7 +28,8 @@ import { CompanySocialLinks } from '@/components/super-app/support/CompanySocial
 import { showcaseOf } from '@/lib/company-showcase';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+// Before the shrink (lib/image-compress): a camera photo of up to 20MB is made small before upload.
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 const errorMessage = (err: unknown, fallback: string) => {
   const apiMessage = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -134,7 +135,7 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
 
   const changeLogo = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('ছবি 5MB-এর বেশি হতে পারবে না');
+      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
       return;
     }
     setIsUploading(true);
@@ -328,7 +329,7 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
 
   const pickPhoto = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('ছবি 5MB-এর বেশি হতে পারবে না');
+      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
       return;
     }
     setIsUploading(true);
