@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useAdminPendingRequests } from '@/hooks/useAdminRequests';
 import { PendingRequest, PendingRequestType } from '@/services/admin-requests.service';
@@ -34,11 +34,11 @@ const shortTime = (iso: string) =>
   new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /*
- * Admin's "অনুমোদন" tab: every Work Complete, Hold and Cancel request and every cost claim that waits for an
+ * Admin's requests (the "রিকোয়েস্ট" tab of All orders since 2026-12-07, formerly the rail's "অনুমোদন"): every Work Complete, Hold and Cancel request and every cost claim that waits for an
  * admin, oldest first, one chip per kind. A row opens its order with the review panel on the right, where it is
  * approved or rejected.
  */
-export function ApprovalsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOpened: () => void; onOpenAuth: () => void }) {
+export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode; profileSlot?: ReactNode }) {
   const { data: requests = [], isLoading, isError } = useAdminPendingRequests(user.id);
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
@@ -81,7 +81,8 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth }: { user: User; o
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="অর্ডার নম্বর বা নাম দিয়ে খুঁজুন..."
-        profileSlot={<StaffSidebarHeader user={user} />}
+        topSlot={topSlot}
+        profileSlot={profileSlot ?? <StaffSidebarHeader user={user} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">

@@ -19,13 +19,13 @@ import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { StaffSidebarHeader } from './AdminProfileHeader';
 import { UnservedRequestsList } from './unserved/UnservedRequestsList';
+import { ApprovalsSidebar } from './approvals/ApprovalsSidebar';
+import { useAdminRequestCounts } from '@/hooks/useAdminRequests';
+import { StaffOrdersView, useStaffOrdersViewStore } from '@/store/useStaffOrdersViewStore';
 import { useUnservedRequests } from './unserved/useUnservedRequests';
 
 /** The chip after the status chips: orders nobody could take because no provider covers the area. */
 const UNSERVED_CHIP = 'Unserved';
-
-/** A counselor's view: their own orders (the default) or every order. */
-type OrderScope = 'MINE' | 'ALL';
 
 /** Every order on the platform, newest first. The backend returns all of them for an admin. */
 export function useAdminOrders(userId: string | undefined) {
@@ -45,14 +45,24 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const { data: allOrders = [], isLoading } = useAdminOrders(user.id);
   const { data: counselors = [] } = useOrderCounselors(user.id);
   const isCounselor = user.role === 'COUNSELOR';
-  const [scope, setScope] = useState<OrderScope>('MINE');
-  // A counselor starts on their own orders; the status chips and counts follow the chosen scope.
+  const { canCreateOrders, canIssueQuotations, canChangeOrderStatus } = useStaffPermissions();
+  /*
+   * Tabs above the search (owner, 2026-12-07): a counselor's own orders, every order, and "রিকোয়েস্ট" (the requests
+   * waiting for an admin, formerly the rail's "অনুমোদন" icon) for staff who approve them. A counselor starts on their own.
+   */
+  const storedView = useStaffOrdersViewStore((state) => state.view);
+  const setView = useStaffOrdersViewStore((state) => state.setView);
+  const { data: requestCounts } = useAdminRequestCounts(user.id, canChangeOrderStatus);
   const myOrders = useMemo(() => allOrders.filter((order) => order.counselorId === user.id), [allOrders, user.id]);
-  const orders = isCounselor && scope === 'MINE' ? myOrders : allOrders;
-  const scopeTabs: ReadonlyArray<{ id: OrderScope; label: string }> = [
-    { id: 'MINE', label: `আমার অর্ডার (${myOrders.length})` },
+  const viewTabs: ReadonlyArray<{ id: StaffOrdersView; label: string }> = [
+    ...(isCounselor ? [{ id: 'MINE' as const, label: `আমার অর্ডার (${myOrders.length})` }] : []),
     { id: 'ALL', label: `সব অর্ডার (${allOrders.length})` },
+    ...(canChangeOrderStatus ? [{ id: 'REQUESTS' as const, label: `রিকোয়েস্ট (${requestCounts?.approvals ?? 0})` }] : []),
   ];
+  const view: StaffOrdersView = storedView && viewTabs.some((tab) => tab.id === storedView) ? storedView : isCounselor ? 'MINE' : 'ALL';
+  const tabsSlot = viewTabs.length > 1 ? <UnderlineTabs label="অর্ডার" tabs={viewTabs} activeId={view} onSelect={setView} /> : undefined;
+  // The status chips and counts follow the chosen list.
+  const orders = view === 'MINE' ? myOrders : allOrders;
   const counselorName = useMemo(() => new Map(counselors.map((c) => [c.id, c.name ?? ''])), [counselors]);
   const counselorById = useMemo(() => new Map(counselors.map((c) => [c.id, { name: c.name || 'কাউন্সেলর', photo: c.profilePhoto }])), [counselors]);
   const { data: unserved = [], isLoading: isLoadingUnserved } = useUnservedRequests(user.id);
@@ -63,7 +73,6 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canCreateOrders, canIssueQuotations } = useStaffPermissions();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
 
@@ -90,6 +99,11 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
     return unserved.filter((request) => `${request.serviceName} ${request.customer.name ?? ''} ${request.customer.mobileNumber ?? ''} ${request.districtName ?? ''} ${request.upazilaName ?? ''}`.toLowerCase().includes(query));
   }, [unserved, searchQuery]);
 
+  const header = <StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations), tone: 'warm' } : undefined} />;
+
+  // "রিকোয়েস্ট": the approvals list (its own search and chips), under the same header and tabs.
+  if (view === 'REQUESTS') return <ApprovalsSidebar user={user} onOpened={onOrderOpened} onOpenAuth={onOpenAuth} topSlot={tabsSlot} profileSlot={header} />;
+
   return (
     <>
       <CustomerSidebarTop
@@ -106,9 +120,9 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="Search all orders..."
-        // A counselor: their own orders or every order, full-width tabs above the search (the chips filter within).
-        topSlot={isCounselor ? <UnderlineTabs label="অর্ডার" tabs={scopeTabs} activeId={scope} onSelect={setScope} /> : undefined}
-        profileSlot={<StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations), tone: 'warm' } : undefined} />}
+        // The list tabs, full width above the search (the chips filter within).
+        topSlot={tabsSlot}
+        profileSlot={header}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">

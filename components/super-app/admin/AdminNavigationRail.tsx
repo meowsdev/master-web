@@ -3,7 +3,7 @@
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { BrandLogo } from '../BrandLogo';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Analytics01Icon, Image01Icon, TaskDone01Icon, LegalDocument01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, Megaphone01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { Analytics01Icon, Image01Icon, LegalDocument01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, Megaphone01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { providerKycService } from '@/services/provider-kyc.service';
@@ -16,6 +16,7 @@ import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
 import { DEFAULT_SUPPORT_TAB, supportRoleForTab } from '../support/support-tabs';
 import { useAdminRequestCounts, useAdminRequestSocket } from '@/hooks/useAdminRequests';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
+import { useStaffOrdersViewStore } from '@/store/useStaffOrdersViewStore';
 
 interface AdminNavigationRailProps {
   selection: RailSelection;
@@ -55,11 +56,12 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
   const isTermsOpen = openKind === 'adminProviderTerms';
   const isBroadcastOpen = openKind === 'adminBroadcast';
   const isMessagesSelected = selection === 'CHATS' && !openKind?.startsWith('admin');
-  const isApprovalsSelected = selection === 'APPROVALS';
-  // Requests waiting for an admin: red counts on "অনুমোদন" and Withdrawals, live through the socket (with a popup).
+  // Requests waiting for an admin: counts on All orders (its "রিকোয়েস্ট" tab) and Withdrawals, live through the socket
+  // (with a popup).
   const canSeeRequests = canChangeOrderStatus || canManagePayouts;
   const { data: requestCounts } = useAdminRequestCounts(staffId, canSeeRequests);
   const selectOrder = useOrderHistoryStore((state) => state.select);
+  const setOrdersView = useStaffOrdersViewStore((state) => state.setView);
   useAdminRequestSocket(staffId, canSeeRequests, (alert) => {
     if (alert.kind === 'WITHDRAWAL') {
       onSelectTab('WITHDRAWALS');
@@ -67,10 +69,12 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
       return;
     }
     if (!alert.orderId || !staffId) return;
-    onSelectTab('APPROVALS');
+    onSelectTab('CHATS');
+    setOrdersView('REQUESTS');
     selectOrder(staffId, alert.orderId);
     openPanel(alert.orderId, alert.kind === 'EXPENSE' ? 'expenseReview' : 'statusRequestReview');
   });
+  const approvalCount = canChangeOrderStatus ? requestCounts?.approvals ?? 0 : 0;
   // The service form is a panel of the Services tab itself, so it keeps the tab highlighted.
   const isServicesSelected = selection === 'SERVICES' && (!openKind?.startsWith('admin') || openKind === 'adminService');
 
@@ -97,6 +101,13 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         >
           <HugeiconsIcon icon={BubbleChatIcon} size={22} strokeWidth={isMessagesSelected ? 2 : 1.7} />
           <RailUnreadBadge count={orderUnread} />
+          {/* Requests waiting for an admin (the "রিকোয়েস্ট" tab): the top corner, or the bottom one when unread
+              messages hold the top. */}
+          {approvalCount > 0 && (
+            <span aria-label={` requests waiting`} className={`absolute -right-[6px] ${orderUnread > 0 ? '-bottom-[4px]' : '-top-[4px]'} flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#d64545] px-[4px] text-[11px] font-bold leading-none text-white ring-2 ring-surface`}>
+              {approvalCount > 99 ? '99+' : approvalCount}
+            </span>
+          )}
         </button>
 
         {/* Services: a tab of its own. The list takes the left side and the editor the right. */}
@@ -141,40 +152,6 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           </button>
         )}
 
-        {/* Approvals: Work Complete, Hold, Cancel and costs waiting for an admin, with a red count. Admin only. */}
-        {canChangeOrderStatus && (
-          <button
-            type="button"
-            onClick={() => {
-              closePanel();
-              onSelectTab('APPROVALS');
-            }}
-            title="অনুমোদন"
-            aria-label="Approvals"
-            aria-current={isApprovalsSelected ? 'page' : undefined}
-            className={railIconClass(isApprovalsSelected)}
-          >
-            <HugeiconsIcon icon={TaskDone01Icon} size={22} strokeWidth={isApprovalsSelected ? 2 : 1.7} />
-            <RailUnreadBadge count={requestCounts?.approvals ?? 0} />
-          </button>
-        )}
-
-        {/* Staff: office accounts (Manager, Support, HR, Counselor). Admin only. */}
-        {canManageStaff && (
-          <button
-            type="button"
-            onClick={() => {
-              closePanel();
-              onSelectTab('STAFF');
-            }}
-            title="Staff"
-            aria-label="Staff"
-            aria-current={isStaffSelected ? 'page' : undefined}
-            className={railIconClass(isStaffSelected)}
-          >
-            <HugeiconsIcon icon={Briefcase01Icon} size={22} strokeWidth={isStaffSelected ? 2 : 1.7} />
-          </button>
-        )}
 
         {/* Dues: providers who owe the platform, and reminders. Admin and manager. */}
         {canManageDues && (
@@ -261,8 +238,26 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         )}
       </div>
 
-      {/* The bottom of the rail: the broadcast icon right above the profile photo, kept together. */}
+      {/* The bottom of the rail, kept together: Staff, then the broadcast icon, then the profile photo. */}
       <div className="flex shrink-0 items-center gap-[10px] md:flex-col">
+      {/* Staff: office accounts (Manager, Support, HR, Counselor). Admin only. At the bottom, above the broadcast icon
+          (owner, 2026-12-07). */}
+      {canManageStaff && (
+        <button
+          type="button"
+          onClick={() => {
+            closePanel();
+            onSelectTab('STAFF');
+          }}
+          title="Staff"
+          aria-label="Staff"
+          aria-current={isStaffSelected ? 'page' : undefined}
+          className={railIconClass(isStaffSelected)}
+        >
+          <HugeiconsIcon icon={Briefcase01Icon} size={22} strokeWidth={isStaffSelected ? 2 : 1.7} />
+        </button>
+      )}
+
       {/* "সবাইকে মেসেজ পাঠান": an offer or notice to many people, now or at a set time (owner, 2026-12-07: moved here,
           just above the profile photo). The open support list is the first audience; customers otherwise. */}
       {canSendBroadcasts && (
