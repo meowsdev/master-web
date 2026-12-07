@@ -3,8 +3,8 @@
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useCall } from '@/hooks/useCall';
 import { Fragment } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Invoice02Icon, Invoice03Icon } from '@hugeicons/core-free-icons';
+import { Invoice02Icon, Invoice03Icon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
+import { useOrderCounselors } from '@/hooks/useOrderCounselors';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderDetailsPanel } from '@/hooks/useOrderDetailsPanel';
 import { OrderDetailsPanel } from '../order-chat/OrderDetailsPanel';
@@ -23,8 +23,8 @@ import { StatusRequestReviewPanel } from '../order-chat/StatusRequestReviewPanel
 import { StatusChangePanel } from '../order-chat/StatusChangePanel';
 import { ExpenseClaimPanel } from '../order-chat/ExpenseClaimPanel';
 import { ConversationHeader } from '../ConversationHeader';
-import { OrderReassignBar } from './OrderReassignBar';
-import { OrderCounselorBar } from './OrderCounselorBar';
+import { OrderReassignBar, canReassign } from './OrderReassignBar';
+import { OrderCounselorTag } from './OrderCounselorTag';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
@@ -62,7 +62,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const details = useOrderDetailsPanel(order.id);
   // Nobody has taken it yet: staff who may assign can send it to a provider.
   const isWaitingForProvider = order.orderStatus === OrderStatus.PENDING;
-  const { canAssignOrders, canSendToRevision, canHoldOrders, canChangeOrderStatus, canIssueQuotations } = useStaffPermissions();
+  const { canAssignOrders, canSendToRevision, canHoldOrders, canChangeOrderStatus, canIssueQuotations, canHandoverOrders } = useStaffPermissions();
+  const { data: counselors = [] } = useOrderCounselors(userId);
   // A quotation order (the + button's Quotation) still waiting for the customer: once a provider has taken it (the
   // chat is open, so it has been talked over), an admin can edit its price like the provider.
   const canEditQuotation =
@@ -128,21 +129,24 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         menuItems={[]}
         // Admin: any status; managers: hold / resume; other staff only see the status.
         trailing={
-          <OrderStatusBox
-            order={order}
-            canSetAnyStatus={canChangeOrderStatus}
-            canHold={canHoldOrders}
-            // Within the 7-day warranty, staff who may send it back for revision (admin) find it here too.
-            onRequestRevision={canSendToRevision ? () => openPanel(order.id, 'revision') : undefined}
-          />
+          <span className="flex min-w-0 items-center gap-[16px]">
+            {/* Who looks after this order: the counselor's photo and name, left of the status. */}
+            <OrderCounselorTag order={order} userId={userId} />
+            <OrderStatusBox
+              order={order}
+              canSetAnyStatus={canChangeOrderStatus}
+              canHold={canHoldOrders}
+              // Within the 7-day warranty, staff who may send it back for revision (admin) find it here too.
+              onRequestRevision={canSendToRevision ? () => openPanel(order.id, 'revision') : undefined}
+            />
+          </span>
         }
       />
-      <OrderCounselorBar order={order} userId={userId} />
       <OrderHoldBanner order={order} />
       {/* A provider's / technician's Hold or Cancel: an admin approves or rejects it here. */}
       <OrderStatusRequestBar order={order} canAnswer={canChangeOrderStatus} />
 
-      {/* Running, nobody arrived yet (often late): give the order to another provider; the old one is removed. */}
+      {/* Running, nobody arrived yet: a late warning or a waiting offer (পার্টনার বদলান itself is in the + menu). */}
       {canAssignOrders && <OrderReassignBar order={order} adminId={userId} />}
 
       {isWaitingForProvider && (
@@ -151,15 +155,6 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
             <span className="font-semibold">{order.needsAttention ? 'Needs a provider' : 'Waiting for a provider'}</span>
             {order.offerCount ? ` · offered to ${order.offerCount} so far` : ''}
           </p>
-          {canAssignOrders && (
-          <button
-            type="button"
-            onClick={() => openPanel(order.id, 'adminAssign')}
-            className="h-[34px] shrink-0 cursor-pointer rounded-[10px] bg-primary px-[14px] text-[13px] font-semibold text-white hover:bg-primary/90"
-          >
-            Send to a provider
-          </button>
-          )}
         </div>
       )}
 
@@ -187,21 +182,15 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         onSendImage={sendImage}
         isSendingImage={isSendingImage}
         isDisabled={order.isChatOpen === false}
-        plusMenu={[{ id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate }]}
+        // Every staff action on the order lives in this + (owner, 2026-12-07): only what this person may do is listed.
+        plusMenu={[
+          ...(canEditQuotation ? [{ id: 'quote', label: 'Quotation edit', icon: Invoice02Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'quote') }] : []),
+          ...(canAssignOrders && isWaitingForProvider ? [{ id: 'assign', label: 'Send to a provider', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
+          ...(canAssignOrders && canReassign(order) ? [{ id: 'reassign', label: 'পার্টনার বদলান', icon: UserSwitchIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminReassign') }] : []),
+          ...(canHandoverOrders && counselors.length > 0 ? [{ id: 'handover', label: 'কাউন্সেলর হ্যান্ডওভার', icon: UserArrowLeftRightIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'counselorHandover') }] : []),
+          { id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate },
+        ]}
         onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}
-        actions={
-          canEditQuotation ? (
-            <button
-              type="button"
-              onClick={() => openPanel(order.id, 'quote')}
-              aria-label="Quotation edit"
-              title="Quotation edit: দাম বাড়ান বা কমান"
-              className="btn-raised flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
-            >
-              <HugeiconsIcon icon={Invoice02Icon} size={20} strokeWidth={1.8} />
-            </button>
-          ) : undefined
-        }
       />
       {details.isOpen && <OrderDetailsPanel order={order} viewer="ADMIN" onClose={details.close} />}
       {panelKind === 'revision' && panelOrderId === order.id && <RevisionRequestPanel order={order} onClose={closePanel} />}

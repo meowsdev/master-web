@@ -3,6 +3,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { ReactNode, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AppStoreBadge, GooglePlayBadge } from '@/components/super-app/StoreBadges';
 import {
   HEADER_BAR_HEIGHT_CLASS,
@@ -70,7 +71,7 @@ export function SidePanelShell({ title, onClose, children, blockOutside = false,
   useOnlyOnePanelOpen(onClose, blockOutside);
   // The middle canvas makes room beside any open panel (MainCanvasArea).
   useRegisterSidePanel();
-  return (
+  const panel = (
     <div className={blockOutside ? SIDE_PANEL_BLOCKING_OVERLAY_CLASS : SIDE_PANEL_OVERLAY_CLASS}>
       <aside
         role="dialog"
@@ -106,4 +107,9 @@ export function SidePanelShell({ title, onClose, children, blockOutside = false,
       </aside>
     </div>
   );
+  // Drawn at the top of the page (document.body), not where it was opened: a panel opened from the rail or the list
+  // would otherwise sit inside their layer, under the middle area, which rises above them (z-[25]) and keeps a
+  // transparent 570px strip for the panel while one is open. The panel showed but every click and scroll went to the
+  // middle; on phones the middle covers the screen, so it did not show at all.
+  return typeof document === 'undefined' ? panel : createPortal(panel, document.body);
 }

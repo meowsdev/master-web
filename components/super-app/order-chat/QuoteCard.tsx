@@ -21,6 +21,12 @@ const STATUS_LABEL: Record<OrderQuote['status'], string> = {
 /** Same as the backend: a quotation not accepted this long after its latest price puts the order on hold. */
 const QUOTATION_ACCEPT_HOURS = 72;
 
+/** Same as the backend: a price sent to a customer who has not verified their number is accepted after this. */
+const UNVERIFIED_AUTO_ACCEPT_MINUTES = 15;
+
+const formatClock = (iso: string, addMinutes: number) =>
+  new Date(new Date(iso).getTime() + addMinutes * 60 * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 const formatDeadline = (iso: string) =>
   new Date(new Date(iso).getTime() + QUOTATION_ACCEPT_HOURS * 60 * 60 * 1000).toLocaleString('en-GB', {
     day: '2-digit',
@@ -95,7 +101,13 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
                   : 'প্রোভাইডার অর্ডারটি নিলে চ্যাট চালু হবে; কাস্টমারের সাথে কথা বলে তারপর দাম বদলানো যাবে।'}
               </p>
             )}
-            {isQuotation && isOpen && isTaken && (
+            {/* The customer has not verified their number (OTP), so they cannot answer: it is accepted by itself. */}
+            {isOpen && isTaken && order.canPayOnline === false && (
+              <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">
+                কাস্টমার ভেরিফাইড নন: {formatClock(quote.createdAt, UNVERIFIED_AUTO_ACCEPT_MINUTES)}-এ দামটি নিজে থেকে Accept হবে।
+              </p>
+            )}
+            {isQuotation && isOpen && isTaken && order.canPayOnline !== false && (
               <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">
                 {formatDeadline(order.acceptedAt && order.acceptedAt > quote.createdAt ? order.acceptedAt : quote.createdAt)}-এর মধ্যে Accept না হলে অর্ডার Hold হবে।
                 {viewer === 'CUSTOMER' ? ' প্রশ্ন থাকলে নিচে মেসেজ করুন।' : ''}

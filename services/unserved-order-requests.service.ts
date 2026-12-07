@@ -9,6 +9,8 @@ export interface UnservedOrderRequest {
   customer: { name: string | null; mobileNumber: string | null };
   categoryId: string | null;
   serviceId: string | null;
+  /** The service's photo, or its main service's icon (an emoji or a picture link); null or missing: none. */
+  servicePicture?: string | null;
   serviceName: string;
   districtId: number;
   upazilaId: number;
