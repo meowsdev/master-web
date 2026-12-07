@@ -308,6 +308,7 @@ export default function SuperAppPage() {
       <OpenProfileProvider value={isAuthenticated ? openProfile : null}>
       <SuperAppSidebar
         activeRailTab={activeRailTab}
+        onSelectRailTab={setActiveRailTab}
         mobileView={mobileView}
         setMobileView={setMobileView}
         isDarkMode={isDarkMode}

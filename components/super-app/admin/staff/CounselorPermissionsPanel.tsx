@@ -39,8 +39,7 @@ const GROUPS: Array<{ title: string; items: Array<{ key: CounselorPermissionKey;
     items: [
       { key: 'canViewKyc', label: 'KYC দেখা', hint: 'NID ছবি, পরিবারের নম্বর' },
       { key: 'canReviewKyc', label: 'KYC অ্যাপ্রুভ / রিজেক্ট', hint: 'প্রোভাইডার ভেরিফাই করা, শর্তাবলি' },
-      { key: 'canViewLevels', label: 'লেভেল দেখা', hint: 'প্রোভাইডারদের লেভেল, টার্গেট, সময়ানুবর্তিতা' },
-      { key: 'canManageLevels', label: 'লেভেল পরিচালনা', hint: 'টার্গেট বদল, হাতে লেভেল দেওয়া, অর্ডার বণ্টনের নিয়ম' },
+      // Level switches hidden with the levels view (owner, 2026-12-07).
     ],
   },
   {

@@ -89,6 +89,8 @@ shows while the rest still loads.
   data that has not loaded.
 - A picture that was never uploaded (a service, main service, sub-service, the company logo) is a `Skeleton` filling
   its circle or box, never a default emoji (🛠️) or icon (wrench, camera) (owner, 2026-12-07). Only an upload shows.
+- Skeletons are black and white only: grey pulsing on white (built into `Skeleton`). Never a green, mint or gradient
+  skeleton, and never one that lets a coloured box behind it show through.
 - The page's own start (`app/loading.tsx`, `app/page.tsx` before mount): `AppShellLoading`, the frame with each area
   waiting.
 - A small wait inside a button or field keeps its own small spinner or text (`আপলোড হচ্ছে...`).
@@ -113,7 +115,8 @@ shows while the rest still loads.
 - Every row of filters or tabs (sidebar filters, Overview · FAQ · How to Order · Review · Details, editor tabs) is
   `ChipRow` / `filterChipClass` (`components/super-app/ChipRow.tsx`). Do not style a new chip or tab by hand.
 - One exception, one level above the chips: a choice of **which list** at the top of a sidebar (the counselor's
-  "আমার অর্ডার | সব অর্ডার"; owner, 2026-12-07) is `UnderlineTabs` (`components/super-app/UnderlineTabs.tsx`): full
+  "আমার অর্ডার | সব অর্ডার"; staff's one Support page "কাস্টমার | প্রোভাইডার | টেকনিশিয়ান",
+  `SupportHubTop`; owner, 2026-12-07) is `UnderlineTabs` (`components/super-app/UnderlineTabs.tsx`): full
   width, equal tabs, above the search, the chosen one with the brand gradient underline. The chips below still filter
   inside it.
 - Every chat's message box is `OrderChatComposer` (`components/super-app/order-chat/OrderChatComposer.tsx`) for every

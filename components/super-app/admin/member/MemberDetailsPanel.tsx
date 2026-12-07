@@ -9,7 +9,6 @@ import { Fact, Section, StatusBadges, formatDate } from './MemberParts';
 import { MemberActions } from './MemberActions';
 import { ProviderCommissionControl } from './ProviderCommissionControl';
 import { ProviderAutoApproveControl } from './ProviderAutoApproveControl';
-import { ProviderLevelSection } from './ProviderLevelSection';
 import { ProviderSections } from './ProviderSections';
 import { ProviderPunctualitySection } from './ProviderPunctualitySection';
 import { ProviderKycSection } from './ProviderKycSection';
@@ -25,7 +24,7 @@ const ROLE_LABEL = { PROVIDER: 'Provider', TECHNICIAN: 'Technician', CUSTOMER: '
 export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: string; memberId: string; onClose: () => void }) {
   const { data: member, isLoading, isError } = useAdminMember(adminId, memberId);
   const moderate = useModerateMember(adminId, memberId);
-  const { canBanMembers, canManageTechnicians, canSetCommission, canManageLevels, canViewKyc, canReviewKyc } = useStaffPermissions();
+  const { canBanMembers, canManageTechnicians, canSetCommission, canViewKyc, canReviewKyc } = useStaffPermissions();
 
   return (
     <SidePanelShell title={member ? ROLE_LABEL[member.role] : 'Details'} onClose={onClose}>
@@ -68,7 +67,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           {member.provider && (
             <ProviderAutoApproveControl adminId={adminId} memberId={member.id} isOn={Boolean(member.provider.autoApproveRequests)} canChange={canSetCommission} />
           )}
-          {member.provider && <ProviderLevelSection adminId={adminId} providerUserId={member.id} level={member.provider.level} canEdit={canManageLevels} />}
+          {/* The provider's level section is hidden (owner, 2026-12-07): levels work on the server as saved. */}
           {member.provider && canViewKyc && <ProviderKycSection adminId={adminId} memberId={member.id} canReview={canReviewKyc} />}
           {member.provider && <ProviderPunctualitySection adminId={adminId} providerUserId={member.id} />}
           {member.provider && <ProviderSections provider={member.provider} />}

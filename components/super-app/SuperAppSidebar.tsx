@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { SupportDirectorySidebar } from './support/SupportDirectorySidebar';
-import { supportRoleForTab } from './support/support-tabs';
+import { supportRoleForTab, supportTabForRole } from './support/support-tabs';
+import { SupportHubTop } from './support/SupportHubTop';
 import { TechnicianOrdersSidebar } from './technician/TechnicianOrdersSidebar';
 import { ProviderOrdersSidebar } from './provider/ProviderOrdersSidebar';
 import { AdminOrdersSidebar } from './admin/AdminOrdersSidebar';
@@ -12,7 +13,6 @@ import { ApprovalsSidebar } from './admin/approvals/ApprovalsSidebar';
 import { WithdrawalsSidebar } from './admin/withdrawals/WithdrawalsSidebar';
 import { AdminEarningsSidebar } from './admin/earnings/AdminEarningsSidebar';
 import { LevelsSidebar } from './admin/levels/LevelsSidebar';
-import { ProvidersTabSidebar } from './admin/levels/ProvidersTabSidebar';
 import { DuesSidebar } from './admin/dues/DuesSidebar';
 import { ServiceList } from './ServiceList';
 import { CustomerSidebarTop } from './CustomerSidebarTop';
@@ -27,6 +27,8 @@ import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 
 interface SuperAppSidebarProps {
   activeRailTab: RailTab;
+  /** Staff's Support page: its list tabs switch between the three support rail tabs. */
+  onSelectRailTab?: (tab: RailTab) => void;
   mobileView: 'LIST' | 'CHAT';
   setMobileView: (view: 'LIST' | 'CHAT') => void;
   isDarkMode: boolean;
@@ -70,6 +72,7 @@ interface SuperAppSidebarProps {
 /* The left list. Same WhatsApp-style shell for everyone; which list fills it depends on the role and, for staff, on their permissions. */
 export function SuperAppSidebar({
   activeRailTab,
+  onSelectRailTab,
   mobileView,
   setMobileView,
   isDarkMode,
@@ -119,12 +122,18 @@ export function SuperAppSidebar({
       } flex-col w-full md:w-[380px] lg:w-[420px] border-r min-h-0 flex-1 md:flex-none md:shrink-0 md:h-full relative z-10 ${bgSidebar}`}
       style={{ fontFamily: 'var(--font-brand)' }}
     >
-      {isStaff && user && memberChatRole === 'PROVIDER' ? (
-        /* Staff: the providers tab, "চ্যাট | লেভেল" (levels only for those who may see them) */
-        <ProvidersTabSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
-      ) : isStaff && user && memberChatRole ? (
-        /* Staff: direct chat with providers, technicians or customers */
-        <SupportDirectorySidebar user={user} role={memberChatRole} onMemberOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
+      {isStaff && user && memberChatRole ? (
+        /* Staff: the one Support page (owner, 2026-12-07): broadcast, then "কাস্টমার | প্রোভাইডার | টেকনিশিয়ান"
+           tabs, then the chosen list with its own search and chips. Each tab is still its own rail tab value, so the
+           canvas and everything else keep working as before. */
+        <SupportDirectorySidebar
+          key={memberChatRole}
+          user={user}
+          role={memberChatRole}
+          onMemberOpened={() => setMobileView('CHAT')}
+          onOpenAuth={openAuth}
+          topSlot={<SupportHubTop userId={user.id} role={memberChatRole} onSelectRole={(role) => onSelectRailTab?.(supportTabForRole(role))} />}
+        />
       ) : isStaff && user && canManageStaff && activeRailTab === 'STAFF' ? (
         /* Admin: office staff accounts */
         <StaffSidebar user={user} onStaffOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
