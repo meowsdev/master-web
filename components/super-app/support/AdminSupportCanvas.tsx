@@ -11,6 +11,9 @@ import { SupportChatWindow } from './SupportChatWindow';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useAuthStore } from '@/store/useAuthStore';
 import { KycRequestChatCard } from './KycRequestChatCard';
+import { Notification03Icon } from '@hugeicons/core-free-icons';
+import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { useAdminDues, useDueReminder } from '../admin/dues/DuesSidebar';
 
 interface AdminSupportCanvasProps {
   userId: string;
@@ -23,7 +26,7 @@ interface AdminSupportCanvasProps {
 export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: AdminSupportCanvasProps) {
   const selected = useSupportChatStore((state) => state.selected);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canViewMemberDetails, canViewKyc, canReviewKyc } = useStaffPermissions();
+  const { canViewMemberDetails, canViewKyc, canReviewKyc, canManageDues } = useStaffPermissions();
   const viewerRole = useAuthStore((state) => state.user?.role);
   // Only a person of the tab's own role is shown, so switching tabs never keeps the other list's chat open.
   const member = selected && selected.role === role ? selected : null;
@@ -34,6 +37,23 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
     queryFn: () => supportChatService.openThreadForMember(member!.id),
     enabled: member !== null,
   });
+
+  // A provider who owes the platform: "Due রিমাইন্ডার" in the message box's + (owner, 2026-12-07), for staff with dues
+  // access. It goes to their Support chat with the amount and pops up in their app, as from the dues list.
+  const { data: dues } = useAdminDues(userId, role === 'PROVIDER' && canManageDues);
+  const remind = useDueReminder(userId);
+  const dueRow = member ? dues?.providers.find((row) => row.userId === member.id) : undefined;
+  const plusMenu = dueRow
+    ? [
+        {
+          id: 'due-reminder',
+          label: `Due রিমাইন্ডার (${formatTaka(dueRow.dueAmount)})`,
+          icon: Notification03Icon,
+          isEnabled: !remind.isPending,
+          onSelect: () => remind.mutate({ providerIds: [dueRow.providerId] }),
+        },
+      ]
+    : undefined;
 
   if (!member) {
     return (
@@ -57,6 +77,7 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
       isViewerSupport
       // Admin and manager may take a thread from the staff member handling it.
       canTakeOver={viewerRole === 'ADMIN' || viewerRole === 'MANAGER'}
+      plusMenu={plusMenu}
       onBack={onBack}
       onOpenProfile={canViewMemberDetails ? () => openPanel(member.id, 'adminMember') : undefined}
       emptyHint="No messages yet. Say hello!"

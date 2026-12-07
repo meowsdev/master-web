@@ -4,6 +4,8 @@ import { ReactNode, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSupportDirectory } from '@/hooks/useSupportChat';
 import { providerKycService } from '@/services/provider-kyc.service';
+import { DuesListBody, useAdminDues } from '../admin/dues/DuesSidebar';
+import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
@@ -13,7 +15,7 @@ import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { SupportAvatar } from './SupportAvatar';
 import { bnNumber } from '../provider/earnings/earnings-format';
-import { KYC_REQUEST_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
+import { DUE_FILTER, KYC_REQUEST_FILTER, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
@@ -51,7 +53,20 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const select = useSupportChatStore((state) => state.select);
   const labels = LABELS[role];
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canAddMembers, canManageTechnicians, canViewMemberDetails, canViewKyc } = useStaffPermissions();
+  const { canAddMembers, canManageTechnicians, canViewMemberDetails, canViewKyc, canManageDues } = useStaffPermissions();
+  /*
+   * Providers' last chips (owner, 2026-12-07: the rail's Dues tab moved here), for staff with dues access:
+   * - "অর্ডার বন্ধ": providers whose wallet went below zero, so the system stopped sending them new orders (not the
+   *   same as "Blocked", which is an account an admin blocked).
+   * - "Due": everyone who owes the platform, largest first, the total and a reminder to all on top. Each card shows the
+   *   amount; a card opens that provider's chat (and details), where the + sends a due reminder.
+   */
+  const hasDueChip = role === 'PROVIDER' && canManageDues;
+  const isDueView = hasDueChip && activeFilterChip === DUE_FILTER;
+  const isOrderBlockedView = hasDueChip && activeFilterChip === ORDER_BLOCKED_FILTER;
+  const { data: dues } = useAdminDues(user.id, hasDueChip);
+  const dueByUserId = new Map((dues?.providers ?? []).map((row) => [row.userId, row]));
+  const blockedCount = (dues?.providers ?? []).filter((row) => row.isBlocked).length;
   /*
    * Providers' "Verification request" chip is where waiting applications are handled (owner, 2026-12-07: the separate
    * "অপেক্ষমান" view was merged into it): oldest first, how long each has waited, a short how-to, and a row opens the
@@ -66,10 +81,18 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
     refetchInterval: 30000,
   });
   const visibleMembers = members
-    .filter((member) => matchesMemberFilter(member, activeFilterChip))
-    // Requests: the oldest waiting first, so nobody is left behind.
-    .sort((a, b) => (isRequestsView ? (a.kycSubmittedAt ?? '').localeCompare(b.kycSubmittedAt ?? '') : 0));
-  const filterNames = role === 'PROVIDER' ? PROVIDER_STATUS_FILTERS : MEMBER_STATUS_FILTERS;
+    .filter((member) =>
+      isDueView ? dueByUserId.has(member.id) : isOrderBlockedView ? Boolean(dueByUserId.get(member.id)?.isBlocked) : matchesMemberFilter(member, activeFilterChip),
+    )
+    // Requests: the oldest waiting first, so nobody is left behind. Dues: the largest first.
+    .sort((a, b) =>
+      isRequestsView
+        ? (a.kycSubmittedAt ?? '').localeCompare(b.kycSubmittedAt ?? '')
+        : isDueView || isOrderBlockedView
+          ? (dueByUserId.get(b.id)?.dueAmount ?? 0) - (dueByUserId.get(a.id)?.dueAmount ?? 0)
+          : 0,
+    );
+  const filterNames = role === 'PROVIDER' ? [...PROVIDER_STATUS_FILTERS, ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])] : MEMBER_STATUS_FILTERS;
   const requestCount = role === 'PROVIDER' ? serverRequestCount ?? members.filter((member) => member.kycStatus === 'REQUEST').length : 0;
   const isFiltered = searchQuery.trim() !== '' || activeFilterChip !== 'All';
 
@@ -86,7 +109,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
         categoryNames={[...filterNames]}
-        chipCounts={role === 'PROVIDER' ? { [KYC_REQUEST_FILTER]: requestCount } : undefined}
+        chipCounts={role === 'PROVIDER' ? { [KYC_REQUEST_FILTER]: requestCount, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : undefined}
         isSearchCollapsed={false}
         searchPlaceholder={labels.placeholder}
         topSlot={topSlot}
@@ -97,23 +120,26 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {/* "সবাইকে মেসেজ পাঠান" is at the top of the Support page, above the list tabs (SupportHubTop). */}
+        {/* Due: the total owed and a reminder to everyone listed, above the providers' own cards. */}
+        {isDueView && <DuesListBody userId={user.id} searchQuery={searchQuery} summaryOnly />}
         {!isLoading && isRequestsView && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[12px] font-medium leading-[1.45] text-muted">
-            যারা প্রোভাইডার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি নতুন প্রোভাইডার হিসেবে লেভেল লিস্টে চলে যাবেন।
+            যারা প্রোভাইডার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি প্রোভাইডার হয়ে যাবেন।
           </p>
         )}
-        {!isLoading && !isRequestsView && (
+        {!isLoading && !isRequestsView && !isDueView && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">
             {isFiltered ? `Showing ${visibleMembers.length} of ${members.length} ${labels.plural}` : `Total: ${members.length} ${labels.plural}`}
           </p>
         )}
         {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading {labels.plural}...</p>}
         {!isLoading && visibleMembers.length === 0 && (
-          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{isRequestsView ? 'কোনো আবেদন অপেক্ষায় নেই।' : `No ${labels.plural} found.`}</p>
+          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{isRequestsView ? 'কোনো আবেদন অপেক্ষায় নেই।' : isDueView ? 'কোনো পার্টনারের বকেয়া নেই।' : isOrderBlockedView ? 'কারো অর্ডার বন্ধ নেই।' : `No ${labels.plural} found.`}</p>
         )}
         {visibleMembers.map((member) => {
-          const status = memberStatusLabel(member);
+          const due = isDueView || isOrderBlockedView ? dueByUserId.get(member.id) : undefined;
+          // Due lists: the amount owed sits where the status usually is.
+          const status = due ? { text: `Due ${formatTaka(due.dueAmount)}`, className: 'text-[#d64545]' } : memberStatusLabel(member);
           const displayName = member.name || (member.username ? `@${member.username}` : member.mobileNumber ?? 'Unnamed');
           const isSelected = selected?.id === member.id;
           return (
@@ -123,7 +149,8 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               onClick={() => {
                 select({ id: member.id, role, name: displayName, roleLabel: ROLE_LABELS[member.role] ?? 'Customer', photo: member.profilePhoto });
                 // A waiting request: its documents (and Approve / Reject) open on the right.
-                if (isRequestsView && canViewMemberDetails) openPanel(member.id, 'adminMember');
+                // A provider who owes: their details (wallet, orders) too.
+                if ((isRequestsView || due) && canViewMemberDetails) openPanel(member.id, 'adminMember');
                 onMemberOpened();
               }}
               className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left mb-[4px] transition-colors ${isSelected ? 'bg-surface' : 'hover:bg-surface/60'}`}
@@ -140,6 +167,8 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                     {/* Support lock: who is handling this thread now (shown to the other staff). */}
                     {member.handler && member.handler.id !== user.id ? (
                       <span className="font-semibold text-[#b7791f]">{member.handler.name ?? 'একজন স্টাফ'} সাপোর্ট দিচ্ছেন</span>
+                    ) : due ? (
+                      `${member.mobileNumber ?? ''}${due.isBlocked ? ' · অর্ডার বন্ধ' : ''}`
                     ) : isRequestsView ? (
                       `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}`
                     ) : (

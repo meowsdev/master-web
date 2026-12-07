@@ -8,6 +8,10 @@ export const MEMBER_STATUS_FILTERS = ['Active', 'Restricted', 'Blocked', 'Banned
 /** The providers list leads with verification: requests waiting for an admin, then everyone not verified yet. */
 export const KYC_REQUEST_FILTER = 'Verification request';
 export const UNVERIFIED_FILTER = 'Unverified';
+/** Providers' last chip (admin / manager with dues access): who owes the platform. Not a member status. */
+export const DUE_FILTER = 'Due';
+/** Providers whose wallet is below zero, so the system stopped sending them new orders (staff with dues access). */
+export const ORDER_BLOCKED_FILTER = 'অর্ডার বন্ধ';
 export const PROVIDER_STATUS_FILTERS = [KYC_REQUEST_FILTER, UNVERIFIED_FILTER, ...MEMBER_STATUS_FILTERS] as const;
 
 /**

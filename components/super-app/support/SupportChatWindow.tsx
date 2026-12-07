@@ -15,7 +15,7 @@ import { supportChatService } from '@/services/support-chat.service';
 import { compressImage } from '@/lib/image-compress';
 import { uploadedFileSrc, voiceFileUrl } from '@/lib/voice-message';
 import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
-import { OrderChatComposer } from '../order-chat/OrderChatComposer';
+import { ComposerPlusItem, OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
 import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
 
@@ -49,6 +49,8 @@ interface SupportChatWindowProps {
   onCallSupport?: () => void;
   /** Staff: admin / manager may take the thread from the staff member handling it (support lock). */
   canTakeOver?: boolean;
+  /** Staff actions in the message box's + (e.g. a provider's due reminder). Left out: the + says "coming soon". */
+  plusMenu?: ComposerPlusItem[];
 }
 
 const formatTime = (isoDate: string) =>
@@ -101,7 +103,7 @@ function SupportBubble({ message, isMine, threadId, onCall }: { message: Support
 }
 
 /* One support conversation: header, messages and the message box. Used by staff and by providers/customers alike. */
-export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false }: SupportChatWindowProps) {
+export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false, plusMenu }: SupportChatWindowProps) {
   // Staff: one person handles a thread at a time; the others read only (support lock). Members are never locked.
   const support = useSupportLock(userId, threadId, isViewerSupport);
   const isReadOnly = support.isLockedByOther || support.isWaiting;
@@ -247,6 +249,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
           onSendDocument={handleSendDocument}
           isSendingDocument={sendingFile === 'FILE'}
           onCall={callSupport}
+          plusMenu={plusMenu?.length ? plusMenu : undefined}
         />
       )}
     </>

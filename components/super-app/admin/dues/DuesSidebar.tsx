@@ -10,6 +10,7 @@ import { adminDuesService } from '@/services/provider-wallet.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
 import { CustomerSidebarTop } from '../../CustomerSidebarTop';
+import { ChipRow } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { bnNumber } from '../../provider/earnings/earnings-format';
@@ -17,6 +18,7 @@ import { bnNumber } from '../../provider/earnings/earnings-format';
 import { LoadingState } from '@/components/ui/BrandLoader';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = ['রিমাইন্ডার দরকার', 'অর্ডার বন্ধ'] as const;
+const DUE_SUB_CHIPS = ['All', ...FILTERS].map((id) => ({ id, label: id }));
 const primaryButton = 'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
 
 const errorMessage = (error: unknown) => {
@@ -41,19 +43,78 @@ const daysAgo = (iso: string) => {
  * not reminded for a few days. A row opens the provider's details.
  */
 export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User; onPartnerOpened: () => void; onOpenAuth: () => void }) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filter, setFilter] = useState<string>('All');
+  return (
+    <>
+      <CustomerSidebarTop
+        isAuthenticated
+        user={user}
+        onOpenAuth={onOpenAuth}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchFocus={() => {}}
+        onSearchBlur={() => {}}
+        activeFilterChip={filter}
+        onSelectFilterChip={setFilter}
+        categoryNames={[...FILTERS]}
+        isSearchCollapsed={false}
+        searchPlaceholder="পার্টনার বা নম্বর দিয়ে খুঁজুন..."
+        profileSlot={<StaffSidebarHeader user={user} />}
+      />
+      <DuesListBody userId={user.id} searchQuery={searchQuery} filter={filter} onPartnerOpened={() => onPartnerOpened()} />
+    </>
+  );
+}
+
+/** The dues query: also read by the providers' "Due" chip for its count. */
+export const duesQueryKey = (userId: string) => ['admin-dues', userId];
+export const useAdminDues = (userId: string, enabled = true) =>
+  useQuery({ queryKey: duesQueryKey(userId), queryFn: adminDuesService.list, refetchInterval: 30000, enabled });
+
+/** Sends a due reminder (Support chat + live alert) and refreshes the dues; used by the list and the chat's + menu. */
+export function useDueReminder(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: adminDuesService.remind,
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: duesQueryKey(userId) });
+      toast.success(`${bnNumber(result.sent)} জনকে রিমাইন্ডার পাঠানো হয়েছে`);
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+/**
+ * The dues list itself (total, reminders, one row per provider who owes), under any header: the old Dues tab, and the
+ * providers' "Due" chip on the Support page (owner, 2026-12-07). With no 'filter' it shows its own sub-filters
+ * (রিমাইন্ডার দরকার, অর্ডার বন্ধ) as a chip row of its own.
+ */
+export function DuesListBody({
+  userId,
+  searchQuery,
+  filter: outerFilter,
+  onPartnerOpened,
+  summaryOnly = false,
+}: {
+  userId: string;
+  searchQuery: string;
+  filter?: string;
+  onPartnerOpened?: (row: { userId: string; name: string; profilePhoto: string | null }) => void;
+  summaryOnly?: boolean;
+}) {
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
   const openMemberId = useOrderPanelStore((state) => (state.kind === 'adminMember' ? state.orderId : null));
-  const { data, isLoading, isError } = useQuery({ queryKey: ['admin-dues', user.id], queryFn: adminDuesService.list, refetchInterval: 30000 });
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filter, setFilter] = useState<string>('All');
+  const { data, isLoading, isError } = useAdminDues(userId);
+  const [innerFilter, setInnerFilter] = useState<string>('All');
+  const filter = outerFilter ?? innerFilter;
   const [isComposing, setIsComposing] = useState(false);
   const [message, setMessage] = useState('');
 
   const remind = useMutation({
     mutationFn: adminDuesService.remind,
     onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin-dues', user.id] });
+      void queryClient.invalidateQueries({ queryKey: duesQueryKey(userId) });
       toast.success(`${bnNumber(result.sent)} জনকে রিমাইন্ডার পাঠানো হয়েছে`);
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -81,24 +142,10 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
     );
 
   return (
-    <>
-      <CustomerSidebarTop
-        isAuthenticated
-        user={user}
-        onOpenAuth={onOpenAuth}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onSearchFocus={() => {}}
-        onSearchBlur={() => {}}
-        activeFilterChip={filter}
-        onSelectFilterChip={setFilter}
-        categoryNames={[...FILTERS]}
-        isSearchCollapsed={false}
-        searchPlaceholder="পার্টনার বা নম্বর দিয়ে খুঁজুন..."
-        profileSlot={<StaffSidebarHeader user={user} />}
-      />
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <div className={summaryOnly ? '' : 'min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]'}>
+        {outerFilter === undefined && !summaryOnly && (
+          <ChipRow label="ডিউ ফিল্টার" chips={DUE_SUB_CHIPS} activeId={innerFilter} onSelect={setInnerFilter} rowClassName="pb-[6px] pt-[2px]" />
+        )}
         {isLoading && <LoadingState />}
         {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">ডিউ লিস্ট লোড করা যায়নি।</p>}
 
@@ -142,15 +189,15 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
           </div>
         )}
 
-        {data && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{data.count === 0 ? 'কোনো পার্টনারের বকেয়া নেই।' : 'এই ফিল্টারে কেউ নেই।'}</p>}
+        {!summaryOnly && data && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{data.count === 0 ? 'কোনো পার্টনারের বকেয়া নেই।' : 'এই ফিল্টারে কেউ নেই।'}</p>}
 
-        {visible.map((row) => (
+        {!summaryOnly && visible.map((row) => (
           <div key={row.providerId} className={`flex items-center gap-[8px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${openMemberId === row.userId ? 'bg-surface' : ''}`}>
             <button
               type="button"
               onClick={() => {
                 openPanel(row.userId, 'adminMember');
-                onPartnerOpened();
+                onPartnerOpened?.({ userId: row.userId, name: row.name, profilePhoto: row.profilePhoto ?? null });
               }}
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-[12px] text-left"
             >
@@ -184,6 +231,5 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
           </div>
         ))}
       </div>
-    </>
   );
 }

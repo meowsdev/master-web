@@ -3,7 +3,7 @@
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { BrandLogo } from '../BrandLogo';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Analytics01Icon, Image01Icon, LegalDocument01Icon, Invoice03Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, Megaphone01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { Analytics01Icon, Image01Icon, LegalDocument01Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, Megaphone01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { providerKycService } from '@/services/provider-kyc.service';
@@ -31,7 +31,7 @@ interface AdminNavigationRailProps {
 
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome, hideOnPhone = false }: AdminNavigationRailProps) {
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewKyc, canReviewKyc, canManageWelcomeBanner, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
+  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canReviewKyc, canManageWelcomeBanner, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
   // Providers' verifications waiting for an admin: a count on the providers icon.
   const { data: kycRequestCount = 0 } = useQuery({
@@ -48,7 +48,6 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
   const isStaffSelected = selection === 'STAFF';
   const isWithdrawalsSelected = selection === 'WITHDRAWALS';
   const isEarningsSelected = selection === 'EARNINGS';
-  const isDuesSelected = selection === 'DUES';
   const openKind = useOrderPanelStore((state) => state.kind);
   const closePanel = useOrderPanelStore((state) => state.close);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -152,23 +151,6 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           </button>
         )}
 
-
-        {/* Dues: providers who owe the platform, and reminders. Admin and manager. */}
-        {canManageDues && (
-          <button
-            type="button"
-            onClick={() => {
-              closePanel();
-              onSelectTab('DUES');
-            }}
-            title="Dues"
-            aria-label="Dues"
-            aria-current={isDuesSelected ? 'page' : undefined}
-            className={railIconClass(isDuesSelected)}
-          >
-            <HugeiconsIcon icon={Invoice03Icon} size={22} strokeWidth={isDuesSelected ? 2 : 1.7} />
-          </button>
-        )}
 
         {/* Levels are hidden from the app (owner, 2026-12-07): they keep working on the server as saved. */}
 
