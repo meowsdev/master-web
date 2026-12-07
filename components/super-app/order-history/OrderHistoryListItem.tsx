@@ -8,7 +8,7 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { buildOrderTabLabel } from '@/components/super-app/order-chat/order-labels';
 import { OrderAvatar } from './OrderAvatar';
-import { OrderCreatorTag } from './OrderCreatorTag';
+import { SupportAvatar } from '../support/SupportAvatar';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
 import { isHeld, isOrderLate } from '../order-list-filters';
@@ -27,12 +27,18 @@ interface OrderHistoryListItemProps {
   avatar?: ReactNode;
   /** Replaces the status text, e.g. "Revision" for the provider. */
   statusOverride?: { text: string; className: string };
-  /** The customer's list: no "Customer / Provider" chip, the chat list's heart-handshake icon before the service. */
+  /** Kept for callers; every list now shows the heart-handshake icon before the service (no creator chip). */
   isCustomerList?: boolean;
+  /**
+   * Staff lists (anyone but the customer, provider and technician): the line under the title is the service and the
+   * counselor looking after the order (null: none yet), instead of the icon and countdown the order's own people see.
+   */
+  staffCounselor?: { name: string; photo: string | null } | null;
+  isStaffList?: boolean;
 }
 
 /* One row of the Orders list, in the same shape as a service row: picture, title, subtitle, status. */
-export function OrderHistoryListItem({ order, isSelected, onSelect, title, avatar, statusOverride, isCustomerList = false }: OrderHistoryListItemProps) {
+export function OrderHistoryListItem({ order, isSelected, onSelect, title, avatar, statusOverride, isStaffList = false, staffCounselor = null }: OrderHistoryListItemProps) {
   // A held order says so on every role's list, before any other note; then a late one (past its arrival or work deadline).
   const status = isHeld(order)
     ? { text: 'Hold', className: 'text-[#b7791f]' }
@@ -75,16 +81,27 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
         </div>
 
         <div className="flex items-center justify-between gap-[8px] text-[13px] font-medium text-muted">
+          {isStaffList ? (
+            <span className="flex min-w-0 items-center gap-[6px]">
+              <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
+              {staffCounselor && (
+                <span title={`কাউন্সেলর: ${staffCounselor.name}`} className="flex min-w-0 shrink items-center gap-[4px]">
+                  <span aria-hidden>·</span>
+                  <SupportAvatar name={staffCounselor.name} photo={staffCounselor.photo} sizeClass="size-[16px] text-[10px]!" />
+                  <span className="truncate text-ink">{staffCounselor.name}</span>
+                </span>
+              )}
+            </span>
+          ) : (
           <span className="flex min-w-0 items-center gap-[6px]">
-            {isCustomerList ? (
-              <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
-            ) : (
-              <OrderCreatorTag order={order} />
-            )}
-            {/* A taken order's live countdown (to go, to arrive, of the work) or how late. */}
-            <OrderCountdown order={order} variant="row" />
+            {/* Every role's row reads the same (owner, 2026-12-07): the heart-handshake icon, the service, then the
+                live countdown (to go, to arrive, of the work) or how late. Who created the order is not shown here for
+                now; it stays in the order's details panel. */}
+            <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
             <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
+            <OrderCountdown order={order} variant="row" />
           </span>
+          )}
           <span className="flex shrink-0 items-center gap-[6px]">
             {formatTaka(order.totalPrice)}
             {unreadCount > 0 && (

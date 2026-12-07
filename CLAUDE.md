@@ -110,6 +110,10 @@ shows while the rest still loads.
 - Buttons: 40px high, `text-[14px] font-semibold`, `rounded-[10px]`. The one larger action is the Tap to Schedule bar.
 - Every row of filters or tabs (sidebar filters, Overview · FAQ · How to Order · Review · Details, editor tabs) is
   `ChipRow` / `filterChipClass` (`components/super-app/ChipRow.tsx`). Do not style a new chip or tab by hand.
+- One exception, one level above the chips: a choice of **which list** at the top of a sidebar (the counselor's
+  "আমার অর্ডার | সব অর্ডার"; owner, 2026-12-07) is `UnderlineTabs` (`components/super-app/UnderlineTabs.tsx`): full
+  width, equal tabs, above the search, the chosen one with the brand gradient underline. The chips below still filter
+  inside it.
 - Every chat's message box is `OrderChatComposer` (`components/super-app/order-chat/OrderChatComposer.tsx`) for every
   role: attach, text, voice, call / send, and a green +. Role-only buttons go in its `actions` slot; a role with its own
   + menu (provider, technician) passes `hasOwnPlusMenu` so the default + is left out.

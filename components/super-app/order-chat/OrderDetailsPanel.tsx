@@ -7,6 +7,9 @@ import { Order, OrderStatus, OrderUserProfile, ServiceRevision } from '@/types/o
 import { Fact, Section } from '../admin/member/MemberParts';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
 import { OrderCreatorTag } from '../order-history/OrderCreatorTag';
+import { useOrderCounselors } from '@/hooks/useOrderCounselors';
+import { useAuthStore } from '@/store/useAuthStore';
+import { SupportAvatar } from '../support/SupportAvatar';
 import { formatScheduleDate } from './order-labels';
 
 export type OrderDetailsViewer = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ADMIN';
@@ -16,6 +19,13 @@ const formatDateTime = (isoDate?: string | null) =>
 
 const personName = (person?: OrderUserProfile | null) =>
   person ? person.name || (person.username ? `@${person.username}` : person.maskedPhone) || '—' : '—';
+
+/** Who made the order, in words: the customer themselves, their provider, or the office. */
+const CREATOR_HOW: Record<string, string> = {
+  CUSTOMER: 'The customer placed it in the app',
+  PROVIDER: 'A provider made it for their customer',
+  ADMIN: 'Staff made it for the customer',
+};
 
 const PAYMENT_STATUS_TEXT: Record<string, string> = { UNPAID: 'Unpaid', PARTIAL: 'Partly paid', PAID: 'Paid', REFUNDED: 'Refunded' };
 
@@ -64,7 +74,13 @@ function RevisionHistoryItem({ revision, number }: { revision: ServiceRevision; 
  * completed, cancelled): who the customer is, which provider and technician are on it, what was ordered,
  * where and when, the money, and the reviews. Phone numbers are shown to staff only.
  */
-export function OrderDetailsPanel({ order, onClose }: { order: Order; viewer: OrderDetailsViewer; onClose: () => void }) {
+export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; viewer: OrderDetailsViewer; onClose: () => void }) {
+  // Staff only: the counselor looking after the order (the list is staff-only on the server too).
+  const isStaffViewer = viewer === 'ADMIN';
+  const userId = useAuthStore((state) => state.user?.id);
+  const { data: counselors = [] } = useOrderCounselors(isStaffViewer ? userId : null);
+  const counselor = order.counselorId ? counselors.find((c) => c.id === order.counselorId) : undefined;
+  const creatorRole = order.createdByRole ?? 'CUSTOMER';
   const detail = order.bookingDetail;
   const status = ORDER_STATUS_LABEL[order.orderStatus];
   const areaLabel = useServiceAreaLabel(detail?.districtId, detail?.upazilaId);
@@ -89,6 +105,26 @@ export function OrderDetailsPanel({ order, onClose }: { order: Order; viewer: Or
         </div>
         <span className={`shrink-0 rounded-[8px] bg-surface px-[10px] py-[4px] text-[13px] font-semibold ${status.className}`}>{status.text}</span>
       </div>
+
+      {/* Who made this order and when; staff also see its counselor. */}
+      <Section title="Created by">
+        <Fact label="Who"><OrderCreatorTag order={order} withName /></Fact>
+        <Fact label="How">{CREATOR_HOW[creatorRole] ?? CREATOR_HOW.CUSTOMER}</Fact>
+        <Fact label="When">{formatDateTime(order.createdAt)}</Fact>
+      </Section>
+
+      {isStaffViewer && (
+        <Section title="Counselor">
+          {counselor ? (
+            <span className="flex items-center gap-[8px] text-[14px] font-semibold text-ink">
+              <SupportAvatar name={counselor.name || 'Counselor'} photo={counselor.profilePhoto} sizeClass="size-[28px]" />
+              {counselor.name || 'Counselor'}
+            </span>
+          ) : (
+            <p className="text-[14px] font-medium text-muted">{order.counselorId ? '…' : 'No counselor yet.'}</p>
+          )}
+        </Section>
+      )}
 
       <Section title="Customer">
         <Fact label="Name">{personName(customer)}</Fact>
@@ -152,7 +188,6 @@ export function OrderDetailsPanel({ order, onClose }: { order: Order; viewer: Or
 
       <Section title="Timeline">
         <Fact label="Placed">{formatDateTime(order.createdAt)}</Fact>
-        <Fact label="Created by"><OrderCreatorTag order={order} withName /></Fact>
         {order.acceptedAt && <Fact label="Accepted">{formatDateTime(order.acceptedAt)}</Fact>}
         {order.completedAt && <Fact label="Completed">{formatDateTime(order.completedAt)}</Fact>}
         {revisions.map((revision, index) => (
