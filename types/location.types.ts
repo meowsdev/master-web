@@ -1,9 +1,20 @@
-export interface DistrictOption {
+export interface DivisionOption {
   id: number;
   name: string;
   bnName: string;
 }
 
-export interface UpazilaOption extends DistrictOption {
+export interface DistrictOption {
+  id: number;
+  name: string;
+  bnName: string;
+  /** Its division (newer servers send it). */
+  divisionId?: number;
+}
+
+export interface UpazilaOption {
+  id: number;
+  name: string;
+  bnName: string;
   districtId: number;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { SupportDirectorySidebar } from './support/SupportDirectorySidebar';
 import { supportRoleForTab, supportTabForRole } from './support/support-tabs';
 import { SupportHubTop } from './support/SupportHubTop';
@@ -19,6 +19,7 @@ import { ServiceList } from './ServiceList';
 import { CustomerSidebarTop } from './CustomerSidebarTop';
 import { CustomerOrdersSidebar } from './order-history/CustomerOrdersSidebar';
 import { RailTab, ChatMessage } from '@/types/super-app.types';
+import { SupportMemberRole } from '@/types/support-chat.types';
 import { Order } from '@/types/order.types';
 import { User } from '@/types/auth.types';
 import { Service } from '@/types/service.types';
@@ -109,12 +110,15 @@ export function SuperAppSidebar({
   conversationByServiceId,
 }: SuperAppSidebarProps) {
   const [isSearchCollapsed, setIsSearchCollapsed] = useState(false);
+  // The staff Support page's search: kept when its tab changes (a phone number moves the page to its owner's tab).
+  const [supportSearch, setSupportSearch] = useState('');
   const isStaff = isStaffRole(activeRole);
   const isTechnician = activeRole === 'TECHNICIAN';
   const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canReviewKyc, canManageWelcomeBanner } = useStaffPermissions();
   const memberChatRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
   const bgSidebar = isDarkMode ? 'bg-[#111b21] border-[#222e35]' : 'bg-white border-line';
   const openAuth = () => onOpenAuth('LOGIN');
+  const switchSupportRole = useCallback((role: SupportMemberRole) => onSelectRailTab?.(supportTabForRole(role)), [onSelectRailTab]);
 
   return (
     <section
@@ -134,6 +138,9 @@ export function SuperAppSidebar({
           onMemberOpened={() => setMobileView('CHAT')}
           onOpenAuth={openAuth}
           topSlot={<SupportHubTop userId={user.id} role={memberChatRole} onSelectRole={(role) => onSelectRailTab?.(supportTabForRole(role))} />}
+          searchQuery={supportSearch}
+          onSearchChange={setSupportSearch}
+          onSwitchRole={switchSupportRole}
         />
       ) : isStaff && user && canManageStaff && activeRailTab === 'STAFF' ? (
         /* Admin: office staff accounts */

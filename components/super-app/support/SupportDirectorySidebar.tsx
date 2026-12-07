@@ -6,6 +6,7 @@ import { useSupportDirectory } from '@/hooks/useSupportChat';
 import { providerKycService } from '@/services/provider-kyc.service';
 import { DuesListBody, useAdminDues } from '../admin/dues/DuesSidebar';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { useLevelProviders } from '@/hooks/useProviderLevelAdmin';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
@@ -15,10 +16,14 @@ import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { SupportAvatar } from './SupportAvatar';
 import { bnNumber } from '../provider/earnings/earnings-format';
-import { DUE_FILTER, KYC_REQUEST_FILTER, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
+import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
+import { phoneSearchTerm, usePhoneTabJump } from './usePhoneTabJump';
+import { EMPTY_LOCATION_FILTER, isLocationFilterSet, matchesLocation, SupportLocationFilter, useDistricts } from './SupportLocationFilter';
+
+const LEVEL_KEYS = Object.keys(LEVEL_FILTERS) as Array<keyof typeof LEVEL_FILTERS>;
 
 interface SupportDirectorySidebarProps {
   user: User;
@@ -27,6 +32,11 @@ interface SupportDirectorySidebarProps {
   onOpenAuth: () => void;
   /** Under the header, above the search: the Support page's broadcast button and list tabs. */
   topSlot?: ReactNode;
+  /** The Support page keeps the search across its tabs; left out, the list keeps its own. */
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
+  /** The Support page: a phone number found only in another list moves the page to that list's tab. */
+  onSwitchRole?: (role: SupportMemberRole) => void;
 }
 
 /** "আজ", "১ দিন", "৫ দিন": how long a verification has waited. */
@@ -45,15 +55,36 @@ const LABELS: Record<SupportMemberRole, { plural: string; placeholder: string }>
 const ROLE_LABELS: Record<string, string> = { PROVIDER: 'Provider', TECHNICIAN: 'Technician', CUSTOMER: 'Customer' };
 
 /* Staff's left list: every provider or customer, people you already talk to first, with an unread badge. */
-export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth, topSlot }: SupportDirectorySidebarProps) {
-  const [searchQuery, setSearchQuery] = useState('');
+export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth, topSlot, searchQuery: sharedSearch, onSearchChange, onSwitchRole }: SupportDirectorySidebarProps) {
+  const [ownSearch, setOwnSearch] = useState('');
+  const searchQuery = sharedSearch ?? ownSearch;
+  const setSearchQuery = onSearchChange ?? setOwnSearch;
   const [activeFilterChip, setActiveFilterChip] = useState('All');
-  const { data: members = [], isLoading } = useSupportDirectory(user.id, role, searchQuery);
+  /*
+   * Place filter (owner, 2026-12-07): বিভাগ → জেলা → উপজেলা beside the search icon. Providers by their work areas,
+   * customers and technicians by where they live. Works together with the chips and the search.
+   */
+  const [location, setLocation] = useState(EMPTY_LOCATION_FILTER);
+  const districts = useDistricts();
+  // A phone number is searched as its digits, so spaces, dashes or +88 still find the saved number.
+  const { data: serverMembers = [], isLoading } = useSupportDirectory(user.id, role, phoneSearchTerm(searchQuery) ?? searchQuery);
+  // Only this list's own people: providers (and customers who asked to become one) in the providers list, and so on.
+  // An older server's search could return anyone with the number; they belong to another tab.
+  const members = serverMembers.filter((member) => (role === 'PROVIDER' ? member.role === 'PROVIDER' || member.kycStatus === 'REQUEST' : member.role === role));
+  usePhoneTabJump({ userId: user.id, role, searchQuery, currentCount: members.length, isCurrentLoading: isLoading, onJump: onSwitchRole });
   const selected = useSupportChatStore((state) => state.selected);
   const select = useSupportChatStore((state) => state.select);
   const labels = LABELS[role];
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canAddMembers, canManageTechnicians, canViewMemberDetails, canViewKyc, canManageDues } = useStaffPermissions();
+  const { canAddMembers, canManageTechnicians, canViewMemberDetails, canViewKyc, canManageDues, canViewLevels } = useStaffPermissions();
+  /*
+   * Providers' level chips (owner, 2026-12-07): নিউ সেলার, লেভেল ১, লেভেল ২, টপ রেটেড, each with how many are in it, for
+   * staff who may see levels. The levels come from the server as saved (they are not edited from the app).
+   */
+  const hasLevelChips = role === 'PROVIDER' && canViewLevels;
+  const { data: levelRows } = useLevelProviders(user.id, hasLevelChips);
+  const levelByUserId = new Map((levelRows ?? []).map((row) => [row.userId, row.level]));
+  const activeLevel = hasLevelChips ? LEVEL_KEYS.find((level) => LEVEL_FILTERS[level] === activeFilterChip) : undefined;
   /*
    * Providers' last chips (owner, 2026-12-07: the rail's Dues tab moved here), for staff with dues access:
    * - "অর্ডার বন্ধ": providers whose wallet went below zero, so the system stopped sending them new orders (not the
@@ -81,8 +112,15 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
     refetchInterval: 30000,
   });
   const visibleMembers = members
+    .filter((member) => matchesLocation(member, location, districts))
     .filter((member) =>
-      isDueView ? dueByUserId.has(member.id) : isOrderBlockedView ? Boolean(dueByUserId.get(member.id)?.isBlocked) : matchesMemberFilter(member, activeFilterChip),
+      isDueView
+        ? dueByUserId.has(member.id)
+        : isOrderBlockedView
+          ? Boolean(dueByUserId.get(member.id)?.isBlocked)
+          : activeLevel
+            ? levelByUserId.get(member.id) === activeLevel
+            : matchesMemberFilter(member, activeFilterChip),
     )
     // Requests: the oldest waiting first, so nobody is left behind. Dues: the largest first.
     .sort((a, b) =>
@@ -92,9 +130,15 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
           ? (dueByUserId.get(b.id)?.dueAmount ?? 0) - (dueByUserId.get(a.id)?.dueAmount ?? 0)
           : 0,
     );
-  const filterNames = role === 'PROVIDER' ? [...PROVIDER_STATUS_FILTERS, ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])] : MEMBER_STATUS_FILTERS;
+  const filterNames =
+    role === 'PROVIDER'
+      ? [...PROVIDER_STATUS_FILTERS, ...(hasLevelChips ? LEVEL_KEYS.map((level) => LEVEL_FILTERS[level]) : []), ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])]
+      : MEMBER_STATUS_FILTERS;
+  // How many providers each level chip holds (once the levels have loaded).
+  const levelCounts: Record<string, number> = {};
+  if (hasLevelChips && levelRows) for (const level of LEVEL_KEYS) levelCounts[LEVEL_FILTERS[level]] = levelRows.filter((row) => row.level === level).length;
   const requestCount = role === 'PROVIDER' ? serverRequestCount ?? members.filter((member) => member.kycStatus === 'REQUEST').length : 0;
-  const isFiltered = searchQuery.trim() !== '' || activeFilterChip !== 'All';
+  const isFiltered = searchQuery.trim() !== '' || activeFilterChip !== 'All' || isLocationFilterSet(location);
 
   return (
     <>
@@ -109,9 +153,10 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
         categoryNames={[...filterNames]}
-        chipCounts={role === 'PROVIDER' ? { [KYC_REQUEST_FILTER]: requestCount, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : undefined}
+        chipCounts={role === 'PROVIDER' ? { [KYC_REQUEST_FILTER]: requestCount, ...levelCounts, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : undefined}
         isSearchCollapsed={false}
         searchPlaceholder={labels.placeholder}
+        searchToolbar={<SupportLocationFilter value={location} onChange={setLocation} />}
         topSlot={topSlot}
         profileSlot={
           // Adds one person of this kind. Only an admin may add a technician.

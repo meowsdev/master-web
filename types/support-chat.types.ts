@@ -29,6 +29,11 @@ export interface SupportDirectoryEntry {
    */
   kycStatus?: 'APPROVED' | 'REQUEST' | 'REJECTED' | 'NOT_SENT';
   kycSubmittedAt?: string | null;
+  /** Customers and technicians: where they live (may be empty). */
+  districtId?: number | null;
+  upazilaId?: number | null;
+  /** Providers list only: the areas they work in. */
+  serviceAreas?: { districtId: number; upazilaId: number }[];
   threadId: string | null;
   lastMessage: { text: string; type?: SupportMessageType; createdAt: string } | null;
   unreadCount: number;

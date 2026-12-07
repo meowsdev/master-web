@@ -1,10 +1,10 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PlusSignIcon, Search01Icon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, PlusSignIcon, Search01Icon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { GuestBrandButton } from './GuestBrandButton';
 import { BrandLogo } from './BrandLogo';
-import { MouseEvent, ReactNode } from 'react';
+import { MouseEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { FilterChip } from '@/types/super-app.types';
 import { User } from '@/types/auth.types';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
@@ -49,6 +49,11 @@ interface CustomerSidebarTopProps {
   hideChips?: boolean;
   /** Logged out: the full logo's click (home + Company Info). */
   onBrandClick?: () => void;
+  /**
+   * Given: the search shows as an icon with this beside it (the Support page's place filter); a click on the icon opens
+   * the usual search bar over it, animated. Left out: the search bar as always.
+   */
+  searchToolbar?: ReactNode;
 }
 
 /* Brand header, search pill and filter chips of the Figma customer sidebar. */
@@ -76,8 +81,20 @@ export function CustomerSidebarTop({
   onFilterChipContextMenu,
   topSlot,
   hideChips = false,
+  searchToolbar,
 }: CustomerSidebarTopProps) {
   const filterChips: FilterChip[] = ['All', ...categoryNames];
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  // With a toolbar the search is an icon until opened (and stays open while it has words in it).
+  const isSearchIcon = Boolean(searchToolbar) && !isSearchOpen && searchQuery === '';
+  useEffect(() => {
+    if (isSearchOpen) searchInputRef.current?.focus();
+  }, [isSearchOpen]);
+  const closeSearch = () => {
+    onSearchChange('');
+    setIsSearchOpen(false);
+  };
 
   return (
     <div className="flex shrink-0 flex-col px-[16px] pb-0">
@@ -150,6 +167,64 @@ export function CustomerSidebarTop({
         <div className="min-h-0 overflow-hidden">
         {/* Spacing lives inside the clipped box so it collapses together with the content */}
         <div className="flex flex-col gap-[10px] pt-[10px]">
+      {searchToolbar ? (
+        /* The search icon and the toolbar share one row; opening the search grows it over the toolbar. */
+        <div className="flex h-[40px] items-center">
+          <div
+            className={`flex h-[40px] shrink-0 items-center overflow-hidden rounded-[20px] bg-surface transition-[width,padding] duration-300 ease-in-out ${
+              isSearchIcon ? 'w-[40px] px-0' : 'w-full pl-[16px] pr-[8px]'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => (isSearchIcon ? setIsSearchOpen(true) : searchInputRef.current?.focus())}
+              title="Search"
+              aria-label="Search"
+              aria-expanded={!isSearchIcon}
+              className={`flex shrink-0 cursor-pointer items-center justify-center text-muted ${isSearchIcon ? 'size-[40px]' : 'size-[24px]'}`}
+            >
+              <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={1.8} />
+            </button>
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(event) => onSearchChange(event.target.value)}
+              onFocus={onSearchFocus}
+              onBlur={() => {
+                onSearchBlur();
+                if (searchQuery === '') setIsSearchOpen(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') closeSearch();
+              }}
+              id="service-search-input"
+              placeholder={searchPlaceholder}
+              tabIndex={isSearchIcon ? -1 : undefined}
+              className={`min-w-0 flex-1 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-muted ${isSearchIcon ? 'w-0' : 'ml-[10px]'}`}
+            />
+            {!isSearchIcon && (
+              <button
+                type="button"
+                // Keeps the input's blur from closing the bar before this click lands.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={closeSearch}
+                title="Close search"
+                aria-label="Close search"
+                className="flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-white"
+              >
+                <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} />
+              </button>
+            )}
+          </div>
+          <div
+            aria-hidden={!isSearchIcon}
+            className={`flex min-w-0 flex-1 transition-[opacity,margin] duration-300 ease-in-out ${isSearchIcon ? 'ml-[8px] opacity-100' : 'invisible ml-0 opacity-0'}`}
+          >
+            {searchToolbar}
+          </div>
+        </div>
+      ) : (
       <label className="flex h-[40px] items-center gap-[12px] rounded-[20px] bg-surface pl-[24px] pr-[16px]">
         <HugeiconsIcon icon={Search01Icon} size={22} strokeWidth={1.8} className="shrink-0 text-muted" />
         <input
@@ -163,6 +238,7 @@ export function CustomerSidebarTop({
           className="w-full bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-muted"
         />
       </label>
+      )}
 
       {/* Many categories overflow the row: wheel, drag and the arrows all scroll it sideways. */}
       {hideChips ? <div className="h-[2px]" /> : <ChipRow

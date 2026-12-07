@@ -53,8 +53,8 @@ export function useSetLevelTargets(adminId: string) {
 }
 
 /** The Levels tab: every provider with their level. */
-export function useLevelProviders(adminId: string) {
-  return useQuery({ queryKey: ['level-providers', adminId], queryFn: providerLevelingService.listProviders });
+export function useLevelProviders(adminId: string, enabled = true) {
+  return useQuery({ queryKey: ['level-providers', adminId], queryFn: providerLevelingService.listProviders, enabled });
 }
 
 /** The global targets table. */
