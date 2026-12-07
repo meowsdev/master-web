@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRequestedOrderChip } from '@/store/useOrderListChipRequest';
 import { avatarTone } from '@/lib/avatar-tone';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
@@ -39,6 +40,8 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
+  // Support's call question ("about my order? yes") opens this list on the running orders.
+  useRequestedOrderChip(setActiveFilterChip);
   // + (here on a phone, in the rail on a computer): a Custom order for their provider, given to this technician.
   const panelKind = useOrderPanelStore((state) => state.kind);
   const openPanel = useOrderPanelStore((state) => state.open);

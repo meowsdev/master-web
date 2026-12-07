@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRequestedOrderChip } from '@/store/useOrderListChipRequest';
 import { useMyOrders } from '@/hooks/useMyOrders';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { Order } from '@/types/order.types';
@@ -31,6 +32,8 @@ export function CustomerOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpe
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
+  // Support's call question ("about my order? yes") opens this list on the running orders.
+  useRequestedOrderChip(setActiveFilterChip);
 
   // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
   const activityBumps = useOrderActivityStore((state) => state.bumps);

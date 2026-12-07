@@ -60,6 +60,8 @@ interface MainCanvasAreaProps {
   isDarkMode: boolean;
   user: User | null;
   activeRole: string | null;
+  /** Support's call question: "about my order? yes" opens the order list on this chip. */
+  onOpenSupportOrders?: (chip: string) => void;
 }
 
 export function MainCanvasArea({
@@ -94,6 +96,7 @@ export function MainCanvasArea({
   isDarkMode,
   user,
   activeRole,
+  onOpenSupportOrders,
 }: MainCanvasAreaProps) {
   // Any right-hand panel (not only the ones the page tracks) makes the middle shrink beside it, so nothing hides under it.
   const isAnyPanelOnScreen = useSidePanelPresence((state) => state.openCount > 0);
@@ -124,6 +127,7 @@ export function MainCanvasArea({
           userId={user?.id ?? null}
           onBack={() => setMobileView('LIST')}
           onRequireAuth={user ? undefined : () => handleOpenAuth('LOGIN')}
+          onOpenOrders={user ? onOpenSupportOrders : undefined}
         />
       ) : activeRole === 'TECHNICIAN' && user ? (
         /* 1c. Technician: the job they opened and nothing else */

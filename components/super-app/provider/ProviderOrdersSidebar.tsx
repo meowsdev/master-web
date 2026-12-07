@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRequestedOrderChip } from '@/store/useOrderListChipRequest';
 import { Order } from '@/types/order.types';
 import { User } from '@/types/auth.types';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -34,6 +35,8 @@ interface ProviderOrdersSidebarProps {
 export function ProviderOrdersSidebar({ user, orders, isLoading, activeOrderId, onSelectOrder, onOpenAuth, onOpenSupport, isSupportOpen }: ProviderOrdersSidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
+  // Support's call question ("about my order? yes") opens this list on the running orders.
+  useRequestedOrderChip(setActiveFilterChip);
   const chipCounts = useMemo(() => countOrdersByChip(orders), [orders]);
   const panelKind = useOrderPanelStore((state) => state.kind);
   const closePanel = useOrderPanelStore((state) => state.close);

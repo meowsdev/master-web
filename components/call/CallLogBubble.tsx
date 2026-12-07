@@ -16,7 +16,7 @@ const formatTime = (isoDate: string) =>
  * long it lasted (or that nobody answered), the time, and a button to call again from this chat. Used by every chat
  * (order chats through MessageBubble, the support chat through SupportChatWindow).
  */
-export function CallLogBubble({ log, isMine, isCaller, wasIn, scope, scopeId, at }: {
+export function CallLogBubble({ log, isMine, isCaller, wasIn, scope, scopeId, at, onCall }: {
   log: CallLog;
   /** On my side of the chat (right), like my own messages. */
   isMine: boolean;
@@ -28,6 +28,8 @@ export function CallLogBubble({ log, isMine, isCaller, wasIn, scope, scopeId, at
   /** Order id or support thread id: where "call back" calls. null: no button. */
   scopeId: string | null;
   at: string;
+  /** Optional: what "call back" does instead of calling at once (the support chat may ask first). */
+  onCall?: () => void;
 }) {
   const { startCall, isInCall } = useCall();
   const view = describeCallLog(log, { isCaller, wasIn });
@@ -50,7 +52,7 @@ export function CallLogBubble({ log, isMine, isCaller, wasIn, scope, scopeId, at
           type="button"
           disabled={isInCall}
           // Calls back by voice (video has no button of its own yet).
-          onClick={() => void startCall({ scope, scopeId })}
+          onClick={() => (onCall ? onCall() : void startCall({ scope, scopeId }))}
           className="mt-[10px] flex h-[40px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
           <HugeiconsIcon icon={CallIcon} size={18} />

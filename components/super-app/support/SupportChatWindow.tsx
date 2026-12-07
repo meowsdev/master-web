@@ -39,6 +39,11 @@ interface SupportChatWindowProps {
    * the login (number + OTP) on the right instead of typing. Once logged in, the same chat works as usual.
    */
   onRequireAuth?: () => void;
+  /**
+   * Member side: what the call buttons (message box and "call back") do instead of calling at once, e.g. first ask
+   * whether it is about a running order. Left out (staff): the call starts straight away.
+   */
+  onCallSupport?: () => void;
 }
 
 const formatTime = (isoDate: string) =>
@@ -53,13 +58,13 @@ const errorText = (error: unknown, fallback: string) => {
 const isUploadPath = (path: string | null | undefined, folder: string): path is string =>
   Boolean(path && path.startsWith(`/uploads/${folder}/`));
 
-function SupportBubble({ message, isMine, threadId }: { message: SupportMessage; isMine: boolean; threadId: string | null }) {
+function SupportBubble({ message, isMine, threadId, onCall }: { message: SupportMessage; isMine: boolean; threadId: string | null; onCall?: () => void }) {
   const { type = 'TEXT', fileUrl } = message;
   // A call's history line (saved by the server when the call ended). 1-to-1: my side made it when it is on my side;
   // answered means both sides were in it.
   const callLog = type === 'CALL' ? parseCallLog(message.text) : null;
   if (callLog) {
-    return <CallLogBubble log={callLog} isMine={isMine} isCaller={isMine} wasIn={callLog.outcome === 'COMPLETED'} scope="SUPPORT" scopeId={threadId} at={message.createdAt} />;
+    return <CallLogBubble log={callLog} isMine={isMine} isCaller={isMine} wasIn={callLog.outcome === 'COMPLETED'} scope="SUPPORT" scopeId={threadId} at={message.createdAt} onCall={onCall} />;
   }
   return (
     <div className={`w-fit max-w-[75%] shrink-0 rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'}`}>
@@ -91,9 +96,10 @@ function SupportBubble({ message, isMine, threadId }: { message: SupportMessage;
 }
 
 /* One support conversation: header, messages and the message box. Used by staff and by providers/customers alike. */
-export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth }: SupportChatWindowProps) {
+export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport }: SupportChatWindowProps) {
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
   const { startCall } = useCall();
+  const callSupport = threadId ? onCallSupport ?? (() => void startCall({ scope: 'SUPPORT', scopeId: threadId })) : undefined;
   const [draft, setDraft] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const { data: messages = [], isLoading } = useSupportMessages(userId, threadId);
@@ -182,7 +188,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
         {isLoading && <LoadingState className="m-auto" />}
         {!isLoading && messages.length === 0 && !footerCard && <p className="m-auto text-center text-[14px] font-medium text-muted">{emptyHint}</p>}
         {messages.map((message) => (
-          <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} />
+          <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} onCall={callSupport} />
         ))}
         {footerCard}
         <div ref={bottomRef} />
@@ -203,7 +209,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
           isSendingImage={sendingFile === 'IMAGE'}
           onSendDocument={handleSendDocument}
           isSendingDocument={sendingFile === 'FILE'}
-          onCall={threadId ? () => void startCall({ scope: 'SUPPORT', scopeId: threadId }) : undefined}
+          onCall={callSupport}
         />
       )}
     </>

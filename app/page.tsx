@@ -32,6 +32,7 @@ import { CatalogPanels } from '@/components/modals/catalog/CatalogPanels';
 import { OpenProfileProvider } from '@/components/super-app/ProfileTrigger';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
+import { useOrderListChipRequest } from '@/store/useOrderListChipRequest';
 import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -208,6 +209,18 @@ export default function SuperAppPage() {
     deselectChats: () => { setActiveServiceId(null); setActiveOrderId(null); },
   });
 
+  // Support's call question (docs/calls.md): "about my order? yes" leaves Support for the member's order list, on the
+  // chip that shows their running orders, to open one and message or call inside it (support answers there).
+  const handleOpenSupportOrders = (chip: string) => {
+    if (!user) return;
+    modals.closeSidePanels();
+    useOrderListChipRequest.getState().request(chip);
+    // Customers keep their orders under the Orders icon; providers and technicians on the main list.
+    if (activeRole === UserRole.TECHNICIAN || isProvider) leaveSupportChat();
+    else setActiveRailTab('ORDERS');
+    setMobileView('LIST');
+  };
+
   // The logo: back to the screen a fresh login lands on. Only closes what is open; it never logs out, deletes
   // anything or ends a running call, and every chat and order is still there to reopen.
   const handleGoHome = () => {
@@ -373,6 +386,7 @@ export default function SuperAppPage() {
         isDarkMode={isDarkMode}
         user={user}
         activeRole={activeRole}
+        onOpenSupportOrders={handleOpenSupportOrders}
       />
 
       {/* 4. Global drawers & modals */}
