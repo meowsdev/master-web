@@ -16,6 +16,10 @@ import { AddStaffPanel, StaffDetailsPanel } from './staff/StaffPanels';
 import { WithdrawalPanel } from './withdrawals/WithdrawalPanel';
 import { LevelTargetsPanel, ProviderLevelPanel } from './levels/LevelPanels';
 import { DispatchRankingPanel } from './dispatch/DispatchRankingPanel';
+import { CompanyProfileEditor } from '@/components/modals/profile/CompanyProfileEditor';
+import { CompanySectionPanel, isCompanySectionKey } from './settings/CompanySectionPanel';
+import { SitePageEditorPanel } from './site-pages/SitePageEditorPanel';
+import { sitePageInfo } from './site-pages/site-page-list';
 import { CounselorHandoverPanel } from './staff/CounselorHandoverPanel';
 import { ProviderTermsEditorPanel } from './terms/ProviderTermsEditorPanel';
 import { AdminKycFillPanel } from './member/AdminKycFillPanel';
@@ -32,7 +36,7 @@ export function AdminPanels() {
   const close = useOrderPanelStore((state) => state.close);
   const open = useOrderPanelStore((state) => state.open);
   const adminId = useAuthStore((state) => state.user?.id);
-  const { canIssueQuotations, canSendBroadcasts, canManageWelcomeBanner, canHandoverOrders } = useStaffPermissions();
+  const { canIssueQuotations, canSendBroadcasts, canManageWelcomeBanner, canHandoverOrders, canEditCompanyProfile } = useStaffPermissions();
 
   if (kind === 'adminService') {
     // 'new' or 'new:<categoryId>' creates; anything else is a service id to edit.
@@ -73,6 +77,12 @@ export function AdminPanels() {
   if (kind === 'adminWithdrawal' && target && adminId) return <WithdrawalPanel key={target} adminId={adminId} withdrawalId={target} onClose={close} />;
   if (kind === 'adminLevelTargets' && adminId) return <LevelTargetsPanel adminId={adminId} onClose={close} />;
   if (kind === 'adminDispatchRanking' && adminId) return <DispatchRankingPanel adminId={adminId} onClose={close} />;
+  if (kind === 'adminCompanyProfile' && canEditCompanyProfile) return <CompanyProfileEditor onClose={close} sideButtons={null} />;
+  if (kind === 'adminCompanySection' && isCompanySectionKey(target) && canEditCompanyProfile) return <CompanySectionPanel key={target} section={target} onClose={close} />;
+  if (kind === 'adminSitePage' && target && canEditCompanyProfile) {
+    const page = sitePageInfo(target);
+    if (page) return <SitePageEditorPanel key={page.key} pageKey={page.key} onClose={close} />;
+  }
   if (kind === 'adminProviderTerms' && adminId) return <ProviderTermsEditorPanel adminId={adminId} onClose={close} />;
   // The admin fills in and verifies a provider's KYC (target holds the provider's user id).
   if (kind === 'adminKycFill' && target && adminId) return <AdminKycFillPanel key={target} adminId={adminId} memberId={target} onClose={() => open(target, 'adminMember')} />;

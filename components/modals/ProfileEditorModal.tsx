@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Building03Icon, Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon, UserCircleIcon } from '@hugeicons/core-free-icons';
+import { Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
 import { authService } from '@/services/auth.service';
 import { userAddressService } from '@/services/user-address.service';
 import { User as UserType, UserRole } from '@/types/auth.types';
@@ -13,7 +12,6 @@ import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileVi
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { ProviderAreasSection } from '@/components/modals/profile/ProviderAreasSection';
 import { ProviderSkillsSection } from '@/components/modals/profile/ProviderSkillsSection';
-import { CompanyProfileEditor } from '@/components/modals/profile/CompanyProfileEditor';
 
 interface ProfileEditorModalProps {
   isOpen: boolean;
@@ -58,9 +56,6 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  // Who may (an admin; a counselor while allowed) switches this drawer between their own profile and the company's.
-  const canEditCompany = useStaffPermissions().canEditCompanyProfile;
-  const [section, setSection] = useState<'me' | 'company'>('me');
 
   // A picture chosen on the profile circle is uploaded and saved at once: no Save button.
   const changePhoto = async (file: File) => {
@@ -101,8 +96,8 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   /*
    * The photo in the middle (one click changes it, in both modes) and, on its right under Log out, a small column:
    * the round icon that switches mode (a pencil to edit, a cross to leave the edit without saving), under it the
-   * sound switch: one round bell, crossed out when sound is off; pressing it turns sound on or off. For an admin a
-   * third round icon under the bell switches the drawer to the company profile (a building) and back (a person).
+   * sound switch: one round bell, crossed out when sound is off; pressing it turns sound on or off. (The company
+   * profile moved to the rail's Settings tab, owner 2026-12-07.)
    * The column fits beside the photo on phones too.
    */
   const soundButton = onToggleSound && (
@@ -121,34 +116,6 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     </button>
   );
 
-  const sectionButton = canEditCompany && (
-    <button
-      type="button"
-      onClick={() => setSection(section === 'me' ? 'company' : 'me')}
-      aria-label={section === 'me' ? 'Switch to company profile' : 'Switch to my profile'}
-      title={section === 'me' ? 'Company profile' : 'My profile'}
-      className={`flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-colors ${
-        section === 'company' ? 'bg-secondary text-ink hover:bg-secondary/70' : 'bg-secondary/40 text-primary hover:bg-secondary'
-      }`}
-    >
-      <HugeiconsIcon icon={section === 'me' ? Building03Icon : UserCircleIcon} size={20} strokeWidth={1.8} />
-    </button>
-  );
-
-  if (section === 'company') {
-    return (
-      <CompanyProfileEditor
-        onClose={onClose}
-        headerAction={logoutLink}
-        sideButtons={
-          <>
-            {soundButton}
-            {sectionButton}
-          </>
-        }
-      />
-    );
-  }
 
   const avatarRow = (
     <div className="relative flex w-full justify-center">
@@ -166,7 +133,6 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
           <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={20} strokeWidth={1.8} />
         </button>
         {soundButton}
-        {sectionButton}
       </div>
     </div>
   );

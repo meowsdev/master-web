@@ -1,25 +1,33 @@
 'use client';
 
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Image01Icon, LegalDocument01Icon } from '@hugeicons/core-free-icons';
+import { Building03Icon, DashboardSquare01Icon, Image01Icon, LegalDocument01Icon, SmartPhone01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { COMPANY_SECTIONS, CompanySectionKey } from './CompanySectionPanel';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { SITE_PAGES } from '../site-pages/site-page-list';
 import { User } from '@/types/auth.types';
 import { CustomerSidebarTop } from '../../CustomerSidebarTop';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 /*
  * The rail's settings tab (owner, 2026-12-07): the app's own content in one list, each opening its editor on the right.
+ * - "Company Profile": logo, name, tagline (its "about" is the About Us page); moved here from the admin's own profile drawer (owner, 2026-12-07).
+ *   Its other parts are rows of their own: App download, the Support page's sections, store reviews; the hotline
+ *   and social media are inside "Contact Us" (one contact row). Admin (canEditCompanyProfile).
  * - "প্রোভাইডারের শর্তাবলি": the terms providers accept (admin only).
  * - "লগইনের আগের ব্যানার": the pictures, videos and audio visitors see before they log in (admin).
+ * - The website's information pages (owner, 2026-12-07; SSLCommerz asks for them): About Us, Contact Us, Terms &
+ *   Conditions, Privacy Policy, Return & Refund Policy, Delivery Policy (admin; canEditCompanyProfile).
  * A new item of this kind (app content an admin edits) goes here as one more row.
  */
 export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOpened: () => void; onOpenAuth: () => void }) {
-  const { canEditProviderTerms, canManageWelcomeBanner } = useStaffPermissions();
+  const { canEditProviderTerms, canManageWelcomeBanner, canEditCompanyProfile } = useStaffPermissions();
+  const openTarget = useOrderPanelStore((state) => state.orderId);
   const openKind = useOrderPanelStore((state) => state.kind);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const open = (kind: 'adminProviderTerms' | 'adminWelcomeBanner') => {
-    openPanel(null, kind);
+  const open = (kind: 'adminCompanyProfile' | 'adminCompanySection' | 'adminProviderTerms' | 'adminWelcomeBanner' | 'adminSitePage', target: string | null = null) => {
+    openPanel(target, kind);
     onOpened();
   };
 
@@ -43,6 +51,27 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
 
       {/* Plain rows like the order and service lists: no box, no border, no heading (the rail icon says "settings"). */}
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px] pt-[8px]">
+          {canEditCompanyProfile && (
+            <SettingRow
+              icon={Building03Icon}
+              title="Company Profile"
+              hint="লোগো, নাম, ট্যাগলাইন"
+              isOpen={openKind === 'adminCompanyProfile'}
+              onClick={() => open('adminCompanyProfile')}
+            />
+          )}
+          {/* The rest of the company profile, one part per row (owner, 2026-12-07). */}
+          {canEditCompanyProfile &&
+            (Object.keys(COMPANY_SECTIONS) as CompanySectionKey[]).map((key) => (
+              <SettingRow
+                key={key}
+                icon={COMPANY_SECTION_ICON[key]}
+                title={COMPANY_SECTIONS[key].name}
+                hint={COMPANY_SECTIONS[key].hint}
+                isOpen={openKind === 'adminCompanySection' && openTarget === key}
+                onClick={() => open('adminCompanySection', key)}
+              />
+            ))}
           {canEditProviderTerms && (
             <SettingRow
               icon={LegalDocument01Icon}
@@ -61,10 +90,27 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
               onClick={() => open('adminWelcomeBanner')}
             />
           )}
+          {canEditCompanyProfile &&
+            SITE_PAGES.map((page) => (
+              <SettingRow
+                key={page.key}
+                icon={page.icon}
+                title={page.name}
+                hint={page.hint}
+                isOpen={openKind === 'adminSitePage' && openTarget === page.key}
+                onClick={() => open('adminSitePage', page.key)}
+              />
+            ))}
       </div>
     </>
   );
 }
+
+const COMPANY_SECTION_ICON: Record<CompanySectionKey, IconSvgElement> = {
+  APP: SmartPhone01Icon,
+  SECTIONS: DashboardSquare01Icon,
+  REVIEWS: StarIcon,
+};
 
 function SettingRow({ icon, title, hint, isOpen, onClick }: { icon: IconSvgElement; title: string; hint: string; isOpen: boolean; onClick: () => void }) {
   return (

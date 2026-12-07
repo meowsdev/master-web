@@ -168,15 +168,36 @@ const move = <T,>(list: T[], from: number, to: number) => {
   return next;
 };
 
+/** The parts of the Support drawer an admin edits, in the order members see them. */
+export const SHOWCASE_PARTS = ['stats', 'whyUs', 'howItWorks', 'stories', 'app', 'hotline', 'social'] as const;
+export type ShowcasePart = (typeof SHOWCASE_PARTS)[number];
+
+const pick = (showcase: CompanyShowcase, parts: readonly ShowcasePart[]) => Object.fromEntries(parts.map((part) => [part, showcase[part]]));
+
 /*
  * The admin's editor for the Support drawer's sections, numbered in the order members see them. Everything is
- * optional: a section left empty does not show. One Save sends the whole showcase; the server trims and caps it.
+ * optional: a section left empty does not show. Settings opens it with only some parts (owner, 2026-12-07: Contact =
+ * hotline + social, App download, the drawer's sections), so Save changes only the parts shown here and keeps the rest
+ * of the showcase exactly as saved (read again just before saving).
  */
-export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) {
+export function CompanyShowcaseEditor({
+  profile,
+  parts = SHOWCASE_PARTS,
+  title = 'Support ড্রয়ারের সেকশন',
+  hint = 'সবাই (লগ ইন ছাড়াও) Support খুললে ডানে এগুলো এই ক্রমে দেখে। যে সেকশন ফাঁকা থাকবে, সেটা দেখাবে না।',
+}: {
+  profile: CompanyProfile;
+  parts?: readonly ShowcasePart[];
+  title?: string;
+  hint?: string;
+}) {
   const queryClient = useQueryClient();
   const saved = showcaseOf(profile.showcase);
   const [draft, setDraft] = useState<CompanyShowcase>(() => structuredClone(saved));
-  const isChanged = JSON.stringify(draft) !== JSON.stringify(saved);
+  const isChanged = JSON.stringify(pick(draft, parts)) !== JSON.stringify(pick(saved, parts));
+  const has = (part: ShowcasePart) => parts.includes(part);
+  // Numbered within this editor, in the drawer's order.
+  const numberOf = (part: ShowcasePart) => parts.indexOf(part) + 1;
 
   /** Changes a copy of the draft, so every edit is one plain function. */
   const edit = (change: (next: CompanyShowcase) => void) =>
@@ -187,7 +208,10 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
     });
 
   const save = useMutation({
-    mutationFn: () => companyProfileService.update({ showcase: draft }),
+    mutationFn: async () => {
+      const latest = showcaseOf((await companyProfileService.get()).showcase);
+      return companyProfileService.update({ showcase: { ...latest, ...pick(draft, parts) } });
+    },
     onSuccess: (result) => {
       queryClient.setQueryData(COMPANY_PROFILE_QUERY_KEY, result);
       toast.success('সেকশনগুলো সেভ হয়েছে');
@@ -198,13 +222,12 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
   return (
     <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">
       <div className="flex flex-col">
-        <h3 className="text-[16px] font-semibold text-ink">Support ড্রয়ারের সেকশন</h3>
-        <span className="text-[12px] font-medium text-muted">
-          সবাই (লগ ইন ছাড়াও) Support খুললে ডানে এগুলো এই ক্রমে দেখে। যে সেকশন ফাঁকা থাকবে, সেটা দেখাবে না।
-        </span>
+        <h3 className="text-[16px] font-semibold text-ink">{title}</h3>
+        <span className="text-[12px] font-medium text-muted">{hint}</span>
       </div>
 
-      <EditorSection number={1} title="সংখ্যা" hint="যেমন ১৫,০০০+ সার্ভিস প্রোভাইডার, ২,০০,০০০+ অর্ডার">
+      {has('stats') && (
+      <EditorSection number={numberOf('stats')} title="সংখ্যা" hint="যেমন ১৫,০০০+ সার্ভিস প্রোভাইডার, ২,০০,০০০+ অর্ডার">
         {draft.stats.map((stat, index) => (
           <RowFrame key={index} index={index} count={draft.stats.length} onMove={(to) => edit((next) => void (next.stats = move(next.stats, index, to)))} onRemove={() => edit((next) => void next.stats.splice(index, 1))}>
             <div className="flex gap-[8px]">
@@ -219,8 +242,10 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
         ))}
         <AddRowButton label="সংখ্যা যোগ করুন" count={draft.stats.length} limit={SHOWCASE_LIMITS.stats} onAdd={() => edit((next) => void next.stats.push({ value: '', label: '' }))} />
       </EditorSection>
+      )}
 
-      <EditorSection number={2} title="কেন আমরা" hint="নিরাপত্তা আর সুবিধার পয়েন্ট, আইকনসহ, আর একটা ছবি">
+      {has('whyUs') && (
+      <EditorSection number={numberOf('whyUs')} title="কেন আমরা" hint="নিরাপত্তা আর সুবিধার পয়েন্ট, আইকনসহ, আর একটা ছবি">
         <Label text="শিরোনাম">
           <input value={draft.whyUs.title} maxLength={80} placeholder="আপনার নিরাপত্তাই আমাদের প্রথম চিন্তা" onChange={(e) => edit((next) => void (next.whyUs.title = e.target.value))} className={inputClass} />
         </Label>
@@ -241,8 +266,10 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
         <AddRowButton label="পয়েন্ট যোগ করুন" count={draft.whyUs.items.length} limit={SHOWCASE_LIMITS.whyUs} onAdd={() => edit((next) => void next.whyUs.items.push({ icon: 'verified', label: '' }))} />
         <ImageField label="ছবি (চওড়া, ১৬:৯)" value={draft.whyUs.imageUrl} onChange={(url) => edit((next) => void (next.whyUs.imageUrl = url))} />
       </EditorSection>
+      )}
 
-      <EditorSection number={3} title="কিভাবে কাজ করে" hint="সার্ভিস নেওয়ার ধাপ, আর চাইলে একটা ভিডিও">
+      {has('howItWorks') && (
+      <EditorSection number={numberOf('howItWorks')} title="কিভাবে কাজ করে" hint="সার্ভিস নেওয়ার ধাপ, আর চাইলে একটা ভিডিও">
         <Label text="শিরোনাম">
           <input value={draft.howItWorks.title} maxLength={80} placeholder="সার্ভিস নেওয়ার সহজ উপায়" onChange={(e) => edit((next) => void (next.howItWorks.title = e.target.value))} className={inputClass} />
         </Label>
@@ -267,8 +294,10 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
           <input value={draft.howItWorks.videoUrl ?? ''} maxLength={500} placeholder="https://youtu.be/..." onChange={(e) => edit((next) => void (next.howItWorks.videoUrl = e.target.value || null))} className={inputClass} />
         </Label>
       </EditorSection>
+      )}
 
-      <EditorSection number={4} title="গ্রাহকের কথা" hint="সন্তুষ্ট গ্রাহকের উক্তি, নাম, ছবি বা ভিডিও">
+      {has('stories') && (
+      <EditorSection number={numberOf('stories')} title="গ্রাহকের কথা" hint="সন্তুষ্ট গ্রাহকের উক্তি, নাম, ছবি বা ভিডিও">
         <Label text="শিরোনাম">
           <input value={draft.stories.title} maxLength={80} placeholder="সত্যিকারের গ্রাহক, সত্যিকারের গল্প" onChange={(e) => edit((next) => void (next.stories.title = e.target.value))} className={inputClass} />
         </Label>
@@ -304,8 +333,10 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
           onAdd={() => edit((next) => void next.stories.items.push({ quote: '', name: '', role: '', photoUrl: null, videoUrl: null }))}
         />
       </EditorSection>
+      )}
 
-      <EditorSection number={5} title="অ্যাপ ডাউনলোড" hint="Google Play আর App Store-এর লিংক">
+      {has('app') && (
+      <EditorSection number={numberOf('app')} title="অ্যাপ ডাউনলোড" hint="Google Play আর App Store-এর লিংক">
         <Label text="শিরোনাম">
           <input value={draft.app.title} maxLength={80} placeholder="যেকোনো সার্ভিস, যেকোনো সময়, যেকোনো জায়গায়" onChange={(e) => edit((next) => void (next.app.title = e.target.value))} className={inputClass} />
         </Label>
@@ -319,8 +350,10 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
           <input value={draft.app.appStoreUrl ?? ''} maxLength={500} placeholder="https://apps.apple.com/..." onChange={(e) => edit((next) => void (next.app.appStoreUrl = e.target.value || null))} className={inputClass} />
         </Label>
       </EditorSection>
+      )}
 
-      <EditorSection number={6} title="হটলাইন" hint="শেষে কল করার বড় বোতাম">
+      {has('hotline') && (
+      <EditorSection number={numberOf('hotline')} title="হটলাইন" hint="শেষে কল করার বড় বোতাম">
         <Label text="লেখা">
           <input value={draft.hotline.text} maxLength={120} placeholder="পছন্দের সার্ভিস খুঁজে পাচ্ছেন না? ২৪/৭ কল করুন" onChange={(e) => edit((next) => void (next.hotline.text = e.target.value))} className={inputClass} />
         </Label>
@@ -328,8 +361,10 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
           <input value={draft.hotline.phone ?? ''} maxLength={40} inputMode="tel" placeholder="16xxx" onChange={(e) => edit((next) => void (next.hotline.phone = e.target.value || null))} className={inputClass} />
         </Label>
       </EditorSection>
+      )}
 
-      <EditorSection number={7} title="সোশ্যাল মিডিয়া" hint="লোগোর ডান পাশে ছোট আইকন; লিংক না দিলে সেই আইকন দেখাবে না">
+      {has('social') && (
+      <EditorSection number={numberOf('social')} title="সোশ্যাল মিডিয়া" hint="লোগোর ডান পাশে ছোট আইকন; লিংক না দিলে সেই আইকন দেখাবে না">
         {SOCIAL_NETWORKS.map((network) => (
           <Label key={network} text={SOCIAL_LABEL[network]}>
             <span className="flex items-center gap-[8px]">
@@ -346,6 +381,7 @@ export function CompanyShowcaseEditor({ profile }: { profile: CompanyProfile }) 
           </Label>
         ))}
       </EditorSection>
+      )}
 
       <div className="sticky bottom-0 -mx-[2px] flex items-center justify-end gap-[8px] bg-white/95 py-[10px] backdrop-blur">
         {isChanged && (

@@ -5,8 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AppStoreIcon, PlayStoreIcon } from '@hugeicons/core-free-icons';
 import { SupportAvatar } from './SupportAvatar';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { SectionHeading, ShowcaseApp, ShowcaseHotline, ShowcaseHowItWorks, ShowcaseStats, ShowcaseStories, ShowcaseWhyUs } from './CompanyShowcaseView';
 import { showcaseOf } from '@/lib/company-showcase';
+import { sitePagesService } from '@/services/site-pages.service';
 import { COMPANY_REVIEWS_QUERY_KEY, CompanyProfile, CompanyReview, ReviewSource, companyReviewsService } from '@/services/company-profile.service';
 
 export const REVIEW_SOURCE_LABEL: Record<ReviewSource, string> = { PLAY_STORE: 'Google Play', APP_STORE: 'App Store' };
@@ -62,6 +64,12 @@ export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
   const { data: reviews = [], isLoading } = useCompanyReviews();
   const average = reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
   const showcase = showcaseOf(profile.showcase);
+  /*
+   * "আমাদের সম্পর্কে" is the About Us page's opening text (owner, 2026-12-07: About Us is written in one place,
+   * Settings → About Us). Until that page is written, the old company "about" text still shows.
+   */
+  const { data: aboutPage, isLoading: isAboutLoading } = useQuery({ queryKey: ['site-page', 'ABOUT'], queryFn: () => sitePagesService.getPublic('ABOUT'), staleTime: 5 * 60_000, retry: false });
+  const about = aboutPage?.intro.trim() || (isAboutLoading ? '' : profile.bio?.trim() || '');
 
   return (
     <div className="flex w-full flex-col gap-[32px]">
@@ -98,10 +106,12 @@ export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
         </section>
       )}
 
-      {profile.bio ? (
+      {isAboutLoading ? (
+        <Skeleton className="h-[96px] w-full rounded-[12px]" />
+      ) : about ? (
         <section className="flex w-full flex-col gap-[10px]">
           <SectionHeading eyebrow="আমাদের সম্পর্কে" />
-          <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{profile.bio}</p>
+          <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{about}</p>
         </section>
       ) : (
         <p className="w-full text-center text-[14px] font-medium text-muted">Write to us in the Support chat. Our team will reply there.</p>
