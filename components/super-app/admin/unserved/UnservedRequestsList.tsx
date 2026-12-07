@@ -1,11 +1,10 @@
 'use client';
 
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Wrench01Icon } from '@hugeicons/core-free-icons';
 import { UnservedOrderRequest } from '@/services/unserved-order-requests.service';
 import { UNSERVED_STATUS_LABEL, unservedPlace } from './useUnservedRequests';
-
+import { Skeleton } from '@/components/ui/Skeleton';
 import { LoadingState } from '@/components/ui/BrandLoader';
+
 const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 
 /*
@@ -51,7 +50,7 @@ export function UnservedRequestsList({ requests, isLoading, selectedId, onSelect
 
 const isImageSource = (value: string) => /^(https?:)?\//.test(value);
 
-/** The row's picture: the service's photo, else its main service's icon (an emoji), else a service mark. */
+/** The row's picture: the service's photo, else its main service's icon (an emoji), else a skeleton. */
 function ServicePicture({ source }: { source: string | null }) {
   return (
     <span className="flex size-[44px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-[22px] text-primary">
@@ -61,7 +60,7 @@ function ServicePicture({ source }: { source: string | null }) {
       ) : source ? (
         <span aria-hidden>{source}</span>
       ) : (
-        <HugeiconsIcon icon={Wrench01Icon} size={22} strokeWidth={1.8} />
+        <Skeleton className="size-full" />
       )}
     </span>
   );

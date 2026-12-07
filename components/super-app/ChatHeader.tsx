@@ -3,6 +3,7 @@
 import { ReactNode } from 'react';
 import { Service } from '@/types/service.types';
 import { ConversationHeader } from './ConversationHeader';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface ChatHeaderProps {
   activeService: Service;
@@ -37,7 +38,7 @@ export function ChatHeader({ activeService, onBackMobile, onOpenDetails, isDarkM
             // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
             <img src={profileSource} alt="" className="size-full object-cover" />
           ) : (
-            <span aria-hidden>{profileSource || '🛠️'}</span>
+            profileSource ? <span aria-hidden>{profileSource}</span> : <Skeleton className="size-full" />
           )}
         </span>
       }

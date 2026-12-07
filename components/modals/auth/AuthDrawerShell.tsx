@@ -1,7 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import { ReactNode } from 'react';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 
 interface AuthDrawerShellProps {
@@ -9,7 +9,7 @@ interface AuthDrawerShellProps {
   /** Omit to make the panel impossible to dismiss (sign-up not finished yet). */
   onClose?: () => void;
   children: ReactNode;
-  /** Replaces the grey camera circle, e.g. with the user's photo picker in edit mode. */
+  /** Replaces the round skeleton, e.g. with the user's photo picker in edit mode. */
   avatar?: ReactNode;
   /** Catch clicks outside the panel. Only for an unfinished sign-up (see side-panel.ts). */
   blockOutside?: boolean;
@@ -22,7 +22,7 @@ export function AuthDrawerShell({ title, onClose, children, avatar, blockOutside
   return (
     <SidePanelShell title={title} onClose={onClose} blockOutside={blockOutside} showStoreBadges headerAction={headerAction}>
       <div className="flex flex-col items-center gap-[64px]">
-        {avatar ?? <Image src="/auth/avatar-placeholder.svg" alt="" width={120} height={120} className="shrink-0" />}
+        {avatar ?? <Skeleton className="size-[120px] shrink-0 rounded-full" />}
         {/* A wider side gap than the panel's own 20px, so the phone icon and the code boxes don't sit at the edge. */}
         <div className="flex w-full flex-col items-center gap-[48px] px-[12px] sm:px-[16px]">{children}</div>
       </div>

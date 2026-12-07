@@ -8,6 +8,7 @@ import { VerifiedMark } from './VerifiedMark';
 import { CheckCheck, RotateCcw } from 'lucide-react';
 import { Service } from '@/types/service.types';
 import { ChatMessage } from '@/types/super-app.types';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface ServiceListItemProps {
   service: Service;
@@ -46,7 +47,8 @@ export function ServiceListItem({
   unreadCount = 0,
   isOnline = false,
 }: ServiceListItemProps) {
-  const categoryIcon = service.category?.iconUrl || '🛠️';
+  // No picture uploaded: a skeleton, never a built-in emoji (owner's rule).
+  const categoryIcon = service.category?.iconUrl || null;
   const providerNames = service.providerSummary?.providerNames ?? [];
   const averageRating = service.providerSummary?.averageRating ?? null;
   const completedCount = service.orderCount ?? 0;
@@ -68,7 +70,9 @@ export function ServiceListItem({
     >
       <div className="relative size-[56px] shrink-0">
         <div className="flex size-[56px] items-center justify-center overflow-hidden rounded-full bg-surface text-2xl">
-          {isImageUrl(categoryIcon) ? (
+          {!categoryIcon ? (
+            <Skeleton className="size-full" />
+          ) : isImageUrl(categoryIcon) ? (
             <Image src={categoryIcon} alt="" width={56} height={56} unoptimized className="size-full object-cover" />
           ) : (
             categoryIcon

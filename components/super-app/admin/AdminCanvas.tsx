@@ -15,6 +15,7 @@ import { ServicesTab } from '../catalog/ServicesTab';
 import { useAdminOrders } from './AdminOrdersSidebar';
 import { AdminSupportCanvas } from '../support/AdminSupportCanvas';
 import { supportRoleForTab } from '../support/support-tabs';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 /* Every staff member's main area: the selected order, or the empty landing canvas (always on the Services tab); management panels and the service form slide in on top. */
 export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: { userId: string; activeRailTab: RailTab; onBack: () => void; onSwitchAccount?: () => void }) {
@@ -96,7 +97,7 @@ function MainServiceHeader({ mainServiceId, onBack }: { mainServiceId: string; o
             // eslint-disable-next-line @next/next/no-img-element -- pictures come from arbitrary upload hosts
             <img src={picture} alt="" className="size-full object-cover" />
           ) : (
-            <span aria-hidden>{picture || '🛠️'}</span>
+            picture ? <span aria-hidden>{picture}</span> : <Skeleton className="size-full" />
           )}
         </span>
       }

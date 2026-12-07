@@ -87,6 +87,8 @@ shows while the rest still loads.
 - Data-shaped places (list rows, cards, a logo, a banner): `Skeleton` (`components/ui/Skeleton.tsx`) in the shape of
   the real thing; `ListRowsSkeleton` for sidebar rows. Never show a built-in default picture or wording instead of
   data that has not loaded.
+- A picture that was never uploaded (a service, main service, sub-service, the company logo) is a `Skeleton` filling
+  its circle or box, never a default emoji (🛠️) or icon (wrench, camera) (owner, 2026-12-07). Only an upload shows.
 - The page's own start (`app/loading.tsx`, `app/page.tsx` before mount): `AppShellLoading`, the frame with each area
   waiting.
 - A small wait inside a button or field keeps its own small spinner or text (`আপলোড হচ্ছে...`).

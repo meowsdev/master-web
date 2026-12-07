@@ -22,6 +22,7 @@ import { showcaseOf } from '@/lib/company-showcase';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
 import { CatalogSubServiceCard, CatalogVariant } from '@/types/catalog.types';
 import { CartBar } from './CartBar';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface ServicesTabProps {
   mainServiceId: string;
@@ -285,7 +286,7 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
             <Image src={card.imageUrl!} alt="" fill sizes="64px" unoptimized className="object-cover" />
           ) : (
             <span className="flex size-full items-center justify-center text-[28px]" aria-hidden>
-              {fallbackIcon && !isImageSource(fallbackIcon) ? fallbackIcon : '🛠️'}
+              {fallbackIcon && !isImageSource(fallbackIcon) ? fallbackIcon : <Skeleton className="size-full" />}
             </span>
           )}
           {card.discount !== null && (

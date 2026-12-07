@@ -17,6 +17,7 @@ import { catalogAdminService } from '@/services/catalog-admin.service';
 import { CatalogMainServiceDetail, CatalogReviewPage } from '@/types/catalog.types';
 import { ScheduleCta } from './ScheduleCta';
 import { ChipRow } from '@/components/super-app/ChipRow';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
@@ -268,7 +269,7 @@ function ServicePicture({ source }: { source: string | null }) {
         // eslint-disable-next-line @next/next/no-img-element -- pictures come from arbitrary upload hosts
         <img src={source} alt="" className="size-full object-cover" />
       ) : (
-        <span aria-hidden>{source || '🛠️'}</span>
+        source ? <span aria-hidden>{source}</span> : <Skeleton className="size-full" />
       )}
     </span>
   );
