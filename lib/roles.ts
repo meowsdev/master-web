@@ -61,6 +61,8 @@ export interface StaffPermissions {
   canSeePhoneNumbers: boolean;
   /** Move an order to another counselor (backend: order-counselor handover; ADMIN, MANAGER). */
   canHandoverOrders: boolean;
+  /** Settings: edit and publish the provider terms (backend: admin/provider-terms, ADMIN only). */
+  canEditProviderTerms: boolean;
 }
 
 const NONE: StaffPermissions = {
@@ -92,6 +94,7 @@ const NONE: StaffPermissions = {
   canEditCompanyProfile: false,
   canSeePhoneNumbers: false,
   canHandoverOrders: false,
+  canEditProviderTerms: false,
 };
 
 const MANAGER: StaffPermissions = {
@@ -123,17 +126,46 @@ const MANAGER: StaffPermissions = {
   canEditCompanyProfile: false,
   canSeePhoneNumbers: false,
   canHandoverOrders: true,
+  canEditProviderTerms: false,
+};
+
+/*
+ * Counselors (owner, 2026-12-07: the admin's switch panel was closed): the orders and support exactly as an admin, on
+ * the same screens. Orders: create, send to a provider, status, hold, quotation, cost review, revision, request
+ * approvals, handover. Support: chat, member details, add members and technicians, verification papers and approving
+ * providers, ban, full phone numbers, the Due and level chips. Nothing else. Same list as the backend's
+ * COUNSELOR_FIXED_PERMISSIONS (auth/counselor-permissions.ts).
+ */
+const COUNSELOR: StaffPermissions = {
+  ...NONE,
+  canChatWithMembers: true,
+  canViewMemberDetails: true,
+  canAddMembers: true,
+  canBanMembers: true,
+  canManageTechnicians: true,
+  canCreateOrders: true,
+  canAssignOrders: true,
+  canSendToRevision: true,
+  canReviewExpenses: true,
+  canManageDues: true,
+  canViewLevels: true,
+  canViewKyc: true,
+  canReviewKyc: true,
+  canHoldOrders: true,
+  canChangeOrderStatus: true,
+  canIssueQuotations: true,
+  canSeePhoneNumbers: true,
+  canHandoverOrders: true,
 };
 
 const PERMISSIONS_BY_ROLE: Record<string, StaffPermissions> = {
-  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true, canManageWelcomeBanner: true, canEditCompanyProfile: true, canSeePhoneNumbers: true, canHandoverOrders: true },
+  ADMIN: { ...MANAGER, canBanMembers: true, canManageTechnicians: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true, canManageWelcomeBanner: true, canEditCompanyProfile: true, canSeePhoneNumbers: true, canHandoverOrders: true, canEditProviderTerms: true },
   MANAGER,
   // Support chat is open to support staff; member management is not (admin-members is ADMIN/MANAGER).
   SUPPORT: { ...NONE, canChatWithMembers: true },
   // HR: every order and its chat, nothing else.
   HR: NONE,
-  // Counselors: every order and its chat, plus whatever the admin switched on for the role (counselorPermissions).
-  COUNSELOR: NONE,
+  COUNSELOR,
 };
 
 /** What an admin can switch on for counselors: everything an admin does, except managing staff and these switches. */
@@ -143,11 +175,5 @@ export type CounselorPermissions = Partial<Record<CounselorPermissionKey, boolea
 /** Staff roles share one workspace (orders, chat, and whatever their permissions add). */
 export const isStaffRole = (role?: string | null): boolean => Boolean(role && role in PERMISSIONS_BY_ROLE);
 
-/**
- * A role's permissions. COUNSELOR: nothing extra until the admin's switches (from the server) are passed in; the
- * backend checks the same switches on every request.
- */
-export const staffPermissions = (role?: string | null, counselor?: CounselorPermissions): StaffPermissions => {
-  if (role === 'COUNSELOR') return counselor ? { ...NONE, ...counselor, canManageStaff: false } : NONE;
-  return (role && PERMISSIONS_BY_ROLE[role]) || NONE;
-};
+/** A role's permissions (all false for anyone who is not staff). */
+export const staffPermissions = (role?: string | null): StaffPermissions => (role && PERMISSIONS_BY_ROLE[role]) || NONE;

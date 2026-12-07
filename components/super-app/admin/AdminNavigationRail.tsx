@@ -31,7 +31,7 @@ interface AdminNavigationRailProps {
 
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome, hideOnPhone = false }: AdminNavigationRailProps) {
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canReviewKyc, canManageWelcomeBanner, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
+  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canEditProviderTerms, canManageWelcomeBanner, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
   // Providers' verifications waiting for an admin: a count on the providers icon.
   const { data: kycRequestCount = 0 } = useQuery({
@@ -191,7 +191,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
 
         {/* Settings (owner, 2026-12-07): the provider terms and the logged-out banner in one list on the left, each
             edited on the right. Shown when the staff member may edit either. */}
-        {(canReviewKyc || canManageWelcomeBanner) && (
+        {(canEditProviderTerms || canManageWelcomeBanner) && (
           <button
             type="button"
             onClick={() => {

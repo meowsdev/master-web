@@ -114,7 +114,7 @@ export function SuperAppSidebar({
   const [supportSearch, setSupportSearch] = useState('');
   const isStaff = isStaffRole(activeRole);
   const isTechnician = activeRole === 'TECHNICIAN';
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canReviewKyc, canManageWelcomeBanner } = useStaffPermissions();
+  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canEditProviderTerms, canManageWelcomeBanner } = useStaffPermissions();
   const memberChatRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
   const bgSidebar = isDarkMode ? 'bg-[#111b21] border-[#222e35]' : 'bg-white border-line';
   const openAuth = () => onOpenAuth('LOGIN');
@@ -151,7 +151,7 @@ export function SuperAppSidebar({
       ) : isStaff && user && canViewLevels && activeRailTab === 'LEVELS' ? (
         /* Admin / manager: every provider's level and the global targets */
         <LevelsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
-      ) : isStaff && user && activeRailTab === 'SETTINGS' && (canReviewKyc || canManageWelcomeBanner) ? (
+      ) : isStaff && user && activeRailTab === 'SETTINGS' && (canEditProviderTerms || canManageWelcomeBanner) ? (
         /* Settings: provider terms and the logged-out banner, each edited on the right */
         <AdminSettingsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canViewEarnings && activeRailTab === 'EARNINGS' ? (

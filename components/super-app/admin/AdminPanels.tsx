@@ -16,7 +16,6 @@ import { AddStaffPanel, StaffDetailsPanel } from './staff/StaffPanels';
 import { WithdrawalPanel } from './withdrawals/WithdrawalPanel';
 import { LevelTargetsPanel, ProviderLevelPanel } from './levels/LevelPanels';
 import { DispatchRankingPanel } from './dispatch/DispatchRankingPanel';
-import { CounselorPermissionsPanel } from './staff/CounselorPermissionsPanel';
 import { CounselorHandoverPanel } from './staff/CounselorHandoverPanel';
 import { ProviderTermsEditorPanel } from './terms/ProviderTermsEditorPanel';
 import { AdminKycFillPanel } from './member/AdminKycFillPanel';
@@ -33,7 +32,7 @@ export function AdminPanels() {
   const close = useOrderPanelStore((state) => state.close);
   const open = useOrderPanelStore((state) => state.open);
   const adminId = useAuthStore((state) => state.user?.id);
-  const { canIssueQuotations, canSendBroadcasts, canManageWelcomeBanner, canManageStaff, canHandoverOrders } = useStaffPermissions();
+  const { canIssueQuotations, canSendBroadcasts, canManageWelcomeBanner, canHandoverOrders } = useStaffPermissions();
 
   if (kind === 'adminService') {
     // 'new' or 'new:<categoryId>' creates; anything else is a service id to edit.
@@ -70,7 +69,6 @@ export function AdminPanels() {
   if (kind === 'adminUnserved' && target && adminId) return <UnservedRequestPanel key={target} staffId={adminId} requestId={target} onClose={close} />;
   if (kind === 'adminAddStaff' && adminId) return <AddStaffPanel adminId={adminId} onClose={close} />;
   // Admin only: what counselors may do (managing staff and these switches never go to a counselor).
-  if (kind === 'adminCounselorPermissions' && adminId && canManageStaff) return <CounselorPermissionsPanel adminId={adminId} onClose={close} />;
   if (kind === 'adminStaff' && target && adminId) return <StaffDetailsPanel key={target} adminId={adminId} staffId={target} onClose={close} />;
   if (kind === 'adminWithdrawal' && target && adminId) return <WithdrawalPanel key={target} adminId={adminId} withdrawalId={target} onClose={close} />;
   if (kind === 'adminLevelTargets' && adminId) return <LevelTargetsPanel adminId={adminId} onClose={close} />;

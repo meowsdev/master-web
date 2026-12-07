@@ -10,12 +10,12 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 /*
  * The rail's settings tab (owner, 2026-12-07): the app's own content in one list, each opening its editor on the right.
- * - "প্রোভাইডারের শর্তাবলি": the terms providers accept (staff who review KYC; only an admin may publish).
+ * - "প্রোভাইডারের শর্তাবলি": the terms providers accept (admin only).
  * - "লগইনের আগের ব্যানার": the pictures, videos and audio visitors see before they log in (admin).
  * A new item of this kind (app content an admin edits) goes here as one more row.
  */
 export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOpened: () => void; onOpenAuth: () => void }) {
-  const { canReviewKyc, canManageWelcomeBanner } = useStaffPermissions();
+  const { canEditProviderTerms, canManageWelcomeBanner } = useStaffPermissions();
   const openKind = useOrderPanelStore((state) => state.kind);
   const openPanel = useOrderPanelStore((state) => state.open);
   const open = (kind: 'adminProviderTerms' | 'adminWelcomeBanner') => {
@@ -43,7 +43,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
 
       {/* Plain rows like the order and service lists: no box, no border, no heading (the rail icon says "settings"). */}
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px] pt-[8px]">
-          {canReviewKyc && (
+          {canEditProviderTerms && (
             <SettingRow
               icon={LegalDocument01Icon}
               title="প্রোভাইডারের শর্তাবলি"
