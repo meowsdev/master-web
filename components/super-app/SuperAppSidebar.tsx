@@ -114,7 +114,7 @@ export function SuperAppSidebar({
   const [supportSearch, setSupportSearch] = useState('');
   const isStaff = isStaffRole(activeRole);
   const isTechnician = activeRole === 'TECHNICIAN';
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canEditProviderTerms, canManageWelcomeBanner } = useStaffPermissions();
+  const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canEditProviderTerms, canManageWelcomeBanner } = useStaffPermissions();
   const memberChatRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
   const bgSidebar = isDarkMode ? 'bg-[#111b21] border-[#222e35]' : 'bg-white border-line';
   const openAuth = () => onOpenAuth('LOGIN');
@@ -163,7 +163,7 @@ export function SuperAppSidebar({
       ) : isStaff && user && canManagePayouts && activeRailTab === 'WITHDRAWALS' ? (
         /* Admin: providers' withdrawal requests */
         <WithdrawalsSidebar user={user} onWithdrawalOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
-      ) : isStaff && user && canManageServices && activeRailTab === 'SERVICES' ? (
+      ) : isStaff && user && canViewServices && activeRailTab === 'SERVICES' ? (
         <AdminServicesSidebar user={user} onServiceOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user ? (
         /* Staff: every order on the platform */

@@ -31,7 +31,7 @@ interface AdminNavigationRailProps {
 
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome, hideOnPhone = false }: AdminNavigationRailProps) {
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canEditProviderTerms, canManageWelcomeBanner, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
+  const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canEditProviderTerms, canManageWelcomeBanner, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
   // Providers' verifications waiting for an admin: a count on the providers icon.
   const { data: kycRequestCount = 0 } = useQuery({
@@ -110,7 +110,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         </button>
 
         {/* Services: a tab of its own. The list takes the left side and the editor the right. */}
-        {canManageServices && (
+        {canViewServices && (
         <button
           type="button"
           onClick={() => {

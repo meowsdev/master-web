@@ -22,9 +22,9 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
   const { data: orders = [] } = useAdminOrders(userId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
   const order = orders.find((item) => item.id === openOrderId);
-  const { canManageServices, canChatWithMembers } = useStaffPermissions();
+  const { canViewServices, canManageServices, canChatWithMembers } = useStaffPermissions();
   // Services shows the catalog the way the customer sees it; Staff, Withdrawals, Earnings, Dues and Levels keep an empty canvas. Their panels open on the right.
-  const isCatalogTab = canManageServices && activeRailTab === 'SERVICES';
+  const isCatalogTab = canViewServices && activeRailTab === 'SERVICES';
   const isServicesTab = isCatalogTab || activeRailTab === 'STAFF' || activeRailTab === 'WITHDRAWALS' || activeRailTab === 'EARNINGS' || activeRailTab === 'DUES' || activeRailTab === 'LEVELS' || activeRailTab === 'SETTINGS';
   const supportRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
 
@@ -33,7 +33,7 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
       {supportRole ? (
         <AdminSupportCanvas userId={userId} role={supportRole} onBack={onBack} onSwitchAccount={onSwitchAccount} />
       ) : isCatalogTab ? (
-        <CatalogCanvas onBack={onBack} onSwitchAccount={onSwitchAccount} />
+        <CatalogCanvas canEdit={canManageServices} onBack={onBack} onSwitchAccount={onSwitchAccount} />
       ) : !isServicesTab && order ? (
         <AdminOrderWorkspace key={order.id} order={order} userId={userId} onBack={onBack} />
       ) : (
@@ -47,13 +47,16 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
   );
 }
 
-/* Services tab: the customer's Services screen for the main service picked on the left, with the staff edit controls on. */
-function CatalogCanvas({ onBack, onSwitchAccount }: { onBack: () => void; onSwitchAccount?: () => void }) {
+/*
+ * Services tab: the customer's Services screen for the main service picked on the left, with the staff edit controls on.
+ * Without service rights (counselors): exactly the customer's screen, whose cart books for a customer by phone.
+ */
+function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean; onBack: () => void; onSwitchAccount?: () => void }) {
   const mainServiceId = useAdminCatalogStore((state) => state.mainServiceId);
   return (
     <>
       {mainServiceId ? (
-        <MainServiceHeader key={`header-${mainServiceId}`} mainServiceId={mainServiceId} onBack={onBack} />
+        <MainServiceHeader key={`header-${mainServiceId}`} mainServiceId={mainServiceId} canEdit={canEdit} onBack={onBack} />
       ) : (
         <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[12px] border-b border-line bg-white px-[16px]`}>
           {onSwitchAccount && (
@@ -68,7 +71,7 @@ function CatalogCanvas({ onBack, onSwitchAccount }: { onBack: () => void; onSwit
         </header>
       )}
       {mainServiceId ? (
-        <ServicesTab key={`services-${mainServiceId}`} mainServiceId={mainServiceId} isAuthenticated onRequireAuth={() => {}} canEdit />
+        <ServicesTab key={`services-${mainServiceId}`} mainServiceId={mainServiceId} isAuthenticated onRequireAuth={() => {}} canEdit={canEdit} />
       ) : (
         <div className="flex flex-1 items-center justify-center bg-white text-[15px] font-medium text-muted">বাম পাশ থেকে একটা সার্ভিস বাছুন</div>
       )}
@@ -82,7 +85,7 @@ const isImageSource = (value: string) => /^(https?:)?\//.test(value);
  * The open main service, as a customer's or provider's chat shows it: picture, name and star rating. The name opens
  * its details on the right, where staff also edit it (name, description, icon, category, publish).
  */
-function MainServiceHeader({ mainServiceId, onBack }: { mainServiceId: string; onBack: () => void }) {
+function MainServiceHeader({ mainServiceId, canEdit, onBack }: { mainServiceId: string; canEdit: boolean; onBack: () => void }) {
   const openMainService = useCatalogPanelStore((state) => state.openMainService);
   const { data } = useMainServiceView(mainServiceId);
   const picture = data?.iconUrl ?? null;
@@ -106,7 +109,7 @@ function MainServiceHeader({ mainServiceId, onBack }: { mainServiceId: string; o
       backLabel="Back to services"
       onBack={onBack}
       onOpenTitle={openDetails}
-      menuItems={[{ label: 'Service info & edit', onSelect: openDetails }]}
+      menuItems={[{ label: canEdit ? 'Service info & edit' : 'Service info', onSelect: openDetails }]}
     />
   );
 }

@@ -19,6 +19,7 @@ import { StaffSidebarHeader } from './AdminProfileHeader';
 import { CategoryChipMenu, CategoryMenuTarget } from './CategoryChipMenu';
 import { CategoryFormDialog } from './CategoryFormDialog';
 import { isPhoneScreen } from '@/lib/is-phone';
+import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 
 const NO_CATEGORY = 'Category নেই';
 
@@ -68,7 +69,10 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
     queryKey: ['super-app-services'],
     queryFn: async () => (await catalogService.getMainServices()).map(mainServiceToEntry),
   });
-  const { groups, mains } = useAdminCatalog();
+  // Counselors (owner, 2026-12-07) see the published services and book them for customers; only service managers add
+  // or edit, and see the hidden ones.
+  const { canManageServices: canEdit } = useStaffPermissions();
+  const { groups, mains } = useAdminCatalog({ enabled: canEdit });
   const selectedId = useAdminCatalogStore((state) => state.mainServiceId);
   const selectMainService = useAdminCatalogStore((state) => state.selectMainService);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -84,6 +88,9 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
     return [...publicEntries, ...mains.filter((main) => !shown.has(main.id)).map(hiddenEntry)];
   }, [publicEntries, mains]);
   const hasUngrouped = mains.some((main) => !main.group);
+  const categoryNames = canEdit
+    ? [...groups.map((group) => group.name), ...(hasUngrouped ? [NO_CATEGORY] : [])]
+    : [...new Set(publicEntries.map((entry) => entry.category?.name).filter((name): name is string => Boolean(name)))];
 
   const visibleEntries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -117,15 +124,19 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
         onSearchBlur={() => {}}
         activeFilterChip={activeCategory}
         onSelectFilterChip={setActiveCategory}
-        categoryNames={[...groups.map((group) => group.name), ...(hasUngrouped ? [NO_CATEGORY] : [])]}
-        chipsTrailing={<AddCategoryChip />}
-        onFilterChipContextMenu={(chip, event) => {
-          const group = groups.find((item) => item.name === chip);
-          if (group) setChipMenu({ group, x: event.clientX, y: event.clientY });
-        }}
+        categoryNames={categoryNames}
+        chipsTrailing={canEdit ? <AddCategoryChip /> : undefined}
+        onFilterChipContextMenu={
+          canEdit
+            ? (chip, event) => {
+                const group = groups.find((item) => item.name === chip);
+                if (group) setChipMenu({ group, x: event.clientX, y: event.clientY });
+              }
+            : undefined
+        }
         isSearchCollapsed={false}
         searchPlaceholder="Search services..."
-        profileSlot={<StaffSidebarHeader user={user} action={{ label: 'New main service', onClick: newMainService }} />}
+        profileSlot={<StaffSidebarHeader user={user} action={canEdit ? { label: 'New main service', onClick: newMainService } : undefined} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[24px]">
@@ -136,6 +147,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
             <ServiceListItem service={entry} isSelected={entry.id === selectedId} onSelect={select} isDarkMode={false} />
           </div>
         ))}
+        {canEdit && (
         <button
           type="button"
           onClick={newMainService}
@@ -144,6 +156,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
           <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
           Add New Services
         </button>
+        )}
       </div>
 
       {chipMenu && (

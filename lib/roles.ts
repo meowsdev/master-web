@@ -7,6 +7,8 @@
 export interface StaffPermissions {
   /** Services tab: create and edit services and main services. */
   canManageServices: boolean;
+  /** Services tab, read-only: browse the published services and book one for a customer (with canCreateOrders). */
+  canViewServices: boolean;
   /** Providers / Technicians / Customers tabs: direct support chat with members. */
   canChatWithMembers: boolean;
   /** Open a member's details panel (orders, reviews, restrict). */
@@ -67,6 +69,7 @@ export interface StaffPermissions {
 
 const NONE: StaffPermissions = {
   canManageServices: false,
+  canViewServices: false,
   canChatWithMembers: false,
   canViewMemberDetails: false,
   canAddMembers: false,
@@ -99,6 +102,7 @@ const NONE: StaffPermissions = {
 
 const MANAGER: StaffPermissions = {
   canManageServices: true,
+  canViewServices: true,
   canChatWithMembers: true,
   canViewMemberDetails: true,
   canAddMembers: true,
@@ -138,6 +142,8 @@ const MANAGER: StaffPermissions = {
  */
 const COUNSELOR: StaffPermissions = {
   ...NONE,
+  // Services: see them and book one for a customer (owner, 2026-12-07); never add or edit a service or package.
+  canViewServices: true,
   canChatWithMembers: true,
   canViewMemberDetails: true,
   canAddMembers: true,
