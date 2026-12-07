@@ -14,6 +14,7 @@ import { WithdrawalsSidebar } from './admin/withdrawals/WithdrawalsSidebar';
 import { AdminEarningsSidebar } from './admin/earnings/AdminEarningsSidebar';
 import { LevelsSidebar } from './admin/levels/LevelsSidebar';
 import { DuesSidebar } from './admin/dues/DuesSidebar';
+import { AdminSettingsSidebar } from './admin/settings/AdminSettingsSidebar';
 import { ServiceList } from './ServiceList';
 import { CustomerSidebarTop } from './CustomerSidebarTop';
 import { CustomerOrdersSidebar } from './order-history/CustomerOrdersSidebar';
@@ -110,7 +111,7 @@ export function SuperAppSidebar({
   const [isSearchCollapsed, setIsSearchCollapsed] = useState(false);
   const isStaff = isStaffRole(activeRole);
   const isTechnician = activeRole === 'TECHNICIAN';
-  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus } = useStaffPermissions();
+  const { canManageServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canReviewKyc, canManageWelcomeBanner } = useStaffPermissions();
   const memberChatRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
   const bgSidebar = isDarkMode ? 'bg-[#111b21] border-[#222e35]' : 'bg-white border-line';
   const openAuth = () => onOpenAuth('LOGIN');
@@ -143,6 +144,9 @@ export function SuperAppSidebar({
       ) : isStaff && user && canViewLevels && activeRailTab === 'LEVELS' ? (
         /* Admin / manager: every provider's level and the global targets */
         <LevelsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
+      ) : isStaff && user && activeRailTab === 'SETTINGS' && (canReviewKyc || canManageWelcomeBanner) ? (
+        /* Settings: provider terms and the logged-out banner, each edited on the right */
+        <AdminSettingsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canViewEarnings && activeRailTab === 'EARNINGS' ? (
         /* Admin: the platform's earnings */
         <AdminEarningsSidebar user={user} onPartnerOpened={() => setMobileView('CHAT')} />

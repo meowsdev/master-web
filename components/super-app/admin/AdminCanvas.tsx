@@ -25,7 +25,7 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
   const { canManageServices, canChatWithMembers } = useStaffPermissions();
   // Services shows the catalog the way the customer sees it; Staff, Withdrawals, Earnings, Dues and Levels keep an empty canvas. Their panels open on the right.
   const isCatalogTab = canManageServices && activeRailTab === 'SERVICES';
-  const isServicesTab = isCatalogTab || activeRailTab === 'STAFF' || activeRailTab === 'WITHDRAWALS' || activeRailTab === 'EARNINGS' || activeRailTab === 'DUES' || activeRailTab === 'LEVELS';
+  const isServicesTab = isCatalogTab || activeRailTab === 'STAFF' || activeRailTab === 'WITHDRAWALS' || activeRailTab === 'EARNINGS' || activeRailTab === 'DUES' || activeRailTab === 'LEVELS' || activeRailTab === 'SETTINGS';
   const supportRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
 
   return (

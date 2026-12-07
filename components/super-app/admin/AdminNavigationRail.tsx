@@ -3,7 +3,7 @@
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { BrandLogo } from '../BrandLogo';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Analytics01Icon, Image01Icon, LegalDocument01Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, Megaphone01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { Analytics01Icon, Settings02Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, Megaphone01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { providerKycService } from '@/services/provider-kyc.service';
@@ -51,8 +51,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
   const openKind = useOrderPanelStore((state) => state.kind);
   const closePanel = useOrderPanelStore((state) => state.close);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const isBannerOpen = openKind === 'adminWelcomeBanner';
-  const isTermsOpen = openKind === 'adminProviderTerms';
+  // The settings tab keeps its icon lit while its editors are open on the right.
+  const isSettingsSelected = selection === 'SETTINGS';
   const isBroadcastOpen = openKind === 'adminBroadcast';
   const isMessagesSelected = selection === 'CHATS' && !openKind?.startsWith('admin');
   // Requests waiting for an admin: counts on All orders (its "রিকোয়েস্ট" tab) and Withdrawals, live through the socket
@@ -189,36 +189,23 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           </button>
         )}
 
-        {/* The logged-out welcome banner: pictures, videos and audio visitors see before they log in. Admin only.
-            A panel on the right, so the list on the left stays as it is. */}
-        {canManageWelcomeBanner && (
+        {/* Settings (owner, 2026-12-07): the provider terms and the logged-out banner in one list on the left, each
+            edited on the right. Shown when the staff member may edit either. */}
+        {(canReviewKyc || canManageWelcomeBanner) && (
           <button
             type="button"
-            onClick={() => (isBannerOpen ? closePanel() : openPanel(null, 'adminWelcomeBanner'))}
-            title="লগইনের আগের ব্যানার"
-            aria-label="Welcome banner"
-            aria-current={isBannerOpen ? 'page' : undefined}
-            className={railIconClass(isBannerOpen)}
+            onClick={() => {
+              closePanel();
+              onSelectTab('SETTINGS');
+            }}
+            title="সেটিংস: শর্তাবলি ও ব্যানার"
+            aria-label="Settings"
+            aria-current={isSettingsSelected ? 'page' : undefined}
+            className={railIconClass(isSettingsSelected)}
           >
-            <HugeiconsIcon icon={Image01Icon} size={22} strokeWidth={isBannerOpen ? 2 : 1.7} />
+            <HugeiconsIcon icon={Settings02Icon} size={22} strokeWidth={isSettingsSelected ? 2 : 1.7} />
           </button>
-        )}
-
-        {/* The terms providers accept, edited in a panel on the right (owner, 2026-12-07: moved here from the hidden
-            levels view). Admin only, as before; the backend lets only ADMIN publish. */}
-        {canReviewKyc && (
-          <button
-            type="button"
-            onClick={() => (isTermsOpen ? closePanel() : openPanel(null, 'adminProviderTerms'))}
-            title="প্রোভাইডারের শর্তাবলি"
-            aria-label="Provider terms"
-            aria-current={isTermsOpen ? 'page' : undefined}
-            className={railIconClass(isTermsOpen)}
-          >
-            <HugeiconsIcon icon={LegalDocument01Icon} size={22} strokeWidth={isTermsOpen ? 2 : 1.7} />
-          </button>
-        )}
-      </div>
+        )}      </div>
 
       {/* The bottom of the rail, kept together: Staff, then the broadcast icon, then the profile photo. */}
       <div className="flex shrink-0 items-center gap-[10px] md:flex-col">
