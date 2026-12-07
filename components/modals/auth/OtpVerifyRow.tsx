@@ -29,18 +29,16 @@ interface OtpVerifyRowProps {
 }
 
 const primaryButtonClass =
-  'cursor-pointer whitespace-nowrap rounded-[12px] bg-primary px-[16px] py-[8px] text-[20px] font-semibold tracking-[-0.4px] text-white transition-opacity hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary/50';
+  'cursor-pointer whitespace-nowrap min-w-[140px] rounded-[12px] bg-primary px-[28px] py-[8px] text-[20px] font-semibold tracking-[-0.4px] text-white transition-opacity hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary/50';
 
 /* Six code boxes, countdown and the Send OTP -> Verify button of the Figma login panel. */
 export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
   const isCodeSent = otp.canEnter;
   const canSendOtp = isPhoneValid && !otp.isSending && otp.secondsLeft === 0;
   const canVerify = otp.value.length === OTP_LENGTH && !otp.isVerifying;
-  // Two different clocks: the big one shows how long the sent code works (e.g. 3 minutes), the Resend link how long
-  // until a new code may be asked for (e.g. 5 minutes). Before a code is out, the big one shows the resend wait.
-  const codeSecondsLeft = otp.codeSecondsLeft ?? 0;
-  const showsCodeExpiry = isCodeSent && codeSecondsLeft > 0;
-  const isExpired = isCodeSent && Boolean(otp.isCodeExpired);
+  // One clock only (owner, 2026-12-07): the code works 3 minutes and a new one may be asked for after 3 minutes, so the
+  // Resend link's countdown is the only one shown. Nothing beside Verify, not even "expired" (it broke the row): the
+  // Resend link turning active says a new code is needed, and Verify with an old code gets the server's error.
 
   return (
     <div className="w-full space-y-[12px]">
@@ -53,14 +51,6 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
           onEnter={() => canVerify && otp.onVerify()}
         />
         <div className="ml-auto flex items-center gap-[12px]">
-          <span
-            className={`flex items-baseline gap-[6px] text-[18px] tracking-[-0.36px] ${isExpired ? 'text-[#d64545]' : 'text-muted'}`}
-            title={showsCodeExpiry ? 'কোডের মেয়াদ' : isExpired ? undefined : 'আবার OTP চাওয়া যাবে'}
-            aria-live="polite"
-          >
-            {showsCodeExpiry && <span className="text-[12px] font-medium">মেয়াদ</span>}
-            {isExpired ? 'মেয়াদ শেষ' : formatCountdown(showsCodeExpiry ? codeSecondsLeft : otp.secondsLeft).replace(':', '.')}
-          </span>
           {isCodeSent ? (
             <button type="button" onClick={otp.onVerify} disabled={!canVerify} className={primaryButtonClass}>
               {otp.isVerifying ? 'Verifying...' : 'Verify'}

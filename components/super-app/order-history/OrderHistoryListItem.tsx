@@ -56,13 +56,13 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
       type="button"
       onClick={() => onSelect(order)}
       aria-current={isSelected ? 'true' : undefined}
-      className={`mb-[4px] flex w-full cursor-pointer items-center gap-[12px] rounded-[16px] px-[12px] py-[10px] text-left transition-colors ${
+      className={`mb-[4px] flex w-full cursor-pointer items-center gap-[12px] rounded-[16px] px-[12px] py-[14px] text-left transition-colors ${
         isSelected ? 'bg-surface' : 'hover:bg-surface/60'
       }`}
     >
       {avatar ?? <OrderAvatar order={order} />}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
         <div className="flex items-center justify-between gap-[8px]">
           <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{title ?? buildOrderTabLabel(order)}</span>
           {inCall ? (
@@ -83,6 +83,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
         <div className="flex items-center justify-between gap-[8px] text-[13px] font-medium text-muted">
           {isStaffList ? (
             <span className="flex min-w-0 items-center gap-[6px]">
+              <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
               <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
               {staffCounselor && (
                 <span title={`কাউন্সেলর: ${staffCounselor.name}`} className="flex min-w-0 shrink items-center gap-[4px]">

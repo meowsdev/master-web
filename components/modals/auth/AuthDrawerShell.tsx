@@ -23,7 +23,8 @@ export function AuthDrawerShell({ title, onClose, children, avatar, blockOutside
     <SidePanelShell title={title} onClose={onClose} blockOutside={blockOutside} showStoreBadges headerAction={headerAction}>
       <div className="flex flex-col items-center gap-[64px]">
         {avatar ?? <Image src="/auth/avatar-placeholder.svg" alt="" width={120} height={120} className="shrink-0" />}
-        <div className="flex w-full flex-col items-center gap-[48px]">{children}</div>
+        {/* A wider side gap than the panel's own 20px, so the phone icon and the code boxes don't sit at the edge. */}
+        <div className="flex w-full flex-col items-center gap-[48px] px-[12px] sm:px-[16px]">{children}</div>
       </div>
     </SidePanelShell>
   );
