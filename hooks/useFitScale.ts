@@ -37,6 +37,9 @@ export function useFitScale(
       const { paddingLeft, paddingRight } = getComputedStyle(container);
       const availableWidth =
         container.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      // Hidden or no longer on the page (its styles read empty, its width 0): keep the last good size instead of
+      // setting zoom to NaN or 0 (React warned "`NaN` is an invalid value for zoom", 2026-12-08).
+      if (!Number.isFinite(availableWidth) || availableWidth <= 0) return;
       const rowScale = availableWidth / rowWidth;
       const isRow = rowScale >= minRowScale;
       const scale = Math.min(1, isRow ? rowScale : availableWidth / columnWidth);

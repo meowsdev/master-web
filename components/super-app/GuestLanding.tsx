@@ -108,6 +108,31 @@ function useStackTop(sectionRef: RefObject<HTMLElement | null>, scrollRef: RefOb
   return top;
 }
 
+/*
+ * Keeps the stack visible (owner, 2026-12-08): a page taller than the screen scrolls up past its stop line, and used
+ * to cover the edges of the pages under it. Whatever of it rises above its own stop line is cut off (with rounded
+ * corners), so every earlier page's edge always shows above it, layer on layer. Set straight on the element on each
+ * scroll (no re-render).
+ */
+function useStackClip(sectionRef: RefObject<HTMLElement | null>, scrollRef: RefObject<HTMLElement | null>, peek: number, isOff: boolean) {
+  useEffect(() => {
+    const section = sectionRef.current;
+    const area = scrollRef.current;
+    if (!section || !area || isOff) return;
+    const clip = () => {
+      const above = peek - (section.getBoundingClientRect().top - area.getBoundingClientRect().top);
+      section.style.clipPath = above > 0 ? `inset(${above}px 0 0 0 round 28px 28px 0 0)` : '';
+    };
+    clip();
+    area.addEventListener('scroll', clip, { passive: true });
+    window.addEventListener('resize', clip);
+    return () => {
+      area.removeEventListener('scroll', clip);
+      window.removeEventListener('resize', clip);
+    };
+  }, [sectionRef, scrollRef, peek, isOff]);
+}
+
 /** Turns true once the element first shows in the scroll area (the page's content then rises into place). */
 function useRevealed(ref: RefObject<HTMLElement | null>, scrollRef: RefObject<HTMLElement | null>) {
   // A browser without IntersectionObserver shows the content at once.
@@ -145,20 +170,20 @@ class PageErrorBoundary extends Component<{ children: ReactNode }, { hasFailed: 
 }
 
 /*
- * Each page after the banner gets its own very light brand tint (10–20%), in turn, so one can tell where a page starts
+ * Each page after the banner gets its own very light brand tint (5% at the top fading to 2%: owner, 2026-12-08), in turn, so one can tell where a page starts
  * (owner, 2026-12-08): green, blue, yellow, pink, red, then again. Drawn over white so the page stays opaque.
  */
 const PAGE_TINTS = [
-  'from-brand-green/20 to-brand-green/5',
-  'from-brand-blue/15 to-brand-blue/5',
-  'from-brand-yellow/20 to-brand-yellow/5',
-  'from-brand-pink/15 to-brand-pink/5',
-  'from-brand-red/10 to-brand-red/5',
+  'from-brand-green/5 to-brand-green/2',
+  'from-brand-blue/5 to-brand-blue/2',
+  'from-brand-yellow/5 to-brand-yellow/2',
+  'from-brand-pink/5 to-brand-pink/2',
+  'from-brand-red/5 to-brand-red/2',
 ];
 
 /** How far down each page stops, so the tops of the pages under it stay in sight as a stack. */
 const PEEK_PX = 10;
-const MAX_PEEK_PAGES = 8;
+const MAX_PEEK_PAGES = 12;
 
 /** One stacked page: the first (the banner) sits flat; the others come up with a light brand tint, a rounded top and the app's border (no shadow). */
 export function LandingPage({
@@ -176,6 +201,7 @@ export function LandingPage({
   const peek = Math.min(index, MAX_PEEK_PAGES) * PEEK_PX;
   const top = useStackTop(sectionRef, scrollRef, peek);
   const isRevealed = useRevealed(sectionRef, scrollRef);
+  useStackClip(sectionRef, scrollRef, peek, isFirst);
   return (
     <section
       ref={sectionRef}
