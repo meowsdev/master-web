@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { MemberDetails, ModerationAction } from '@/types/admin-member.types';
+import { MemberDetails, MemberStatus, ModerationAction } from '@/types/admin-member.types';
 import { Section } from './MemberParts';
 
 interface MemberActionsProps {
   member: Pick<MemberDetails, 'status' | 'isRestricted' | 'role'>;
+  /** The provider side's own Block / Ban (missing on an older backend, or when there is no provider side). */
+  providerStatus?: MemberStatus;
   /** Only an admin may ban or unban; the backend refuses managers too. */
   canBan: boolean;
   isBusy: boolean;
@@ -23,9 +25,13 @@ interface ActionOption {
 }
 
 /* Which actions make sense right now for this member's state. */
-function availableActions(member: MemberActionsProps['member'], canBan: boolean): ActionOption[] {
+function availableActions(member: MemberActionsProps['member'], canBan: boolean, providerStatus?: MemberStatus): ActionOption[] {
   const isCustomer = member.role === 'CUSTOMER';
   const options: ActionOption[] = [];
+  // Block / Ban of a provider close only the provider side: they become a customer and keep using the app as one
+  // (owner, 2026-12-09). On the customer that remains, they act on the whole account, as before.
+  const isProviderSide = member.role === 'PROVIDER' && member.status === 'ACTIVE' && providerStatus !== undefined;
+  const hasClosedProviderSide = isCustomer && member.status === 'ACTIVE' && (providerStatus === 'SUSPENDED' || providerStatus === 'BANNED');
 
   options.push(
     member.isRestricted
@@ -33,14 +39,29 @@ function availableActions(member: MemberActionsProps['member'], canBan: boolean)
       : { action: 'RESTRICT', label: 'Restrict orders', effect: isCustomer ? 'They cannot place new orders. They stay signed in.' : 'They get no new orders. They stay signed in and keep their current work.', asksReason: true },
   );
 
+  if (hasClosedProviderSide && providerStatus === 'SUSPENDED') {
+    options.push({ action: 'UNBLOCK', label: 'Unblock provider', effect: 'Their provider side opens again: they can switch back to provider.', asksReason: false });
+  }
+  if (hasClosedProviderSide && providerStatus === 'BANNED' && canBan) {
+    options.push({ action: 'UNBAN', label: 'Unban provider', effect: 'Their provider side opens again: they can switch back to provider.', asksReason: false });
+  }
+
+  if (isProviderSide) {
+    options.push({ action: 'BLOCK', label: 'Block provider', effect: 'Their provider side closes for now: they are moved to the customer side and keep using the app as a customer. Their running orders stay for staff to move.', isDanger: true, asksReason: true });
+    if (canBan) {
+      options.push({ action: 'BAN', label: 'Ban provider', effect: 'Their provider side closes until an admin lifts it: they are moved to the customer side and keep using the app as a customer. Their running orders stay for staff to move.', isDanger: true, asksReason: true });
+    }
+    return options;
+  }
+
   if (member.status === 'ACTIVE') {
-    options.push({ action: 'BLOCK', label: 'Block', effect: 'They are signed out and cannot sign in until you unblock them.', isDanger: true, asksReason: true });
+    options.push({ action: 'BLOCK', label: hasClosedProviderSide ? 'Block account' : 'Block', effect: 'They are signed out and cannot sign in until you unblock them.', isDanger: true, asksReason: true });
   }
   if (member.status === 'SUSPENDED') {
     options.push({ action: 'UNBLOCK', label: 'Unblock', effect: 'They can sign in again.', asksReason: false });
   }
   if (canBan && member.status !== 'BANNED') {
-    options.push({ action: 'BAN', label: 'Ban', effect: 'A ban is for serious cases: they are signed out and only an admin can lift it.', isDanger: true, asksReason: true });
+    options.push({ action: 'BAN', label: hasClosedProviderSide ? 'Ban account' : 'Ban', effect: 'A ban is for serious cases: they are signed out and only an admin can lift it.', isDanger: true, asksReason: true });
   }
   if (canBan && member.status === 'BANNED') {
     options.push({ action: 'UNBAN', label: 'Unban', effect: 'They can sign in again.', asksReason: false });
@@ -49,11 +70,11 @@ function availableActions(member: MemberActionsProps['member'], canBan: boolean)
 }
 
 /* Restrict / block / ban and lift them. Every action asks for a confirmation first, and a reason when it takes something away. */
-export function MemberActions({ member, canBan, isBusy, onAct }: MemberActionsProps) {
+export function MemberActions({ member, providerStatus, canBan, isBusy, onAct }: MemberActionsProps) {
   const [pending, setPending] = useState<ActionOption | null>(null);
   const [reason, setReason] = useState('');
 
-  const options = availableActions(member, canBan);
+  const options = availableActions(member, canBan, providerStatus);
   const close = () => {
     setPending(null);
     setReason('');

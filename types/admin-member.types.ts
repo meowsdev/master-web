@@ -13,6 +13,8 @@ export interface MemberPerson {
 
 export interface MemberTechnician extends MemberPerson {
   lastLoginAt: string | null;
+  /** The technician profile id (for "remove from this provider"); missing on an older backend. */
+  profileId?: string;
 }
 
 import { ReceivedReview } from './review.types';
@@ -40,6 +42,14 @@ export interface ProviderSection {
   globalOwnOrderChargeRate: number;
   /** Admin's toggle (off by default): hold / cancel requests and job costs unanswered for an hour are approved on their own. */
   autoApproveRequests?: boolean;
+  /** A company employee (permanent provider): 100% commission, orders only in their own upazilas. Missing on an older backend. */
+  isCompanyEmployee?: boolean;
+  /** Admin marked them verified without KYC: they get orders as if verified. */
+  isAutoVerified?: boolean;
+  /** The provider side's own Block / Ban: SUSPENDED or BANNED = moved to the customer side, cannot switch back. */
+  providerStatus?: MemberStatus;
+  /** The sub-services they work in, for the admin's skills editor. */
+  skillIds?: string[];
   dueAmount: number;
   totalCompletedOrders: number;
   kyc: { status: string } | null;
@@ -84,6 +94,9 @@ export interface CustomerSection {
 }
 
 export interface MemberDetails extends MemberPerson {
+  /** The account's own district / upazila (the provider's address area). */
+  districtId?: number | null;
+  upazilaId?: number | null;
   email: string | null;
   role: 'PROVIDER' | 'TECHNICIAN' | 'CUSTOMER';
   isRestricted: boolean;

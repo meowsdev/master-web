@@ -14,6 +14,7 @@ import { User } from '@/types/auth.types';
 import { SupportMemberRole, SupportMessageType } from '@/types/support-chat.types';
 import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
+import { PermanentTag } from '../PermanentTag';
 import { SupportAvatar } from './SupportAvatar';
 import { bnNumber } from '../provider/earnings/earnings-format';
 import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
@@ -203,7 +204,10 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               <SupportAvatar name={displayName} photo={member.profilePhoto} />
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span className="flex items-center justify-between gap-[8px]">
-                  <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${member.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{displayName}</span>
+                  <span className="flex min-w-0 items-center gap-[6px]">
+                    <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${member.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{displayName}</span>
+                    {member.isCompanyEmployee && <PermanentTag small />}
+                  </span>
                   {/* Same place and style as an order's status (Complete, Pending...). */}
                   <span className={`shrink-0 text-[12px] font-semibold ${status.className}`}>{status.text}</span>
                 </span>

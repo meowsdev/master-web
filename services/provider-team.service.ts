@@ -20,10 +20,14 @@ export interface AddTechnicianRequest {
   name: string;
 }
 
-/* The signed-in provider's own technicians. The backend only ever reads or adds to the caller's team. */
+/* The signed-in provider's own technicians. The backend only ever reads, adds to or removes from the caller's team. */
 export const providerTeamService = {
   list: async () => (await apiClient.get<TeamTechnician[]>('/technician-profile/my-team')).data,
 
   add: async (body: AddTechnicianRequest) =>
     (await apiClient.post<{ id: string; name: string; mobileNumber: string }>('/technician-profile/my-team', body)).data,
+
+  /** Takes a technician out of the team (their account stays). Refused while they have a job running. */
+  remove: async (technicianProfileId: string) =>
+    (await apiClient.delete<{ id: string; removed: boolean }>(`/technician-profile/my-team/${technicianProfileId}`)).data,
 };

@@ -3,6 +3,7 @@
 import { ReactNode, useMemo, useState } from 'react';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useAdminPendingRequests } from '@/hooks/useAdminRequests';
+import { useDecideDueCash } from '@/hooks/useDueCash';
 import { PendingRequest, PendingRequestType } from '@/services/admin-requests.service';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -17,14 +18,16 @@ const TYPE_LABEL: Record<PendingRequestType, string> = {
   HOLD: 'Hold',
   CANCELLED: 'Cancel',
   EXPENSE: 'খরচ',
+  DUE_CASH: 'ক্যাশ জমা',
 };
 const TYPE_CLASS: Record<PendingRequestType, string> = {
   COMPLETED: 'bg-secondary/60 text-ink',
   HOLD: 'bg-[#fff4e5] text-[#b7791f]',
   CANCELLED: 'bg-[#fdecec] text-[#d64545]',
   EXPENSE: 'bg-surface text-ink',
+  DUE_CASH: 'bg-secondary/60 text-ink',
 };
-const TYPES: PendingRequestType[] = ['COMPLETED', 'HOLD', 'CANCELLED', 'EXPENSE'];
+const TYPES: PendingRequestType[] = ['COMPLETED', 'HOLD', 'CANCELLED', 'EXPENSE', 'DUE_CASH'];
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = TYPES.map((type) => TYPE_LABEL[type]);
 
@@ -37,6 +40,9 @@ const shortTime = (iso: string) =>
  * Admin's requests (the "রিকোয়েস্ট" tab of All orders since 2026-12-07, formerly the rail's "অনুমোদন"): every Work Complete, Hold and Cancel request and every cost claim that waits for an
  * admin, oldest first, one chip per kind. A row opens its order with the review panel on the right, where it is
  * approved or rejected.
+ * "ক্যাশ জমা" (owner, 2026-12-09): cash a provider paid for their due, sent to this counselor (an admin sees all). The
+ * row has "টাকা পেয়েছি" / "পাইনি" itself, since it may have no order; opening it shows the order's details (who took
+ * the cash), or the provider's details when there is no order.
  */
 export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode; profileSlot?: ReactNode }) {
   const { data: requests = [], isLoading, isError } = useAdminPendingRequests(user.id);
@@ -45,6 +51,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
   const openPanel = useOrderPanelStore((state) => state.open);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState('All');
+  const decideCash = useDecideDueCash(user.id, null);
 
   const chipCounts = useMemo(() => {
     const counts: Record<string, number> = { All: requests.length };
@@ -56,12 +63,17 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
     const query = searchQuery.trim().toLowerCase();
     return requests
       .filter((request) => filter === 'All' || TYPE_LABEL[request.type] === filter)
-      .filter((request) => !query || `${request.referenceCode} ${request.requestedByName ?? ''} ${request.serviceName ?? ''}`.toLowerCase().includes(query));
+      .filter((request) => !query || `${request.referenceCode ?? ''} ${request.requestedByName ?? ''} ${request.serviceName ?? ''}`.toLowerCase().includes(query));
   }, [requests, filter, searchQuery]);
 
   const open = (request: PendingRequest) => {
+    if (!request.orderId) {
+      // A cash payment with no order: the provider's details.
+      if (request.providerUserId) openPanel(request.providerUserId, 'adminMember');
+      return;
+    }
     selectOrder(user.id, request.orderId);
-    openPanel(request.orderId, request.type === 'EXPENSE' ? 'expenseReview' : 'statusRequestReview');
+    openPanel(request.orderId, request.type === 'EXPENSE' ? 'expenseReview' : request.type === 'DUE_CASH' ? 'orderDetails' : 'statusRequestReview');
     onOpened();
   };
 
@@ -94,12 +106,13 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
         {visible.map((request) => {
           const name = request.requestedByName || 'Provider';
           const who = [name, request.requestedByRole ? ROLE_LABEL[request.requestedByRole] : null].filter(Boolean).join(' · ');
+          const isCash = request.type === 'DUE_CASH';
           return (
+            <div key={`${request.type}-${request.id}`}>
             <button
-              key={`${request.type}-${request.id}`}
               type="button"
               onClick={() => open(request)}
-              className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${openOrderId === request.orderId ? 'bg-surface' : ''}`}
+              className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${request.orderId && openOrderId === request.orderId ? 'bg-surface' : ''}`}
             >
               <SupportAvatar name={name} photo={null} />
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
@@ -109,13 +122,36 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                 </span>
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[13px] font-medium text-muted">
-                    #{request.referenceCode}
+                    {request.referenceCode ? `#${request.referenceCode}` : 'অর্ডার নেই'}
                     {request.serviceName ? ` · ${request.serviceName}` : ''} · {shortTime(request.createdAt)}
                   </span>
                   <span className={`shrink-0 rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${TYPE_CLASS[request.type]}`}>{TYPE_LABEL[request.type]}</span>
                 </span>
               </span>
             </button>
+            {isCash && (
+              <div className="flex gap-[8px] pb-[10px] pl-[66px] pr-[10px]">
+                <button
+                  type="button"
+                  disabled={decideCash.isPending}
+                  onClick={() => decideCash.mutate({ id: request.id, isReceived: true })}
+                  className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+                >
+                  টাকা পেয়েছি
+                </button>
+                <button
+                  type="button"
+                  disabled={decideCash.isPending}
+                  onClick={() => {
+                    if (window.confirm(`${formatTaka(request.amount ?? 0)} পাননি? রিকোয়েস্ট বাতিল হবে, ডিউ যেমন আছে থাকবে।`)) decideCash.mutate({ id: request.id, isReceived: false });
+                  }}
+                  className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  পাইনি
+                </button>
+              </div>
+            )}
+            </div>
           );
         })}
       </div>

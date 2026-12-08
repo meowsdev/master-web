@@ -142,7 +142,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
 }
 
 /* The provider's work areas: pick a district, tick its upazilas; each chosen one shows as a removable chip. */
-function AreaPicker({ areas, onChange }: { areas: Area[]; onChange: (areas: Area[]) => void }) {
+export function AreaPicker({ areas, onChange }: { areas: Area[]; onChange: (areas: Area[]) => void }) {
   const [districtId, setDistrictId] = useState<number | null>(null);
   const { districts, upazilas } = useLocationOptions(districtId);
   const isChosen = (upazilaId: number) => areas.some((area) => area.upazilaId === upazilaId);

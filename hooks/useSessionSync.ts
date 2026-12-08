@@ -25,18 +25,32 @@ export function useSessionSync() {
       void useAuthStore.persist.rehydrate();
     });
 
-    if (useAuthStore.getState().isAuthenticated) {
+    const refreshUser = () => {
+      if (!useAuthStore.getState().isAuthenticated) return;
       authService
         .getMe()
         .then((freshUser) => {
-          // Keep the active role the user picked; only refresh profile data.
-          useAuthStore.setState({ user: freshUser });
+          // Keep the active role the user picked; only refresh profile data. When that role is no longer theirs
+          // (staff closed their provider side and moved them to the customer side: owner, 2026-12-09), follow the
+          // server's role instead, so the app does not stay on a side every request now refuses.
+          const { activeRole } = useAuthStore.getState();
+          const stillTheirs = !activeRole || activeRole === freshUser.role || (freshUser.availableRoles ?? []).includes(activeRole);
+          useAuthStore.setState(stillTheirs ? { user: freshUser } : { user: freshUser, activeRole: freshUser.role });
         })
         .catch(() => {
           // 401 is handled by the interceptor; network errors keep the session.
         });
-    }
+    };
+    refreshUser();
+    // Coming back to the tab reads it again, so a change made by staff shows without a reload.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refreshUser();
+    };
+    document.addEventListener('visibilitychange', onVisible);
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 }

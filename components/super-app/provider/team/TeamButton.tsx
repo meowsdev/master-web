@@ -5,18 +5,23 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { railIconClass } from '../../RailIconButton';
 import { Add01Icon, UserGroupIcon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
-import { useProviderTeam } from '@/hooks/useProviderTeam';
+import { useProviderTeam, useRemoveTeamTechnician } from '@/hooks/useProviderTeam';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { AddTechnicianForm } from './AddTechnicianForm';
 
 /*
  * The team icon in the provider's profile header. Opens "আমার টিম": every technician working under this
- * provider, how many jobs each has running, and a form to add a new one.
+ * provider, how many jobs each has running, a form to add a new one, and "সরান" to take one out (owner,
+ * 2026-12-09; refused while they have a job running).
  */
 export function TeamButton({ userId, variant }: { userId: string; /** rail: the left bar on wide screens; header: the profile header on phones, where the rail is hidden. */ variant: 'rail' | 'header' }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const { data: team = [], isLoading, isError } = useProviderTeam(userId);
+  const remove = useRemoveTeamTechnician(userId);
+  const askRemove = (technicianId: string, name: string) => {
+    if (window.confirm(`${name}-কে আপনার টিম থেকে সরাবেন? চলমান কাজ থাকলে আগে সেগুলো অন্য কাউকে দিন বা শেষ করুন।`)) remove.mutate(technicianId);
+  };
 
   const close = () => {
     setIsOpen(false);
@@ -77,8 +82,19 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
                       <span className="truncate text-[14px] font-semibold text-ink">{name}</span>
                       <span className="truncate text-[12px] font-medium text-muted">{technician.mobileNumber}</span>
                     </span>
-                    <span className={`shrink-0 text-[12px] font-semibold ${technician.isActive ? 'text-ink' : 'text-[#d64545]'}`}>
-                      {technician.isActive ? `${technician.activeJobs} active job(s)` : 'Blocked'}
+                    <span className="flex shrink-0 flex-col items-end gap-[4px]">
+                      <span className={`text-[12px] font-semibold ${technician.isActive ? 'text-ink' : 'text-[#d64545]'}`}>
+                        {technician.isActive ? `${technician.activeJobs} active job(s)` : 'Blocked'}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={remove.isPending || technician.activeJobs > 0}
+                        onClick={() => askRemove(technician.id, name)}
+                        title={technician.activeJobs > 0 ? 'চলমান কাজ শেষ হলে সরানো যাবে' : 'টিম থেকে সরান'}
+                        className="cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:cursor-not-allowed disabled:text-faint disabled:no-underline"
+                      >
+                        সরান
+                      </button>
                     </span>
                   </li>
                 );

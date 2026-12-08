@@ -13,6 +13,7 @@ import { useOrderCounselors } from '@/hooks/useOrderCounselors';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 import { formatScheduleDate } from './order-labels';
+import { OrderDueCashSection } from './OrderDueCashSection';
 
 export type OrderDetailsViewer = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ADMIN';
 
@@ -199,6 +200,9 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         {order.paymentAndTip && <Fact label="Paid by">{order.paymentAndTip.paymentMode}</Fact>}
         {order.paymentAndTip && Number(order.paymentAndTip.tipAmount) > 0 && <Fact label="Tip">{formatTaka(order.paymentAndTip.tipAmount)}</Fact>}
       </Section>
+
+      {/* Staff: cash the provider paid for this order's due, and who took it (owner, 2026-12-09). */}
+      {isStaffViewer && <OrderDueCashSection orderId={order.id} />}
 
       <Section title="Timeline">
         <Fact label="Placed">{formatDateTime(order.createdAt)}</Fact>

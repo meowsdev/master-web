@@ -5,24 +5,29 @@ export interface AdminRequestCounts {
   status: { total: number; COMPLETED: number; HOLD: number; CANCELLED: number };
   withdrawals: number;
   expenses: number;
-  /** Work Complete / Hold / Cancel + costs: the "অনুমোদন" icon's count. */
+  /** Cash due payments waiting (all for an admin, their own for a counselor). Older servers leave it out. */
+  dueCash?: number;
+  /** Work Complete / Hold / Cancel + costs + cash due payments: the "রিকোয়েস্ট" count. */
   approvals: number;
 }
 
-export type PendingRequestType = 'COMPLETED' | 'HOLD' | 'CANCELLED' | 'EXPENSE';
+export type PendingRequestType = 'COMPLETED' | 'HOLD' | 'CANCELLED' | 'EXPENSE' | 'DUE_CASH';
 
 /** One waiting request in the "অনুমোদন" list. */
 export interface PendingRequest {
   id: string;
   type: PendingRequestType;
-  orderId: string;
-  referenceCode: string;
+  /** Null only for a cash due payment from a provider with no cash order yet. */
+  orderId: string | null;
+  referenceCode: string | null;
   serviceName: string | null;
   requestedByName: string | null;
   requestedByRole: string | null;
   reason: string;
   amount: number | null;
   createdAt: string;
+  /** DUE_CASH: the provider who paid. */
+  providerUserId?: string;
 }
 
 /** The live socket event `adminRequest`: a new request (popup + counts) or an answered one (counts only). */

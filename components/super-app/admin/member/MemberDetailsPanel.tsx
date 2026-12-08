@@ -3,12 +3,14 @@
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { useAdminMember, useModerateMember } from '@/hooks/useAdminMember';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { CustomerSections } from './CustomerSections';
 import { Fact, Section, StatusBadges, formatDate } from './MemberParts';
 import { MemberActions } from './MemberActions';
 import { ProviderCommissionControl } from './ProviderCommissionControl';
 import { ProviderAutoApproveControl } from './ProviderAutoApproveControl';
+import { ProviderSetupControl } from './ProviderSetupControl';
 import { ProviderSections } from './ProviderSections';
 import { ProviderPunctualitySection } from './ProviderPunctualitySection';
 import { ProviderKycSection } from './ProviderKycSection';
@@ -38,6 +40,12 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
               <p className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">{member.name || 'No name yet'}</p>
               {member.username && <p className="truncate text-[13px] font-medium text-muted">@{member.username}</p>}
               <StatusBadges status={member.status} isRestricted={member.isRestricted} />
+              {member.provider?.isCompanyEmployee && <PermanentTag />}
+              {member.provider?.providerStatus && member.provider.providerStatus !== 'ACTIVE' && (
+                <span className="w-fit rounded-full bg-[#fde8e8] px-[8px] py-[2px] text-[12px] font-semibold text-[#d64545]">
+                  {member.provider.providerStatus === 'BANNED' ? 'Provider banned' : 'Provider blocked'}
+                </span>
+              )}
             </div>
           </div>
 
@@ -67,10 +75,12 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           {member.provider && (
             <ProviderAutoApproveControl adminId={adminId} memberId={member.id} isOn={Boolean(member.provider.autoApproveRequests)} canChange={canSetCommission} />
           )}
+          {/* Admin only: Permanent, auto-verified, profile, areas, skills (docs/permanent-providers.md). */}
+          {member.provider && canSetCommission && <ProviderSetupControl adminId={adminId} member={member} />}
           {/* The provider's level section is hidden (owner, 2026-12-07): levels work on the server as saved. */}
           {member.provider && canViewKyc && <ProviderKycSection adminId={adminId} memberId={member.id} canReview={canReviewKyc} />}
           {member.provider && <ProviderPunctualitySection adminId={adminId} providerUserId={member.id} />}
-          {member.provider && <ProviderSections provider={member.provider} />}
+          {member.provider && <ProviderSections provider={member.provider} adminId={adminId} providerUserId={member.id} />}
           {member.technician && <TechnicianProviderControl adminId={adminId} technician={member.technician} canChange={canManageTechnicians} />}
           {member.technician && (
             <Section title={`Customer reviews · ${member.technician.reviews.length}`}>
@@ -79,7 +89,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           )}
           {member.customer && <CustomerSections customer={member.customer} />}
 
-          <MemberActions member={member} canBan={canBanMembers} isBusy={moderate.isPending} onAct={(action, reason) => moderate.mutate({ action, reason })} />
+          <MemberActions member={member} providerStatus={member.provider?.providerStatus} canBan={canBanMembers} isBusy={moderate.isPending} onAct={(action, reason) => moderate.mutate({ action, reason })} />
 
           {member.moderationLog.length > 0 && (
             <Section title="History">

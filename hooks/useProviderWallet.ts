@@ -22,6 +22,7 @@ export function useProviderWallet(userId: string | undefined) {
     onSuccess: () => {
       toast.success('Due paid. Thank you!');
       queryClient.invalidateQueries({ queryKey: key });
+      queryClient.invalidateQueries({ queryKey: ['provider-due-payments', userId] });
     },
     onError: (error) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -31,5 +32,12 @@ export function useProviderWallet(userId: string | undefined) {
 
   // isLoaded: false until the first answer, so callers can wait instead of treating "unknown" as "no due".
   // walletBalance: what the platform owes them (above 0) or they owe it (below 0, the same as dueAmount).
-  return { dueAmount: data?.dueAmount ?? 0, walletBalance: data?.walletBalance ?? 0, isLoaded: data !== undefined, payDue };
+  return {
+    dueAmount: data?.dueAmount ?? 0,
+    walletBalance: data?.walletBalance ?? 0,
+    isLoaded: data !== undefined,
+    payDue,
+    isCompanyEmployee: data?.isCompanyEmployee === true,
+    pendingCash: data?.pendingCash ?? [],
+  };
 }

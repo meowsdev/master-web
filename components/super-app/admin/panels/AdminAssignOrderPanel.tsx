@@ -9,6 +9,7 @@ import { isUnassignedHold } from '@/lib/follow-up';
 import { Order } from '@/types/order.types';
 import { useAssignableProviders, useAssignOrder, useReassignOrder } from '@/hooks/useAssignOrder';
 import { AssignableProvider, AssignmentMode } from '@/services/admin-orders.service';
+import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
 
 const MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
@@ -36,7 +37,10 @@ function ProviderRow({ provider, isSelected, onSelect }: { provider: AssignableP
     >
       <SupportAvatar name={displayName(provider)} photo={provider.user.profilePhoto} sizeClass="size-[40px]" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[14px] font-semibold text-ink">{displayName(provider)}</span>
+        <span className="flex min-w-0 items-center gap-[6px]">
+          <span className="truncate text-[14px] font-semibold text-ink">{displayName(provider)}</span>
+          {provider.isCompanyEmployee && <PermanentTag small />}
+        </span>
         <span className="truncate text-[12px] font-medium text-muted">
           {provider.user.mobileNumber} · {provider.rating > 0 ? `★ ${provider.rating.toFixed(1)}` : 'New'}
         </span>

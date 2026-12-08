@@ -29,6 +29,8 @@ export interface SupportDirectoryEntry {
    */
   kycStatus?: 'APPROVED' | 'REQUEST' | 'REJECTED' | 'NOT_SENT';
   kycSubmittedAt?: string | null;
+  /** Providers list only: a company employee ("Permanent" tag). */
+  isCompanyEmployee?: boolean;
   /** Customers and technicians: where they live (may be empty). */
   districtId?: number | null;
   upazilaId?: number | null;

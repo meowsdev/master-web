@@ -7,6 +7,8 @@ import { bnDate, bnMonth, bnNumber } from './earnings-format';
 import { StatTile } from './StatTile';
 import { WithdrawCard } from './WithdrawCard';
 import { PayDueCard } from './PayDueCard';
+import { DuePaymentHistory } from './DuePaymentHistory';
+import { useMyDuePayments } from '@/hooks/useDueCash';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const sectionTitleClass = 'mb-[8px] mt-[22px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted';
@@ -33,6 +35,7 @@ export function EarningsTab({ userId }: { userId: string }) {
       {/* What they owe first (Pay Now lands here), then their balance and withdrawing. */}
       <PayDueCard userId={userId} />
       <WithdrawCard userId={userId} wallet={data.wallet} />
+      <PayHistoryCard userId={userId} />
 
       <div className="rounded-[14px] bg-secondary p-[16px]">
         <p className="text-[13px] font-semibold text-ink">মোট নেট আয়</p>
@@ -107,6 +110,18 @@ export function EarningsTab({ userId }: { userId: string }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** "পে হিস্ট্রি": what they paid the company for their due, online and in cash (owner, 2026-12-09). */
+function PayHistoryCard({ userId }: { userId: string }) {
+  const { data: payments = [] } = useMyDuePayments(userId);
+  if (payments.length === 0) return null;
+  return (
+    <div className="mb-[12px] rounded-[14px] border border-line bg-white p-[16px]">
+      <p className="mb-[8px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted">পে হিস্ট্রি (ডিউ পরিশোধ)</p>
+      <DuePaymentHistory payments={payments} />
     </div>
   );
 }

@@ -14,6 +14,8 @@ export interface AssignableProvider {
   coversUpazila: boolean;
   coversDistrict: boolean;
   hasOpenOffer: boolean;
+  /** A company employee ("Permanent" tag; staff only). Missing on an older backend. */
+  isCompanyEmployee?: boolean;
 }
 
 /** One change of an order's provider (newest first from the API). */

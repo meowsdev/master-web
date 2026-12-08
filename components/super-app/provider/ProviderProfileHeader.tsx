@@ -7,12 +7,14 @@ import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useProviderWallet } from '@/hooks/useProviderWallet';
+import { useDueCashAnsweredSocket } from '@/hooks/useDueCash';
 import { User } from '@/types/auth.types';
 import { MyRatingButton } from '../reviews/MyRatingButton';
 import { ProfileTrigger } from '../ProfileTrigger';
 import { providerPlusMenu } from '../NavigationRail';
 import { PlusMenuButton } from '../PlusMenuButton';
 import { useEarningsPanelStore } from '@/store/useEarningsPanelStore';
+import { PermanentTag } from '../PermanentTag';
 import { LevelPill } from './earnings/LevelTab';
 import { providerWalletService } from '@/services/provider-wallet.service';
 import type { ProviderLevel } from '@/types/provider-earnings.types';
@@ -20,10 +22,13 @@ import type { ProviderLevel } from '@/types/provider-earnings.types';
 /*
  * The provider's header in the sidebar: photo, name, rating, and what they owe the platform.
  * One spot on the right holds either Pay Now (while something is due: no new orders until it is paid)
- * or the red + that starts a New order / Quotation (nothing due).
+ * or the red + that starts a New order / Quotation (nothing due). While Pay Now shows, the + is on the rail above the
+ * profile picture (ProviderRailPlus), so a provider with a due can still create an order (owner, 2026-12-09).
  */
 export function ProviderProfileHeader({ user }: { user: User }) {
   const { dueAmount, walletBalance, isLoaded: isWalletLoaded } = useProviderWallet(user.id);
+  // A counselor accepted or rejected their cash due payment: a popup, and the wallet reads again.
+  useDueCashAnsweredSocket(user.id);
   // Pay Now opens "আয় ও লেভেল" on the right, where the due is paid (owner, 2026-12-09; it used to be a pop-up).
   const openEarnings = useEarningsPanelStore((state) => state.open);
   const queryClient = useQueryClient();
@@ -77,6 +82,7 @@ export function ProviderProfileHeader({ user }: { user: User }) {
             <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold leading-[20px] tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
             <MyRatingButton userId={user.id} role="PROVIDER" storedRating={rating} />
             <LevelPill level={level} small />
+            {user.providerProfile?.isCompanyEmployee === true && <PermanentTag small />}
           </div>
           {/* Below: their balance with the platform, a white pill with black text: what they owe (৳200 Due) or will get (৳200 Balance). */}
           {isWalletLoaded && (

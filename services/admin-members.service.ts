@@ -22,6 +22,14 @@ export const adminMembersService = {
   changeTechnicianProvider: async (technicianProfileId: string, providerAgencyId: string | null) =>
     (await apiClient.patch(`/technician-profile/${technicianProfileId}/agency`, { providerAgencyId })).data,
 
+  /** Any office staff: adds a technician to a provider's team (same rules as the provider adding one). */
+  addProviderTechnician: async (providerUserId: string, input: { mobileNumber: string; name: string }) =>
+    (await apiClient.post<{ id: string; name: string; mobileNumber: string }>(`/technician-profile/provider/${providerUserId}/team`, input)).data,
+
+  /** Any office staff: takes a technician out of a provider's team (their account stays). Refused while they have a job running. */
+  removeProviderTechnician: async (providerUserId: string, technicianProfileId: string) =>
+    (await apiClient.delete<{ id: string; removed: boolean }>(`/technician-profile/provider/${providerUserId}/team/${technicianProfileId}`)).data,
+
   getDetails: async (memberId: string) => (await apiClient.get<MemberDetails>(`/admin/members/${memberId}`)).data,
 
   /** Admin only: a provider's own commission percent. Orders they already have keep their old percent. */
@@ -35,6 +43,26 @@ export const adminMembersService = {
   /** Admin only: a provider's charge on orders they create themselves; null follows the global rule again. */
   setOwnOrderCharge: async (memberId: string, rate: number | null) =>
     (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/own-order-charge`, { rate })).data,
+
+  /** Admin only: a permanent (company employee) provider. On sets 100% commission; refused while they have technicians. */
+  setCompanyEmployee: async (memberId: string, enabled: boolean) =>
+    (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/company-employee`, { enabled })).data,
+
+  /** Admin only: the provider counts as verified (gets orders) without KYC. */
+  setAutoVerified: async (memberId: string, enabled: boolean) =>
+    (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/auto-verified`, { enabled })).data,
+
+  /** Admin only: the provider's name, company name and address area. */
+  setProviderProfile: async (memberId: string, profile: { name?: string; companyName?: string | null; districtId?: number; upazilaId?: number }) =>
+    (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/provider-profile`, profile)).data,
+
+  /** Admin only: replaces the upazilas the provider works in. */
+  setProviderAreas: async (memberId: string, areas: Array<{ districtId: number; upazilaId: number }>) =>
+    (await apiClient.put<MemberDetails>(`/admin/members/${memberId}/service-areas`, { areas })).data,
+
+  /** Admin only: replaces the sub-services the provider works in. */
+  setProviderSkills: async (memberId: string, serviceIds: string[]) =>
+    (await apiClient.put<MemberDetails>(`/admin/members/${memberId}/skills`, { serviceIds })).data,
 
   moderate: async (memberId: string, action: ModerationAction, reason?: string) =>
     (await apiClient.post<MemberDetails>(`/admin/members/${memberId}/moderation`, { action, ...(reason?.trim() ? { reason: reason.trim() } : {}) })).data,

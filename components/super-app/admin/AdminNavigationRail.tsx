@@ -1,5 +1,6 @@
 'use client';
 
+import { useDueCashRequestSocket } from '@/hooks/useDueCash';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { BrandLogo } from '../BrandLogo';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -74,6 +75,16 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
     setOrdersView('REQUESTS');
     selectOrder(staffId, alert.orderId);
     openPanel(alert.orderId, alert.kind === 'EXPENSE' ? 'expenseReview' : 'statusRequestReview');
+  });
+  // A provider paid cash to this person (the counselor of their latest cash order, or an admin): a popup opening the
+  // "রিকোয়েস্ট" list, where the row has "টাকা পেয়েছি" / "পাইনি", and the order's details (owner, 2026-12-09).
+  useDueCashRequestSocket(staffId, (orderId) => {
+    if (!staffId) return;
+    onSelectTab('CHATS');
+    setOrdersView('REQUESTS');
+    if (!orderId) return;
+    selectOrder(staffId, orderId);
+    openPanel(orderId, 'orderDetails');
   });
   const approvalCount = canChangeOrderStatus ? requestCounts?.approvals ?? 0 : 0;
   // The service form is a panel of the Services tab itself, so it keeps the tab highlighted.

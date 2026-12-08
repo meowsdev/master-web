@@ -8,6 +8,7 @@ import { CustomerNavigationRail } from './CustomerNavigationRail';
 import { AdminNavigationRail } from './admin/AdminNavigationRail';
 import { TeamButton } from './provider/team/TeamButton';
 import { EarningsButton } from './provider/earnings/EarningsButton';
+import { ProviderRailPlus } from './provider/ProviderRailPlus';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { newOrderMenu } from '@/lib/new-order-menu';
 
@@ -47,8 +48,8 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
       isAuthenticated={Boolean(user)}
       selection={activeRailTab}
       onSelectTab={onSelectTab}
-      // No + on the rail for anyone here: every role's + is in the sidebar header. A provider's sits where Pay Now
-      // goes and shows only while nothing is due (ProviderProfileHeader).
+      // Every role's + is in the sidebar header. A provider's sits where Pay Now goes: while a due is open, Pay Now
+      // takes that spot and the + moves to the rail, above the profile picture (ProviderRailPlus; owner, 2026-12-09).
       showOrdersTab={!isWorkerView}
       profilePhoto={user?.profilePhoto}
       onOpenAccount={user ? onOpenProfile : onOpenAuth}
@@ -61,6 +62,7 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
           <>
             <EarningsButton userId={user.id} variant="rail" />
             <TeamButton userId={user.id} variant="rail" />
+            <ProviderRailPlus userId={user.id} />
           </>
         ) : undefined
       }
