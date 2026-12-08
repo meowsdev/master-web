@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import type { TimedCard } from '@/hooks/useOrderCardTimes';
 import { ordersService } from '@/services/orders.service';
 import { OrderStatusLogEntry, OrderStatusRequestEntry } from '@/types/order.types';
 import { ORDER_STATUS_BOX_LABEL } from './OrderStatusBox';
@@ -9,17 +10,27 @@ import { paidText } from './CloseQuestions';
 const ROLE_LABEL: Record<string, string> = {
   ADMIN: 'Admin',
   MANAGER: 'Manager',
+  COUNSELOR: 'Counselor',
   PROVIDER: 'Provider',
   TECHNICIAN: 'Technician',
 };
 
-/** "In progress → Cancelled", or "Hold" / "Resume" when only the hold changed. */
-function changeText(entry: OrderStatusLogEntry) {
-  if (entry.fromStatus === entry.toStatus && entry.wasOnHold !== entry.isOnHold) return entry.isOnHold ? 'Hold' : 'Resume';
-  // Neither the status nor the hold changed: an admin gave the order to another provider (the reason says who).
-  if (entry.fromStatus === entry.toStatus) return 'পার্টনার বদল';
+/**
+ * The bubble's title and text. A status move reads "In progress → Cancelled", a hold "Hold" / "Resume". A row where
+ * neither changed (the provider's "পৌঁছেছেন, কাজ শুরু", an admin's "পার্টনার বদল: …") carries its own words in the
+ * reason: its first line is the title, the rest the text (it used to say "পার্টনার বদল" for every such row, even an
+ * arrival; owner, 2026-12-08).
+ */
+function titleAndText(entry: OrderStatusLogEntry): { title: string; text: string } {
+  const paid = paidText(entry.customerPaid, entry.customerPaidAmount);
+  const withPaid = (text: string) => [text, paid].filter(Boolean).join('\n');
+  if (entry.fromStatus === entry.toStatus && entry.wasOnHold !== entry.isOnHold) return { title: entry.isOnHold ? 'Hold' : 'Resume', text: withPaid(entry.reason) };
+  if (entry.fromStatus === entry.toStatus) {
+    const [first, ...rest] = entry.reason.split('\n');
+    return { title: first, text: withPaid(rest.join('\n')) };
+  }
   const from = entry.wasOnHold ? 'Hold' : ORDER_STATUS_BOX_LABEL[entry.fromStatus].text;
-  return `${from} → ${ORDER_STATUS_BOX_LABEL[entry.toStatus].text}`;
+  return { title: `${from} → ${ORDER_STATUS_BOX_LABEL[entry.toStatus].text}`, text: withPaid(entry.reason) };
 }
 
 const who = (name: string | null, role: string) =>
@@ -27,22 +38,25 @@ const who = (name: string | null, role: string) =>
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-interface Row {
-  key: string;
-  at: string;
+interface Bubble {
+  /** Who made the change, shown on top when it is not the viewer. */
+  by: string;
+  isMine: boolean;
   title: string;
-  reason: string;
-  byline: string;
+  text: string;
+  /** e.g. "Khaled Hasan (Admin) অনুমোদন দিয়েছেন". */
+  note?: string;
+  at: string;
   isRejected?: boolean;
 }
 
 /*
- * In every role's order chat, after the messages: each change made from the status box, who made it and why, so the
- * customer, the provider, the technician and staff all see the same reasons. An approved request says which admin
- * approved it. With showRequests (provider, technician and staff, never the customer) the requests an admin turned
- * down show too, with the admin's note. Nothing shows until there is something.
+ * The order's status history in every role's order chat (owner, 2026-12-08): each change is its own small bubble at
+ * the moment it happened, among the messages, like a sent message. The one who made it sees it on their side (right);
+ * everyone else sees it on the left with that person's name. Never stretched across the chat. With showRequests
+ * (provider, technician and staff, never the customer) the requests an admin turned down show too, from that admin.
  */
-export function OrderStatusHistory({ orderId, showRequests = false }: { orderId: string; showRequests?: boolean }) {
+export function useStatusHistoryItems(orderId: string, showRequests = false): TimedCard[] {
   const { data: entries = [] } = useQuery({
     queryKey: ['order-status-log', orderId],
     queryFn: () => ordersService.getStatusLog(orderId),
@@ -55,44 +69,44 @@ export function OrderStatusHistory({ orderId, showRequests = false }: { orderId:
     refetchInterval: 15_000,
   });
 
-  // Oldest first, newest at the bottom: the same time order as the chat around it.
-  const rows: Row[] = [
+  const bubbles: Array<Bubble & { key: string }> = [
     ...entries.map((entry) => ({
-      key: entry.id,
+      key: `status-${entry.id}`,
+      by: who(entry.changedByName, entry.changedByRole),
+      isMine: entry.isMine === true,
+      ...titleAndText(entry),
+      note: entry.approvedByName ? (entry.approvedByName.startsWith('অটো') ? entry.approvedByName : `${entry.approvedByName} (Admin) অনুমোদন দিয়েছেন`) : undefined,
       at: entry.createdAt,
-      title: changeText(entry),
-      // Hold / cancel: what was said about the customer's payment.
-      reason: [entry.reason, paidText(entry.customerPaid, entry.customerPaidAmount)].filter(Boolean).join('\n'),
-      byline: `${who(entry.changedByName, entry.changedByRole)}${entry.approvedByName ? (entry.approvedByName.startsWith('অটো') ? ` · ${entry.approvedByName}` : ` · ${entry.approvedByName} (Admin) অনুমোদন দিয়েছেন`) : ''}`,
     })),
     ...(showRequests ? requests : [])
       .filter((request) => request.state === 'REJECTED')
       .map((request) => ({
-        key: request.id,
-        at: request.decidedAt ?? request.createdAt,
+        key: `status-request-${request.id}`,
+        by: `${request.decidedByName || 'Admin'} (Admin)`,
+        isMine: request.isDecidedByMe === true,
         title: `${request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel'}-এর অনুরোধ বাতিল`,
-        reason: `অনুরোধ: ${request.reason}\nAdmin: ${request.decisionNote ?? ''}`,
-        byline: `${who(request.requestedByName, request.requestedByRole)} চেয়েছিলেন · ${request.decidedByName || 'Admin'} বাতিল করেছেন`,
+        text: `অনুরোধ: ${request.reason}\nAdmin: ${request.decisionNote ?? ''}`,
+        note: `${who(request.requestedByName, request.requestedByRole)} চেয়েছিলেন`,
+        at: request.decidedAt ?? request.createdAt,
         isRejected: true,
       })),
-  ].sort((first, second) => first.at.localeCompare(second.at));
+  ];
 
-  if (rows.length === 0) return null;
+  return bubbles.map(({ key, ...bubble }) => ({ key, at: new Date(bubble.at).getTime(), node: <StatusHistoryBubble {...bubble} /> }));
+}
 
+function StatusHistoryBubble({ by, isMine, title, text, note, at, isRejected }: Bubble) {
   return (
-    <section className="rounded-[12px] bg-white p-[12px]">
-      <h4 className="text-[13px] font-semibold text-ink">Status history</h4>
-      <ul className="mt-[8px] flex flex-col gap-[10px]">
-        {rows.map((row) => (
-          <li key={row.key} className={`border-l-[3px] pl-[10px] ${row.isRejected ? 'border-[#d64545]' : 'border-secondary'}`}>
-            <p className="text-[13px] font-semibold text-ink">{row.title}</p>
-            <p className="mt-[2px] whitespace-pre-line text-[13px] text-ink">{row.reason}</p>
-            <p className="mt-[2px] text-[12px] text-muted">
-              {row.byline} · {when(row.at)}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    // As wide as its words (up to 75%), on the side of the one who made the change, like MessageBubble.
+    <div
+      className={`w-fit max-w-[75%] shrink-0 rounded-[12px] border-l-[3px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'} ${isRejected ? 'border-[#d64545]' : isMine ? 'border-primary' : 'border-secondary'}`}
+    >
+      {!isMine && <p className="mb-[2px] text-[12px] font-semibold text-muted">{by}</p>}
+      <p className="text-[11px] font-medium text-muted">স্ট্যাটাস আপডেট</p>
+      <p className="text-[14px] font-semibold">{title}</p>
+      {text && <p className="mt-[2px] whitespace-pre-line break-words text-[13px] font-medium">{text}</p>}
+      {note && <p className="mt-[2px] text-[12px] font-medium text-muted">{note}</p>}
+      <time className="mt-[2px] block text-right text-[11px] font-medium text-muted">{when(at)}</time>
+    </div>
   );
 }

@@ -9,6 +9,8 @@ import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/
 import { ASSIGNABLE_ROLES, GRANTABLE_STAFF_ROLES, STAFF_ROLE_LABEL, useStaffAccounts } from '@/hooks/useStaffAccounts';
 import { AssignableRole, StaffRole } from '@/services/admin-staff.service';
 import { useOrderCounselors, useSetCounselorPaused } from '@/hooks/useOrderCounselors';
+import { useAuthStore } from '@/store/useAuthStore';
+import { CounselorReportView } from '../counselor-report/CounselorReportView';
 
 const ROLE_OPTIONS = GRANTABLE_STAFF_ROLES.map((role) => ({ value: role, label: STAFF_ROLE_LABEL[role] }));
 /** Changing an existing account's position also offers Admin. */
@@ -58,12 +60,16 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
   const { staff, update } = useStaffAccounts(adminId);
   const person = staff.find((item) => item.id === staffId);
   const [role, setRole] = useState<AssignableRole | null>(null);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const isViewerAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
   if (!person) return null;
 
   const isSelf = person.id === adminId;
   const isOff = person.status !== 'ACTIVE';
   const chosenRole = role ?? person.role;
   const canEdit = !isSelf && person.status !== 'BANNED';
+  // A counselor's আয়-ব্যয়ের হিসাব (owner, 2026-12-08): admins only, as the report's route is.
+  const canSeeReport = isViewerAdmin && person.role === 'COUNSELOR';
 
   return (
     <SidePanelShell title={person.name || person.mobileNumber} onClose={onClose}>
@@ -106,6 +112,19 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
             </button>
           </div>
         </>
+      )}
+
+      {canSeeReport && (
+        <div className="mt-[28px] border-t border-line pt-[16px]">
+          <button type="button" onClick={() => setIsReportOpen((open) => !open)} aria-expanded={isReportOpen} className="h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink">
+            {isReportOpen ? 'আয়-ব্যয়ের হিসাব বন্ধ করুন' : 'আয়-ব্যয়ের হিসাব দেখুন'}
+          </button>
+          {isReportOpen && (
+            <div className="mt-[16px]">
+              <CounselorReportView viewerId={adminId} counselorId={person.id} />
+            </div>
+          )}
+        </div>
       )}
     </SidePanelShell>
   );

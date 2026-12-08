@@ -4,7 +4,7 @@ import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useCall } from '@/hooks/useCall';
 import { Fragment, useState } from 'react';
 import { Calendar03Icon, Invoice02Icon, Invoice03Icon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
-import { isUnassignedHold } from '@/lib/follow-up';
+import { isRunningHold, isUnassignedHold } from '@/lib/follow-up';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { FollowUpPicker } from './FollowUpPicker';
 import { useOrderCounselors } from '@/hooks/useOrderCounselors';
@@ -20,7 +20,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { Order, OrderStatus } from '@/types/order.types';
 import { OrderHoldBanner } from '../order-chat/OrderHoldBar';
 import { OrderStatusBox } from '../order-chat/OrderStatusBox';
-import { OrderStatusHistory } from '../order-chat/OrderStatusHistory';
+import { useStatusHistoryItems } from '../order-chat/OrderStatusHistory';
 import { OrderStatusRequestBar } from '../order-chat/OrderStatusRequestBar';
 import { StatusRequestReviewPanel } from '../order-chat/StatusRequestReviewPanel';
 import { StatusChangePanel } from '../order-chat/StatusChangePanel';
@@ -69,6 +69,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const isUnassigned = isUnassignedHold(order);
   const [isMovingFollowUp, setIsMovingFollowUp] = useState(false);
   const { canAssignOrders, canSendToRevision, canHoldOrders, canChangeOrderStatus, canIssueQuotations, canHandoverOrders } = useStaffPermissions();
+  // Its follow-up may be moved: an Unassigned order by staff who assign, a running hold by staff who may hold.
+  const canMoveFollowUp = (canAssignOrders && isUnassigned) || (canHoldOrders && isRunningHold(order));
   const { data: counselors = [] } = useOrderCounselors(userId);
   // A quotation order (the + button's Quotation) still waiting for the customer: once a provider has taken it (the
   // chat is open, so it has been talked over), an admin can edit its price like the provider.
@@ -81,6 +83,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const panelOrderId = useOrderPanelStore((state) => state.orderId);
   const closePanel = useOrderPanelStore((state) => state.close);
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
+  // Each status change is its own bubble among the messages (owner, 2026-12-08).
+  const statusHistory = useStatusHistoryItems(order.id, true);
 
   const renderEntry = (entry: TimelineEntry) => {
     switch (entry.kind) {
@@ -115,7 +119,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
       // The provider's job costs; an admin reviews and approves them.
       { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer="ADMIN" /> },
-      { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} showRequests /> },
+      ...statusHistory,
     ],
   );
   // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
@@ -138,7 +142,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
           <span className="flex min-w-0 items-center gap-[16px]">
             {/* Who looks after this order: the counselor's photo and name, left of the status. */}
             <OrderCounselorTag order={order} userId={userId} />
-            {/* An Unassigned order's follow-up with the customer, counting down on its day only. */}
+            {/* A held order's follow-up with the customer (Unassigned or a running hold), counting down on its day only. */}
             <FollowUpCountdown order={order} variant="header" />
             <OrderStatusBox
               order={order}
@@ -195,7 +199,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         plusMenu={[
           ...(canEditQuotation ? [{ id: 'quote', label: 'Quotation edit', icon: Invoice02Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'quote') }] : []),
           ...(canAssignOrders && isWaitingForProvider ? [{ id: 'assign', label: 'Send to a provider', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
-          ...(canAssignOrders && isUnassigned ? [{ id: 'follow-up', label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),
+          ...(canMoveFollowUp ? [{ id: 'follow-up', label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),
           ...(canAssignOrders && canReassign(order) ? [{ id: 'reassign', label: 'পার্টনার বদলান', icon: UserSwitchIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminReassign') }] : []),
           ...(canHandoverOrders && counselors.length > 0 ? [{ id: 'handover', label: 'কাউন্সেলর হ্যান্ডওভার', icon: UserArrowLeftRightIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'counselorHandover') }] : []),
           { id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate },
@@ -203,7 +207,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}
       />
       {details.isOpen && <OrderDetailsPanel order={order} viewer="ADMIN" onClose={details.close} />}
-      {isMovingFollowUp && isUnassigned && <FollowUpPicker orderId={order.id} adminId={userId} followUpAt={order.followUpAt} onClose={() => setIsMovingFollowUp(false)} />}
+      {isMovingFollowUp && canMoveFollowUp && <FollowUpPicker order={order} onClose={() => setIsMovingFollowUp(false)} />}
       {panelKind === 'revision' && panelOrderId === order.id && <RevisionRequestPanel order={order} onClose={closePanel} />}
       {panelKind === 'expenseReview' && panelOrderId === order.id && <ExpenseReviewPanel order={order} userId={userId} onClose={closePanel} />}
       {panelKind === 'statusRequestReview' && panelOrderId === order.id && <StatusRequestReviewPanel order={order} onClose={closePanel} />}

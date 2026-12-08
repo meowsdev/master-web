@@ -226,8 +226,10 @@ export interface Order {
   isOnHold?: boolean;
   /** Why it is on hold. */
   holdReason?: string | null;
-  /** Staff only: an Unassigned order's next follow-up with the customer (see lib/follow-up.ts). */
+  /** A held order's next follow-up with the customer (lib/follow-up.ts): staff, and a running hold's provider / technician; never the customer. */
   followUpAt?: string | null;
+  /** Staff only: the running hold's follow-up was set by its provider / technician (a miss counts against them). */
+  followUpByWorker?: boolean;
   /** Placed where no provider serves the area: a held order shown as Unserved until staff assign a provider. */
   unservedAt?: string | null;
   /** A provider's / technician's hold or cancel waiting for an admin (at most one). Missing on old API responses. */
@@ -309,6 +311,8 @@ export interface OrderStatusLogEntry {
   customerPaid?: boolean | null;
   customerPaidAmount?: string | number | null;
   createdAt: string;
+  /** The viewer made this change: the chat shows it on their side. Missing from an older server. */
+  isMine?: boolean;
 }
 
 /**
@@ -330,6 +334,8 @@ export interface PendingOrderStatusRequest {
   /** Work Complete only: the bill the job was finished for and the cash tip, as sent. */
   billAmount?: string | number | null;
   tipAmount?: string | number | null;
+  /** Hold: when the requester will follow up with the customer (goes on the order when approved). Never the customer's. */
+  followUpAt?: string | null;
   createdAt: string;
 }
 
@@ -337,6 +343,8 @@ export interface PendingOrderStatusRequest {
 export interface OrderStatusRequestEntry extends PendingOrderStatusRequest {
   state: 'PENDING' | 'APPROVED' | 'REJECTED';
   decidedByName: string | null;
+  /** The viewer is the admin who decided it. Missing from an older server. */
+  isDecidedByMe?: boolean;
   decisionNote: string | null;
   decidedAt: string | null;
   /** Work Complete: the admin flagged wrong figures (a warning was sent). */

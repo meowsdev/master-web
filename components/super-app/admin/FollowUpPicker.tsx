@@ -4,17 +4,23 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SchedulePickerDialog } from '@/components/modals/place-order/SchedulePickerDialog';
+import { isUnassignedHold } from '@/lib/follow-up';
 import { adminOrdersService } from '@/services/admin-orders.service';
 import { orderPlacementService } from '@/services/order-placement.service';
+import { ordersService } from '@/services/orders.service';
+import { Order } from '@/types/order.types';
 
 /** "2026-12-10T04:00:00Z" → its Dhaka day (YYYY-MM-DD), to open the picker on the current follow-up's day. */
 const dhakaDay = (iso: string) => new Date(new Date(iso).getTime() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
+/** Every role's order list: each refetches, so its row and the "আজ Nটা ফলো-আপ" count follow at once. */
+const KEYS_TO_REFRESH = ['admin-orders', 'provider-assigned-orders', 'my-orders-drawer'];
+
 /*
- * Staff move an Unassigned order's follow-up with the customer (the same day / time picker as Tap to Schedule).
- * The order list refetches, so its row and the "আজ Nটা ফলো-আপ" count follow at once.
+ * Moves a held order's follow-up with the customer (the same day / time picker as Tap to Schedule): staff on an
+ * Unassigned order, or staff and the order's provider / technician on a running hold (owner, 2026-12-08).
  */
-export function FollowUpPicker({ orderId, adminId, followUpAt, onClose }: { orderId: string; adminId: string; followUpAt?: string | null; onClose: () => void }) {
+export function FollowUpPicker({ order, onClose }: { order: Order; onClose: () => void }) {
   const queryClient = useQueryClient();
   const { data: catalog } = useQuery({ queryKey: ['order-catalog'], queryFn: orderPlacementService.getCatalog, staleTime: 60_000 });
   const [isSaving, setIsSaving] = useState(false);
@@ -23,8 +29,9 @@ export function FollowUpPicker({ orderId, adminId, followUpAt, onClose }: { orde
     if (isSaving) return;
     setIsSaving(true);
     try {
-      await adminOrdersService.setFollowUp(orderId, date, slot);
-      await queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
+      if (isUnassignedHold(order)) await adminOrdersService.setFollowUp(order.id, date, slot);
+      else await ordersService.setHoldFollowUp(order.id, date, slot);
+      await Promise.all(KEYS_TO_REFRESH.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
       toast.success('ফলো-আপের সময় বদলানো হয়েছে');
       onClose();
     } catch (error) {
@@ -38,7 +45,7 @@ export function FollowUpPicker({ orderId, adminId, followUpAt, onClose }: { orde
   return (
     <SchedulePickerDialog
       timeSlots={catalog?.timeSlots ?? []}
-      initialDate={followUpAt ? dhakaDay(followUpAt) : ''}
+      initialDate={order.followUpAt ? dhakaDay(order.followUpAt) : ''}
       initialTimeSlot=""
       onClose={onClose}
       onConfirm={(date, slot) => void save(date, slot)}

@@ -17,6 +17,7 @@ import { DEFAULT_SUPPORT_TAB, supportRoleForTab } from '../support/support-tabs'
 import { useAdminRequestCounts, useAdminRequestSocket } from '@/hooks/useAdminRequests';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useStaffOrdersViewStore } from '@/store/useStaffOrdersViewStore';
+import { CounselorReportButton } from './counselor-report/CounselorReportButton';
 
 interface AdminNavigationRailProps {
   selection: RailSelection;
@@ -33,6 +34,7 @@ interface AdminNavigationRailProps {
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome, hideOnPhone = false }: AdminNavigationRailProps) {
   const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canEditProviderTerms, canManageWelcomeBanner, canEditCompanyProfile, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
+  const isCounselor = useAuthStore((state) => state.user?.role === 'COUNSELOR');
   // Providers' verifications waiting for an admin: a count on the providers icon.
   const { data: kycRequestCount = 0 } = useQuery({
     queryKey: ['kyc-request-count', staffId],
@@ -241,6 +243,9 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           <HugeiconsIcon icon={Megaphone01Icon} size={22} strokeWidth={isBroadcastOpen ? 2 : 1.7} />
         </button>
       )}
+
+      {/* A counselor's আয়-ব্যয়ের হিসাব, just above their profile (owner, 2026-12-08). */}
+      {isCounselor && staffId && <CounselorReportButton userId={staffId} />}
 
       <button type="button" onClick={onOpenAccount} title="Profile" aria-label="Profile" className={profilePhoto ? `size-[40px] cursor-pointer overflow-hidden rounded-full border-2 ${selection === 'ACCOUNT' ? 'border-white ring-2 ring-secondary' : 'border-transparent'}` : railIconClass(selection === 'ACCOUNT')}>
         {profilePhoto ? (

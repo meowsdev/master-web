@@ -29,7 +29,7 @@ import { OrderChatComposer } from './OrderChatComposer';
 import { ReviewCard } from './ReviewCard';
 import { OrderDetailCard } from './OrderDetailCard';
 import { OrderCompletionCheckBanner, OrderHoldBanner } from './OrderHoldBar';
-import { OrderStatusHistory } from './OrderStatusHistory';
+import { useStatusHistoryItems } from './OrderStatusHistory';
 
 interface OrderChatPanelProps {
   order: Order;
@@ -59,6 +59,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   // + menu: the invoice of the completed job, printable any number of times.
   const invoice = useOrderInvoice(order, userId);
   const cardAt = useOrderCardTimes(order, userId);
+  // Each status change is its own bubble among the messages (owner, 2026-12-08).
+  const statusHistory = useStatusHistoryItems(order.id);
 
   const cancelOrder = useMutation({
     mutationFn: () => ordersService.updateStatus(order.id, OrderStatus.CANCELLED),
@@ -104,8 +106,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="CUSTOMER" /> },
       // 7-day warranty: send it back for revision, or see the one that is running.
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
-      // Why the status changed, written by staff or the provider.
-      { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} /> },
+      ...statusHistory,
     ],
   );
   // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.

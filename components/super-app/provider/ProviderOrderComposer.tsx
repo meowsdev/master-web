@@ -3,7 +3,9 @@
 import { useCall } from '@/hooks/useCall';
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Invoice01Icon, Invoice03Icon, Location01Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, Invoice01Icon, Invoice03Icon, Location01Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
+import { isRunningHold } from '@/lib/follow-up';
+import { FollowUpPicker } from '../admin/FollowUpPicker';
 import { awaitsArrival, mustArriveBeforePricing } from '@/lib/order-countdown';
 import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
@@ -50,8 +52,8 @@ export function workCompleteState(order: Order): { label: string; isEnabled: boo
 }
 
 interface PlusAction {
-  /** A panel to open, or 'invoice' (prints) / 'arrived' (marks arrival) straight away. */
-  id: OrderPanelKind | 'invoice' | 'arrived';
+  /** A panel to open, or 'invoice' (prints) / 'arrived' (marks arrival) / 'followUp' (its picker) straight away. */
+  id: OrderPanelKind | 'invoice' | 'arrived' | 'followUp';
   label: string;
   icon: IconSvgElement;
   isEnabled: boolean;
@@ -66,6 +68,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
   const { startCall } = useCall();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMovingFollowUp, setIsMovingFollowUp] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -93,6 +96,8 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
     ...(isPricePending
       ? [{ id: 'quote' as const, label: priceLabel, icon: Invoice01Icon, isEnabled: isRunning && !mustArriveFirst }]
       : []),
+    // On hold: move the follow-up with the customer (owner, 2026-12-08); it is theirs to keep.
+    ...(isRunningHold(order) ? [{ id: 'followUp' as const, label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true }] : []),
     ...(canAssignWorker ? [{ id: 'assign' as const, label: 'Assign Worker', icon: UserAdd01Icon, isEnabled: isRunning }] : []),
     { id: 'extraCharge', label: 'Extra Charge', icon: Wallet01Icon, isEnabled: isInProgress && !isWaitingForOnlinePayment },
     // After the job: parts bought and other costs, for the admin to review (the backend refuses a second claim).
@@ -102,6 +107,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
   ];
 
   return (
+    <>
     <OrderChatComposer
       draft={draft}
       onDraftChange={onDraftChange}
@@ -139,6 +145,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
                     setIsMenuOpen(false);
                     if (action.id === 'invoice') invoice?.generate();
                     else if (action.id === 'arrived') arrival?.mark();
+                    else if (action.id === 'followUp') setIsMovingFollowUp(true);
                     else onChooseAction(action.id);
                   }}
                   className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
@@ -152,5 +159,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
         </div>
       }
     />
+    {isMovingFollowUp && <FollowUpPicker order={order} onClose={() => setIsMovingFollowUp(false)} />}
+    </>
   );
 }

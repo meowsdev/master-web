@@ -67,11 +67,16 @@ export const ordersService = {
       customerPaidAmount?: number;
       /** Cancel: parts / costs spent on the job; they go to an admin for approval. */
       expenses?: Array<{ label: string; amount: number }>;
+      /** Hold of a running order: the day (YYYY-MM-DD) and slot to follow up with the customer. */
+      followUp?: { date: string; slot: string };
     },
   ) => {
     const response = await apiClient.patch<Order>(`/orders/${id}/status-change`, body);
     return response.data;
   },
+
+  /** Moves a held running order's follow-up with the customer: its provider, technician or staff. */
+  setHoldFollowUp: async (id: string, date: string, slot: string) => (await apiClient.patch<Order>(`/orders/${id}/follow-up`, { date, slot })).data,
 
   /** Who changed the order's status and why, newest first. */
   getStatusLog: async (id: string) => (await apiClient.get<OrderStatusLogEntry[]>(`/orders/${id}/status-log`)).data,

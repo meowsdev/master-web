@@ -27,7 +27,8 @@ import { ProviderPendingActions } from './ProviderPendingActions';
 import { ProviderOrderInfoCard } from './ProviderOrderInfoCard';
 import { OrderHoldBanner } from '../order-chat/OrderHoldBar';
 import { OrderStatusBox } from '../order-chat/OrderStatusBox';
-import { OrderStatusHistory } from '../order-chat/OrderStatusHistory';
+import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
+import { useStatusHistoryItems } from '../order-chat/OrderStatusHistory';
 import { OrderStatusRequestBar } from '../order-chat/OrderStatusRequestBar';
 import { ProviderPaymentNote } from './ProviderPaymentNote';
 import { providerOrderTitle } from './provider-order-filters';
@@ -63,6 +64,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   // "পৌঁছেছি, কাজ শুরু" from the + menu (the timing card has the same button).
   const { markArrived } = useOrderTiming(order, userId);
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
+  // Each status change is its own bubble among the messages (owner, 2026-12-08).
+  const statusHistory = useStatusHistoryItems(order.id, true);
 
   const renderEntry = (entry: TimelineEntry) => {
     switch (entry.kind) {
@@ -97,7 +100,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
       // After the job: parts / costs for the admin to review (commission is then taken on total - costs).
       { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer={viewer} /> },
-      { key: 'status-history', at: cardAt.statusHistory, node: <OrderStatusHistory orderId={order.id} showRequests /> },
+      ...statusHistory,
     ],
   );
   // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
@@ -124,6 +127,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
             <span className="@max-[720px]:hidden">
               <OrderCountdown order={order} variant="header" />
             </span>
+            {/* On hold: their follow-up with the customer, counting down on its day (owner, 2026-12-08). */}
+            <FollowUpCountdown order={order} variant="header" />
             <OrderStatusBox
               order={order}
               isWorker

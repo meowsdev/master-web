@@ -7,6 +7,7 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { ordersService } from '@/services/orders.service';
 import { Order, OrderStatus, PendingOrderStatusRequest } from '@/types/order.types';
+import { formatFollowUpAt } from '@/lib/follow-up';
 import { CompletionReview } from './CompletionReviewPanel';
 import { EMPTY_AMOUNT_ROW, sumAmountRows, toAmountRows } from './AmountRowsEditor';
 import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, CustomerPaidQuestion, isCostsReady, isPaidReady, PaidAnswer, paidPayload, paidText } from './CloseQuestions';
@@ -144,6 +145,8 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
         <Row label="কে চেয়েছেন" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
         <Row label="কী চেয়েছেন" value={asked} />
         <p className="mt-[8px] text-ink">কারণ: &ldquo;{request.reason}&rdquo;</p>
+        {/* A hold's follow-up with the customer: it goes on the order when approved (the provider's to keep). */}
+        {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">ফলো-আপ: {formatFollowUpAt(request.followUpAt)}</p>}
         <p className="mt-[8px]">
           {who} লিখেছেন: {sentText ?? 'টাকার কথা বলা হয়নি (পুরনো অ্যাপ থেকে পাঠানো)'}
           {sentCostsTotal > 0 ? `, খরচ ${formatTaka(sentCostsTotal)}` : ''}

@@ -9,6 +9,7 @@ import { useStatusChangeStore } from '@/store/useStatusChangeStore';
 import { Order, OrderStatus } from '@/types/order.types';
 import { CostsQuestion, CustomerPaidQuestion, EMPTY_COSTS, EMPTY_PAID, costsPayload, isCostsReady, isPaidReady, paidPayload } from './CloseQuestions';
 import { sumAmountRows } from './AmountRowsEditor';
+import { HoldFollowUp, HoldFollowUpField } from './HoldFollowUpField';
 
 /** Every role's order list and this order's history; each refreshes after a change. */
 const KEYS_TO_REFRESH = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer'];
@@ -36,14 +37,17 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
   const [reason, setReason] = useState('');
   const [paid, setPaid] = useState(EMPTY_PAID);
   const [costs, setCosts] = useState(EMPTY_COSTS);
+  const [followUp, setFollowUp] = useState<HoldFollowUp>(null);
 
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   const isCancel = 'status' in chosen.change && chosen.change.status === OrderStatus.CANCELLED;
   const asksPaid = isRunning && (isCancel || ('onHold' in chosen.change && chosen.change.onHold));
   const asksCosts = asksPaid && isCancel && paid.paid === true;
+  // Holding a running order: when to follow up with the customer, required for every role (owner, 2026-12-08).
+  const asksFollowUp = isRunning && 'onHold' in chosen.change && chosen.change.onHold === true;
   const isCostsOver = asksCosts && costs.hasCosts === true && sumAmountRows(costs.rows) > Number(paid.amount || 0);
   const isReasonReady = reason.trim().length >= 3;
-  const isReady = isReasonReady && (!asksPaid || isPaidReady(paid)) && (!asksCosts || (isCostsReady(costs) && !isCostsOver));
+  const isReady = isReasonReady && (!asksPaid || isPaidReady(paid)) && (!asksCosts || (isCostsReady(costs) && !isCostsOver)) && (!asksFollowUp || followUp !== null);
 
   const save = useMutation({
     mutationFn: () => {
@@ -53,6 +57,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
         reason: reason.trim(),
         ...(asksPaid ? paidPayload(paid) : {}),
         ...(expenses ? { expenses } : {}),
+        ...(asksFollowUp && followUp ? { followUp } : {}),
       });
     },
     onSuccess: () => {
@@ -71,6 +76,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
     asksPaid && !isPaidReady(paid) && 'কাস্টমারের টাকা',
     asksCosts && !isCostsReady(costs) && 'বাড়তি খরচ',
     isCostsOver && 'খরচ দেওয়া টাকার বেশি',
+    asksFollowUp && !followUp && 'ফলো-আপের সময়',
   ].filter(Boolean);
 
   return (
@@ -94,6 +100,11 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
         className="mt-[8px] w-full resize-none rounded-[10px] border border-line bg-white p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
 
+      {asksFollowUp && (
+        <div className="mt-[16px]">
+          <HoldFollowUpField value={followUp} onChange={setFollowUp} />
+        </div>
+      )}
       {asksPaid && (
         <div className="mt-[16px]">
           <CustomerPaidQuestion value={paid} onChange={setPaid} isCancel={isCancel} />

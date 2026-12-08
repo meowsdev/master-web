@@ -16,7 +16,7 @@ import { OrderHistoryListItem } from '../order-history/OrderHistoryListItem';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { hasOpenRevision, providerOrderTitle } from '../provider/provider-order-filters';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
-import { STAFF_ORDER_LIST_CHIPS, UNASSIGNED_CHIP, UNSERVED_CHIP, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { FOLLOW_UP_TODAY_FILTER, STAFF_ORDER_LIST_CHIPS, UNSERVED_CHIP, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { followUpState } from '@/lib/follow-up';
 import { StaffSidebarHeader } from './AdminProfileHeader';
 import { UnservedRequestsList } from './unserved/UnservedRequestsList';
@@ -80,7 +80,8 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
 
-  // Unassigned orders whose follow-up is today or missed (lib/follow-up.ts); rechecked on every list refetch.
+  // Held orders (Unassigned and running holds) whose follow-up is today or overdue (lib/follow-up.ts); rechecked on every
+  // list refetch.
   const followUpsToday = useMemo(() => orders.filter((order) => followUpState(order) !== null).length, [orders]);
 
   // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
@@ -133,15 +134,16 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {/* Today's follow-ups (due or missed) in the list shown (a counselor's own on আমার অর্ডার): one tap shows them. */}
-        {followUpsToday > 0 && activeFilterChip !== UNASSIGNED_CHIP && (
+        {/* Today's follow-ups (due or overdue: Unassigned and running holds) in the list shown (a counselor's own on
+            আমার অর্ডার): one tap shows just them, soonest first; tapped again, back to All. */}
+        {(followUpsToday > 0 || activeFilterChip === FOLLOW_UP_TODAY_FILTER) && (
           <button
             type="button"
-            onClick={() => setActiveFilterChip(UNASSIGNED_CHIP)}
+            onClick={() => setActiveFilterChip(activeFilterChip === FOLLOW_UP_TODAY_FILTER ? 'All' : FOLLOW_UP_TODAY_FILTER)}
             className="mb-[8px] mt-[4px] flex w-full cursor-pointer items-center justify-between rounded-[12px] bg-[#fff4e5] px-[12px] py-[10px] text-left text-[13px] font-semibold text-[#b7791f]"
           >
-            <span>আজ {followUpsToday}টা ফলো-আপ আছে</span>
-            <span className="text-[12px] underline">দেখুন</span>
+            <span>{activeFilterChip === FOLLOW_UP_TODAY_FILTER ? `আজকের ফলো-আপ (${followUpsToday}টা)` : `আজ ${followUpsToday}টা ফলো-আপ আছে`}</span>
+            <span className="text-[12px] underline">{activeFilterChip === FOLLOW_UP_TODAY_FILTER ? 'সব অর্ডার' : 'দেখুন'}</span>
           </button>
         )}
         {activeFilterChip !== UNSERVED_CHIP && isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading orders...</p>}

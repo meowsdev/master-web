@@ -4,7 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { CheckmarkCircle02Icon, PauseCircleIcon } from '@hugeicons/core-free-icons';
 import { Order } from '@/types/order.types';
 import { isOrderOnHold } from '../order-list-filters';
-import { isUnservedHold } from '@/lib/follow-up';
+import { formatFollowUpAt, isRunningHold, isUnservedHold } from '@/lib/follow-up';
 import { waitingCompletion } from '@/lib/completion-review';
 
 /*
@@ -19,6 +19,8 @@ export function OrderHoldBanner({ order }: { order: Order }) {
       <span className="min-w-0 truncate">
         <span className="font-semibold">{isUnservedHold(order) ? 'Unserved' : 'Hold-এ আছে'}</span>
         {order.holdReason ? ` · ${order.holdReason}` : ''}
+        {/* The follow-up with the customer: staff and the provider / technician have it; the customer never does. */}
+        {isRunningHold(order) && order.followUpAt && <span className="font-semibold"> · ফলো-আপ: {formatFollowUpAt(order.followUpAt)}</span>}
       </span>
     </div>
   );

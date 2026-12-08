@@ -1,6 +1,6 @@
 import { Order, OrderStatus } from '@/types/order.types';
 import { hasOpenRevision } from './provider/provider-order-filters';
-import { isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
+import { followUpState, isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
 
 /*
  * The order list's filter chips: the same for every role (customer, provider, technician, admin and other staff),
@@ -26,6 +26,12 @@ export const UNASSIGNED_CHIP = 'Unassigned';
 
 /** Orders placed where no provider serves the area: their own chip after Hold, for every role that has them. */
 export const UNSERVED_CHIP = 'Unserved';
+
+/**
+ * Not a chip: the "আজ Nটা ফলো-আপ" banner's view (owner, 2026-12-08), every held order whose follow-up is due today or
+ * overdue (Unassigned and running holds), the soonest first.
+ */
+export const FOLLOW_UP_TODAY_FILTER = 'আজকের ফলো-আপ';
 
 /** The status word a held order shows instead of its Pending / running status: Unserved, or Hold. Null otherwise. */
 export const heldStatusLabel = (order: Order): { text: string; className: string } | null =>
@@ -66,7 +72,7 @@ const lastActivityTime = (order: Order, bumps: Record<string, string>) => {
  */
 export function compareOrdersForChip(chip: string, bumps: Record<string, string> = {}) {
   // Unassigned reads like a call list: the soonest follow-up first, any without one last.
-  if (chip === UNASSIGNED_CHIP) {
+  if (chip === UNASSIGNED_CHIP || chip === FOLLOW_UP_TODAY_FILTER) {
     return (a: Order, b: Order) => (a.followUpAt ?? '9999').localeCompare(b.followUpAt ?? '9999');
   }
   if (chip === 'আজ' || chip === 'সামনে') {
@@ -105,6 +111,7 @@ export function matchesOrderListFilter(order: Order, chip: string, isStaffList =
     case 'Hold': return isHeld(order) && !isUnservedHold(order) && !(isStaffList && isUnassignedHold(order));
     case UNSERVED_CHIP: return isUnservedHold(order);
     case UNASSIGNED_CHIP: return isStaffList && isUnassignedHold(order);
+    case FOLLOW_UP_TODAY_FILTER: return followUpState(order) !== null;
     case 'আজ': return isRunning(order) && visitDay(order) === dhakaToday();
     case 'সামনে': return isRunning(order) && (visitDay(order) ?? '') > dhakaToday();
     case 'লেট': return isOrderLate(order);
