@@ -6,6 +6,7 @@ import { useProviderEarnings } from '@/hooks/useProviderEarnings';
 import { bnDate, bnMonth, bnNumber } from './earnings-format';
 import { StatTile } from './StatTile';
 import { WithdrawCard } from './WithdrawCard';
+import { PayDueCard } from './PayDueCard';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const sectionTitleClass = 'mb-[8px] mt-[22px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted';
@@ -29,6 +30,8 @@ export function EarningsTab({ userId }: { userId: string }) {
 
   return (
     <div className="pb-[24px]">
+      {/* What they owe first (Pay Now lands here), then their balance and withdrawing. */}
+      <PayDueCard userId={userId} />
       <WithdrawCard userId={userId} wallet={data.wallet} />
 
       <div className="rounded-[14px] bg-secondary p-[16px]">

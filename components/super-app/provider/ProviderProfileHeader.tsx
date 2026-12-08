@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { avatarTone } from '@/lib/avatar-tone';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -12,7 +12,7 @@ import { MyRatingButton } from '../reviews/MyRatingButton';
 import { ProfileTrigger } from '../ProfileTrigger';
 import { providerPlusMenu } from '../NavigationRail';
 import { PlusMenuButton } from '../PlusMenuButton';
-import { ProviderPayDueDialog } from './ProviderPayDueDialog';
+import { useEarningsPanelStore } from '@/store/useEarningsPanelStore';
 import { LevelPill } from './earnings/LevelTab';
 import { providerWalletService } from '@/services/provider-wallet.service';
 import type { ProviderLevel } from '@/types/provider-earnings.types';
@@ -23,8 +23,9 @@ import type { ProviderLevel } from '@/types/provider-earnings.types';
  * or the red + that starts a New order / Quotation (nothing due).
  */
 export function ProviderProfileHeader({ user }: { user: User }) {
-  const { dueAmount, walletBalance, isLoaded: isWalletLoaded, payDue } = useProviderWallet(user.id);
-  const [isPayOpen, setIsPayOpen] = useState(false);
+  const { dueAmount, walletBalance, isLoaded: isWalletLoaded } = useProviderWallet(user.id);
+  // Pay Now opens "আয় ও লেভেল" on the right, where the due is paid (owner, 2026-12-09; it used to be a pop-up).
+  const openEarnings = useEarningsPanelStore((state) => state.open);
   const queryClient = useQueryClient();
 
   // Staff (or the daily run) reminded this provider to clear their due: show it at once, with Pay Now.
@@ -37,14 +38,14 @@ export function ProviderProfileHeader({ user }: { user: User }) {
       void queryClient.invalidateQueries({ queryKey: ['support-mine'] });
       toast.warning(info.message ?? 'আপনার বকেয়া পরিশোধ করুন', {
         duration: 20000,
-        action: { label: 'Pay Now', onClick: () => setIsPayOpen(true) },
+        action: { label: 'Pay Now', onClick: () => openEarnings('EARNINGS') },
       });
     };
     socket.on('dueReminder', handleReminder);
     return () => {
       socket.off('dueReminder', handleReminder);
     };
-  }, [queryClient, user.id]);
+  }, [queryClient, user.id, openEarnings]);
   const hasDue = dueAmount > 0;
   const rating = Number(user.providerProfile?.rating) || 0;
   // Their level, shared with the Level page's cache. Read rarely here (the level changes monthly or when an admin sets
@@ -94,7 +95,7 @@ export function ProviderProfileHeader({ user }: { user: User }) {
         {isWalletLoaded && (hasDue ? (
           <button
             type="button"
-            onClick={() => setIsPayOpen(true)}
+            onClick={() => openEarnings('EARNINGS')}
             className="btn-solid-ink shrink-0 cursor-pointer rounded-[10px] bg-ink px-[16px] py-[10px] text-[14px] font-semibold text-white"
           >
             Pay Now
@@ -104,14 +105,6 @@ export function ProviderProfileHeader({ user }: { user: User }) {
         ))}
       </div>
 
-      {isPayOpen && (
-        <ProviderPayDueDialog
-          dueAmount={dueAmount}
-          isPaying={payDue.isPending}
-          onPay={(method) => payDue.mutate(method, { onSuccess: () => setIsPayOpen(false) })}
-          onClose={() => setIsPayOpen(false)}
-        />
-      )}
     </div>
   );
 }
