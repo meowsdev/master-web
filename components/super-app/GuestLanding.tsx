@@ -171,6 +171,8 @@ export function NextPageButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="নিচে আরও আছে"
+      // A 1px gradient ring (plus-outline draws 2px; the owner wants every border 1px).
+      style={{ borderWidth: 1 }}
       className="plus-outline mx-auto mt-[20px] flex size-[60px] shrink-0 cursor-pointer items-center justify-center rounded-full motion-safe:animate-bounce"
     >
       <HugeiconsIcon icon={ArrowDown01Icon} size={30} strokeWidth={2} />

@@ -26,13 +26,20 @@ export function SectionHeading({ eyebrow, title }: { eyebrow: string; title?: st
   );
 }
 
-/** The big numbers: providers, orders served, 5-star ratings... In a row of two, with a thin divider between. */
+/*
+ * The big numbers: providers, orders served, 5-star ratings... Two side by side; an odd one out at the end takes the
+ * full width (3 = 2 + 1 wide, 5 = 2 + 2 + 1 wide). White cards with a 1px brand gradient frame (owner, 2026-12-08: borders are always 1px).
+ */
 export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
   if (stats.length === 0) return null;
+  const isOdd = stats.length % 2 === 1;
   return (
     <section aria-label="আমাদের সংখ্যা" className="grid grid-cols-2 gap-[8px]">
       {stats.map((stat, index) => (
-        <div key={index} className="flex flex-col items-center justify-center gap-[2px] rounded-[14px] bg-surface px-[8px] py-[14px] text-center">
+        <div
+          key={index}
+          className={`gradient-frame flex flex-col border border-transparent bg-white items-center justify-center gap-[2px] rounded-[14px] px-[8px] py-[14px] text-center ${isOdd && index === stats.length - 1 ? 'col-span-2' : ''}`}
+        >
           <span className="text-[22px] font-bold leading-tight tracking-[-0.5px] text-ink">{stat.value}</span>
           <span className="text-[12px] font-medium text-muted">{stat.label}</span>
         </div>
