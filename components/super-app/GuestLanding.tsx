@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, ReactNode, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
@@ -132,6 +132,23 @@ function useRevealed(ref: RefObject<HTMLElement | null>, scrollRef: RefObject<HT
   return isRevealed;
 }
 
+/*
+ * The landing is the first thing every visitor sees: a part whose data cannot be drawn (a field missing in the
+ * database) is left out on its own, never taking the whole site down with it (2026-12-08).
+ */
+class PageErrorBoundary extends Component<{ children: ReactNode }, { hasFailed: boolean }> {
+  state = { hasFailed: false };
+  static getDerivedStateFromError() {
+    return { hasFailed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error('Landing page section failed to render', error);
+  }
+  render() {
+    return this.state.hasFailed ? null : this.props.children;
+  }
+}
+
 /** One stacked page: the first (the banner) sits flat; the others come up white, with a rounded top and the app's border (no shadow: owner, 2026-12-08). */
 export function LandingPage({
   scrollRef,
@@ -158,7 +175,7 @@ export function LandingPage({
           isFirst || isRevealed ? 'translate-y-0 opacity-100' : 'translate-y-[48px] opacity-0'
         }`}
       >
-        {children}
+        {isFirst ? children : <PageErrorBoundary>{children}</PageErrorBoundary>}
       </div>
     </section>
   );
