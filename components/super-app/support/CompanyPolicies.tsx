@@ -1,11 +1,13 @@
 'use client';
 
+import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, Call02Icon, Clock01Icon, LinkSquare02Icon, Location01Icon, Mail01Icon } from '@hugeicons/core-free-icons';
 import { FOOTER_PAGES, SITE_PAGE_PATH } from '@/lib/site-page-links';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
+import { PaymentBanner } from '@/components/site/PaymentBanner';
 import { TermsText } from '@/components/super-app/kyc/TermsText';
 import { providerTermsService } from '@/services/provider-terms.service';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
@@ -13,7 +15,7 @@ import { SitePage, SitePageKey, sitePagesService } from '@/services/site-pages.s
 import { useAuthStore } from '@/store/useAuthStore';
 import { CompanyPageKey, useInfoPageStore } from '@/store/useInfoPageStore';
 import { ChipRow } from '../ChipRow';
-import { SectionHeading } from './CompanyShowcaseView';
+import { CallButton, SectionHeading, WhatsAppButton, whatsappHref } from './CompanyShowcaseView';
 
 export type { CompanyPageKey } from '@/store/useInfoPageStore';
 
@@ -55,27 +57,22 @@ export const companyPageTitle = (key: CompanyPageKey) => PAGE_TABS.find((tab) =>
 
 const hasMore = (page: SitePage | null | undefined) => Boolean(page && page.sections.some((section) => section.heading.trim() || section.body.trim()));
 
-/** Call and email, right under the name: the two ways to reach the company without scrolling. */
-export function CompanyQuickContact({ hotline }: { hotline: string | null }) {
+/*
+ * Right under the name, the two ways to reach the company at once (owner, 2026-12-08), side by side: a phone call (the
+ * main action, in the brand gradient) and WhatsApp (white with a 1px gradient border). WhatsApp opens the link an admin
+ * saved under the social links, or else a chat with the same phone number.
+ */
+export function CompanyQuickContact({ hotline, whatsapp }: { hotline: string | null; whatsapp?: string | null }) {
   const { data: contact, isLoading } = useSitePage('CONTACT');
   const phone = hotline || contact?.contact?.phone.trim() || null;
-  const email = contact?.contact?.email.trim() || null;
-  if (!phone && !email) return isLoading && !hotline ? <Skeleton className="h-[40px] w-full rounded-[10px]" /> : null;
-  const linkClass = 'btn-outline-gradient flex h-[40px] min-w-0 flex-1 items-center justify-center gap-[8px] rounded-[10px] bg-white px-[12px] text-[14px] font-semibold text-ink';
+  const whatsappLink = whatsappHref(whatsapp, phone);
+  if (!phone && !whatsappLink) return isLoading && !hotline ? <Skeleton className="h-[44px] w-full rounded-[10px]" /> : null;
   return (
     <div className="flex w-full gap-[8px]">
       {phone && (
-        <a href={`tel:${phone}`} className={linkClass}>
-          <HugeiconsIcon icon={Call02Icon} size={18} className="shrink-0" />
-          <span className="truncate">কল করুন</span>
-        </a>
+        <CallButton phone={phone} />
       )}
-      {email && (
-        <a href={`mailto:${email}`} className={linkClass}>
-          <HugeiconsIcon icon={Mail01Icon} size={18} className="shrink-0" />
-          <span className="truncate">ইমেইল করুন</span>
-        </a>
-      )}
+      {whatsappLink && <WhatsAppButton href={whatsappLink} />}
     </div>
   );
 }
@@ -187,22 +184,16 @@ function ReadMore({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-/** How customers can pay. Brand colours only where allowed (bKash, Nagad: CLAUDE.md). */
-const PAYMENT_METHODS = [
-  { name: 'bKash', className: 'text-[#e2136e]' },
-  { name: 'Nagad', className: 'text-[#f6921e]' },
-  { name: 'Visa / Mastercard', className: 'text-ink' },
-  { name: 'Cash', className: 'text-ink' },
-];
-
 /*
  * The drawer's footer, at the very end (owner, 2026-12-08): the website's links (each goes straight to that page's own
- * public address, leaving the app), how one can pay, and ©.
+ * public address, leaving the app), SSLCommerz's payment banner, and ©.
  */
 export function CompanyDrawerFooter() {
   const { data: company } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: 1 });
   return (
     <footer className="flex w-full flex-col gap-[14px] border-t border-line pt-[20px]">
+      {/* The full logo (mark + name), the same static file as the logged-out header. */}
+      <Image src="/brand/full-logo.svg" alt={company?.name || 'SupeerApp'} width={121} height={24} className="h-[24px] w-auto self-start" />
       <nav aria-label="ওয়েবসাইটের পেজ" className="grid grid-cols-2 gap-x-[16px] gap-y-[8px]">
         {FOOTER_PAGES.map((page) => (
           <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-semibold text-ink hover:text-primary hover:underline">
@@ -210,14 +201,8 @@ export function CompanyDrawerFooter() {
           </a>
         ))}
       </nav>
-      <div className="flex flex-wrap items-center gap-[6px]">
-        <span className="text-[12px] font-medium text-muted">পেমেন্ট:</span>
-        {PAYMENT_METHODS.map((method) => (
-          <span key={method.name} className={`rounded-[6px] border border-line px-[8px] py-[2px] text-[12px] font-bold ${method.className}`}>
-            {method.name}
-          </span>
-        ))}
-      </div>
+      {/* SSLCommerz's own Payment Channels banner, at the very end (owner, 2026-12-08). */}
+      <PaymentBanner isCompactOnly />
       <p className="text-[12px] font-medium text-muted">
         © {new Date().getFullYear()} {company?.name ?? ''}
       </p>

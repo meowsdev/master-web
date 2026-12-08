@@ -2,9 +2,10 @@
 
 import { ReactNode, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { AppStoreIcon, ArrowLeft01Icon, ArrowRight01Icon, Call02Icon, PlayIcon, PlayStoreIcon, QuoteDownIcon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, ArrowRight01Icon, Call02Icon, PlayIcon, QuoteDownIcon, WhatsappIcon } from '@hugeicons/core-free-icons';
 import { CompanyShowcase, SHOWCASE_ICON, ShowcaseStory, videoThumbnail, youtubeId } from '@/lib/company-showcase';
 import { SupportAvatar } from './SupportAvatar';
+import { AppStoreBadge, GooglePlayBadge } from '../StoreBadges';
 
 /*
  * The showcase sections of the company's Support drawer, each shown only once an admin has filled it. CompanyInfoView
@@ -13,15 +14,18 @@ import { SupportAvatar } from './SupportAvatar';
  *   are happy) → [store reviews, about] → get the app / call us (what to do next).
  */
 
-/** A section's small label with a line before it, and its heading (as on a landing page). */
+/*
+ * A section's label and its heading (as on a landing page). The label is a small soft-tinted pill with a brand dot
+ * (owner, 2026-12-08: no dash before it); the heading below it, a little larger. A label alone reads as the heading.
+ */
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title?: string }) {
   return (
-    <div className="flex flex-col gap-[4px]">
-      <span className="flex items-center gap-[8px] text-[12px] font-semibold uppercase tracking-[0.6px] text-muted">
-        <span className="h-px w-[24px] bg-muted/60" aria-hidden />
+    <div className="flex flex-col items-start gap-[8px]">
+      <span className="chip-soft inline-flex items-center gap-[6px] rounded-full px-[10px] py-[4px] text-[12px] font-semibold text-ink">
+        <span className="size-[6px] shrink-0 rounded-full bg-primary" aria-hidden />
         {eyebrow}
       </span>
-      {title && <h3 className="text-[19px] font-bold leading-[1.3] tracking-[-0.4px] text-ink">{title}</h3>}
+      {title && <h3 className="text-[20px] font-bold leading-[1.35] tracking-[-0.4px] text-ink">{title}</h3>}
     </div>
   );
 }
@@ -141,7 +145,8 @@ export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase
             return (
               <li key={index} className="relative flex gap-[12px] pb-[16px] last:pb-0">
                 {!isLast && <span className="absolute bottom-0 left-[17px] top-[38px] w-px bg-line" aria-hidden />}
-                <span className="flex size-[36px] shrink-0 items-center justify-center rounded-full bg-primary text-[15px] font-bold text-white">{index + 1}</span>
+                {/* White with a 1px brand gradient ring and the number inside (owner, 2026-12-08). */}
+                <span className="gradient-frame flex size-[36px] shrink-0 items-center justify-center rounded-full border border-transparent bg-white text-[15px] font-bold text-ink">{index + 1}</span>
                 <span className="flex min-w-0 flex-col gap-[2px] pt-[6px]">
                   <span className="text-[15px] font-semibold text-ink">{step.title}</span>
                   {step.text && <span className="text-[13px] leading-[1.5] text-muted">{step.text}</span>}
@@ -211,51 +216,76 @@ export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories
   );
 }
 
-function StoreButton({ href, icon, small, name }: { href: string; icon: typeof PlayStoreIcon; small: string; name: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="btn-outline-gradient flex h-[48px] min-w-0 flex-1 items-center gap-[8px] rounded-[10px] px-[12px] text-ink transition-transform hover:-translate-y-[1px]"
-    >
-      <HugeiconsIcon icon={icon} size={22} strokeWidth={1.8} className="shrink-0" />
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="text-[10px] font-medium text-muted">{small}</span>
-        <span className="truncate text-[14px] font-semibold">{name}</span>
-      </span>
-    </a>
-  );
-}
-
-/** Get the app: a soft brand card with the store buttons. */
+/** Get the app: a soft brand card with the official store badges (the stores' own artwork, as on the login panel). */
 export function ShowcaseApp({ app }: { app: CompanyShowcase['app'] }) {
   if (!app.playStoreUrl && !app.appStoreUrl) return null;
   return (
     <section className="flex flex-col gap-[12px] rounded-[16px] chip-soft p-[16px]">
       <SectionHeading eyebrow="অ্যাপ ডাউনলোড করুন" title={app.title || undefined} />
       {app.text && <p className="text-[13px] leading-[1.5] text-ink/80">{app.text}</p>}
-      <div className="flex gap-[8px]">
-        {app.playStoreUrl && <StoreButton href={app.playStoreUrl} icon={PlayStoreIcon} small="GET IT ON" name="Google Play" />}
-        {app.appStoreUrl && <StoreButton href={app.appStoreUrl} icon={AppStoreIcon} small="Download on the" name="App Store" />}
+      <div className="flex flex-wrap items-center gap-[8px]">
+        {app.playStoreUrl && <GooglePlayBadge />}
+        {app.appStoreUrl && <AppStoreBadge />}
       </div>
     </section>
   );
 }
 
-/** The hotline at the very end: one line and a big call button. */
-export function ShowcaseHotline({ hotline, footer }: { hotline: CompanyShowcase['hotline']; footer?: ReactNode }) {
+/** A Bangladeshi mobile (01XXXXXXXXX, +8801…, 8801…) as WhatsApp's wa.me number (8801XXXXXXXXX), or null. */
+function whatsappNumber(phone: string | null): string | null {
+  const digits = (phone ?? '').replace(/\D/g, '');
+  if (/^8801\d{9}$/.test(digits)) return digits;
+  if (/^01\d{9}$/.test(digits)) return `88${digits}`;
+  return null;
+}
+
+/** WhatsApp's address: the link an admin saved (Settings → Contact Us → WhatsApp নম্বর), or else a chat with the phone. */
+export function whatsappHref(whatsapp: string | null | undefined, phone: string | null): string | null {
+  const number = whatsappNumber(phone);
+  return whatsapp?.trim() || (number ? `https://wa.me/${number}` : null);
+}
+
+/** WhatsApp beside the call button: white with a 1px brand gradient border (the utility draws 2px). */
+export function WhatsAppButton({ href }: { href: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ borderWidth: 1 }}
+      className="btn-outline-gradient flex h-[44px] min-w-0 flex-1 items-center justify-center gap-[8px] rounded-[10px] bg-white px-[12px] text-[14px] font-semibold text-ink"
+    >
+      <HugeiconsIcon icon={WhatsappIcon} size={18} className="shrink-0" />
+      <span className="truncate">WhatsApp</span>
+    </a>
+  );
+}
+
+/** "কল করুন": the one call button of Company Info (under the name and in the hotline), in the brand gradient. */
+export function CallButton({ phone, className = '' }: { phone: string; className?: string }) {
+  return (
+    <a
+      href={`tel:${phone}`}
+      className={`flex h-[44px] min-w-0 flex-1 items-center justify-center gap-[8px] rounded-[10px] bg-primary px-[12px] text-[14px] font-semibold text-white hover:bg-primary/90 ${className}`}
+    >
+      <HugeiconsIcon icon={Call02Icon} size={18} className="shrink-0" />
+      <span className="truncate">কল করুন</span>
+    </a>
+  );
+}
+
+/** The hotline at the very end: one line and the same call + WhatsApp buttons as under the name (owner, 2026-12-08). */
+export function ShowcaseHotline({ hotline, whatsapp, footer }: { hotline: CompanyShowcase['hotline']; whatsapp?: string | null; footer?: ReactNode }) {
   if (!hotline.phone) return null;
+  const whatsappLink = whatsappHref(whatsapp, hotline.phone);
   return (
     <section className="flex flex-col gap-[12px] rounded-[16px] border border-line bg-white p-[16px] text-center">
       <p className="text-[15px] font-semibold leading-[1.45] text-ink">{hotline.text || 'যেকোনো দরকারে আমাদের কল করুন'}</p>
-      <a
-        href={`tel:${hotline.phone}`}
-        className="flex h-[48px] items-center justify-center gap-[8px] rounded-[10px] bg-primary text-[16px] font-bold text-white transition-colors hover:bg-primary/90"
-      >
-        <HugeiconsIcon icon={Call02Icon} size={20} strokeWidth={2} />
-        {hotline.phone}
-      </a>
+      {/* The same call and WhatsApp buttons as under the name, side by side (owner, 2026-12-08). */}
+      <div className="flex w-full gap-[8px]">
+        <CallButton phone={hotline.phone} />
+        {whatsappLink && <WhatsAppButton href={whatsappLink} />}
+      </div>
       {footer}
     </section>
   );

@@ -67,12 +67,12 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
   const showcase = showcaseOf(profile.showcase);
 
   return (
-    <div className="flex w-full flex-col gap-[32px]">
+    <div className="flex w-full flex-col gap-[56px]">
       <div className="flex w-full flex-col items-center gap-[8px] text-center">
         <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{profile.name || 'Support'}</h2>
         <p className="text-[15px] font-medium text-muted">{profile.tagline || 'Chat with our team'}</p>
       </div>
-      <CompanyQuickContact hotline={showcase.hotline.phone} />
+      <CompanyQuickContact hotline={showcase.hotline.phone} whatsapp={showcase.social.whatsapp} />
       <CompanyPageTabs onOpen={onOpenPage} />
 
       <ShowcaseStats stats={showcase.stats} />
@@ -108,7 +108,7 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
       <CompanyContactCard onOpen={onOpenPage} />
 
       <ShowcaseApp app={showcase.app} />
-      <ShowcaseHotline hotline={showcase.hotline} />
+      <ShowcaseHotline hotline={showcase.hotline} whatsapp={showcase.social.whatsapp} />
       <CompanyDrawerFooter />
     </div>
   );

@@ -172,6 +172,21 @@ const move = <T,>(list: T[], from: number, to: number) => {
 export const SHOWCASE_PARTS = ['stats', 'whyUs', 'howItWorks', 'stories', 'app', 'hotline', 'social'] as const;
 export type ShowcasePart = (typeof SHOWCASE_PARTS)[number];
 
+/*
+ * WhatsApp is typed as a phone number (owner, 2026-12-08) and kept as the wa.me link under social.whatsapp, so no new
+ * field is needed: 01XXXXXXXXX / +8801XXXXXXXXX become https://wa.me/8801XXXXXXXXX; anything else is kept as typed.
+ */
+const whatsappLink = (typed: string): string | null => {
+  const digits = typed.replace(/\D/g, '');
+  if (/^8801\d{9}$/.test(digits)) return `https://wa.me/${digits}`;
+  if (/^01\d{9}$/.test(digits)) return `https://wa.me/88${digits}`;
+  return typed.trim() ? typed : null;
+};
+const whatsappShown = (saved: string | null) => {
+  const match = saved?.match(/wa\.me\/(?:88)?(01\d{9})/);
+  return match ? match[1] : (saved ?? '');
+};
+
 const pick = (showcase: CompanyShowcase, parts: readonly ShowcasePart[]) => Object.fromEntries(parts.map((part) => [part, showcase[part]]));
 
 /*
@@ -353,19 +368,26 @@ export function CompanyShowcaseEditor({
       )}
 
       {has('hotline') && (
-      <EditorSection number={numberOf('hotline')} title="হটলাইন" hint="শেষে কল করার বড় বোতাম">
+      <EditorSection number={numberOf('hotline')} title="কল ও WhatsApp" hint="Support-এ নামের নিচে কল ও WhatsApp বোতাম, শেষে কল করার বড় বোতাম">
         <Label text="লেখা">
           <input value={draft.hotline.text} maxLength={120} placeholder="পছন্দের সার্ভিস খুঁজে পাচ্ছেন না? ২৪/৭ কল করুন" onChange={(e) => edit((next) => void (next.hotline.text = e.target.value))} className={inputClass} />
         </Label>
         <Label text="নম্বর" hint="শুধু অঙ্ক, যেমন 16xxx বা +8801XXXXXXXXX">
           <input value={draft.hotline.phone ?? ''} maxLength={40} inputMode="tel" placeholder="16xxx" onChange={(e) => edit((next) => void (next.hotline.phone = e.target.value || null))} className={inputClass} />
         </Label>
+        {/* Saved with the social links (same Save), so only where those are edited too. */}
+        {has('social') && (
+          <Label text="WhatsApp নম্বর" hint="Support-এ কল বোতামের পাশে WhatsApp বোতাম; খালি রাখলে কলের নম্বরটাই WhatsApp-এ খোলে">
+            <input value={whatsappShown(draft.social.whatsapp)} maxLength={500} inputMode="tel" placeholder="01XXXXXXXXX" onChange={(e) => edit((next) => void (next.social.whatsapp = whatsappLink(e.target.value)))} className={inputClass} />
+          </Label>
+        )}
       </EditorSection>
       )}
 
       {has('social') && (
       <EditorSection number={numberOf('social')} title="সোশ্যাল মিডিয়া" hint="লোগোর ডান পাশে ছোট আইকন; লিংক না দিলে সেই আইকন দেখাবে না">
-        {SOCIAL_NETWORKS.map((network) => (
+        {/* WhatsApp is the number field in the hotline section above. */}
+        {SOCIAL_NETWORKS.filter((network) => network !== 'whatsapp').map((network) => (
           <Label key={network} text={SOCIAL_LABEL[network]}>
             <span className="flex items-center gap-[8px]">
               <HugeiconsIcon icon={SOCIAL_ICON[network]} size={20} strokeWidth={1.8} className="shrink-0 text-ink" />
@@ -373,7 +395,7 @@ export function CompanyShowcaseEditor({
                 value={draft.social[network] ?? ''}
                 maxLength={500}
                 inputMode="url"
-                placeholder={network === 'whatsapp' ? 'https://wa.me/8801XXXXXXXXX' : 'https://...'}
+                placeholder="https://..."
                 onChange={(e) => edit((next) => void (next.social[network] = e.target.value || null))}
                 className={inputClass}
               />

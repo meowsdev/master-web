@@ -5,7 +5,7 @@ import { useRef } from 'react';
 import { useFitScale } from '@/hooks/useFitScale';
 import { MobileAppPromoCard } from './MobileAppPromoCard';
 import { QrLoginCard } from './QrLoginCard';
-import { LandingPage, NextPageButton, useLandingPages } from './GuestLanding';
+import { LandingPage, LandingProgress, NextPageButton, useLandingPages } from './GuestLanding';
 
 interface GuestWelcomeProps {
   onOpenAuth: (mode?: 'LOGIN' | 'REGISTER') => void;
@@ -91,6 +91,8 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
         </LandingPage>
       ))}
       </div>
+      {/* Which page of how many (the banner counts as the first). */}
+      <LandingProgress scrollRef={scrollRef} count={pages.length + 1} />
       </div>
     </div>
   );

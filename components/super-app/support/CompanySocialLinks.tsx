@@ -32,11 +32,16 @@ export const SOCIAL_ICON: Record<SocialNetwork, IconSvgElement> = {
  * The company's social media, one small round icon per network that has a link, stacked down the right side beside
  * the logo (a second column starts after six). Nothing shows when no link is set. Each opens in a new tab.
  */
-export function CompanySocialLinks({ social }: { social: CompanyShowcase['social'] }) {
+export function CompanySocialLinks({ social, layout = 'column' }: { social: CompanyShowcase['social']; layout?: 'column' | 'row' }) {
   const links = SOCIAL_NETWORKS.filter((network) => social[network]);
   if (links.length === 0) return null;
+  // `row` (the logged-out landing, owner 2026-12-08): one centred line under the logo, larger icons, no shadow.
+  const isRow = layout === 'row';
   return (
-    <nav aria-label="Social media" className="grid grid-flow-col grid-rows-[repeat(6,auto)] justify-end gap-[8px]">
+    <nav
+      aria-label="Social media"
+      className={isRow ? 'flex flex-wrap justify-center gap-[12px]' : 'grid grid-flow-col grid-rows-[repeat(6,auto)] justify-end gap-[8px]'}
+    >
       {links.map((network) => (
         <a
           key={network}
@@ -45,9 +50,9 @@ export function CompanySocialLinks({ social }: { social: CompanyShowcase['social
           rel="noopener noreferrer"
           title={SOCIAL_LABEL[network]}
           aria-label={SOCIAL_LABEL[network]}
-          className="flex size-[34px] items-center justify-center rounded-full border border-line bg-white text-ink shadow-sm transition-transform hover:scale-105 hover:text-primary"
+          className={`flex items-center justify-center rounded-full border border-line bg-white text-ink transition-transform hover:scale-105 hover:text-primary ${isRow ? 'size-[44px]' : 'size-[34px] shadow-sm'}`}
         >
-          <HugeiconsIcon icon={SOCIAL_ICON[network]} size={18} strokeWidth={1.8} />
+          <HugeiconsIcon icon={SOCIAL_ICON[network]} size={isRow ? 22 : 18} strokeWidth={1.8} />
         </a>
       ))}
     </nav>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { BrandLogo } from '@/components/super-app/BrandLogo';
+import Image from 'next/image';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
 import { SitePageKey, sitePagesService } from '@/services/site-pages.service';
 import { SiteFooter } from './SiteFooter';
@@ -22,7 +22,8 @@ export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
     <div className="flex min-h-screen flex-col bg-surface" style={{ fontFamily: 'var(--font-brand)' }}>
       <header className="flex h-[64px] shrink-0 items-center justify-between border-b border-line bg-white px-[16px] sm:px-[48px]">
         <Link href="/" aria-label="Home" className="flex items-center">
-          <BrandLogo size={36} priority />
+          {/* The full logo (mark + name), larger than the app header's (owner, 2026-12-08). */}
+          <Image src="/brand/full-logo.svg" alt="SupeerApp" width={121} height={24} priority className="h-[36px] w-auto" />
         </Link>
         <Link href="/" className="btn-raised flex h-[40px] items-center rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90">
           অ্যাপে যান

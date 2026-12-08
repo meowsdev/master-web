@@ -46,20 +46,14 @@ export function useLandingPages(): LandingPageItem[] {
       id: 'brand',
       node: (
         <PageBody isCentered>
-          {/* As in the Support drawer: the logo in the middle, the social icons down its right side. */}
-          <div className="grid w-full max-w-[520px] grid-cols-[1fr_auto_1fr] items-start">
-            <div className="col-start-2">
-              <ProfilePhoto photoUrl={company.logoUrl} isLogo />
-            </div>
-            <div className="justify-self-end">
-              <CompanySocialLinks social={showcase.social} />
-            </div>
-          </div>
+          {/* The logo, then the social icons in one line under it (owner, 2026-12-08; the drawer keeps its column). */}
+          <ProfilePhoto photoUrl={company.logoUrl} isLogo />
+          <CompanySocialLinks social={showcase.social} layout="row" />
           <div className="flex flex-col items-center gap-[8px] text-center">
             {company.name && <h2 className="text-[28px] font-bold tracking-[-0.6px] text-ink">{company.name}</h2>}
             {company.tagline && <p className="max-w-[520px] text-[16px] font-medium text-muted">{company.tagline}</p>}
           </div>
-          <CompanyQuickContact hotline={showcase.hotline.phone} />
+          <CompanyQuickContact hotline={showcase.hotline.phone} whatsapp={showcase.social.whatsapp} />
         </PageBody>
       ),
     },
@@ -85,7 +79,7 @@ export function useLandingPages(): LandingPageItem[] {
       node: (
         <PageBody>
           <ShowcaseApp app={showcase.app} />
-          <ShowcaseHotline hotline={showcase.hotline} />
+          <ShowcaseHotline hotline={showcase.hotline} whatsapp={showcase.social.whatsapp} />
         </PageBody>
       ),
     },
@@ -97,19 +91,20 @@ export function useLandingPages(): LandingPageItem[] {
  * A page that stays put once it reaches the top while the next one slides over it. A page taller than the area first
  * scrolls to its own end, then stays (its `top` is how much it is taller, negative), so nothing of it is ever hidden.
  */
-function useStackTop(sectionRef: RefObject<HTMLElement | null>, scrollRef: RefObject<HTMLElement | null>) {
+function useStackTop(sectionRef: RefObject<HTMLElement | null>, scrollRef: RefObject<HTMLElement | null>, peek: number) {
   const [top, setTop] = useState(0);
   useLayoutEffect(() => {
     const section = sectionRef.current;
     const area = scrollRef.current;
     if (!section || !area) return;
-    const measure = () => setTop(Math.min(0, area.clientHeight - section.offsetHeight));
+    // A page stops `peek` px below the top (the earlier pages' edges show above it), or, when taller, at its own end.
+    const measure = () => setTop(Math.min(peek, area.clientHeight - section.offsetHeight));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(section);
     observer.observe(area);
     return () => observer.disconnect();
-  }, [sectionRef, scrollRef]);
+  }, [sectionRef, scrollRef, peek]);
   return top;
 }
 
@@ -149,7 +144,23 @@ class PageErrorBoundary extends Component<{ children: ReactNode }, { hasFailed: 
   }
 }
 
-/** One stacked page: the first (the banner) sits flat; the others come up white, with a rounded top and the app's border (no shadow: owner, 2026-12-08). */
+/*
+ * Each page after the banner gets its own very light brand tint (10–20%), in turn, so one can tell where a page starts
+ * (owner, 2026-12-08): green, blue, yellow, pink, red, then again. Drawn over white so the page stays opaque.
+ */
+const PAGE_TINTS = [
+  'from-brand-green/20 to-brand-green/5',
+  'from-brand-blue/15 to-brand-blue/5',
+  'from-brand-yellow/20 to-brand-yellow/5',
+  'from-brand-pink/15 to-brand-pink/5',
+  'from-brand-red/10 to-brand-red/5',
+];
+
+/** How far down each page stops, so the tops of the pages under it stay in sight as a stack. */
+const PEEK_PX = 10;
+const MAX_PEEK_PAGES = 8;
+
+/** One stacked page: the first (the banner) sits flat; the others come up with a light brand tint, a rounded top and the app's border (no shadow). */
 export function LandingPage({
   scrollRef,
   index,
@@ -162,16 +173,19 @@ export function LandingPage({
   children: ReactNode;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const top = useStackTop(sectionRef, scrollRef);
+  const peek = Math.min(index, MAX_PEEK_PAGES) * PEEK_PX;
+  const top = useStackTop(sectionRef, scrollRef, peek);
   const isRevealed = useRevealed(sectionRef, scrollRef);
   return (
     <section
       ref={sectionRef}
-      style={{ top, zIndex: index + 1 }}
-      className={`sticky flex min-h-full w-full flex-col ${isFirst ? 'bg-surface' : 'rounded-t-[28px] border-x border-t border-line bg-white'}`}
+      data-landing-page
+      style={{ top, zIndex: index + 1, minHeight: `calc(100% - ${peek}px)` }}
+      className={`sticky flex w-full flex-col ${isFirst ? 'bg-surface' : 'rounded-t-[28px] border-x border-t border-line bg-white'}`}
     >
+      {!isFirst && <span className={`pointer-events-none absolute inset-0 rounded-t-[28px] bg-gradient-to-b ${PAGE_TINTS[(index - 1) % PAGE_TINTS.length]}`} aria-hidden />}
       <div
-        className={`flex min-h-full flex-1 flex-col transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${
+        className={`relative flex min-h-full flex-1 flex-col transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${
           isFirst || isRevealed ? 'translate-y-0 opacity-100' : 'translate-y-[48px] opacity-0'
         }`}
       >
@@ -234,5 +248,54 @@ function LandingReviews() {
         </ul>
       )}
     </PageBody>
+  );
+}
+
+/*
+ * Which page one is on, and how many there are (owner, 2026-12-08): a column of dots on the right edge, the current one
+ * long and green. A dot takes one to its page.
+ */
+export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTMLElement | null>; count: number }) {
+  const [current, setCurrent] = useState(0);
+  // Where each page starts in the scroll (the pages are in normal flow, so it is the heights before it).
+  const startsOf = (area: HTMLElement) => {
+    const heights = Array.from(area.querySelectorAll<HTMLElement>('[data-landing-page]')).map((page) => page.offsetHeight);
+    return heights.map((_, index) => heights.slice(0, index).reduce((sum, height) => sum + height, 0));
+  };
+  useEffect(() => {
+    const area = scrollRef.current;
+    if (!area) return;
+    const onScroll = () => {
+      const starts = startsOf(area);
+      const line = area.scrollTop + area.clientHeight * 0.4;
+      let index = 0;
+      starts.forEach((start, i) => {
+        if (start <= line) index = i;
+      });
+      setCurrent(index);
+    };
+    onScroll();
+    area.addEventListener('scroll', onScroll, { passive: true });
+    return () => area.removeEventListener('scroll', onScroll);
+  }, [scrollRef, count]);
+
+  if (count < 2) return null;
+  const goTo = (index: number) => {
+    const area = scrollRef.current;
+    if (area) area.scrollTo({ top: startsOf(area)[index] ?? 0, behavior: 'smooth' });
+  };
+  return (
+    <nav aria-label="পেজ" className="absolute right-[6px] top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-[6px] sm:right-[12px]">
+      {Array.from({ length: count }, (_, index) => (
+        <button
+          key={index}
+          type="button"
+          onClick={() => goTo(index)}
+          aria-label={`পেজ ${index + 1} / ${count}`}
+          aria-current={index === current ? 'true' : undefined}
+          className={`w-[6px] cursor-pointer rounded-full transition-all duration-300 ${index === current ? 'h-[22px] bg-primary' : 'h-[6px] bg-muted/40 hover:bg-muted'}`}
+        />
+      ))}
+    </nav>
   );
 }
