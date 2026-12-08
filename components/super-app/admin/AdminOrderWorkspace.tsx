@@ -149,7 +149,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       {/* Running, nobody arrived yet: a late warning or a waiting offer (পার্টনার বদলান itself is in the + menu). */}
       {canAssignOrders && <OrderReassignBar order={order} adminId={userId} />}
 
-      {isWaitingForProvider && (
+      {/* A Hold order says so in its hold banner; it waits for staff to send it to a provider (+ menu). */}
+      {isWaitingForProvider && !order.isOnHold && (
         <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-line bg-[#fff4e5] px-[16px] py-[8px]">
           <p className="min-w-0 text-[13px] font-medium text-[#b7791f]">
             <span className="font-semibold">{order.needsAttention ? 'Needs a provider' : 'Waiting for a provider'}</span>

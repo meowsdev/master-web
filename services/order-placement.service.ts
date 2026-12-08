@@ -12,6 +12,8 @@ export interface AdminCustomOrderRequest {
   description?: string;
   /** Optional: the catalog main service (Services tab's Custom card): its chat tab and its providers, like a customer's own custom order. */
   categoryId?: string;
+  /** Staff's Hold order: kept on hold with no provider (offered to nobody) until staff send it to one. The hold's reason. */
+  holdReason?: string;
   /** Left out: the order waits for the price the provider sends after the visit. */
   price?: number;
   /** Optional: how long the work should take, in minutes. */

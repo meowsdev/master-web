@@ -66,6 +66,8 @@ export function AdminPanels() {
   if (kind === 'counselorHandover' && target && adminId && canHandoverOrders) return <CounselorHandoverPanel key={target} userId={adminId} orderId={target} onClose={close} />;
   if (kind === 'adminOrder' && adminId) return <AdminCreateOrderPanel key="order" adminId={adminId} onClose={close} />;
   // The + button's Quotation: the same form, in its Quotation mode.
+  // The + button's Hold order: the same form, kept on hold with no provider until staff send it to one.
+  if (kind === 'holdOrder' && adminId) return <AdminCreateOrderPanel key="hold" adminId={adminId} initialKind="HOLD" onClose={close} />;
   if (kind === 'quotation' && adminId && canIssueQuotations) return <AdminCreateOrderPanel key="quotation" adminId={adminId} initialKind="QUOTATION" onClose={close} />;
   // One panel per member: a different person gets fresh state.
   if (kind === 'adminMember' && target && adminId) return <MemberDetailsPanel key={target} adminId={adminId} memberId={target} onClose={close} />;

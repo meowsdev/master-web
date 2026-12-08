@@ -99,7 +99,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
     return unserved.filter((request) => `${request.serviceName} ${request.customer.name ?? ''} ${request.customer.mobileNumber ?? ''} ${request.districtName ?? ''} ${request.upazilaName ?? ''}`.toLowerCase().includes(query));
   }, [unserved, searchQuery]);
 
-  const header = <StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations), tone: 'warm' } : undefined} />;
+  const header = <StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations, true), tone: 'warm' } : undefined} />;
 
   // "রিকোয়েস্ট": the approvals list (its own search and chips), under the same header and tabs.
   if (view === 'REQUESTS') return <ApprovalsSidebar user={user} onOpened={onOrderOpened} onOpenAuth={onOpenAuth} topSlot={tabsSlot} profileSlot={header} />;

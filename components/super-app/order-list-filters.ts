@@ -57,9 +57,12 @@ export function compareOrdersForChip(chip: string, bumps: Record<string, string>
 const ACTIVE_STATUSES: OrderStatus[] = [OrderStatus.ACCEPTED, OrderStatus.IN_PROGRESS];
 const ACTIVE = ACTIVE_STATUSES;
 
-/** Paused by its technician, provider or an admin. A hold only means something while the order is running. */
+/**
+ * Paused by its technician, provider or an admin while it runs, or staff's Hold order (pending, no provider yet, offered
+ * to nobody until staff send it to a provider).
+ */
 export const isOrderOnHold = (order: Order) =>
-  Boolean(order.isOnHold) && (order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS);
+  Boolean(order.isOnHold) && (order.orderStatus === OrderStatus.PENDING || order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS);
 
 /*
  * Hold: a running order held by its people or an admin (legal escalation holds it too, and Resume lifts it), a pending

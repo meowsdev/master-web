@@ -28,7 +28,7 @@ import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQu
  * Quotation: a custom service priced line by line (parts, tools, work); the order starts with that price pending and
  * the customer accepts it in the order chat (the + button's Quotation).
  */
-export type OrderKind = 'EXISTING' | 'CUSTOM' | 'QUOTATION';
+export type OrderKind = 'EXISTING' | 'CUSTOM' | 'QUOTATION' | 'HOLD';
 
 const apiErrorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -117,11 +117,14 @@ export function AdminCreateOrderPanel({
   const [custom, setCustom] = useState<CustomServiceForm>(EMPTY_CUSTOM_SERVICE);
   const [isPlacingCustom, setIsPlacingCustom] = useState(false);
   const isQuotation = orderKind === 'QUOTATION';
+  // Hold order (staff): the Custom form, kept on hold with no provider; nobody is offered it until staff send it on.
+  const isHold = orderKind === 'HOLD' && !isProvider;
+  const [holdReason, setHoldReason] = useState('');
   // Custom: the customer's own Custom Request form (category, service, the problem in words), plus the price.
-  const isPlainCustom = orderKind === 'CUSTOM';
+  const isPlainCustom = orderKind === 'CUSTOM' || isHold;
   const problem = useCustomProblem(null);
   // A Quotation is a custom service too: the same card, with its price written as lines instead.
-  const isCustom = orderKind === 'CUSTOM' || isQuotation;
+  const isCustom = isPlainCustom || isQuotation;
   const [quoteRows, setQuoteRows] = useState<QuoteItemRow[]>([EMPTY_QUOTE_ROW]);
   const [quoteNote, setQuoteNote] = useState('');
   const quoteProblem = isQuotation ? quoteRowsProblem(quoteRows) : null;
@@ -156,7 +159,13 @@ export function AdminCreateOrderPanel({
         ...(customerName.trim() ? { customerName: customerName.trim() } : {}),
         // Custom has no sub-service of its own: the chosen main service, and the problem as its details.
         ...(isPlainCustom
-          ? { mainServiceName: (problem.chosenMain?.name ?? '').trim().slice(0, 100), subServiceName: 'Custom', description: problem.description.trim() }
+          ? {
+              mainServiceName: (problem.chosenMain?.name ?? '').trim().slice(0, 100),
+              subServiceName: 'Custom',
+              description: problem.description.trim(),
+              // Hold order: that main service's custom request (its chat tab), kept with nobody asked.
+              ...(isHold ? { categoryId: problem.chosenMainServiceId, holdReason: holdReason.trim().length >= 3 ? holdReason.trim().slice(0, 300) : 'প্রোভাইডার পরে ঠিক করা হবে' } : {}),
+            }
           : {
               mainServiceName: custom.mainServiceName.trim(),
               subServiceName: custom.subServiceName.trim(),
@@ -215,7 +224,7 @@ export function AdminCreateOrderPanel({
   };
 
   return (
-    <SidePanelShell title={isQuotation ? 'Quotation' : 'New order'} onClose={onClose}>
+    <SidePanelShell title={isQuotation ? 'Quotation' : isHold ? 'Hold order' : 'New order'} onClose={onClose}>
       <div className="pb-[24px]">
         {isPlainCustom ? <CustomProblemPicture problem={problem} /> : <ServiceAvatar category={isCustom ? undefined : state.category} subService={isCustom ? undefined : state.subService} />}
 
@@ -247,6 +256,21 @@ export function AdminCreateOrderPanel({
               )}
               <WorkTimeField value={workHours} onChange={setWorkHours} />
             </FormPart>
+            {isHold && (
+              <FormPart step={3} title="Hold" hint="কেন রাখা হচ্ছে" isDone>
+                <p className="mt-[14px] text-[12px] font-medium leading-relaxed text-muted">
+                  অর্ডারটি Hold-এ থাকবে: কোনো প্রোভাইডারকে পাঠানো হবে না, কেউ নোটিফিকেশনও পাবেন না। পরে অর্ডারের + থেকে &quot;Send to a provider&quot; দিয়ে প্রোভাইডার দিলে কাজ চালু হবে।
+                </p>
+                <textarea
+                  value={holdReason}
+                  onChange={(event) => setHoldReason(event.target.value)}
+                  maxLength={300}
+                  rows={2}
+                  placeholder="কারণ (ঐচ্ছিক), যেমন: কাস্টমার পরে সময় জানাবেন"
+                  className="mt-[10px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
+                />
+              </FormPart>
+            )}
           </>
         ) : isCustom ? (
           <CustomServiceSection form={custom} onChange={setCustom} withPrice={!isQuotation} />
@@ -289,7 +313,7 @@ export function AdminCreateOrderPanel({
             disabled={!canSubmit}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {isSubmitting ? 'Creating order...' : isQuotation ? 'Quotation পাঠান' : 'Create order'}
+            {isSubmitting ? 'Creating order...' : isQuotation ? 'Quotation পাঠান' : isHold ? 'Hold-এ রাখুন' : 'Create order'}
           </button>
         </div>
         {!canSubmit && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
