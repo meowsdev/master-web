@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { adminStaffService, StaffRole } from '@/services/admin-staff.service';
+import { adminStaffService, AssignableRole, StaffRole } from '@/services/admin-staff.service';
 
 const apiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -19,6 +19,9 @@ export const STAFF_ROLE_LABEL: Record<string, string> = {
 };
 
 export const GRANTABLE_STAFF_ROLES: StaffRole[] = ['MANAGER', 'SUPPORT', 'HR', 'COUNSELOR'];
+
+/** A position change may also make someone an admin; adding a new number gives a staff position only. */
+export const ASSIGNABLE_ROLES: AssignableRole[] = ['ADMIN', ...GRANTABLE_STAFF_ROLES];
 
 /* The Staff screen's data: every office account, and adding / changing one. Keys carry the admin's id (one login, one cache). */
 export function useStaffAccounts(adminId: string | undefined) {
@@ -41,7 +44,7 @@ export function useStaffAccounts(adminId: string | undefined) {
   });
 
   const update = useMutation({
-    mutationFn: ({ staffId, change }: { staffId: string; change: { role?: StaffRole; status?: 'ACTIVE' | 'SUSPENDED' } }) => adminStaffService.update(staffId, change),
+    mutationFn: ({ staffId, change }: { staffId: string; change: { role?: AssignableRole; status?: 'ACTIVE' | 'SUSPENDED' } }) => adminStaffService.update(staffId, change),
     onSuccess: () => {
       toast.success('পরিবর্তন সেভ হয়েছে।');
       void queryClient.invalidateQueries({ queryKey: key });

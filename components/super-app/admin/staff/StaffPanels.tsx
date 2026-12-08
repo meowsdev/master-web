@@ -6,13 +6,16 @@ import { Briefcase01Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
 import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
-import { GRANTABLE_STAFF_ROLES, STAFF_ROLE_LABEL, useStaffAccounts } from '@/hooks/useStaffAccounts';
-import { StaffRole } from '@/services/admin-staff.service';
+import { ASSIGNABLE_ROLES, GRANTABLE_STAFF_ROLES, STAFF_ROLE_LABEL, useStaffAccounts } from '@/hooks/useStaffAccounts';
+import { AssignableRole, StaffRole } from '@/services/admin-staff.service';
 import { useOrderCounselors, useSetCounselorPaused } from '@/hooks/useOrderCounselors';
 
 const ROLE_OPTIONS = GRANTABLE_STAFF_ROLES.map((role) => ({ value: role, label: STAFF_ROLE_LABEL[role] }));
+/** Changing an existing account's position also offers Admin. */
+const CHANGE_ROLE_OPTIONS = ASSIGNABLE_ROLES.map((role) => ({ value: role, label: STAFF_ROLE_LABEL[role] }));
 
-const ROLE_NOTE: Record<StaffRole, string> = {
+const ROLE_NOTE: Record<AssignableRole, string> = {
+  ADMIN: 'অ্যাপের সব কিছু পরিচালনা করতে পারবেন, অন্য স্টাফ ও অ্যাডমিনের পদ বদলানো সহ।',
   MANAGER: 'সব অর্ডার, সার্ভিস, পার্টনার ও কাস্টমার পরিচালনা করতে পারবেন। ব্যান ও টেকনিশিয়ান পরিচালনা পারবেন না।',
   SUPPORT: 'সব অর্ডার দেখবেন এবং পার্টনার, টেকনিশিয়ান ও কাস্টমারের সাথে চ্যাট করবেন।',
   HR: 'সব অর্ডার ও তার চ্যাট দেখবেন।',
@@ -50,18 +53,17 @@ export function AddStaffPanel({ adminId, onClose }: { adminId: string; onClose: 
   );
 }
 
-/* One staff member: their details, change of position, turn the account off / on. Admin accounts are read only. */
+/* One office account: details, change of position (Admin too), turn it off / on. Only the admin's own account is read only. */
 export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: string; staffId: string; onClose: () => void }) {
   const { staff, update } = useStaffAccounts(adminId);
   const person = staff.find((item) => item.id === staffId);
-  const [role, setRole] = useState<StaffRole | null>(null);
+  const [role, setRole] = useState<AssignableRole | null>(null);
   if (!person) return null;
 
-  const isAdminAccount = person.role === 'ADMIN';
   const isSelf = person.id === adminId;
   const isOff = person.status !== 'ACTIVE';
-  const chosenRole = role ?? (person.role as StaffRole);
-  const canEdit = !isAdminAccount && !isSelf && person.status !== 'BANNED';
+  const chosenRole = role ?? person.role;
+  const canEdit = !isSelf && person.status !== 'BANNED';
 
   return (
     <SidePanelShell title={person.name || person.mobileNumber} onClose={onClose}>
@@ -74,13 +76,13 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
       </dl>
 
       {!canEdit && (
-        <p className="mt-[20px] text-[13px] font-medium text-muted">{isSelf ? 'নিজের অ্যাকাউন্ট এখান থেকে বদলানো যায় না।' : 'Admin অ্যাকাউন্ট এখান থেকে বদলানো যায় না।'}</p>
+        <p className="mt-[20px] text-[13px] font-medium text-muted">{isSelf ? 'নিজের অ্যাকাউন্ট এখান থেকে বদলানো যায় না।' : 'ব্যান করা অ্যাকাউন্ট এখান থেকে বদলানো যায় না।'}</p>
       )}
 
       {canEdit && (
         <>
           <p className="mb-[4px] mt-[24px] text-[14px] font-semibold text-ink">পদ বদলান</p>
-          <OrderSelect icon={Briefcase01Icon} placeholder="পদ" value={chosenRole} options={ROLE_OPTIONS} onChange={(value) => value && setRole(value as StaffRole)} />
+          <OrderSelect icon={Briefcase01Icon} placeholder="পদ" value={chosenRole} options={CHANGE_ROLE_OPTIONS} onChange={(value) => value && setRole(value as AssignableRole)} />
           <p className="mt-[8px] text-[12px] font-medium text-muted">{ROLE_NOTE[chosenRole]} পদ বদলালে তাকে আবার লগইন করতে হবে।</p>
           <div className="mt-[16px] flex justify-center">
             <button type="button" disabled={chosenRole === person.role || update.isPending} onClick={() => update.mutate({ staffId, change: { role: chosenRole } }, { onSuccess: () => setRole(null) })} className={primaryButton}>
