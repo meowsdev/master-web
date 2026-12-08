@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/axios';
 
-/** The website's information pages (owner, 2026-12-07), in the order Settings lists them. */
-export type SitePageKey = 'ABOUT' | 'CONTACT' | 'TERMS' | 'PRIVACY' | 'REFUND' | 'DELIVERY';
+/** The website's information pages (owner, 2026-12-07), in the order Settings lists them; DELETE_ACCOUNT 2026-12-08. */
+export type SitePageKey = 'ABOUT' | 'CONTACT' | 'TERMS' | 'PRIVACY' | 'REFUND' | 'DELIVERY' | 'DELETE_ACCOUNT';
 
 export interface SitePageSection {
   heading: string;

@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { useFitScale } from '@/hooks/useFitScale';
 import { MobileAppPromoCard } from './MobileAppPromoCard';
 import { QrLoginCard } from './QrLoginCard';
+import { LandingPage, NextPageButton, useLandingPages } from './GuestLanding';
 
 interface GuestWelcomeProps {
   onOpenAuth: (mode?: 'LOGIN' | 'REGISTER') => void;
@@ -32,6 +33,13 @@ const MIN_ROW_SCALE = 1;
  */
 export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
   const contentAreaRef = useRef<HTMLDivElement>(null);
+  // Under the banner: every part of the company's info as its own page, each sliding up over the one before.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const pages = useLandingPages();
+  const showNextPage = () => {
+    const area = scrollRef.current;
+    if (area) area.scrollTo({ top: area.clientHeight, behavior: 'smooth' });
+  };
   const { scale, isRow, isMeasured } = useFitScale(contentAreaRef, {
     rowWidth: ROW_WIDTH,
     columnWidth: CARD_SIZE,
@@ -40,7 +48,7 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
 
   return (
     <div
-      className="flex min-w-0 flex-1 flex-col overflow-auto"
+      className="flex min-w-0 flex-1 flex-col overflow-hidden"
       style={{ fontFamily: 'var(--font-brand)' }}
     >
       <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[10px] border-b border-line bg-white px-[16px] lg:px-[48px]`}>
@@ -54,8 +62,11 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
         </button>
       </header>
 
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surface">
+      <LandingPage scrollRef={scrollRef} index={0} isFirst>
       {/* Measured box: its width minus padding is what the cards may use. */}
-      <div ref={contentAreaRef} className="flex flex-1 bg-surface p-[24px] sm:p-[48px]">
+      <div ref={contentAreaRef} className="flex flex-1 flex-col bg-surface p-[24px] sm:p-[48px]">
         {/*
           `zoom` shrinks the fixed-pixel Figma cards while keeping layout size in sync
           (unlike transform). `m-auto` centers the content yet keeps it reachable
@@ -70,6 +81,16 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
           <MobileAppPromoCard />
           {SHOW_QR_LOGIN && <QrLoginCard onOtpLogin={() => onOpenAuth('LOGIN')} />}
         </div>
+        {/* The arrow that says there is more below (only when there is). */}
+        {pages.length > 0 && <NextPageButton onClick={showNextPage} />}
+      </div>
+      </LandingPage>
+      {pages.map((page, index) => (
+        <LandingPage key={page.id} scrollRef={scrollRef} index={index + 1}>
+          {page.node}
+        </LandingPage>
+      ))}
+      </div>
       </div>
     </div>
   );

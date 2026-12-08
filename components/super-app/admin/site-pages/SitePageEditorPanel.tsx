@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Delete02Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
+import { Copy01Icon, Delete02Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
+import { SITE_PAGE_PATH, sitePageUrl } from '@/lib/site-page-links';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { LoadingState } from '@/components/ui/BrandLoader';
@@ -37,6 +38,34 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString('bn-BD-u-nu-lat
  * visitors will, and save. Contact Us also has its address, phone, email and support hours. Where the pages show on
  * the website is decided later.
  */
+/*
+ * The page's own public address (owner, 2026-12-08): what to paste into SSLCommerz, Google Play / App Store, bKash or
+ * Nagad's forms. Copy, or open it in a new tab.
+ */
+function PublicLink({ pageKey }: { pageKey: SitePageKey }) {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(sitePageUrl(pageKey));
+      toast.success('লিংক কপি হয়েছে');
+    } catch {
+      toast.error('কপি করা যায়নি');
+    }
+  };
+  return (
+    <div className="mt-[8px] flex items-center gap-[8px] rounded-[10px] border border-line bg-white px-[12px] py-[8px]">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[11px] font-medium text-muted">পাবলিক লিংক (থার্ড পার্টির ফর্মে দিন)</span>
+        <a href={SITE_PAGE_PATH[pageKey]} target="_blank" rel="noreferrer" className="truncate text-[13px] font-semibold text-primary hover:underline">
+          {sitePageUrl(pageKey)}
+        </a>
+      </span>
+      <button type="button" onClick={() => void copy()} title="লিংক কপি করুন" aria-label="লিংক কপি করুন" className="flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-surface">
+        <HugeiconsIcon icon={Copy01Icon} size={18} />
+      </button>
+    </div>
+  );
+}
+
 export function SitePageEditorPanel({ pageKey, onClose }: { pageKey: SitePageKey; onClose: () => void }) {
   const info = sitePageInfo(pageKey);
   const { data: page, isLoading, isError } = useQuery({ queryKey: sitePageQueryKey(pageKey), queryFn: () => sitePagesService.get(pageKey) });
@@ -90,12 +119,13 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
         {page?.updatedAt ? (
           <>
-            শেষ সেভ: <span className="font-semibold text-ink">{formatDate(page.updatedAt)}</span>। ওয়েবসাইটে কোথায় দেখাবে সেটা পরে ঠিক হবে।
+            শেষ সেভ: <span className="font-semibold text-ink">{formatDate(page.updatedAt)}</span>। সাপোর্টের Company Info আর ওয়েবসাইটের নিচের লিংকে সবাই দেখতে পায়।
           </>
         ) : (
-          'এই পেজটা এখনো লেখা হয়নি। লিখে সেভ করুন; ওয়েবসাইটে কোথায় দেখাবে সেটা পরে ঠিক হবে।'
+          'এই পেজটা এখনো লেখা হয়নি। লিখে সেভ করুন; সেভ করলেই সাপোর্টের Company Info আর নিচের লিংকে দেখা যাবে।'
         )}
       </p>
+      <PublicLink pageKey={pageKey} />
       <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="Page editor" rowClassName="px-0 py-[12px]" />
 
       {mode === 'EDIT' && (

@@ -23,6 +23,8 @@ export interface MyTerms {
 
 export const providerTermsService = {
   current: async () => (await apiClient.get<ProviderTerms>('/provider-terms/current')).data,
+  /** Anyone, logged out too: the terms in force, read-only (Company Info in Support). */
+  publicCurrent: async () => (await apiClient.get<ProviderTerms>('/provider-terms/public')).data,
   mine: async () => (await apiClient.get<MyTerms>('/provider-terms/me')).data,
   accept: async (version: number) => (await apiClient.post<MyTerms>('/provider-terms/accept', { version })).data,
   /** Admin: every version, newest first. */

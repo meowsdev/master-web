@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { RailTab } from '@/types/super-app.types';
 import { Service } from '@/types/service.types';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -13,6 +13,8 @@ import { ProviderOrderWorkspace } from './provider/ProviderOrderWorkspace';
 import { ChatEmptyHeader } from './ChatEmptyHeader';
 import { AdminCanvas } from './admin/AdminCanvas';
 import { MemberSupportCanvas } from './support/MemberSupportCanvas';
+import { InfoPageCanvas } from './support/InfoPageCanvas';
+import { useInfoPageStore } from '@/store/useInfoPageStore';
 import { TechnicianCanvas } from './technician/TechnicianCanvas';
 import { SwitchOption } from './switch-account/useSwitchAccount';
 import { CustomerOrdersCanvas } from './order-history/CustomerOrdersCanvas';
@@ -101,6 +103,21 @@ export function MainCanvasArea({
   // Any right-hand panel (not only the ones the page tracks) makes the middle shrink beside it, so nothing hides under it.
   const isAnyPanelOnScreen = useSidePanelPresence((state) => state.openCount > 0);
   const isPanelBeside = isSidePanelOpen || isAnyPanelOnScreen;
+  // An information page opened from Company Info's tabs (owner, 2026-12-08) takes the middle area until it is closed or
+  // another tab / chat / order is chosen.
+  const infoPageKey = useInfoPageStore((state) => state.openKey);
+  const closeInfoPage = useInfoPageStore((state) => state.close);
+  // On phones it shows at once (the list steps aside); only when a page opens, so ← can still go back to the list.
+  const setMobileViewRef = useRef(setMobileView);
+  useEffect(() => {
+    setMobileViewRef.current = setMobileView;
+  }, [setMobileView]);
+  useEffect(() => {
+    if (infoPageKey) setMobileViewRef.current('CHAT');
+  }, [infoPageKey]);
+  useEffect(() => {
+    useInfoPageStore.getState().close();
+  }, [activeRailTab, activeServiceId, selectedOrderId, activeProviderOrder?.id]);
   return (
     <main
       className={`${
@@ -120,6 +137,10 @@ export function MainCanvasArea({
     >
       {/* Dialogs of the middle area (call, coming soon) open here, so they cover only the middle, never the lists or the panel. */}
       <div id={CANVAS_OVERLAY_ROOT_ID} className={`pointer-events-none absolute inset-y-0 left-0 z-40 ${isPanelBeside ? 'right-0 min-[1400px]:right-[570px]' : 'right-0'}`} />
+      {infoPageKey && <InfoPageCanvas pageKey={infoPageKey} onClose={closeInfoPage} onBack={() => setMobileView('LIST')} />}
+      {/* The chat underneath stays mounted (hidden) while a page is open: its draft and place are kept, and the Support
+          chat leaving would close the Company Info drawer. `contents`: no box of its own when shown. */}
+      <div className={infoPageKey ? 'hidden' : 'contents'}>
       {activeRailTab === 'SUPPORT' && (!user || activeRole === 'CUSTOMER' || activeRole === 'PROVIDER' || activeRole === 'TECHNICIAN') ? (
         /* 1a. Provider/customer: direct chat with the platform's support staff. A visitor who is not logged in sees
            the company info and logs in (number + OTP, on the right) when they tap the message box. */
@@ -197,6 +218,7 @@ export function MainCanvasArea({
           isDarkMode={isDarkMode}
         />
       )}
+      </div>
     </main>
   );
 }

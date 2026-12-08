@@ -5,10 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AppStoreIcon, PlayStoreIcon } from '@hugeicons/core-free-icons';
 import { SupportAvatar } from './SupportAvatar';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { SectionHeading, ShowcaseApp, ShowcaseHotline, ShowcaseHowItWorks, ShowcaseStats, ShowcaseStories, ShowcaseWhyUs } from './CompanyShowcaseView';
 import { showcaseOf } from '@/lib/company-showcase';
-import { sitePagesService } from '@/services/site-pages.service';
+import { CompanyAbout, CompanyContactCard, CompanyDrawerFooter, CompanyPageKey, CompanyPageTabs, CompanyQuickContact } from './CompanyPolicies';
 import { COMPANY_REVIEWS_QUERY_KEY, CompanyProfile, CompanyReview, ReviewSource, companyReviewsService } from '@/services/company-profile.service';
 
 export const REVIEW_SOURCE_LABEL: Record<ReviewSource, string> = { PLAY_STORE: 'Google Play', APP_STORE: 'App Store' };
@@ -56,20 +55,16 @@ export function useCompanyReviews() {
 
 /*
  * The company's info as members (and visitors) see it in the Support drawer, top to bottom in the order people decide
- * to trust a service: who we are → our numbers → why choose us → how it works → customer stories → store reviews →
- * about us → get the app → call us. A section an admin has not filled is left out. The admin's Company Profile shows
- * the very same view as its preview.
+ * to trust a service: who we are (with call / email at hand and one tab per information page: owner, 2026-12-08, a tab
+ * opens the page in the middle chat area through onOpenPage) → our numbers → why choose us → how it works → customer
+ * stories → store reviews → about us → how to reach us → get the app → call us → the website's links and payment
+ * methods. A section an admin has not filled is left out. The admin's Company Profile shows the very same view as its
+ * preview (no onOpenPage: the tabs do not open there).
  */
-export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
+export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfile; onOpenPage?: (key: CompanyPageKey) => void }) {
   const { data: reviews = [], isLoading } = useCompanyReviews();
   const average = reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
   const showcase = showcaseOf(profile.showcase);
-  /*
-   * "আমাদের সম্পর্কে" is the About Us page's opening text (owner, 2026-12-07: About Us is written in one place,
-   * Settings → About Us). Until that page is written, the old company "about" text still shows.
-   */
-  const { data: aboutPage, isLoading: isAboutLoading } = useQuery({ queryKey: ['site-page', 'ABOUT'], queryFn: () => sitePagesService.getPublic('ABOUT'), staleTime: 5 * 60_000, retry: false });
-  const about = aboutPage?.intro.trim() || (isAboutLoading ? '' : profile.bio?.trim() || '');
 
   return (
     <div className="flex w-full flex-col gap-[32px]">
@@ -77,6 +72,8 @@ export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
         <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{profile.name || 'Support'}</h2>
         <p className="text-[15px] font-medium text-muted">{profile.tagline || 'Chat with our team'}</p>
       </div>
+      <CompanyQuickContact hotline={showcase.hotline.phone} />
+      <CompanyPageTabs onOpen={onOpenPage} />
 
       <ShowcaseStats stats={showcase.stats} />
       <ShowcaseWhyUs whyUs={showcase.whyUs} />
@@ -106,19 +103,13 @@ export function CompanyInfoView({ profile }: { profile: CompanyProfile }) {
         </section>
       )}
 
-      {isAboutLoading ? (
-        <Skeleton className="h-[96px] w-full rounded-[12px]" />
-      ) : about ? (
-        <section className="flex w-full flex-col gap-[10px]">
-          <SectionHeading eyebrow="আমাদের সম্পর্কে" />
-          <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{about}</p>
-        </section>
-      ) : (
-        <p className="w-full text-center text-[14px] font-medium text-muted">Write to us in the Support chat. Our team will reply there.</p>
-      )}
+      {/* "আমাদের সম্পর্কে" is About Us' opening text (Settings → About Us); the old company "about" until it is written. */}
+      <CompanyAbout fallback={profile.bio?.trim() || ''} onOpen={onOpenPage} />
+      <CompanyContactCard onOpen={onOpenPage} />
 
       <ShowcaseApp app={showcase.app} />
       <ShowcaseHotline hotline={showcase.hotline} />
+      <CompanyDrawerFooter />
     </div>
   );
 }
