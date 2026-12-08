@@ -10,6 +10,8 @@ export interface AdminCustomOrderRequest {
   mainServiceName: string;
   subServiceName: string;
   description?: string;
+  /** Optional: the catalog main service (Services tab's Custom card): its chat tab and its providers, like a customer's own custom order. */
+  categoryId?: string;
   /** Left out: the order waits for the price the provider sends after the visit. */
   price?: number;
   /** Optional: how long the work should take, in minutes. */
