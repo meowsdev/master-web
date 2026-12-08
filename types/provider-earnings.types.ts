@@ -1,4 +1,7 @@
-/** GET /provider-wallet/me/earnings. A job's income is its bill minus the platform's commission, plus the tip. */
+/**
+ * GET /provider-wallet/me/earnings. A job's income is its bill minus the approved parts / costs and the platform's
+ * commission, plus the tip (the parts money is paid back, not income). `costs` fields are missing on an older backend.
+ */
 export interface ProviderEarnings {
   summary: {
     netIncome: number;
@@ -8,6 +11,8 @@ export interface ProviderEarnings {
     averageOrderValue: number;
     tips: number;
     commissionPaid: number;
+    /** Approved parts / costs on these jobs: spent on the work, so not income. */
+    costsTotal?: number;
     /** Income from jobs the customer paid in cash on site. */
     cashIncome: number;
     /** Income from jobs paid online (the platform received the money). */
@@ -20,7 +25,7 @@ export interface ProviderEarnings {
   };
   wallet: ProviderWalletCard;
   /** The last 6 months, oldest first. month is "YYYY-MM". */
-  monthly: Array<{ month: string; orders: number; billed: number; commission: number; tips: number; net: number }>;
+  monthly: Array<{ month: string; orders: number; billed: number; commission: number; tips: number; costs?: number; net: number }>;
   /** The newest completed jobs first. */
   transactions: Array<{
     orderId: string;
@@ -31,6 +36,8 @@ export interface ProviderEarnings {
     commission: number;
     commissionRate: number;
     tip: number;
+    /** Approved parts / costs of the job. */
+    costs?: number;
     net: number;
     paymentMode: 'CASH' | 'ONLINE';
   }>;

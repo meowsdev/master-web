@@ -15,7 +15,8 @@ function Message({ children, isError = false }: { children: ReactNode; isError?:
 }
 
 /*
- * "আয়": what the provider has earned. A job's income is its bill minus the platform's commission, plus the tip.
+ * "আয়": what the provider has earned. A job's income is its bill minus the approved parts / costs and the platform's
+ * commission, plus the tip (the parts money is paid back, so it is not income).
  * Totals at the top, then the last six months, then each recent job.
  */
 export function EarningsTab({ userId }: { userId: string }) {
@@ -34,7 +35,7 @@ export function EarningsTab({ userId }: { userId: string }) {
         <p className="text-[13px] font-semibold text-ink">মোট নেট আয়</p>
         <p className="mt-[2px] text-[28px] font-semibold tracking-[-0.6px] text-ink">{formatTaka(summary.netIncome)}</p>
         <p className="mt-[4px] text-[12px] font-medium text-ink">
-          {bnNumber(summary.completedOrders)}টি সম্পন্ন কাজ থেকে, কমিশন বাদে ও টিপসসহ
+          {bnNumber(summary.completedOrders)}টি সম্পন্ন কাজ থেকে, পার্টস খরচ ও কমিশন বাদে, টিপসসহ
         </p>
       </div>
 
@@ -50,6 +51,7 @@ export function EarningsTab({ userId }: { userId: string }) {
         <StatTile label="ক্যাশে পাওয়া আয়" value={formatTaka(summary.cashIncome)} hint="গ্রাহক সাইটে দিয়েছেন" />
         <StatTile label="অনলাইনে পাওয়া আয়" value={formatTaka(summary.onlineIncome)} hint="ব্যালেন্সে যোগ হয়" />
         <StatTile label="প্ল্যাটফর্ম কমিশন" value={formatTaka(summary.commissionPaid)} />
+        <StatTile label="পার্টস / খরচ" value={formatTaka(summary.costsTotal ?? 0)} hint="কাজে লাগানো, আয় নয়" />
         <StatTile
           label="বকেয়া (Due)"
           value={summary.dueAmount > 0 ? formatTaka(summary.dueAmount) : 'নেই'}
@@ -66,6 +68,7 @@ export function EarningsTab({ userId }: { userId: string }) {
               <span className="text-[14px] font-semibold text-ink">{bnMonth(row.month)}</span>
               <span className="text-[12px] font-medium text-muted">
                 {bnNumber(row.orders)}টি কাজ · কমিশন {formatTaka(row.commission)}
+                {(row.costs ?? 0) > 0 && <> · পার্টস {formatTaka(row.costs ?? 0)}</>}
               </span>
             </span>
             <span className={`text-[15px] font-semibold ${row.net > 0 ? 'text-primary' : 'text-muted'}`}>{formatTaka(row.net)}</span>
@@ -93,7 +96,8 @@ export function EarningsTab({ userId }: { userId: string }) {
                 </span>
               </div>
               <p className="mt-[6px] text-[12px] font-medium text-muted">
-                বিল {formatTaka(row.billed)} − কমিশন {formatTaka(row.commission)} ({bnNumber(row.commissionRate, 2)}%)
+                বিল {formatTaka(row.billed)}
+                {(row.costs ?? 0) > 0 && <> − পার্টস {formatTaka(row.costs ?? 0)}</>} − কমিশন {formatTaka(row.commission)} ({bnNumber(row.commissionRate, 2)}%)
                 {row.tip > 0 && <> + টিপ {formatTaka(row.tip)}</>}
               </p>
             </li>
