@@ -25,8 +25,11 @@ export type ScheduleFormState = Pick<
 > & { catalog?: { timeSlots: string[] } };
 type FormState = ScheduleFormState;
 
-/* Two parts of the form: where (district, upazila, address), then when (date and time slot, via "Tap to Schedule"). */
-export function ScheduleSection({ state }: { state: FormState }) {
+/*
+ * Two parts of the form: where (district, upazila, address), then when (date and time slot, via "Tap to Schedule").
+ * `when` renames the second part (an Unassigned order's follow-up time instead of the visit) or, as null, leaves it out.
+ */
+export function ScheduleSection({ state, when }: { state: FormState; when?: { title: string; hint: string } | null }) {
   const { locations } = state;
   const isAddressDone = Boolean(state.districtId && state.upazilaId && state.addressDetail.trim());
   const isTimeDone = Boolean(state.scheduledDate && state.timeSlot);
@@ -67,9 +70,11 @@ export function ScheduleSection({ state }: { state: FormState }) {
 
     </FormPart>
 
-    <FormPart step={3} title="সময়" hint="কবে, কয়টার সময় আসবে" isDone={isTimeDone}>
-      <ScheduleButton state={state} />
-    </FormPart>
+    {when !== null && (
+      <FormPart step={3} title={when?.title ?? 'সময়'} hint={when?.hint ?? 'কবে, কয়টার সময় আসবে'} isDone={isTimeDone}>
+        <ScheduleButton state={state} />
+      </FormPart>
+    )}
     </>
   );
 }

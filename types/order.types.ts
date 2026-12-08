@@ -226,6 +226,10 @@ export interface Order {
   isOnHold?: boolean;
   /** Why it is on hold. */
   holdReason?: string | null;
+  /** Staff only: an Unassigned order's next follow-up with the customer (see lib/follow-up.ts). */
+  followUpAt?: string | null;
+  /** Placed where no provider serves the area: a held order shown as Unserved until staff assign a provider. */
+  unservedAt?: string | null;
   /** A provider's / technician's hold or cancel waiting for an admin (at most one). Missing on old API responses. */
   statusRequests?: PendingOrderStatusRequest[];
   heldAt?: string | null;

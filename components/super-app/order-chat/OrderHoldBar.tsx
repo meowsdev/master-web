@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { CheckmarkCircle02Icon, PauseCircleIcon } from '@hugeicons/core-free-icons';
 import { Order } from '@/types/order.types';
 import { isOrderOnHold } from '../order-list-filters';
+import { isUnservedHold } from '@/lib/follow-up';
 import { waitingCompletion } from '@/lib/completion-review';
 
 /*
@@ -16,7 +17,7 @@ export function OrderHoldBanner({ order }: { order: Order }) {
     <div className="flex shrink-0 items-center gap-[6px] border-b border-line bg-[#fff4e5] px-[16px] py-[10px] text-[13px] font-medium text-[#b7791f]">
       <HugeiconsIcon icon={PauseCircleIcon} size={18} strokeWidth={1.8} className="shrink-0" />
       <span className="min-w-0 truncate">
-        <span className="font-semibold">Hold-এ আছে</span>
+        <span className="font-semibold">{isUnservedHold(order) ? 'Unserved' : 'Hold-এ আছে'}</span>
         {order.holdReason ? ` · ${order.holdReason}` : ''}
       </span>
     </div>

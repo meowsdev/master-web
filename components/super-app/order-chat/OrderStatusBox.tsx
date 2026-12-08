@@ -7,6 +7,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useStatusChangeStore } from '@/store/useStatusChangeStore';
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { isHeld } from '../order-list-filters';
+import { isUnservedHold } from '@/lib/follow-up';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 import { revisionDaysLeft } from '@/lib/revision';
 
@@ -14,7 +15,7 @@ import { revisionDaysLeft } from '@/lib/revision';
  * The six order states, as the status box and its history call them, with their dot colours. ACCEPTED (old orders)
  * reads as Active and DISPUTED (old orders) as Hold; neither is written any more.
  */
-export const ORDER_STATUS_BOX_LABEL: Record<OrderStatus | 'HOLD' | 'REVISION', { text: string; dot: string }> = {
+export const ORDER_STATUS_BOX_LABEL: Record<OrderStatus | 'HOLD' | 'REVISION' | 'UNSERVED', { text: string; dot: string }> = {
   [OrderStatus.PENDING]: { text: 'Pending', dot: 'bg-[#b7791f]' },
   [OrderStatus.ACCEPTED]: { text: 'Active', dot: 'bg-primary' },
   [OrderStatus.IN_PROGRESS]: { text: 'Active', dot: 'bg-primary' },
@@ -22,6 +23,8 @@ export const ORDER_STATUS_BOX_LABEL: Record<OrderStatus | 'HOLD' | 'REVISION', {
   [OrderStatus.CANCELLED]: { text: 'Cancel', dot: 'bg-[#d64545]' },
   [OrderStatus.DISPUTED]: { text: 'Hold', dot: 'bg-[#b7791f]' },
   HOLD: { text: 'Hold', dot: 'bg-[#b7791f]' },
+  // Placed where no provider serves the area (lib/follow-up.ts): every role sees Unserved.
+  UNSERVED: { text: 'Unserved', dot: 'bg-[#b7791f]' },
   REVISION: { text: 'Revision', dot: 'bg-[#b7791f]' },
 };
 
@@ -90,7 +93,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   const isOrderHeld = isHeld(order);
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   const isInRevision = hasOpenRevision(order);
-  const current = ORDER_STATUS_BOX_LABEL[isOrderHeld ? 'HOLD' : isInRevision ? 'REVISION' : order.orderStatus];
+  const current = ORDER_STATUS_BOX_LABEL[isUnservedHold(order) ? 'UNSERVED' : isOrderHeld ? 'HOLD' : isInRevision ? 'REVISION' : order.orderStatus];
   const isPaid = order.paymentStatus !== PaymentStatus.UNPAID;
   // The order's provider / technician ask an admin to hold or cancel; staff with the right do it themselves.
   const asksAdmin = isWorker && !canHold && !canSetAnyStatus;

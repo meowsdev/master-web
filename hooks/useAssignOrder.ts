@@ -46,10 +46,11 @@ export function useReassignOrder(adminId: string, orderId: string, onSent: () =>
 export function useAssignOrder(adminId: string, orderId: string, onSent: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ providerId, mode }: { providerId: string; mode: AssignmentMode }) => adminOrdersService.assign(orderId, providerId, mode),
-    onSuccess: (_result, { mode }) => {
+    mutationFn: ({ providerId, mode, visit }: { providerId?: string; mode: AssignmentMode; visit?: { scheduledDate: string; timeSlot: string } }) =>
+      adminOrdersService.assign(orderId, providerId, mode, visit),
+    onSuccess: (result, { mode }) => {
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
-      toast.success(mode === 'OFFER' ? 'Offer sent to the provider' : 'Order assigned to the provider');
+      toast.success(mode === 'OFFER' ? `${result.offeredCount ?? ''} জন প্রোভাইডারকে অফার পাঠানো হয়েছে। কেউ না নিলে পরের দলের কাছে যাবে।` : 'Order assigned to the provider');
       onSent();
     },
     onError: (error: unknown) => {

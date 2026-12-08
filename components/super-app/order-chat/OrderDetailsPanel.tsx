@@ -6,6 +6,8 @@ import { useServiceAreaLabel } from '@/hooks/useServiceAreaLabel';
 import { Order, OrderStatus, OrderUserProfile, ServiceRevision } from '@/types/order.types';
 import { Fact, Section } from '../admin/member/MemberParts';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
+import { heldStatusLabel } from '../order-list-filters';
+import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
 import { OrderCreatorTag } from '../order-history/OrderCreatorTag';
 import { useOrderCounselors } from '@/hooks/useOrderCounselors';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -82,7 +84,10 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
   const counselor = order.counselorId ? counselors.find((c) => c.id === order.counselorId) : undefined;
   const creatorRole = order.createdByRole ?? 'CUSTOMER';
   const detail = order.bookingDetail;
-  const status = ORDER_STATUS_LABEL[order.orderStatus];
+  // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
+  const status = heldStatusLabel(order) ?? ORDER_STATUS_LABEL[order.orderStatus];
+  // Staff's Unassigned order on hold: no provider and no visit day yet, only its follow-up with the customer.
+  const isUnassigned = isUnassignedHold(order);
   const areaLabel = useServiceAreaLabel(detail?.districtId, detail?.upazilaId);
   const customer = order.customer?.user;
   const provider = order.provider;
@@ -135,7 +140,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       <Section title="Provider">
         {/* Until a provider accepts, the provider on the order is only a stand-in, so nobody is named. */}
         {order.isAccepted === false ? (
-          <p className="text-[14px] font-medium text-[#b7791f]">{isCancelled ? 'No provider took this order.' : 'Waiting for a provider to accept.'}</p>
+          <p className="text-[14px] font-medium text-[#b7791f]">{isCancelled ? 'No provider took this order.' : isUnassigned ? 'Unassigned: no provider yet.' : 'Waiting for a provider to accept.'}</p>
         ) : (
           <>
             <Fact label="Name">{provider?.companyName || personName(provider?.user)}</Fact>
@@ -172,8 +177,17 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       {detail && (
         <Section title="Where and when">
           <Fact label="Address">{areaLabel ? `${areaLabel} · ${detail.addressDetail}` : detail.addressDetail}</Fact>
-          <Fact label="Date">{formatScheduleDate(detail.scheduledDate)}</Fact>
-          <Fact label="Time">{detail.timeSlot}</Fact>
+          {isUnassigned ? (
+            <>
+              <Fact label="Visit">Not set yet (chosen when it is sent to a provider)</Fact>
+              {isStaffViewer && order.followUpAt && <Fact label="Follow-up">{formatFollowUpAt(order.followUpAt)}</Fact>}
+            </>
+          ) : (
+            <>
+              <Fact label="Date">{formatScheduleDate(detail.scheduledDate)}</Fact>
+              <Fact label="Time">{detail.timeSlot}</Fact>
+            </>
+          )}
         </Section>
       )}
 

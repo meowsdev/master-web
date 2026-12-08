@@ -9,6 +9,8 @@ import { formatMessageTime, formatScheduleDate } from '../order-chat/order-label
 import { OrderDetailLine } from '../order-chat/OrderDetailLine';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
 import { providerOrderTitle } from './provider-order-filters';
+import { heldStatusLabel } from '../order-list-filters';
+import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
 
 interface ProviderOrderInfoCardProps {
   order: Order;
@@ -22,7 +24,10 @@ interface ProviderOrderInfoCardProps {
 export function ProviderOrderInfoCard({ order, actions, showParties = false }: ProviderOrderInfoCardProps) {
   const detail = order.bookingDetail;
   const customer = order.customer?.user;
-  const status = ORDER_STATUS_LABEL[order.orderStatus];
+  // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
+  const status = heldStatusLabel(order) ?? ORDER_STATUS_LABEL[order.orderStatus];
+  // Staff's Unassigned order on hold: no provider and no visit day yet (chosen when it is sent on).
+  const isUnassigned = isUnassignedHold(order);
   const [problemLine, ...surchargeLines] = detail?.priceBreakdown ?? [];
   const areaLabel = useServiceAreaLabel(detail?.districtId, detail?.upazilaId);
 
@@ -37,7 +42,7 @@ export function ProviderOrderInfoCard({ order, actions, showParties = false }: P
         <OrderDetailLine icon={UserIcon}>{customer?.name ?? (customer?.username ? `@${customer.username}` : customer?.maskedPhone) ?? 'Customer'}</OrderDetailLine>
         {showParties && customer?.mobileNumber && <OrderDetailLine icon={Call02Icon}>Customer: {customer.mobileNumber}</OrderDetailLine>}
         {/* Until a provider accepts, the provider on the order is only a stand-in, so nobody is named. */}
-        {showParties && !order.isAccepted && <OrderDetailLine icon={Store01Icon}>Provider: waiting for a provider to accept</OrderDetailLine>}
+        {showParties && !order.isAccepted && <OrderDetailLine icon={Store01Icon}>{isUnassigned ? 'Provider: Unassigned, no provider yet' : 'Provider: waiting for a provider to accept'}</OrderDetailLine>}
         {showParties && order.isAccepted && (
           <OrderDetailLine icon={Store01Icon}>
             Provider: {order.provider?.companyName || order.provider?.user?.name || '—'}
@@ -60,9 +65,14 @@ export function ProviderOrderInfoCard({ order, actions, showParties = false }: P
           </OrderDetailLine>
         ))}
         {detail && <OrderDetailLine icon={Home01Icon}>{areaLabel ? `${areaLabel} · ${detail.addressDetail}` : detail.addressDetail}</OrderDetailLine>}
-        {detail && (
+        {detail && !isUnassigned && (
           <OrderDetailLine icon={Calendar03Icon}>
             {formatScheduleDate(detail.scheduledDate)} | {detail.timeSlot}
+          </OrderDetailLine>
+        )}
+        {isUnassigned && (
+          <OrderDetailLine icon={Calendar03Icon}>
+            ভিজিটের দিন এখনো ঠিক হয়নি{showParties && order.followUpAt ? ` · ফলো-আপ: ${formatFollowUpAt(order.followUpAt)}` : ''}
           </OrderDetailLine>
         )}
         <OrderDetailLine icon={CreditCardIcon}>

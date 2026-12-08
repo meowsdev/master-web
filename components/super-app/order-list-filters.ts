@@ -1,5 +1,6 @@
 import { Order, OrderStatus } from '@/types/order.types';
 import { hasOpenRevision } from './provider/provider-order-filters';
+import { isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
 
 /*
  * The order list's filter chips: the same for every role (customer, provider, technician, admin and other staff),
@@ -15,6 +16,23 @@ export const ORDER_STATUS_CHIPS = ['Pending', 'Active', 'Revision', 'Complete', 
 export const ORDER_TIME_CHIPS = ['আজ', 'সামনে', 'লেট'] as const;
 
 export const ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, ...ORDER_TIME_CHIPS] as const;
+
+/*
+ * Staff's lists add Unassigned after Hold (owner, 2026-12-08): their Unassigned orders on hold (no provider, waiting
+ * for a follow-up with the customer) move there out of Hold, so the status counts still add up to All. A cancelled
+ * Unassigned order is in Cancel like any other. The customer still sees theirs under Hold.
+ */
+export const UNASSIGNED_CHIP = 'Unassigned';
+
+/** Orders placed where no provider serves the area: their own chip after Hold, for every role that has them. */
+export const UNSERVED_CHIP = 'Unserved';
+
+/** The status word a held order shows instead of its Pending / running status: Unserved, or Hold. Null otherwise. */
+export const heldStatusLabel = (order: Order): { text: string; className: string } | null =>
+  isUnservedHold(order) ? { text: 'Unserved', className: 'text-[#b7791f]' } : isHeld(order) ? { text: 'Hold', className: 'text-[#b7791f]' } : null;
+export const STAFF_ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, UNASSIGNED_CHIP, ...ORDER_TIME_CHIPS] as const;
+/** The customer's chips: the shared ones plus Unserved after Hold. */
+export const CUSTOMER_ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, UNSERVED_CHIP, ...ORDER_TIME_CHIPS] as const;
 
 /** Today's calendar date in Dhaka, as YYYY-MM-DD. */
 const dhakaToday = () => new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -47,6 +65,10 @@ const lastActivityTime = (order: Order, bumps: Record<string, string>) => {
  * WhatsApp. `bumps`: messages sent or received here since the last refetch (useOrderActivityStore).
  */
 export function compareOrdersForChip(chip: string, bumps: Record<string, string> = {}) {
+  // Unassigned reads like a call list: the soonest follow-up first, any without one last.
+  if (chip === UNASSIGNED_CHIP) {
+    return (a: Order, b: Order) => (a.followUpAt ?? '9999').localeCompare(b.followUpAt ?? '9999');
+  }
   if (chip === 'আজ' || chip === 'সামনে') {
     return (a: Order, b: Order) => (a.timing?.slotStart ?? visitDay(a) ?? '').localeCompare(b.timing?.slotStart ?? visitDay(b) ?? '');
   }
@@ -72,7 +94,7 @@ export const isHeld = (order: Order) =>
   isOrderOnHold(order) || order.orderStatus === OrderStatus.DISPUTED || (Boolean(order.legalEscalatedAt) && order.orderStatus === OrderStatus.PENDING);
 const isInRevision = (order: Order) => !isHeld(order) && hasOpenRevision(order);
 
-export function matchesOrderListFilter(order: Order, chip: string): boolean {
+export function matchesOrderListFilter(order: Order, chip: string, isStaffList = false): boolean {
   switch (chip) {
     case 'All': return true;
     case 'Pending': return order.orderStatus === OrderStatus.PENDING && !isHeld(order);
@@ -80,7 +102,9 @@ export function matchesOrderListFilter(order: Order, chip: string): boolean {
     case 'Revision': return isInRevision(order);
     case 'Complete': return order.orderStatus === OrderStatus.COMPLETED && !isInRevision(order);
     case 'Cancel': return order.orderStatus === OrderStatus.CANCELLED;
-    case 'Hold': return isHeld(order);
+    case 'Hold': return isHeld(order) && !isUnservedHold(order) && !(isStaffList && isUnassignedHold(order));
+    case UNSERVED_CHIP: return isUnservedHold(order);
+    case UNASSIGNED_CHIP: return isStaffList && isUnassignedHold(order);
     case 'আজ': return isRunning(order) && visitDay(order) === dhakaToday();
     case 'সামনে': return isRunning(order) && (visitDay(order) ?? '') > dhakaToday();
     case 'লেট': return isOrderLate(order);
@@ -89,8 +113,8 @@ export function matchesOrderListFilter(order: Order, chip: string): boolean {
 }
 
 /** How many orders each chip (All included) would show. */
-export function countOrdersByChip(orders: Order[]): Record<string, number> {
+export function countOrdersByChip(orders: Order[], isStaffList = false): Record<string, number> {
   const counts: Record<string, number> = {};
-  for (const chip of ['All', ...ORDER_LIST_CHIPS]) counts[chip] = orders.filter((order) => matchesOrderListFilter(order, chip)).length;
+  for (const chip of ['All', ...(isStaffList ? STAFF_ORDER_LIST_CHIPS : ORDER_LIST_CHIPS), UNSERVED_CHIP]) counts[chip] = orders.filter((order) => matchesOrderListFilter(order, chip, isStaffList)).length;
   return counts;
 }

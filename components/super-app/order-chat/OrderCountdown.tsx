@@ -7,7 +7,7 @@ import { formatCountdown, hasCountdown, orderCountdown, OrderCountdown as Countd
 import { Order } from '@/types/order.types';
 
 /** Re-renders every second. */
-function useSecondTick() {
+export function useSecondTick() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);

@@ -1,14 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
+import { SchedulePickerDialog, shortSlotLabel } from '@/components/modals/place-order/SchedulePickerDialog';
+import { orderPlacementService } from '@/services/order-placement.service';
+import { isUnassignedHold } from '@/lib/follow-up';
+import { Order } from '@/types/order.types';
 import { useAssignableProviders, useAssignOrder, useReassignOrder } from '@/hooks/useAssignOrder';
 import { AssignableProvider, AssignmentMode } from '@/services/admin-orders.service';
 import { SupportAvatar } from '../../support/SupportAvatar';
 
 const MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
-  { mode: 'OFFER', title: 'Offer', text: 'The provider can accept or decline. If they do not answer in 15 minutes the order goes back to automatic offers.' },
-  { mode: 'ASSIGN', title: 'Assign directly', text: 'The order is theirs at once and the work starts, as if they had accepted it. Use it for urgent cases.' },
+  { mode: 'OFFER', title: 'Offer', text: 'সিস্টেমের নিয়মে একসাথে ৫ জন প্রোভাইডারকে অফার যাবে (র‍্যাঙ্কিং অনুযায়ী, শুরু থেকে নতুন করে)। যে আগে Accept করবে অর্ডার তার; কেউ না নিলে পরের ৫ জন।' },
+  { mode: 'ASSIGN', title: 'Assign directly', text: 'লিস্ট থেকে প্রোভাইডার বেছে দিন: অর্ডার সঙ্গে সঙ্গে তার, কাজ শুরু (যেন তিনি Accept করেছেন)।' },
 ];
 
 /** Reassigning a running order: the old provider stays until the change happens. */
@@ -64,6 +69,14 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
   const [mode, setMode] = useState<AssignmentMode>(isReassign ? 'ASSIGN' : 'OFFER');
   const [reason, setReason] = useState('');
   const modes = isReassign ? REASSIGN_MODES : MODES;
+  // An Unassigned (held) order has no visit yet: staff choose its day and time with the customer here (owner, 2026-12-08).
+  const queryClient = useQueryClient();
+  const order = queryClient.getQueryData<Order[]>(['admin-orders', adminId])?.find((row) => row.id === orderId);
+  const needsVisit = !isReassign && Boolean(order && isUnassignedHold(order));
+  const { data: catalog } = useQuery({ queryKey: ['order-catalog'], queryFn: orderPlacementService.getCatalog, staleTime: 60_000, enabled: needsVisit });
+  const [visit, setVisit] = useState<{ scheduledDate: string; timeSlot: string } | null>(null);
+  const [isPickingVisit, setIsPickingVisit] = useState(false);
+  const visitSlot = visit ? shortSlotLabel(visit.timeSlot) : null;
   const isSending = assign.isPending || reassign.isPending;
   const loadError = (error as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
 
@@ -71,6 +84,9 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
   const visible = providers.filter((provider) => !term || `${displayName(provider)} ${provider.user.mobileNumber}`.toLowerCase().includes(term));
   const selected = providers.find((provider) => provider.id === selectedId && provider.canAssign);
   const isOutsideArea = Boolean(selected && !selected.coversUpazila && !selected.coversDistrict);
+  // Send to a provider → Offer goes out the system's way (owner, 2026-12-08): nobody is picked, so no list.
+  const isSystemOffer = !isReassign && mode === 'OFFER';
+  const needsPick = !isSystemOffer;
 
   return (
     <SidePanelShell title={isReassign ? 'পার্টনার বদলান' : 'Send to a provider'} onClose={onClose}>
@@ -91,6 +107,32 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
             />
           </>
         )}
+        {needsVisit && (
+          <div className="mb-[16px]">
+            <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">
+              এটি Unassigned অর্ডার: ভিজিটের দিন এখনো ঠিক হয়নি। কাস্টমারের সাথে কথা বলে ভিজিটের দিন আর সময় দিন।
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsPickingVisit(true)}
+              className={`flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 px-[16px] text-[15px] font-semibold ${visit ? 'border-primary bg-secondary text-ink' : 'border-dashed border-primary text-primary hover:bg-secondary'}`}
+            >
+              {visit && visitSlot ? `${visit.scheduledDate} · ${visitSlot.range} ${visitSlot.period}` : 'Tap to Schedule (ভিজিট)'}
+            </button>
+            {isPickingVisit && (
+              <SchedulePickerDialog
+                timeSlots={catalog?.timeSlots ?? []}
+                initialDate={visit?.scheduledDate ?? ''}
+                initialTimeSlot={visit?.timeSlot ?? ''}
+                onClose={() => setIsPickingVisit(false)}
+                onConfirm={(scheduledDate, timeSlot) => {
+                  setVisit({ scheduledDate, timeSlot });
+                  setIsPickingVisit(false);
+                }}
+              />
+            )}
+          </div>
+        )}
         <fieldset className="mb-[16px] flex flex-col gap-[8px]">
           {modes.map((option) => (
             <label key={option.mode} className={`flex cursor-pointer gap-[10px] rounded-[12px] border p-[10px] ${mode === option.mode ? 'border-primary bg-secondary' : 'border-line'}`}>
@@ -103,29 +145,37 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
           ))}
         </fieldset>
 
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search providers..." className="mb-[10px] h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] text-ink outline-none focus:border-primary" />
+        {isError && <p className="mb-[10px] text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? 'এই অর্ডারের পার্টনার আর বদলানো যাবে না।' : 'This order is no longer waiting for a provider.')}</p>}
+        {needsPick && (
+          <>
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search providers..." className="mb-[10px] h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] text-ink outline-none focus:border-primary" />
 
-        {isLoading && <p className="text-[14px] font-medium text-muted">Loading providers...</p>}
-        {isError && <p className="text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? 'এই অর্ডারের পার্টনার আর বদলানো যাবে না।' : 'This order is no longer waiting for a provider.')}</p>}
-        <ul className="flex flex-col gap-[8px]">
-          {visible.map((provider) => (
-            <li key={provider.id}>
-              <ProviderRow provider={provider} isSelected={provider.id === selected?.id} onSelect={() => setSelectedId(provider.id)} />
-            </li>
-          ))}
-        </ul>
-        {!isLoading && !isError && visible.length === 0 && <p className="py-[12px] text-[14px] font-medium text-muted">No provider found.</p>}
+            {isLoading && <p className="text-[14px] font-medium text-muted">Loading providers...</p>}
+            <ul className="flex flex-col gap-[8px]">
+              {visible.map((provider) => (
+                <li key={provider.id}>
+                  <ProviderRow provider={provider} isSelected={provider.id === selected?.id} onSelect={() => setSelectedId(provider.id)} />
+                </li>
+              ))}
+            </ul>
+            {!isLoading && !isError && visible.length === 0 && <p className="py-[12px] text-[14px] font-medium text-muted">No provider found.</p>}
+          </>
+        )}
 
-        {isOutsideArea && <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[13px] font-medium text-[#b7791f]">This provider does not cover the order&apos;s area. You can still send it.</p>}
+        {needsPick && isOutsideArea && <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[13px] font-medium text-[#b7791f]">This provider does not cover the order&apos;s area. You can still send it.</p>}
 
         <div className="mt-[20px] flex justify-center">
           <button
             type="button"
-            disabled={!selected || isSending || (isReassign && reason.trim().length < 3)}
+            disabled={(needsPick && !selected) || isSending || isError || (isReassign && reason.trim().length < 3) || (needsVisit && !visit)}
             onClick={() => {
+              if (isSystemOffer) {
+                assign.mutate({ mode, ...(needsVisit && visit ? { visit } : {}) });
+                return;
+              }
               if (!selected) return;
               if (isReassign) reassign.mutate({ providerId: selected.id, mode, reason: reason.trim() });
-              else assign.mutate({ providerId: selected.id, mode });
+              else assign.mutate({ providerId: selected.id, mode, ...(needsVisit && visit ? { visit } : {}) });
             }}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >

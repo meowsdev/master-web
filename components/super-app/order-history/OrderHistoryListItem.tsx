@@ -10,8 +10,9 @@ import { buildOrderTabLabel } from '@/components/super-app/order-chat/order-labe
 import { OrderAvatar } from './OrderAvatar';
 import { SupportAvatar } from '../support/SupportAvatar';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
+import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
-import { isHeld, isOrderLate } from '../order-list-filters';
+import { heldStatusLabel, isOrderLate } from '../order-list-filters';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 import { useOrderUnreadCount } from '@/hooks/useChatUnread';
 import { scopeKey } from '@/lib/call/call-types';
@@ -40,11 +41,10 @@ interface OrderHistoryListItemProps {
 /* One row of the Orders list, in the same shape as a service row: picture, title, subtitle, status. */
 export function OrderHistoryListItem({ order, isSelected, onSelect, title, avatar, statusOverride, isStaffList = false, staffCounselor = null }: OrderHistoryListItemProps) {
   // A held order says so on every role's list, before any other note; then a late one (past its arrival or work deadline).
-  const status = isHeld(order)
-    ? { text: 'Hold', className: 'text-[#b7791f]' }
-    : isOrderLate(order)
+  const status = heldStatusLabel(order)
+    ?? (isOrderLate(order)
       ? { text: 'লেট', className: 'text-[#d64545]' }
-      : statusOverride ?? (hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : ORDER_STATUS_LABEL[order.orderStatus]);
+      : statusOverride ?? (hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : ORDER_STATUS_LABEL[order.orderStatus]));
   // Messages in this order's chat I have not read: a red-gradient count, like WhatsApp's green one.
   const unreadCount = useOrderUnreadCount(order.id);
   // A call runs in this order's chat right now (kept live by useCallSignals): the card says so instead of its status,
@@ -92,6 +92,8 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
                   <span className="truncate text-ink">{staffCounselor.name}</span>
                 </span>
               )}
+              {/* An Unassigned order's follow-up with the customer, on its day only. */}
+              <FollowUpCountdown order={order} variant="row" />
             </span>
           ) : (
           <span className="flex min-w-0 items-center gap-[6px]">

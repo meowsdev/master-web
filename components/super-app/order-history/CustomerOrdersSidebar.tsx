@@ -10,7 +10,7 @@ import { CustomerSidebarTop } from '../CustomerSidebarTop';
 import { buildOrderTabLabel } from '../order-chat/order-labels';
 import { OrderHistoryListItem } from './OrderHistoryListItem';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
-import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { CUSTOMER_ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 
 interface CustomerOrdersSidebarProps {
   user: User;
@@ -64,7 +64,7 @@ export function CustomerOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpe
         onSearchBlur={() => {}}
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
-        categoryNames={[...ORDER_LIST_CHIPS]}
+        categoryNames={[...CUSTOMER_ORDER_LIST_CHIPS]}
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="Search orders..."

@@ -16,7 +16,8 @@ import { OrderHistoryListItem } from '../order-history/OrderHistoryListItem';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { hasOpenRevision, providerOrderTitle } from '../provider/provider-order-filters';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
-import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { STAFF_ORDER_LIST_CHIPS, UNASSIGNED_CHIP, UNSERVED_CHIP, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { followUpState } from '@/lib/follow-up';
 import { StaffSidebarHeader } from './AdminProfileHeader';
 import { UnservedRequestsList } from './unserved/UnservedRequestsList';
 import { ApprovalsSidebar } from './approvals/ApprovalsSidebar';
@@ -24,8 +25,6 @@ import { useAdminRequestCounts } from '@/hooks/useAdminRequests';
 import { StaffOrdersView, useStaffOrdersViewStore } from '@/store/useStaffOrdersViewStore';
 import { useUnservedRequests } from './unserved/useUnservedRequests';
 
-/** The chip after the status chips: orders nobody could take because no provider covers the area. */
-const UNSERVED_CHIP = 'Unserved';
 
 /** Every order on the platform, newest first. The backend returns all of them for an admin. */
 export function useAdminOrders(userId: string | undefined) {
@@ -67,7 +66,12 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const counselorById = useMemo(() => new Map(counselors.map((c) => [c.id, { name: c.name || 'কাউন্সেলর', photo: c.profilePhoto }])), [counselors]);
   const { data: unserved = [], isLoading: isLoadingUnserved } = useUnservedRequests(user.id);
   const openUnservedCount = unserved.filter((request) => request.status === 'OPEN').length;
-  const chipCounts = useMemo(() => ({ ...countOrdersByChip(orders), [UNSERVED_CHIP]: openUnservedCount }), [orders, openUnservedCount]);
+  // Unserved: orders placed where no provider serves the area (Hold orders, see lib/follow-up.ts), and the open
+  // requests kept before they became orders.
+  const chipCounts = useMemo(() => {
+    const counts = countOrdersByChip(orders, true);
+    return { ...counts, [UNSERVED_CHIP]: (counts[UNSERVED_CHIP] ?? 0) + openUnservedCount };
+  }, [orders, openUnservedCount]);
   const panelKind = useOrderPanelStore((state) => state.kind);
   const panelTarget = useOrderPanelStore((state) => state.orderId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
@@ -76,12 +80,15 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
 
+  // Unassigned orders whose follow-up is today or missed (lib/follow-up.ts); rechecked on every list refetch.
+  const followUpsToday = useMemo(() => orders.filter((order) => followUpState(order) !== null).length, [orders]);
+
   // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
   const activityBumps = useOrderActivityStore((state) => state.bumps);
   const visibleOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return orders
-      .filter((order) => matchesOrderListFilter(order, activeFilterChip))
+      .filter((order) => matchesOrderListFilter(order, activeFilterChip, true))
       .filter((order) => {
         if (!query) return true;
         const customer = order.customer?.user;
@@ -116,7 +123,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         onSearchBlur={() => {}}
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
-        categoryNames={[...ORDER_LIST_CHIPS, UNSERVED_CHIP]}
+        categoryNames={[...STAFF_ORDER_LIST_CHIPS, UNSERVED_CHIP]}
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="Search all orders..."
@@ -126,12 +133,20 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {activeFilterChip === UNSERVED_CHIP && (
-          <UnservedRequestsList requests={visibleUnserved} isLoading={isLoadingUnserved} selectedId={panelKind === 'adminUnserved' ? panelTarget : null} onSelect={(id) => openPanel(id, 'adminUnserved')} />
+        {/* Today's follow-ups (due or missed) in the list shown (a counselor's own on আমার অর্ডার): one tap shows them. */}
+        {followUpsToday > 0 && activeFilterChip !== UNASSIGNED_CHIP && (
+          <button
+            type="button"
+            onClick={() => setActiveFilterChip(UNASSIGNED_CHIP)}
+            className="mb-[8px] mt-[4px] flex w-full cursor-pointer items-center justify-between rounded-[12px] bg-[#fff4e5] px-[12px] py-[10px] text-left text-[13px] font-semibold text-[#b7791f]"
+          >
+            <span>আজ {followUpsToday}টা ফলো-আপ আছে</span>
+            <span className="text-[12px] underline">দেখুন</span>
+          </button>
         )}
         {activeFilterChip !== UNSERVED_CHIP && isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading orders...</p>}
         {activeFilterChip !== UNSERVED_CHIP && !isLoading && visibleOrders.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{orders.length === 0 ? 'No orders yet.' : 'No orders match.'}</p>}
-        {activeFilterChip !== UNSERVED_CHIP && visibleOrders.map((order) => (
+        {visibleOrders.map((order) => (
           <OrderHistoryListItem
             key={order.id}
             order={order}
@@ -148,6 +163,13 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
             statusOverride={order.statusRequests?.length ? { text: 'অনুমোদন বাকি', className: 'text-[#b7791f]' } : order.needsAttention ? { text: 'Needs provider', className: 'text-[#d64545]' } : hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : order.hasPendingExpenseClaim ? { text: 'খরচ রিভিউ', className: 'text-[#b7791f]' } : undefined}
           />
         ))}
+        {/* Unserved: the orders above, then the requests kept before such orders became Hold orders. */}
+        {activeFilterChip === UNSERVED_CHIP && visibleUnserved.length > 0 && visibleOrders.length > 0 && (
+          <p className="px-[4px] pb-[6px] pt-[12px] text-[12px] font-semibold text-muted">আগের রিকোয়েস্ট</p>
+        )}
+        {activeFilterChip === UNSERVED_CHIP && (isLoadingUnserved || visibleUnserved.length > 0 || visibleOrders.length === 0) && (
+          <UnservedRequestsList requests={visibleUnserved} isLoading={isLoadingUnserved} selectedId={panelKind === 'adminUnserved' ? panelTarget : null} onSelect={(id) => openPanel(id, 'adminUnserved')} />
+        )}
       </div>
     </>
   );

@@ -6,6 +6,7 @@ import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { buildOrderTabLabel, formatMessageTime, formatScheduleDate } from './order-labels';
 import { OrderDetailLine } from './OrderDetailLine';
+import { isUnassignedHold } from '@/lib/follow-up';
 
 interface OrderDetailCardProps {
   order: Order;
@@ -84,9 +85,10 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
           </OrderDetailLine>
         ))}
         {detail && <OrderDetailLine icon={Home01Icon}>{detail.addressDetail}</OrderDetailLine>}
+        {/* An Unassigned order (staff's, on hold) has no visit day yet: staff set it with the customer. */}
         {detail && (
           <OrderDetailLine icon={Calendar03Icon}>
-            {formatScheduleDate(detail.scheduledDate)} | {detail.timeSlot}
+            {isUnassignedHold(order) ? 'ভিজিটের দিন পরে ঠিক করা হবে' : `${formatScheduleDate(detail.scheduledDate)} | ${detail.timeSlot}`}
           </OrderDetailLine>
         )}
       </ul>
