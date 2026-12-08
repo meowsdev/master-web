@@ -1,13 +1,17 @@
 'use client';
 
 import { Component, ReactNode, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
-import { showcaseOf } from '@/lib/company-showcase';
+import { CompanyShowcase, showcaseOf } from '@/lib/company-showcase';
+import { FOOTER_PAGES, SITE_PAGE_PATH } from '@/lib/site-page-links';
+import { PaymentBanner } from '@/components/site/PaymentBanner';
+import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { CompanyContactCard, CompanyQuickContact, useSitePage } from './support/CompanyPolicies';
 import { CompanyReviewCard, ReviewStars, useCompanyReviews } from './support/CompanyInfoView';
@@ -18,8 +22,8 @@ import { CompanySocialLinks } from './support/CompanySocialLinks';
  * The logged-out landing's story under the login banner (owner, 2026-12-08): a round arrow under the banner says there
  * is more below; each scroll brings the next page up from the bottom, sliding over the one before, in the middle (chat)
  * area. Every part of the company's info gets its own page, in the order people decide to trust a service: who we are
- * (logo, name, tagline, social) → about us → our numbers → why choose us → how it works → customer stories → app
- * reviews → contact → get the app / call us. A part an admin has not filled is left out.
+ * (logo, social, name, tagline, call / WhatsApp, and our numbers on the same page) → about us → why choose us → how it works → customer stories → app
+ * reviews → contact + get the app + call us (one last page). A part an admin has not filled is left out.
  */
 
 const hasText = (page: { intro: string; sections: { heading: string; body: string }[] } | null | undefined) =>
@@ -54,6 +58,12 @@ export function useLandingPages(): LandingPageItem[] {
             {company.tagline && <p className="max-w-[520px] text-[16px] font-medium text-muted">{company.tagline}</p>}
           </div>
           <CompanyQuickContact hotline={showcase.hotline.phone} whatsapp={showcase.social.whatsapp} />
+          {/* Our numbers on the same page as who we are (owner, 2026-12-08), not a page of their own. */}
+          {showcase.stats.length > 0 && (
+            <div className="mt-[12px] w-full">
+              <ShowcaseStats stats={showcase.stats} />
+            </div>
+          )}
         </PageBody>
       ),
     },
@@ -65,7 +75,6 @@ export function useLandingPages(): LandingPageItem[] {
         </PageBody>
       ),
     },
-    showcase.stats.length > 0 && { id: 'stats', node: <PageBody><ShowcaseStats stats={showcase.stats} /></PageBody> },
     (showcase.whyUs.items.length > 0 || Boolean(showcase.whyUs.imageUrl)) && { id: 'why-us', node: <PageBody><ShowcaseWhyUs whyUs={showcase.whyUs} /></PageBody> },
     (showcase.howItWorks.steps.length > 0 || Boolean(showcase.howItWorks.videoUrl)) && {
       id: 'how-it-works',
@@ -73,16 +82,20 @@ export function useLandingPages(): LandingPageItem[] {
     },
     showcase.stories.items.length > 0 && { id: 'stories', node: <PageBody><ShowcaseStories stories={showcase.stories} /></PageBody> },
     reviews.length > 0 && { id: 'reviews', node: <LandingReviews /> },
-    hasContact && { id: 'contact', node: <PageBody eyebrow="যোগাযোগ"><CompanyContactCard /></PageBody> },
-    (Boolean(showcase.app.playStoreUrl || showcase.app.appStoreUrl) || Boolean(showcase.hotline.phone)) && {
-      id: 'app',
+    // The last page (owner, 2026-12-08): how to reach us, get the app and call us, together. The contact card brings
+    // its own "যোগাযোগ" label.
+    (hasContact || Boolean(showcase.app.playStoreUrl || showcase.app.appStoreUrl) || Boolean(showcase.hotline.phone)) && {
+      id: 'contact-app',
       node: (
         <PageBody>
+          {hasContact && <CompanyContactCard />}
           <ShowcaseApp app={showcase.app} />
           <ShowcaseHotline hotline={showcase.hotline} whatsapp={showcase.social.whatsapp} />
         </PageBody>
       ),
     },
+    // The very last page: the website's footer (owner, 2026-12-08), always there.
+    { id: 'footer', node: <LandingFooter companyName={company.name ?? ''} app={showcase.app} /> },
   ];
   return pages.filter((page): page is LandingPageItem => page !== false);
 }
@@ -323,5 +336,39 @@ export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTM
         />
       ))}
     </nav>
+  );
+}
+
+/*
+ * The landing's last page, the website's footer (owner, 2026-12-08, after their sample): the full logo, every
+ * information page (each its own public address), SSLCommerz's long "Pay With" banner (the compact one on a narrow
+ * screen), ©, and the store badges that have a link.
+ */
+function LandingFooter({ companyName, app }: { companyName: string; app: CompanyShowcase['app'] }) {
+  return (
+    <PageBody>
+      <footer className="flex w-full flex-col gap-[28px]">
+        <Image src="/brand/full-logo.svg" alt={companyName || 'SupeerApp'} width={121} height={24} className="h-[32px] w-auto self-start" />
+        <nav aria-label="ওয়েবসাইটের পেজ" className="grid grid-cols-1 gap-x-[24px] gap-y-[10px] min-[480px]:grid-cols-2">
+          {FOOTER_PAGES.map((page) => (
+            <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[14px] font-semibold text-ink hover:text-primary hover:underline">
+              {page.label}
+            </a>
+          ))}
+        </nav>
+        <PaymentBanner />
+        <div className="flex flex-col gap-[16px] border-t border-line pt-[20px] sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[13px] font-medium text-muted">
+            © {new Date().getFullYear()} {companyName}
+          </p>
+          {(app.appStoreUrl || app.playStoreUrl) && (
+            <div className="flex flex-wrap items-center gap-[12px]">
+              {app.appStoreUrl && <AppStoreBadge />}
+              {app.playStoreUrl && <GooglePlayBadge />}
+            </div>
+          )}
+        </div>
+      </footer>
+    </PageBody>
   );
 }
