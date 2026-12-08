@@ -16,6 +16,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { Order } from '@/types/order.types';
 import { GuestOrderVerify } from './GuestOrderVerify';
+import { FormPart } from '@/components/modals/place-order/FormPart';
+import { CustomPriceField, WorkTimeField, parseCustomOrderPrice, parseWorkTime } from '@/components/super-app/admin/panels/CustomServiceSection';
 import { customerMissing, OrderCustomer, OrderForCustomerSection } from './OrderForCustomerSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from './CustomProblemSection';
 
@@ -46,12 +48,21 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const queryClient = useQueryClient();
   const [customer, setCustomer] = useState<OrderCustomer>({ phone: '', name: '', lookup: null });
+  // Staff only, like the New order form's Custom: a price agreed with the customer (empty = the provider sends it
+  // after the visit) and how long the work should take, in hours (empty = no time limit given).
+  const [priceText, setPriceText] = useState('');
+  const [workHours, setWorkHours] = useState('');
+  const price = parseCustomOrderPrice(priceText);
+  const workTime = parseWorkTime(workHours);
+  const staffMissing = isForCustomer
+    ? [...customerMissing(customer, { isNameOptional: true }), ...(priceText !== '' && price === null ? ['দাম'] : []), ...(workTime.isOutOfRange ? ['কাজের সময়'] : [])]
+    : [];
   const place = useOrderPlaceFields(undefined, { forSomeoneElse: isForCustomer });
   // Category, main service and the problem in words: the same part as the staff's Custom order.
   const problem = useCustomProblem(mainServiceId);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isProblemDone = problem.isDone;
-  const missing = [...(isForCustomer ? customerMissing(customer) : []), ...problem.missing, ...place.missingFields];
+  const missing = [...staffMissing, ...problem.missing, ...place.missingFields];
 
   const submit = async () => {
     if (!place.values || !isProblemDone || cannotOrder) return;
@@ -63,7 +74,9 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         const { order } = await orderPlacementService.placeCustomOrderForCustomer({
           ...place.values,
           customerPhone: customer.phone,
-          customerName: customer.name.trim(),
+          ...(customer.name.trim() ? { customerName: customer.name.trim() } : {}),
+          ...(price !== null ? { price } : {}),
+          ...(workTime.minutes !== null ? { durationMin: workTime.minutes } : {}),
           categoryId: problem.chosenMainServiceId,
           mainServiceName: (problem.chosenMain?.name ?? 'Custom').trim().slice(0, 100),
           subServiceName: 'Custom',
@@ -74,7 +87,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
           void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });
           selectOrder(staffId, order.id);
         }
-        toast.success(`Order #${order.referenceCode} created for ${customer.name.trim()}`);
+        toast.success(`Order #${order.referenceCode} created for ${customer.name.trim() || customer.phone}`);
         onClose();
         return;
       }
@@ -93,9 +106,21 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
       <div className="pb-[24px]">
         <CustomProblemPicture problem={problem} />
 
-        {isForCustomer && <OrderForCustomerSection customer={customer} onChange={setCustomer} place={place.state} />}
+        {isForCustomer && <OrderForCustomerSection customer={customer} onChange={setCustomer} place={place.state} isNameOptional />}
 
         <CustomProblemSection problem={problem} />
+
+        {isForCustomer && (
+          <FormPart step={1} title="দাম" hint="ঐচ্ছিক" isDone={price !== null}>
+            <CustomPriceField value={priceText} onChange={setPriceText} isOptional />
+            {priceText === '' && (
+              <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+                দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে প্রোভাইডার চ্যাটে দাম পাঠাবেন, কাস্টমার Accept করলে সেটাই দাম।
+              </p>
+            )}
+            <WorkTimeField value={workHours} onChange={setWorkHours} />
+          </FormPart>
+        )}
 
         <ScheduleSection state={place.state} />
 

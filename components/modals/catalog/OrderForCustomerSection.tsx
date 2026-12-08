@@ -16,13 +16,13 @@ export interface OrderCustomer {
   lookup: CustomerLookup | null;
 }
 
-/** Ready to order for: a valid number that is not a provider / staff / blocked customer, and a name. */
-export function customerMissing(customer: OrderCustomer): string[] {
+/** Ready to order for: a valid number that is not a provider / staff / blocked customer, and a name (unless optional). */
+export function customerMissing(customer: OrderCustomer, { isNameOptional = false }: { isNameOptional?: boolean } = {}): string[] {
   const { lookup } = customer;
   const cannotOrderFor = lookup?.found === true && (lookup.role !== 'CUSTOMER' || lookup.status !== 'ACTIVE');
   return [
     !(customer.phone && isValidPhoneNumber(customer.phone)) || cannotOrderFor ? 'কাস্টমারের নম্বর' : null,
-    !customer.name.trim() ? 'কাস্টমারের নাম' : null,
+    !isNameOptional && !customer.name.trim() ? 'কাস্টমারের নাম' : null,
   ].filter((field): field is string => field !== null);
 }
 
@@ -30,7 +30,7 @@ export function customerMissing(customer: OrderCustomer): string[] {
  * Staff only, first part of the order confirmation: whom the order is for. A complete number is looked up at once;
  * a known customer's name and last place fill in (anything staff typed themselves is kept).
  */
-export function OrderForCustomerSection({ customer, onChange, place }: { customer: OrderCustomer; onChange: (next: OrderCustomer) => void; place: ScheduleFormState }) {
+export function OrderForCustomerSection({ customer, onChange, place, isNameOptional = false }: { customer: OrderCustomer; onChange: (next: OrderCustomer) => void; place: ScheduleFormState; isNameOptional?: boolean }) {
   const latestPhone = useRef('');
   const filled = useRef({ name: '', address: '' });
   const [isLooking, setIsLooking] = useState(false);
@@ -65,12 +65,12 @@ export function OrderForCustomerSection({ customer, onChange, place }: { custome
       .finally(() => setIsLooking(false));
   };
 
-  const isDone = customerMissing(customer).length === 0;
+  const isDone = customerMissing(customer, { isNameOptional }).length === 0;
   return (
     <FormPart step={0} title="কার জন্য অর্ডার" hint="কাস্টমারের নম্বর ও নাম" isDone={isDone}>
       <div className="mt-[14px]">
         <p className="text-[15px] font-semibold text-ink">কার জন্য অর্ডার করছেন?</p>
-        <p className="mb-[4px] text-[12px] text-muted">কাস্টমারের নম্বর আর নাম দিন। নম্বর নতুন হলে নতুন কাস্টমার অ্যাকাউন্ট তৈরি হবে।</p>
+        <p className="mb-[4px] text-[12px] text-muted">{isNameOptional ? 'কাস্টমারের নম্বর দিন, নাম ঐচ্ছিক।' : 'কাস্টমারের নম্বর আর নাম দিন।'} নম্বর নতুন হলে নতুন কাস্টমার অ্যাকাউন্ট তৈরি হবে।</p>
         <PhoneNumberField value={customer.phone} onChange={changePhone} />
         {isLooking && <p className="mt-[8px] text-[12px] font-medium text-muted">খুঁজছি...</p>}
         {customer.lookup && <CustomerLookupNote lookup={customer.lookup} />}
@@ -79,7 +79,7 @@ export function OrderForCustomerSection({ customer, onChange, place }: { custome
             value={customer.name}
             onChange={(event) => onChange({ ...customer, name: event.target.value })}
             maxLength={100}
-            placeholder="কাস্টমারের নাম"
+            placeholder={isNameOptional ? 'কাস্টমারের নাম (ঐচ্ছিক)' : 'কাস্টমারের নাম'}
             className={fieldControlClass}
           />
         </OrderField>
