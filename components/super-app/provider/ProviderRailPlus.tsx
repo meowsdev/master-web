@@ -12,5 +12,5 @@ import { PlusMenuButton } from '../PlusMenuButton';
 export function ProviderRailPlus({ userId }: { userId: string }) {
   const { dueAmount, isLoaded } = useProviderWallet(userId);
   if (!isLoaded || dueAmount <= 0) return null;
-  return <PlusMenuButton items={newOrderMenu('providerOrder', true)} label="New order or quotation" opens="right" tone="warm" />;
+  return <PlusMenuButton items={newOrderMenu('providerOrder', true)} label="New order or quotation" opens="right" tone="warm" size="rail" />;
 }

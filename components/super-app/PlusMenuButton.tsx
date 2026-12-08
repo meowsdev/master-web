@@ -21,6 +21,7 @@ export function PlusMenuButton({
   opens = 'down',
   className = '',
   tone = 'primary',
+  size = 'regular',
 }: {
   items: PlusMenuItem[];
   label: string;
@@ -28,7 +29,10 @@ export function PlusMenuButton({
   className?: string;
   /** warm: the customer's new-order + (pink → red, 44px, no white border), for the + that creates an order. */
   tone?: 'primary' | 'warm';
+  /** rail: smaller (34px), to sit evenly with the rail's other icons (the provider's + while a due is open). */
+  size?: 'regular' | 'rail';
 }) {
+  const isRail = size === 'rail';
   const [isOpen, setIsOpen] = useState(false);
   // Placed on the screen from the button's position, so a rail or header that clips its overflow cannot cut it off.
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
@@ -77,11 +81,11 @@ export function PlusMenuButton({
         aria-expanded={items.length > 1 ? isOpen : undefined}
         className={
           tone === 'warm'
-            ? 'btn-warm flex size-[44px] cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105'
+            ? `btn-warm flex ${isRail ? 'size-[34px]' : 'size-[44px]'} cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105`
             : 'btn-raised flex size-[40px] cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105'
         }
       >
-        <HugeiconsIcon icon={PlusSignIcon} size={tone === 'warm' ? 22 : 20} strokeWidth={2.5} />
+        <HugeiconsIcon icon={PlusSignIcon} size={isRail ? 18 : tone === 'warm' ? 22 : 20} strokeWidth={2.5} />
       </button>
       {isOpen && (
         <div
