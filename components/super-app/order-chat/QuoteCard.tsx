@@ -5,6 +5,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { FileDownloadIcon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
+import { mustArriveBeforePricing } from '@/lib/order-countdown';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { memoFromOrderQuote, openQuotationPdf } from '@/lib/quotation-pdf';
 import { Order } from '@/types/order.types';
 import { OrderQuote } from '@/types/catalog.types';
@@ -49,6 +51,18 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
   if (!order.isPricePending && quotes.length === 0) return null;
   // The customer answers once a provider has taken the order (the chat opens then; questions come first).
   const isTaken = order.orderStatus === 'ACCEPTED' || order.orderStatus === 'IN_PROGRESS';
+  /*
+   * The price is the provider's own step, so it is a section of its own in the chat, like "পৌঁছেছি, কাজ শুরু"
+   * (owner, 2026-12-10): "দাম ঠিক করুন" when the job has no price yet, "দাম অ্যাডজাস্ট করুন" on a price the
+   * customer has not answered. Both open the same line-by-line editor on the right. On a timed order it waits for
+   * the arrival, exactly as the backend does.
+   */
+  const isWorker = viewer === 'PROVIDER';
+  const mustArriveFirst = mustArriveBeforePricing(order);
+  const openPriceEditor = () => useOrderPanelStore.getState().open(order.id, 'quote');
+  const arriveFirstNote = <p className="mt-[6px] text-center text-[12px] text-muted">আগে “পৌঁছেছি, কাজ শুরু” চাপুন, তারপর দাম ঠিক করা যাবে।</p>;
+  const priceButtonClass =
+    'mt-[12px] h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
 
   const downloadPdf = (quote: OrderQuote, version: number) => {
     if (!openQuotationPdf(memoFromOrderQuote(order, quote, version))) toast.error('Pop-up blocked. Allow pop-ups for this site to download the PDF.');
@@ -56,11 +70,21 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
 
   return (
     <div className="flex flex-col gap-[10px]">
-      {!isQuotation && order.isPricePending && quotes.every((quote) => quote.status !== 'PENDING') && (
+      {!isQuotation && order.isPricePending && quotes.every((quote) => quote.status !== 'PENDING') && viewer === 'CUSTOMER' && (
         <div className="self-center rounded-[12px] border border-amber-200 bg-amber-50 px-[14px] py-[10px] text-center text-[13px] text-amber-800">
-          {viewer === 'CUSTOMER'
-            ? 'Custom অর্ডার: প্রোভাইডার ভিজিট করে এখানে দাম পাঠাবে। ভিজিট ফ্রি।'
-            : 'Custom অর্ডার: ভিজিটের পর + মেনু থেকে "দাম পাঠান" দিয়ে কাস্টমারকে দাম জানান।'}
+          Custom অর্ডার: প্রোভাইডার ভিজিট করে এখানে দাম পাঠাবে। ভিজিট ফ্রি।
+        </div>
+      )}
+
+      {/* No price on the job yet: the provider sets it here before starting the work. */}
+      {isWorker && order.isPricePending && isTaken && quotes.every((quote) => quote.status !== 'PENDING') && (
+        <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
+          <p className="text-[15px] font-semibold text-ink">দাম</p>
+          <p className="mt-[4px] text-[13px] text-muted">কাজটা দেখে প্রতিটি লাইন ধরে দাম ঠিক করুন: পার্টস, মজুরি বা অন্য খরচ। কাস্টমার Accept করলে কাজ শুরু করুন।</p>
+          <button type="button" disabled={mustArriveFirst} onClick={openPriceEditor} className={priceButtonClass}>
+            দাম ঠিক করুন
+          </button>
+          {mustArriveFirst && arriveFirstNote}
         </div>
       )}
       {quotes.map((quote, index) => {
@@ -124,6 +148,15 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
               </div>
             )}
             {viewer === 'CUSTOMER' && isOpen && isTaken && <p className="mt-[6px] text-center text-[11px] text-muted">Reject করলে অর্ডার বাতিল হবে, কোনো চার্জ নেই।</p>}
+            {/* A price the customer has not answered yet: the provider can still change it, line by line. */}
+            {isWorker && isOpen && isTaken && (
+              <>
+                <button type="button" disabled={mustArriveFirst} onClick={openPriceEditor} className={priceButtonClass}>
+                  দাম অ্যাডজাস্ট করুন
+                </button>
+                {mustArriveFirst && arriveFirstNote}
+              </>
+            )}
             {isQuotation && quote.status !== 'REPLACED' && (
               <button
                 type="button"

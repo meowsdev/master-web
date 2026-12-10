@@ -45,7 +45,12 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
 
   const orNow = (at: number) => at || Number.MAX_SAFE_INTEGER;
 
-  const quote = quotes.length > 0 ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt])) : latest(order.createdAt);
+  // With no price yet, the "দাম ঠিক করুন" section belongs where the provider is now — after they accepted and
+  // arrived — not at the top of the chat (owner, 2026-12-10).
+  const quote =
+    quotes.length > 0
+      ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt]))
+      : latest(order.createdAt, order.acceptedAt, order.timing?.arrivedAt);
   const timing = latest(
     order.acceptedAt,
     order.timing?.arrivedAt,

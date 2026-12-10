@@ -88,7 +88,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
   const isPricePending = Boolean(order.isPricePending);
   // A timed order is priced after the visit: "পৌঁছেছি" first (the backend refuses a price before it, too).
   const mustArriveFirst = mustArriveBeforePricing(order);
-  const priceLabel = isQuotationOrder(order) ? 'Quotation edit' : 'দাম পাঠান';
+  const priceLabel = isQuotationOrder(order) ? 'Quotation edit' : 'দাম ঠিক করুন';
   const actions: PlusAction[] = [
     // "Arrived, work started": while the order waits for the provider (greyed until 12 hours before the slot).
     ...(arrival && awaitsArrival(order) ? [{ id: 'arrived' as const, label: 'পৌঁছেছি, কাজ শুরু', icon: Location01Icon, isEnabled: arrival.canMark && !arrival.isPending }] : []),
