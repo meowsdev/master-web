@@ -4,6 +4,7 @@ import { ReactNode, useMemo, useState } from 'react';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useAdminPendingRequests } from '@/hooks/useAdminRequests';
 import { useDecideDueCash } from '@/hooks/useDueCash';
+import { useDecideManualPayment } from '@/hooks/useManualPayment';
 import { PendingRequest, PendingRequestType } from '@/services/admin-requests.service';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -19,6 +20,7 @@ const TYPE_LABEL: Record<PendingRequestType, string> = {
   CANCELLED: 'Cancel',
   EXPENSE: 'খরচ',
   DUE_CASH: 'ক্যাশ জমা',
+  MANUAL_PAYMENT: 'বিকাশ',
 };
 const TYPE_CLASS: Record<PendingRequestType, string> = {
   COMPLETED: 'bg-secondary/60 text-ink',
@@ -26,8 +28,9 @@ const TYPE_CLASS: Record<PendingRequestType, string> = {
   CANCELLED: 'bg-[#fdecec] text-[#d64545]',
   EXPENSE: 'bg-surface text-ink',
   DUE_CASH: 'bg-secondary/60 text-ink',
+  MANUAL_PAYMENT: 'bg-[#fff4e5] text-[#b7791f]',
 };
-const TYPES: PendingRequestType[] = ['COMPLETED', 'HOLD', 'CANCELLED', 'EXPENSE', 'DUE_CASH'];
+const TYPES: PendingRequestType[] = ['COMPLETED', 'HOLD', 'CANCELLED', 'EXPENSE', 'DUE_CASH', 'MANUAL_PAYMENT'];
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = TYPES.map((type) => TYPE_LABEL[type]);
 
@@ -43,6 +46,8 @@ const shortTime = (iso: string) =>
  * "ক্যাশ জমা" (owner, 2026-12-09): cash a provider paid for their due, sent to this counselor (an admin sees all). The
  * row has "টাকা পেয়েছি" / "পাইনি" itself, since it may have no order; opening it shows the order's details (who took
  * the cash), or the provider's details when there is no order.
+ * "বিকাশ" (owner, 2026-12-11): money sent by hand to the company's bKash number. The row shows the proof (the
+ * sender's number, the TrxID and the screenshot) and is answered right here: approving it runs the real payment.
  */
 export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode; profileSlot?: ReactNode }) {
   const { data: requests = [], isLoading, isError } = useAdminPendingRequests(user.id);
@@ -52,6 +57,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const decideCash = useDecideDueCash(user.id, null);
+  const decideBkash = useDecideManualPayment(user.id);
 
   const chipCounts = useMemo(() => {
     const counts: Record<string, number> = { All: requests.length };
@@ -63,17 +69,25 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
     const query = searchQuery.trim().toLowerCase();
     return requests
       .filter((request) => filter === 'All' || TYPE_LABEL[request.type] === filter)
-      .filter((request) => !query || `${request.referenceCode ?? ''} ${request.requestedByName ?? ''} ${request.serviceName ?? ''}`.toLowerCase().includes(query));
+      .filter((request) => !query || `${request.referenceCode ?? ''} ${request.requestedByName ?? ''} ${request.serviceName ?? ''} ${request.transactionId ?? ''}`.toLowerCase().includes(query));
   }, [requests, filter, searchQuery]);
 
   const open = (request: PendingRequest) => {
     if (!request.orderId) {
-      // A cash payment with no order: the provider's details.
-      if (request.providerUserId) openPanel(request.providerUserId, 'adminMember');
+      // A payment with no order: whoever sent it.
+      const memberId = request.providerUserId ?? request.payerUserId;
+      if (memberId) openPanel(memberId, 'adminMember');
       return;
     }
     selectOrder(user.id, request.orderId);
-    openPanel(request.orderId, request.type === 'EXPENSE' ? 'expenseReview' : request.type === 'DUE_CASH' ? 'orderDetails' : 'statusRequestReview');
+    openPanel(
+      request.orderId,
+      request.type === 'EXPENSE'
+        ? 'expenseReview'
+        : request.type === 'DUE_CASH' || request.type === 'MANUAL_PAYMENT'
+          ? 'orderDetails'
+          : 'statusRequestReview',
+    );
     onOpened();
   };
 
@@ -107,6 +121,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
           const name = request.requestedByName || 'Provider';
           const who = [name, request.requestedByRole ? ROLE_LABEL[request.requestedByRole] : null].filter(Boolean).join(' · ');
           const isCash = request.type === 'DUE_CASH';
+          const isBkash = request.type === 'MANUAL_PAYMENT';
           return (
             <div key={`${request.type}-${request.id}`}>
             <button
@@ -129,6 +144,43 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                 </span>
               </span>
             </button>
+            {isBkash && (
+              // The proof, so the money is checked against the bKash account before it is accepted.
+              <div className="flex flex-col gap-[8px] pb-[10px] pl-[66px] pr-[10px]">
+                <p className="text-[12px] font-medium text-muted">
+                  পাঠানো নাম্বার: <b className="text-ink">{request.senderNumber}</b> · TrxID: <b className="text-ink">{request.transactionId}</b>
+                  {request.payerNote ? ` · ${request.payerNote}` : ''}
+                </p>
+                {request.screenshotUrl && (
+                  <a href={request.screenshotUrl} target="_blank" rel="noreferrer" className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={request.screenshotUrl} alt="পেমেন্টের স্ক্রিনশট" className="max-h-[160px] w-full rounded-[10px] border border-line object-contain" />
+                  </a>
+                )}
+                <div className="flex gap-[8px]">
+                  <button
+                    type="button"
+                    disabled={decideBkash.isPending}
+                    onClick={() => decideBkash.mutate({ id: request.id, isReceived: true })}
+                    className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+                  >
+                    টাকা পেয়েছি
+                  </button>
+                  <button
+                    type="button"
+                    disabled={decideBkash.isPending}
+                    onClick={() => {
+                      const reason = window.prompt(`${formatTaka(request.amount ?? 0)} পাননি? কারণটি লিখুন (পেমেন্টকারীকে জানানো হবে)।`, '');
+                      if (reason === null) return;
+                      decideBkash.mutate({ id: request.id, isReceived: false, reviewNote: reason.trim() || undefined });
+                    }}
+                    className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    পাইনি
+                  </button>
+                </div>
+              </div>
+            )}
             {isCash && (
               <div className="flex gap-[8px] pb-[10px] pl-[66px] pr-[10px]">
                 <button

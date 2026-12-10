@@ -53,7 +53,7 @@ function sameSlotOrders(order: Order, others: Order[]) {
 export function ProviderPendingActions({ order, userId, onUpdateStatus, isUpdatingStatus }: ProviderPendingActionsProps) {
   const queryClient = useQueryClient();
   const timeLeft = useOfferCountdown(order.myOfferExpiresAt);
-  const { dueAmount, payDue } = useProviderWallet(userId);
+  const { dueAmount } = useProviderWallet(userId);
   const [isPayOpen, setIsPayOpen] = useState(false);
   const hasDue = dueAmount > 0;
 
@@ -93,7 +93,7 @@ export function ProviderPendingActions({ order, userId, onUpdateStatus, isUpdati
         </p>
       )}
       {hasDue ? (
-        <button type="button" disabled={isBusy || payDue.isPending} onClick={() => setIsPayOpen(true)} className="btn-solid-ink cursor-pointer rounded-[10px] bg-ink px-[18px] py-[8px] text-[14px] font-semibold text-white disabled:cursor-not-allowed">
+        <button type="button" disabled={isBusy} onClick={() => setIsPayOpen(true)} className="btn-solid-ink cursor-pointer rounded-[10px] bg-ink px-[18px] py-[8px] text-[14px] font-semibold text-white disabled:cursor-not-allowed">
           Pay due {formatTaka(dueAmount)}
         </button>
       ) : (
@@ -106,12 +106,7 @@ export function ProviderPendingActions({ order, userId, onUpdateStatus, isUpdati
       </button>
       {timeLeft && <span className="text-[13px] font-medium text-muted">Respond within {timeLeft}</span>}
       {isPayOpen && (
-        <ProviderPayDueDialog
-          dueAmount={dueAmount}
-          isPaying={payDue.isPending}
-          onPay={(method) => payDue.mutate(method, { onSuccess: () => setIsPayOpen(false) })}
-          onClose={() => setIsPayOpen(false)}
-        />
+        <ProviderPayDueDialog dueAmount={dueAmount} onClose={() => setIsPayOpen(false)} />
       )}
     </div>
   );

@@ -14,7 +14,11 @@ interface PaymentMethodPickerProps {
   onSelect: (method: OnlinePaymentMethod) => void;
 }
 
-/* Second step of "Accept & Pay": which wallet or card the customer pays with. */
+/*
+ * Not in use since 2026-12-11: every online payment is now a bKash send money by hand (BkashManualPay), because
+ * there is no payment gateway yet. Kept for the day a real gateway (bKash / Nagad / card) is plugged in.
+ * Second step of "Accept & Pay": which wallet or card the customer pays with.
+ */
 export function PaymentMethodPicker({ selected, onSelect }: PaymentMethodPickerProps) {
   return (
     <div role="radiogroup" aria-label="Payment method" className="flex gap-[8px]">

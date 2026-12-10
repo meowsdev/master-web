@@ -1,27 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useCustomerDue } from '@/hooks/useCustomerDue';
-import { OnlinePaymentMethod, orderCompletionService } from '@/services/order-completion.service';
 import { Order, OrderStatus } from '@/types/order.types';
-import { PaymentMethodPicker } from '../order-chat/PaymentMethodPicker';
-
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'পেমেন্ট সম্পন্ন হয়নি।';
-};
+import { BkashManualPay } from '../payment/BkashManualPay';
 
 /** Online payment is open once a provider has taken the order and until it is settled (the backend says the same). */
 const canPayNow = (order: Order) => order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
 
 /*
  * "আমার বকেয়া": what the customer owes on their running orders, the same way a provider sees their due
- * (owner, 2026-12-10). Pay Now in the profile header opens it; each order is paid here online, or in cash to the
- * provider / technician when the work is done. Nothing shows while nothing is due.
+ * (owner, 2026-12-10). Pay Now in the profile header opens it; each order is paid here by bKash send money
+ * (owner, 2026-12-11), or in cash to the provider / technician when the work is done. Nothing shows while nothing is due.
  */
 export function CustomerDueButton({ userId }: { userId: string }) {
   const { dueAmount, orders, isLoaded } = useCustomerDue(userId);
@@ -51,7 +43,7 @@ export function CustomerDueButton({ userId }: { userId: string }) {
 
           <div className="flex flex-col gap-[10px] pb-[24px]">
             {orders.map((order) => (
-              <DueOrderCard key={order.id} order={order} userId={userId} />
+              <DueOrderCard key={order.id} order={order} />
             ))}
           </div>
         </SidePanelShell>
@@ -60,21 +52,9 @@ export function CustomerDueButton({ userId }: { userId: string }) {
   );
 }
 
-function DueOrderCard({ order, userId }: { order: Order; userId: string }) {
-  const queryClient = useQueryClient();
-  const [method, setMethod] = useState<OnlinePaymentMethod | null>(null);
+function DueOrderCard({ order }: { order: Order }) {
   const due = Number(order.dueAmount);
   const isPayable = canPayNow(order);
-
-  const pay = useMutation({
-    mutationFn: () => orderCompletionService.payAdvance(order.id, due, method!),
-    onSuccess: () => {
-      toast.success(`${formatTaka(due)} পেমেন্ট হয়েছে।`);
-      setMethod(null);
-      void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] });
-    },
-    onError: (error) => toast.error(apiErrorMessage(error)),
-  });
 
   return (
     <div className="rounded-[14px] border border-line bg-white p-[14px]">
@@ -87,19 +67,9 @@ function DueOrderCard({ order, userId }: { order: Order; userId: string }) {
       </div>
 
       {isPayable ? (
-        <>
-          <div className="mt-[10px]">
-            <PaymentMethodPicker selected={method} onSelect={setMethod} />
-          </div>
-          <button
-            type="button"
-            disabled={!method || pay.isPending}
-            onClick={() => pay.mutate()}
-            className="btn-solid-ink mt-[10px] h-[40px] w-full cursor-pointer rounded-[10px] bg-ink text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {pay.isPending ? 'Processing...' : `Pay ${formatTaka(due)}`}
-          </button>
-        </>
+        <div className="mt-[10px]">
+          <BkashManualPay purpose="ORDER_ADVANCE" orderId={order.id} amount={due} submitLabel={`${formatTaka(due)} পাঠিয়েছি`} />
+        </div>
       ) : (
         <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">একজন প্রোভাইডার অর্ডারটি নেওয়ার পর এখান থেকে পেমেন্ট করা যাবে।</p>
       )}

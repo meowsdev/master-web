@@ -100,7 +100,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       case 'advance':
         return <AdvancePaymentCard order={order} index={entry.index} viewer="CUSTOMER" />;
       case 'completion':
-        return <CompletionCard order={order} userId={userId} />;
+        return <CompletionCard order={order} />;
       case 'review':
         return <ReviewCard order={order} userId={userId} />;
       case 'message':
@@ -150,7 +150,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
       </ChatHistoryScroll>
 
-      <CustomerOrderPanels order={order} userId={userId} />
+      <CustomerOrderPanels order={order} />
       <OrderChatComposer
         draft={draft}
         onDraftChange={setDraft}

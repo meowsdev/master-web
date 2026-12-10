@@ -4,10 +4,8 @@ import { useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { CreditCardIcon, Invoice01Icon, UserIcon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { useOrderPayment } from '@/hooks/useOrderPayment';
-import { OnlinePaymentMethod } from '@/services/order-completion.service';
 import { Order } from '@/types/order.types';
-import { PaymentMethodPicker } from './PaymentMethodPicker';
+import { BkashManualPay } from '../payment/BkashManualPay';
 import { PaymentSummaryCard } from './PaymentSummaryCard';
 
 const TIP_PRESETS = [50, 100];
@@ -26,23 +24,22 @@ function Line({ icon, children }: { icon: IconSvgElement; children: React.ReactN
 /*
  * "Service completed" card, shown once the provider finishes.
  * - Cash: nothing to do, the order is already completed (disabled "Accepted & Completed").
- * - Online, unpaid: tip chips, then Accept & Pay -> pick bKash / Nagad / card -> pay.
+ * - Online, unpaid: tip chips, then Accept & Pay -> the bKash send money card (owner, 2026-12-11): send the money
+ *   to the company's bKash number and give the TrxID and screenshot. The office checks it and the order completes.
  * - Online, paid: payment success and a disabled "Paid" button.
  */
-export function CompletionCard({ order, userId }: { order: Order; userId: string }) {
+export function CompletionCard({ order }: { order: Order }) {
   const payment = order.paymentAndTip;
   // The chip and the typed amount are kept apart. Deriving the box from the total made "500" -> backspace
   // -> "50" match the ৳50 chip and blank the whole box.
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState('');
   const tipAmount = customTip ? Number(customTip) : (selectedPreset ?? 0);
-  const [isChoosingMethod, setIsChoosingMethod] = useState(false);
-  const [method, setMethod] = useState<OnlinePaymentMethod | null>(null);
-  const pay = useOrderPayment(order.id, userId);
+  const [isPaying, setIsPaying] = useState(false);
 
   if (!payment) return null;
 
-  const isAwaitingPayment = payment.paymentMode === 'ONLINE' && payment.confirmationStatus === 'PENDING' && !pay.isSuccess;
+  const isAwaitingPayment = payment.paymentMode === 'ONLINE' && payment.confirmationStatus === 'PENDING';
   const payableAmount = Number(order.dueAmount) + tipAmount;
   // Early payments are already off the due; the card shows them so the customer sees why the amount is smaller.
   const advanceTotal = (order.advancePayments ?? []).reduce((sum, advance) => sum + Number(advance.amount), 0);
@@ -93,26 +90,21 @@ export function CompletionCard({ order, userId }: { order: Order; userId: string
         </li>
       </ul>
 
-      {isChoosingMethod && (
+      {isPaying ? (
         <div className="mt-[14px]">
-          <p className="mb-[8px] text-[13px] font-semibold">পেমেন্ট মাধ্যম বেছে নিন</p>
-          <PaymentMethodPicker selected={method} onSelect={setMethod} />
+          <BkashManualPay purpose="ORDER_COMPLETION" orderId={order.id} amount={Number(order.dueAmount)} tipAmount={tipAmount} />
         </div>
+      ) : (
+        <footer className="mt-[16px] flex items-center justify-end gap-[10px]">
+          <button
+            type="button"
+            onClick={() => setIsPaying(true)}
+            className="btn-solid-ink cursor-pointer rounded-[10px] bg-black px-[18px] py-[10px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
+          >
+            {`Accept & Pay- ${formatTaka(payableAmount)}`}
+          </button>
+        </footer>
       )}
-
-      <footer className="mt-[16px] flex items-center justify-end gap-[10px]">
-        <button
-          type="button"
-          disabled={pay.isPending || (isChoosingMethod && !method)}
-          onClick={() => {
-            if (!isChoosingMethod) return setIsChoosingMethod(true);
-            if (method) pay.mutate({ method, tipAmount });
-          }}
-          className="btn-solid-ink cursor-pointer rounded-[10px] bg-black px-[18px] py-[10px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
-        >
-          {isChoosingMethod ? (pay.isPending ? 'Processing...' : `Pay- ${formatTaka(payableAmount)}`) : `Accept & Pay- ${formatTaka(payableAmount)}`}
-        </button>
-      </footer>
     </article>
   );
 }

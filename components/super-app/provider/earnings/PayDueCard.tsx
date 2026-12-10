@@ -4,9 +4,8 @@ import { useState } from 'react';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useProviderWallet } from '@/hooks/useProviderWallet';
 import { useMyDueCash, usePayDueCash } from '@/hooks/useDueCash';
-import { OnlinePaymentMethod } from '@/services/order-completion.service';
+import { BkashManualPay } from '../../payment/BkashManualPay';
 import { ChipRow } from '../../ChipRow';
-import { PaymentMethodPicker } from '../../order-chat/PaymentMethodPicker';
 
 type PayMode = 'ONLINE' | 'CASH';
 const MODES = [
@@ -19,15 +18,15 @@ const fieldClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white p
 /*
  * "বকেয়া পরিশোধ": what the provider owes the platform (commission on cash jobs) and paying it, at the top of "আয়"
  * (owner, 2026-12-09: Pay Now opens this panel instead of a pop-up). Nothing shows when nothing is due.
- * - অনলাইন: the whole due by bKash / Nagad / card, as before.
+ * - অনলাইন: bKash send money to the company's number, by hand (owner, 2026-12-11): the TrxID and a screenshot go
+ *   to the office, and the due drops once they confirm the money arrived.
  * - ক্যাশ (owner, 2026-12-09, every provider): write how much was paid, any amount up to the due (৳500 due: ৳200 now,
  *   the rest later is fine). It goes to the counselor of their latest cash order (or the admins); the due goes down
  *   when they accept it.
  */
 export function PayDueCard({ userId }: { userId: string }) {
-  const { dueAmount, payDue, isCompanyEmployee, pendingCash } = useProviderWallet(userId);
+  const { dueAmount, isCompanyEmployee, pendingCash } = useProviderWallet(userId);
   const [mode, setMode] = useState<PayMode>('ONLINE');
-  const [method, setMethod] = useState<OnlinePaymentMethod | null>(null);
   const { data: cash, isLoading: isCashLoading } = useMyDueCash(userId, dueAmount > 0 && mode === 'CASH');
   const [amount, setAmount] = useState('');
   const payCash = usePayDueCash(userId, () => setAmount(''));
@@ -64,19 +63,9 @@ export function PayDueCard({ userId }: { userId: string }) {
           </div>
 
           {mode === 'ONLINE' ? (
-            <>
-              <div className="mt-[12px]">
-                <PaymentMethodPicker selected={method} onSelect={setMethod} />
-              </div>
-              <button
-                type="button"
-                disabled={!method || payDue.isPending}
-                onClick={() => method && payDue.mutate(method, { onSuccess: () => setMethod(null) })}
-                className="btn-solid-ink mt-[12px] h-[40px] w-full cursor-pointer rounded-[10px] bg-ink text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {payDue.isPending ? 'Processing...' : `Pay ${formatTaka(dueAmount)}`}
-              </button>
-            </>
+            <div className="mt-[12px]">
+              <BkashManualPay purpose="PROVIDER_DUE" amount={dueAmount} submitLabel={`${formatTaka(dueAmount)} পাঠিয়েছি`} />
+            </div>
           ) : (
             <div className="mt-[12px] flex flex-col gap-[8px]">
               <p className="text-[12px] font-medium leading-relaxed text-muted">

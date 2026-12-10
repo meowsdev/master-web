@@ -12,6 +12,7 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { SidebarHeaderBar } from '../../SidebarHeaderBar';
 import { ProviderOrderChargeCard } from './ProviderOrderChargeCard';
+import { BkashNumberCard } from './BkashNumberCard';
 import { PlatformCommissionCard } from './PlatformCommissionCard';
 import { StatTile } from '../../provider/earnings/StatTile';
 import { bnMonth, bnNumber } from '../../provider/earnings/earnings-format';
@@ -96,6 +97,7 @@ function Summary({ report }: { report: AdminEarningsReport }) {
       <div className="flex flex-col gap-[10px]">
         <PlatformCommissionCard />
         <ProviderOrderChargeCard />
+        <BkashNumberCard />
       </div>
     </>
   );

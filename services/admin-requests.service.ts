@@ -7,11 +7,13 @@ export interface AdminRequestCounts {
   expenses: number;
   /** Cash due payments waiting (all for an admin, their own for a counselor). Older servers leave it out. */
   dueCash?: number;
+  /** bKash send money waiting to be checked. Older servers leave it out. */
+  manualPayments?: number;
   /** Work Complete / Hold / Cancel + costs + cash due payments: the "রিকোয়েস্ট" count. */
   approvals: number;
 }
 
-export type PendingRequestType = 'COMPLETED' | 'HOLD' | 'CANCELLED' | 'EXPENSE' | 'DUE_CASH';
+export type PendingRequestType = 'COMPLETED' | 'HOLD' | 'CANCELLED' | 'EXPENSE' | 'DUE_CASH' | 'MANUAL_PAYMENT';
 
 /** One waiting request in the "অনুমোদন" list. */
 export interface PendingRequest {
@@ -28,11 +30,17 @@ export interface PendingRequest {
   createdAt: string;
   /** DUE_CASH: the provider who paid. */
   providerUserId?: string;
+  /** MANUAL_PAYMENT: who sent the money, and the proof to check against the bKash account. */
+  payerUserId?: string;
+  senderNumber?: string;
+  transactionId?: string;
+  screenshotUrl?: string;
+  payerNote?: string | null;
 }
 
 /** The live socket event `adminRequest`: a new request (popup + counts) or an answered one (counts only). */
 export interface AdminRequestAlert {
-  kind: 'STATUS' | 'WITHDRAWAL' | 'EXPENSE';
+  kind: 'STATUS' | 'WITHDRAWAL' | 'EXPENSE' | 'MANUAL_PAYMENT';
   action: 'CREATED' | 'ANSWERED';
   id: string;
   orderId?: string | null;

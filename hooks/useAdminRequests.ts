@@ -33,6 +33,7 @@ const TITLE: Record<AdminRequestAlert['kind'], string> = {
   STATUS: 'নতুন অনুমোদনের অনুরোধ',
   WITHDRAWAL: 'নতুন উইথড্র রিকোয়েস্ট',
   EXPENSE: 'নতুন খরচ রিভিউ',
+  MANUAL_PAYMENT: 'নতুন বিকাশ পেমেন্ট',
 };
 
 /**

@@ -1,21 +1,18 @@
 'use client';
 
-import { useState } from 'react';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { OnlinePaymentMethod } from '@/services/order-completion.service';
-import { PaymentMethodPicker } from '../order-chat/PaymentMethodPicker';
+import { BkashManualPay } from '../payment/BkashManualPay';
 
 interface ProviderPayDueDialogProps {
   dueAmount: number;
-  isPaying: boolean;
-  onPay: (method: OnlinePaymentMethod) => void;
   onClose: () => void;
 }
 
-/* Small centred dialog: how the provider pays what they owe the platform. */
-export function ProviderPayDueDialog({ dueAmount, isPaying, onPay, onClose }: ProviderPayDueDialogProps) {
-  const [method, setMethod] = useState<OnlinePaymentMethod | null>(null);
-
+/*
+ * Small centred dialog: the provider pays what they owe the platform, by bKash send money to the company's number
+ * (owner, 2026-12-11). The due drops once the office confirms the money arrived.
+ */
+export function ProviderPayDueDialog({ dueAmount, onClose }: ProviderPayDueDialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-[16px]">
       <div role="dialog" aria-label="Pay due" className="w-full max-w-[360px] rounded-[16px] bg-white p-[20px] text-ink shadow-xl">
@@ -25,20 +22,12 @@ export function ProviderPayDueDialog({ dueAmount, isPaying, onPay, onClose }: Pr
         <p className="mt-[16px] text-[26px] font-semibold">{formatTaka(dueAmount)}</p>
 
         <div className="mt-[16px]">
-          <PaymentMethodPicker selected={method} onSelect={setMethod} />
+          <BkashManualPay purpose="PROVIDER_DUE" amount={dueAmount} submitLabel={`${formatTaka(dueAmount)} পাঠিয়েছি`} onDone={onClose} />
         </div>
 
-        <div className="mt-[20px] flex justify-end gap-[10px]">
-          <button type="button" onClick={onClose} className="cursor-pointer rounded-[10px] px-[16px] py-[10px] text-[14px] font-semibold text-muted hover:bg-surface">
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={!method || isPaying}
-            onClick={() => method && onPay(method)}
-            className="btn-solid-ink cursor-pointer rounded-[10px] bg-ink px-[18px] py-[10px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isPaying ? 'Processing...' : `Pay ${formatTaka(dueAmount)}`}
+        <div className="mt-[16px] flex justify-end">
+          <button type="button" onClick={onClose} className="cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] py-[10px] text-[14px] font-semibold text-ink">
+            বন্ধ করুন
           </button>
         </div>
       </div>
