@@ -35,9 +35,17 @@ export const quoteRowsTotals = (rows: QuoteItemRow[]) => ({
   optional: rows.filter((row) => row.isOptional).reduce((sum, row) => sum + quoteRowAmount(row), 0),
 });
 
+/**
+ * Work (মজুরি) needs no name: the kind already says what it is, so only its amount is asked for (owner, 2026-12-10).
+ * Every other kind (parts, tools, other) is named.
+ */
+export const quoteRowNeedsName = (row: QuoteItemRow) => row.type !== 'LABOUR';
+/** What goes to the backend as a line's label: what was typed, or the kind's own name for work. */
+export const quoteRowLabel = (row: QuoteItemRow) => (quoteRowNeedsName(row) ? row.name.trim() : row.name.trim() || QUOTE_ITEM_TYPE_LABEL[row.type]);
+
 /** What is wrong with the lines, in the words the form uses, or null when they can be sent. */
 export function quoteRowsProblem(rows: QuoteItemRow[]): string | null {
-  if (rows.some((row) => row.name.trim().length < 2)) return 'প্রতিটি লাইনে কী লাগবে লিখুন (অন্তত ২ অক্ষর)।';
+  if (rows.some((row) => quoteRowNeedsName(row) && row.name.trim().length < 2)) return 'প্রতিটি লাইনে কী লাগবে লিখুন (অন্তত ২ অক্ষর)।';
   if (rows.some((row) => !(toNumber(row.quantity) > 0) || row.unitPrice.trim() === '' || quoteRowAmount(row) < 1)) return 'প্রতিটি লাইনে পরিমাণ ও দর দিন (মোট অন্তত ৳1)।';
   if (quoteRowsTotals(rows).total <= 0) return 'অন্তত একটি লাইন "লাগবে" হিসেবে রাখুন।';
   return null;
@@ -46,7 +54,7 @@ export function quoteRowsProblem(rows: QuoteItemRow[]): string | null {
 /** The lines as the backend takes them: label and amount (what an old client sends) plus the breakdown. */
 export const toQuoteItems = (rows: QuoteItemRow[]) =>
   rows.map((row) => ({
-    label: row.name.trim(),
+    label: quoteRowLabel(row),
     amount: quoteRowAmount(row),
     type: row.type,
     ...(row.purpose.trim() ? { purpose: row.purpose.trim() } : {}),
@@ -69,8 +77,9 @@ export const toQuoteRows = (items: OrderQuoteItem[]): QuoteItemRow[] =>
 const inputClass = 'w-full rounded-[8px] border border-line bg-white px-[10px] py-[8px] text-[14px] text-ink outline-none placeholder:text-muted focus:border-primary';
 
 /*
- * A quotation's lines: what kind (parts, tools, work, other), what is needed, what for, how many at what price, and
- * whether it may not be needed (kept out of the total). Used for a new Quotation and for editing its price.
+ * A quotation's lines: what kind (parts, tools, work, other), what is needed, how many at what price, and whether it
+ * may not be needed (kept out of the total). Used for a new Quotation and for editing its price.
+ * Work (মজুরি) is only an amount: its kind already says what it is, so it is asked for no name (owner, 2026-12-10).
  */
 export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onChange: (rows: QuoteItemRow[]) => void }) {
   const updateRow = (index: number, changes: Partial<QuoteItemRow>) => onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
@@ -78,13 +87,16 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
 
   return (
     <div className="flex flex-col gap-[12px]">
-      {rows.map((row, index) => (
+      {rows.map((row, index) => {
+        const needsName = quoteRowNeedsName(row);
+        return (
         <div key={index} className={`flex flex-col gap-[8px] rounded-[12px] border p-[12px] ${row.isOptional ? 'border-chip bg-surface' : 'border-line bg-white'}`}>
           <div className="flex items-center justify-between gap-[8px]">
             <span className="text-[13px] font-semibold text-muted">#{index + 1}</span>
             <select
               value={row.type}
-              onChange={(event) => updateRow(index, { type: event.target.value as QuoteItemType })}
+              // Work keeps no name of its own, so switching to it clears one typed for a part.
+              onChange={(event) => updateRow(index, { type: event.target.value as QuoteItemType, name: '', quantity: '1' })}
               aria-label="Item type"
               className="h-[32px] cursor-pointer rounded-[8px] border border-line bg-white px-[8px] text-[13px] font-semibold text-ink outline-none focus:border-primary"
             >
@@ -106,11 +118,30 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               </button>
             )}
           </div>
-          <input value={row.name} onChange={(event) => updateRow(index, { name: event.target.value })} maxLength={100} placeholder="কী লাগবে (যেমন: কম্প্রেসর ক্যাপাসিটর)" className={inputClass} />
-          <input value={row.purpose} onChange={(event) => updateRow(index, { purpose: event.target.value })} maxLength={200} placeholder="কেন লাগবে (ঐচ্ছিক)" className={inputClass} />
-          <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-[8px]">
-            <input type="number" inputMode="decimal" min="0.01" step="any" value={row.quantity} onChange={(event) => updateRow(index, { quantity: event.target.value })} placeholder="পরিমাণ" aria-label="Quantity" className={inputClass} />
-            <input type="number" inputMode="decimal" min="0" step="any" value={row.unitPrice} onChange={(event) => updateRow(index, { unitPrice: event.target.value })} placeholder="দর (৳)" aria-label="Unit price" className={inputClass} />
+          {needsName && (
+            <input
+              value={row.name}
+              onChange={(event) => updateRow(index, { name: event.target.value })}
+              maxLength={100}
+              placeholder={row.type === 'PARTS' ? 'পার্টসের নাম (যেমন: কম্প্রেসর ক্যাপাসিটর)' : row.type === 'TOOLS' ? 'যন্ত্রপাতির নাম' : 'কী লাগবে'}
+              className={inputClass}
+            />
+          )}
+          <div className={`grid items-center gap-[8px] ${needsName ? 'grid-cols-[1fr_1fr_auto]' : 'grid-cols-[1fr_auto]'}`}>
+            {needsName && (
+              <input type="number" inputMode="decimal" min="0.01" step="any" value={row.quantity} onChange={(event) => updateRow(index, { quantity: event.target.value })} placeholder="পরিমাণ" aria-label="Quantity" className={inputClass} />
+            )}
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              value={row.unitPrice}
+              onChange={(event) => updateRow(index, { unitPrice: event.target.value })}
+              placeholder={needsName ? 'দর (৳)' : 'মজুরি (৳)'}
+              aria-label={needsName ? 'Unit price' : 'Amount'}
+              className={inputClass}
+            />
             <span className="min-w-[72px] text-right text-[14px] font-semibold text-ink">{formatTaka(quoteRowAmount(row))}</span>
           </div>
           <label className="flex w-fit cursor-pointer items-center gap-[8px] text-[13px] font-medium text-ink">
@@ -118,7 +149,8 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
             লাগতে পারে, না-ও লাগতে পারে (মোটে ধরা হবে না)
           </label>
         </div>
-      ))}
+        );
+      })}
 
       {rows.length < MAX_ROWS && (
         <button

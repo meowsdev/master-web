@@ -3,8 +3,8 @@
 import { useMemo, useState } from 'react';
 import { useRequestedOrderChip } from '@/store/useOrderListChipRequest';
 import { avatarTone } from '@/lib/avatar-tone';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { PlusSignIcon } from '@hugeicons/core-free-icons';
+import { newOrderMenu } from '@/lib/new-order-menu';
+import { PlusMenuButton } from '../PlusMenuButton';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { AdminCreateOrderPanel } from '../admin/panels/AdminCreateOrderPanel';
 import { useTechnicianOrders } from '@/hooks/useTechnicianOrders';
@@ -44,7 +44,6 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
   useRequestedOrderChip(setActiveFilterChip);
   // + (here on a phone, in the rail on a computer): a Custom order for their provider, given to this technician.
   const panelKind = useOrderPanelStore((state) => state.kind);
-  const openPanel = useOrderPanelStore((state) => state.open);
   const closePanel = useOrderPanelStore((state) => state.close);
 
   // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
@@ -98,16 +97,8 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
               <span className="mt-[2px] w-fit rounded-full bg-ink px-[8px] py-[1px] text-[11px] font-semibold text-white">Technician</span>
             </div>
           </div>
-            <button
-              type="button"
-              onClick={() => openPanel(null, 'providerOrder')}
-              title="New custom order"
-              aria-label="New custom order"
-              // The customer's new-order + (same place, same look): no white border, only btn-warm's soft shadow.
-              className="btn-warm flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
-            >
-              <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />
-            </button>
+            {/* The customer's new-order + (same place, same look), offering New order or Quotation (owner, 2026-12-10). */}
+            <PlusMenuButton items={newOrderMenu('providerOrder', true)} label="New order or quotation" tone="warm" />
           </div>
         }
       />
@@ -136,6 +127,8 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
         ))}
       </div>
       {panelKind === 'providerOrder' && <AdminCreateOrderPanel key="technician-order" adminId={user.id} booker="provider" isTechnician onClose={closePanel} />}
+      {/* The + button's Quotation: the same form in its Quotation mode; the order is the technician's provider's. */}
+      {panelKind === 'quotation' && <AdminCreateOrderPanel key="technician-quotation" adminId={user.id} booker="provider" isTechnician initialKind="QUOTATION" onClose={closePanel} />}
     </>
   );
 }
