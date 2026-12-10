@@ -29,7 +29,7 @@ interface NavigationRailProps {
   user: User | null;
   activeRole: string | null;
   runningCount?: number;
-  /** The logo: back to the fresh home screen. */
+  /** The rail's logo icon: back to the fresh home screen, with the Company Info drawer opened (owner, 2026-12-10). */
   onGoHome?: () => void;
   /** Phones: true while a chat fills the screen; the bottom bar steps aside like WhatsApp's. */
   hideOnPhone?: boolean;

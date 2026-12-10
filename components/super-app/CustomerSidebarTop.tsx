@@ -107,7 +107,7 @@ export function CustomerSidebarTop({
       )}
       {showBrandRow && !profileSlot && !(isAuthenticated && user && onStartNewOrder) && (
         <div className="flex items-center justify-between">
-          {/* Logged out: the full logo, which opens the company info on the right. */}
+          {/* Logged out: the full logo, which goes home and closes the right-hand drawer (the rail's icon opens it). */}
           {!isAuthenticated ? (
             <GuestBrandButton onClick={onBrandClick} />
           ) : (

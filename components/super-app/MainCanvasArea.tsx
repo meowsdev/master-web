@@ -15,6 +15,10 @@ import { AdminCanvas } from './admin/AdminCanvas';
 import { MemberSupportCanvas } from './support/MemberSupportCanvas';
 import { InfoPageCanvas } from './support/InfoPageCanvas';
 import { useInfoPageStore } from '@/store/useInfoPageStore';
+import { useHomeViewStore } from '@/store/useHomeViewStore';
+import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
+import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
+import { GuestWelcome } from './GuestWelcome';
 import { TechnicianCanvas } from './technician/TechnicianCanvas';
 import { SwitchOption } from './switch-account/useSwitchAccount';
 import { CustomerOrdersCanvas } from './order-history/CustomerOrdersCanvas';
@@ -118,6 +122,20 @@ export function MainCanvasArea({
   useEffect(() => {
     useInfoPageStore.getState().close();
   }, [activeRailTab, activeServiceId, selectedOrderId, activeProviderOrder?.id]);
+
+  /*
+   * Home (the logo, every role): the welcome landing takes the middle area, the same one a visitor sees — the banner
+   * slider and the company's pages. It steps aside the moment anything else is chosen: a tab, a service, an order,
+   * a staff or technician job, or a main service in the admin catalog.
+   */
+  const isHomeOpen = useHomeViewStore((state) => state.isOpen);
+  const openJobId = useOrderHistoryStore(selectOpenOrderId(user?.id));
+  const adminMainServiceId = useAdminCatalogStore((state) => state.mainServiceId);
+  useEffect(() => {
+    useHomeViewStore.getState().close();
+  }, [activeRailTab, activeServiceId, selectedOrderId, activeProviderOrder?.id, openJobId, adminMainServiceId]);
+  // A visitor already lands on it with nothing open, so this is for a signed-in person.
+  const showHome = isHomeOpen && isAuthenticated && !infoPageKey;
   return (
     <main
       className={`${
@@ -138,9 +156,11 @@ export function MainCanvasArea({
       {/* Dialogs of the middle area (call, coming soon) open here, so they cover only the middle, never the lists or the panel. */}
       <div id={CANVAS_OVERLAY_ROOT_ID} className={`pointer-events-none absolute inset-y-0 left-0 z-40 ${isPanelBeside ? 'right-0 min-[1400px]:right-[570px]' : 'right-0'}`} />
       {infoPageKey && <InfoPageCanvas pageKey={infoPageKey} onClose={closeInfoPage} onBack={() => setMobileView('LIST')} />}
-      {/* The chat underneath stays mounted (hidden) while a page is open: its draft and place are kept, and the Support
-          chat leaving would close the Company Info drawer. `contents`: no box of its own when shown. */}
-      <div className={infoPageKey ? 'hidden' : 'contents'}>
+      {/* Home: the welcome landing, without Join Now (this person is signed in). */}
+      {showHome && <GuestWelcome />}
+      {/* The chat underneath stays mounted (hidden) while a page or home is open: its draft and place are kept, and the
+          Support chat leaving would close the Company Info drawer. `contents`: no box of its own when shown. */}
+      <div className={infoPageKey || showHome ? 'hidden' : 'contents'}>
       {activeRailTab === 'SUPPORT' && (!user || activeRole === 'CUSTOMER' || activeRole === 'PROVIDER' || activeRole === 'TECHNICIAN') ? (
         /* 1a. Provider/customer: direct chat with the platform's support staff. A visitor who is not logged in sees
            the company info and logs in (number + OTP, on the right) when they tap the message box. */

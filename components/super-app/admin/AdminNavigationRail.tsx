@@ -95,7 +95,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
       {/* Phones: many icons, so the row scrolls sideways (with room at its ends for the count badges). */}
       <div className={`${RAIL_GROUP_CLASS} max-md:py-[6px] max-md:pl-[2px] max-md:pr-[8px]`}>
         <div className={`${RAIL_LOGO_CLASS} ${HEADER_BAR_HEIGHT_CLASS}`}>
-          <button type="button" onClick={onGoHome} title="Home" aria-label="Home" className="cursor-pointer">
+          {/* Home, and the Company Info drawer opens with it (owner, 2026-12-10); the guest header's full logo is plain home. */}
+          <button type="button" onClick={onGoHome} title="Home · Company Info" aria-label="Home and company info" className="cursor-pointer">
             <BrandLogo priority />
           </button>
         </div>

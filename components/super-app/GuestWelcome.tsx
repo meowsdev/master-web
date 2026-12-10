@@ -8,7 +8,8 @@ import { QrLoginCard } from './QrLoginCard';
 import { LandingPage, LandingProgress, NextPageButton, useLandingPages } from './GuestLanding';
 
 interface GuestWelcomeProps {
-  onOpenAuth: (mode?: 'LOGIN' | 'REGISTER') => void;
+  /** Logged out: the header's one Join Now. A signed-in person is already in, so they get the header without it. */
+  onOpenAuth?: (mode?: 'LOGIN' | 'REGISTER') => void;
 }
 
 /**
@@ -26,7 +27,9 @@ const ROW_WIDTH = SHOW_QR_LOGIN ? CARD_SIZE * 2 + CARD_GAP : CARD_SIZE;
 const MIN_ROW_SCALE = 1;
 
 /*
- * Logged-out landing canvas, built from the Figma welcome frame.
+ * The welcome landing canvas, built from the Figma welcome frame: the banner slider and the company's pages under it.
+ * A visitor sees it whenever nothing is open; a signed-in person sees the same thing when they click the logo
+ * (useHomeViewStore, owner 2026-12-10), without the Join Now button.
  * Colors (#38C792, #697586, #F7F5F3, #F7F5F3) are that design's own tokens and
  * intentionally differ from the WhatsApp chat palette; the typeface comes from
  * the --font-brand stack (app/globals.css).
@@ -53,13 +56,15 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
     >
       <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[10px] border-b border-line bg-white px-[16px] lg:px-[48px]`}>
         {/* The one Join Now of the guest screen (it used to sit in the chat list's header): opens the phone + OTP login. */}
-        <button
-          type="button"
-          onClick={() => onOpenAuth('LOGIN')}
-          className="btn-raised flex h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105"
-        >
-          Join Now
-        </button>
+        {onOpenAuth && (
+          <button
+            type="button"
+            onClick={() => onOpenAuth('LOGIN')}
+            className="btn-raised flex h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105"
+          >
+            Join Now
+          </button>
+        )}
       </header>
 
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -79,7 +84,7 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
           style={{ gap: CARD_GAP, zoom: scale }}
         >
           <MobileAppPromoCard />
-          {SHOW_QR_LOGIN && <QrLoginCard onOtpLogin={() => onOpenAuth('LOGIN')} />}
+          {SHOW_QR_LOGIN && onOpenAuth && <QrLoginCard onOtpLogin={() => onOpenAuth('LOGIN')} />}
         </div>
         {/* The arrow that says there is more below (only when there is). */}
         {pages.length > 0 && <NextPageButton onClick={showNextPage} />}

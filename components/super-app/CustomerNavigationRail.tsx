@@ -71,7 +71,8 @@ export function CustomerNavigationRail({
         {/* The app logo heads the rail in every role. */}
         {/* Centred in a bar as tall as the headers beside it, so the logo sits on the same line as their titles. */}
         <div className={`${RAIL_LOGO_CLASS} ${HEADER_BAR_HEIGHT_CLASS}`}>
-          <button type="button" onClick={onGoHome} title="Home" aria-label="Home" className="cursor-pointer">
+          {/* Home, and the Company Info drawer opens with it (owner, 2026-12-10); the guest header's full logo is plain home. */}
+          <button type="button" onClick={onGoHome} title="Home · Company Info" aria-label="Home and company info" className="cursor-pointer">
             <BrandLogo priority />
           </button>
         </div>

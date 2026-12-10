@@ -9,7 +9,8 @@ import { CompanyProfileDrawer } from './CompanyProfileDrawer';
 
 /*
  * The one Company Info drawer of the page (app/page.tsx), open while the right-hand panel is 'companyProfile'.
- * Everything opens this same drawer: the Support chat (on its own, and from its header) and the guest's full logo.
+ * Everything opens this same drawer: the Support chat (on its own, and from its header) and the rail's logo icon,
+ * which every role has (owner, 2026-12-10).
  * Until the company profile has come from the server (or if it cannot), the drawer shows a skeleton, no defaults.
  */
 export function CompanyProfilePanel() {
