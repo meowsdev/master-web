@@ -1,6 +1,7 @@
 'use client';
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
+import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { useCall } from '@/hooks/useCall';
 import { Fragment, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -53,6 +54,8 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
  * handling it. Messages carry the order id, so they never mix with General Chat.
  */
 export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
+  // Who is in this order's chat and how far each has read it: my own messages show who has seen them.
+  const readState = useOrderReadState(order.id);
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
   const { startCall } = useCall();
   const queryClient = useQueryClient();
@@ -101,7 +104,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       case 'review':
         return <ReviewCard order={order} userId={userId} />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} readState={readState} />;
     }
   };
 

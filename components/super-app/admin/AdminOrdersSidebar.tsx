@@ -62,8 +62,8 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const tabsSlot = viewTabs.length > 1 ? <UnderlineTabs label="অর্ডার" tabs={viewTabs} activeId={view} onSelect={setView} /> : undefined;
   // The status chips and counts follow the chosen list.
   const orders = view === 'MINE' ? myOrders : allOrders;
+  const counselorById = useMemo(() => new Map(counselors.map((c) => [c.id, { id: c.id, name: c.name || 'কাউন্সেলর', photo: c.profilePhoto }])), [counselors]);
   const counselorName = useMemo(() => new Map(counselors.map((c) => [c.id, c.name ?? ''])), [counselors]);
-  const counselorById = useMemo(() => new Map(counselors.map((c) => [c.id, { name: c.name || 'কাউন্সেলর', photo: c.profilePhoto }])), [counselors]);
   const { data: unserved = [], isLoading: isLoadingUnserved } = useUnservedRequests(user.id);
   const openUnservedCount = unserved.filter((request) => request.status === 'OPEN').length;
   // Unserved: orders placed where no provider serves the area (Hold orders, see lib/follow-up.ts), and the open

@@ -26,7 +26,25 @@ export interface CustomOfferDto {
   expiresInHours?: number;
 }
 
+/** One person in an order's chat and how far they have read it (null: they have never opened the tab). */
+export interface ChatReadPerson {
+  userId: string;
+  role: 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'COUNSELOR' | 'ADMIN';
+  name: string | null;
+  photoUrl: string | null;
+  lastReadAt: string | null;
+}
+
 export const chatService = {
+  /**
+   * Who is in an order's chat and how far each has read it: the web works out from this who has seen a message.
+   * The backend only lists the people this viewer may see, the same as the chat header's avatar row.
+   */
+  getOrderReadState: async (orderId: string) => {
+    const response = await apiClient.get<{ sessionId: string | null; people: ChatReadPerson[] }>(`/chat/orders/${orderId}/read-state`);
+    return response.data.people;
+  },
+
   /** Provider / technician: the customer's conversation for one of their own orders. */
   getOrderConversation: async (orderId: string) => {
     const response = await apiClient.get<ChatSession>(`/chat/orders/${orderId}/conversation`);

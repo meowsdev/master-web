@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { SupportAvatar } from '../support/SupportAvatar';
 import { CallIcon, HeartHandshakeIcon } from '@hugeicons/core-free-icons';
 import { VerifiedMark } from '../VerifiedMark';
 import { ReactNode } from 'react';
@@ -8,8 +9,6 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { buildOrderTabLabel } from '@/components/super-app/order-chat/order-labels';
 import { OrderAvatar } from './OrderAvatar';
-import { SupportAvatar } from '../support/SupportAvatar';
-import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
@@ -18,6 +17,7 @@ import { hasOpenRevision } from '../provider/provider-order-filters';
 import { useOrderUnreadCount } from '@/hooks/useChatUnread';
 import { scopeKey } from '@/lib/call/call-types';
 import { useCallStore } from '@/store/useCallStore';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 
 interface OrderHistoryListItemProps {
   order: Order;
@@ -35,8 +35,9 @@ interface OrderHistoryListItemProps {
    * Staff lists (anyone but the customer, provider and technician): the line under the title is the service and the
    * counselor looking after the order (null: none yet), instead of the icon and countdown the order's own people see.
    */
-  staffCounselor?: { name: string; photo: string | null } | null;
   isStaffList?: boolean;
+  /** Staff's list only: the order's counselor, shown as their picture alone (their name is its tooltip). */
+  staffCounselor?: { id: string; name: string; photo: string | null } | null;
 }
 
 /* One row of the Orders list, in the same shape as a service row: picture, title, subtitle, status. */
@@ -86,22 +87,32 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
             <span className="flex min-w-0 items-center gap-[6px]">
               <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
               <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
-              {/* Who is on the order: the one this role works with by name and photo, the rest as small photos
-                  (owner, 2026-12-10). Old API answers (no `people`) keep the counselor-only chip. */}
-              {order.people?.length ? (
-                <span className="flex min-w-0 shrink items-center gap-[4px]">
-                  <span aria-hidden>·</span>
-                  <OrderPeopleStack order={order} variant="row" />
+              {/* Always the same order on every staff row (owner, 2026-12-11): the service, then the counselor's
+                  picture (hover shows the name, a tap opens their profile in the right panel), then the timers. */}
+              {staffCounselor && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  title={`কাউন্সেলর: ${staffCounselor.name}`}
+                  aria-label={`কাউন্সেলর ${staffCounselor.name}-এর প্রফাইল`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    useOrderPanelStore.getState().open(staffCounselor.id, 'userProfile');
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    useOrderPanelStore.getState().open(staffCounselor.id, 'userProfile');
+                  }}
+                  className="flex shrink-0 cursor-pointer items-center"
+                >
+                  <SupportAvatar name={staffCounselor.name} photo={staffCounselor.photo} sizeClass="size-[18px] text-[10px]!" />
                 </span>
-              ) : (
-                staffCounselor && (
-                  <span title={`কাউন্সেলর: ${staffCounselor.name}`} className="flex min-w-0 shrink items-center gap-[4px]">
-                    <span aria-hidden>·</span>
-                    <SupportAvatar name={staffCounselor.name} photo={staffCounselor.photo} sizeClass="size-[16px] text-[10px]!" />
-                    <span className="truncate text-ink">{staffCounselor.name}</span>
-                  </span>
-                )
               )}
+              {/* The live countdown, the same one every other role sees: time to go, to arrive, of the work, or how
+                  late. The order's people are no longer shown here: they are inside the order. */}
+              <OrderCountdown order={order} variant="row" />
               {/* An Unassigned order's follow-up with the customer, on its day only. */}
               <FollowUpCountdown order={order} variant="row" />
             </span>
@@ -113,8 +124,6 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
             <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
             <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
             <OrderCountdown order={order} variant="row" />
-            {/* Who is on the order: the one this role works with by name and photo, the rest as small photos. */}
-            <OrderPeopleStack order={order} variant="row" />
           </span>
           )}
           <span className="flex shrink-0 items-center gap-[6px]">

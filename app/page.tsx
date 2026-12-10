@@ -26,6 +26,7 @@ import { useServiceSelectionReadSync } from '@/hooks/useServiceSelectionReadSync
 
 // Super App UI Components
 import { NavigationRail } from '@/components/super-app/NavigationRail';
+import { MessageSeenPanel } from '@/components/super-app/order-chat/MessageSeenPanel';
 import { SuperAppSidebar } from '@/components/super-app/SuperAppSidebar';
 import { MainCanvasArea } from '@/components/super-app/MainCanvasArea';
 import { ServicePreviewPanel } from '@/components/modals/ServicePreviewPanel';
@@ -276,6 +277,8 @@ export default function SuperAppPage() {
   });
   const kycPanelOpen = useOrderPanelStore((state) => state.kind === 'providerKyc');
   const profileUserId = useOrderPanelStore((state) => (state.kind === 'userProfile' ? state.orderId : null));
+  // "কে কে দেখেছেন" for one of my chat messages (the message itself is in useMessageSeenStore).
+  const isMessageSeenOpen = useOrderPanelStore((state) => state.kind === 'messageSeen');
 
   if (!isMounted) {
     return (
@@ -456,6 +459,7 @@ export default function SuperAppPage() {
       <CompanyProfilePanel />
       {/* A chat member's profile, opened by tapping their name on a message (WhatsApp's contact info). */}
       {profileUserId && user && <UserProfilePanel key={profileUserId} viewerId={user.id} userId={profileUserId} onClose={() => useOrderPanelStore.getState().close()} />}
+      {isMessageSeenOpen && <MessageSeenPanel onClose={() => useOrderPanelStore.getState().close()} />}
       {/* A verified provider accepts newly published provider terms once, before carrying on. */}
       {user && activeRole === 'PROVIDER' && <ProviderTermsGate userId={user.id} />}
       {switchAccount.prompt && (

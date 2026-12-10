@@ -1,6 +1,7 @@
 'use client';
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
+import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { Fragment, useState } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
@@ -58,6 +59,8 @@ interface ProviderOrderWorkspaceProps {
  * with the customer, all on one timeline (oldest first). Accept / Decline sit on the order card; assign, extra charge and finish are in the + menu of the message box.
  */
 export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, isUpdatingStatus, viewer = 'PROVIDER' }: ProviderOrderWorkspaceProps) {
+  // Who is in this order's chat and how far each has read it: my own messages show who has seen them.
+  const readState = useOrderReadState(order.id);
   const isProviderViewer = viewer === 'PROVIDER';
   const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread, older } = useOrderChat(order, userId, 'PROVIDER');
   const { requests: extraCharges } = useExtraCharges(order.id, userId);
@@ -91,7 +94,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         // The customer's review, read-only (it arrives only once published: blind reviews).
         return <ReceivedReviewCard order={order} viewer="PROVIDER" />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} readState={readState} />;
       default:
         return null;
     }

@@ -1,6 +1,7 @@
 'use client';
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
+import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { useCall } from '@/hooks/useCall';
 import { Fragment, useState } from 'react';
 import { Calendar03Icon, Invoice02Icon, Invoice03Icon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
@@ -58,6 +59,8 @@ import { providerOrderTitle } from '../provider/provider-order-filters';
  * order itself; only messages are sent.
  */
 export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; userId: string; onBack: () => void }) {
+  // Who is in this order's chat and how far each has read it: my own messages show who has seen them.
+  const readState = useOrderReadState(order.id);
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
   const { startCall } = useCall();
   const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread, older } = useOrderChat(order, userId, 'ADMIN');
@@ -108,7 +111,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       case 'review':
         return <ReceivedReviewCard order={order} viewer="ADMIN" />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} readState={readState} />;
       default:
         return null;
     }

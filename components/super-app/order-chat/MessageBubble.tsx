@@ -3,6 +3,8 @@ import { useImageViewerStore } from '@/store/useImageViewerStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { formatMessageTime } from './order-labels';
 import { VoiceMessagePlayer } from './VoiceMessagePlayer';
+import { MessageTicks } from './MessageTicks';
+import { ChatReadPerson } from '@/services/chat.service';
 import { uploadedFileSrc } from '@/lib/voice-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogBubble } from '@/components/call/CallLogBubble';
@@ -42,7 +44,15 @@ export interface BubbleUnread {
  * name on top. Unread (not read yet by me): a red-gradient bar on its edge and a soft red ring, and above the first one
  * a red-gradient "N টি নতুন মেসেজ" line, like WhatsApp and Messenger; it stays while the chat is open.
  */
-export function MessageBubble({ message, isMine, unread, senderPhoto }: { message: Message; isMine: boolean; unread?: BubbleUnread; /** The sender's picture, for the voice card (the order's people know it). */ senderPhoto?: string | null }) {
+export function MessageBubble({ message, isMine, unread, senderPhoto, readState }: {
+  message: Message;
+  isMine: boolean;
+  unread?: BubbleUnread;
+  /** The sender's picture, for the voice card (the order's people know it). */
+  senderPhoto?: string | null;
+  /** Who is in this order's chat and how far each has read it: my own messages show who has seen them. */
+  readState?: ChatReadPerson[];
+}) {
   const viewerId = useAuthStore((state) => state.user?.id);
   const unreadLine = unread?.firstOfCount ? (
     <div role="separator" className="flex shrink-0 items-center gap-[10px] py-[2px]">
@@ -112,6 +122,18 @@ export function MessageBubble({ message, isMine, unread, senderPhoto }: { messag
       <time className={`mt-[2px] flex items-center justify-end gap-[4px] text-[11px] font-medium ${isUnread ? 'text-brand-red' : 'text-muted'}`}>
         {isUnread && <span className="btn-warm size-[6px] rounded-full" />}
         {formatMessageTime(message.createdAt)}
+        {/* WhatsApp's ticks: on my own message for everyone, and on every message for the office (MessageTicks). */}
+        {message.orderId && readState && readState.length > 0 && (
+          <MessageTicks
+            people={readState}
+            messageId={message.id}
+            messageAt={message.createdAt}
+            senderId={message.senderId}
+            senderName={senderName ?? null}
+            orderId={message.orderId}
+            isMine={isMine}
+          />
+        )}
       </time>
     </div>
     </>
