@@ -22,7 +22,7 @@ import { CustomerRatingCard } from './CustomerRatingCard';
 import { ProviderOrderComposer, workCompleteState } from './ProviderOrderComposer';
 import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
-import { ScheduleChangeCard } from '../order-chat/ScheduleChangeCard';
+import { useScheduleChangeItems } from '../order-chat/ScheduleChangeCard';
 import { ScheduleChangeDialog } from '../order-chat/ScheduleChangeDialog';
 import { canChangeSchedule } from '@/lib/schedule-change';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
@@ -72,6 +72,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
   // "শিডিউল চেঞ্জ" in the + menu: the new day / hour waits for the customer's approval.
   const schedule = useOrderScheduleChange(order, userId);
+  const scheduleItems = useScheduleChangeItems(order, userId);
   const [isChangingSchedule, setIsChangingSchedule] = useState(false);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
   const statusHistory = useStatusHistoryItems(order.id, true);
@@ -105,7 +106,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="PROVIDER" /> },
       // Provider or technician: "arrived, work started", the deadlines, and asking for more time.
       { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="PROVIDER" /> },
-      { key: 'schedule', at: cardAt.schedule, node: <ScheduleChangeCard order={order} userId={userId} /> },
+      ...scheduleItems,
       // 7-day warranty: what the customer sent back. Finished with "Revision Done" in the + menu.
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
       // After the job: parts / costs for the admin to review (commission is then taken on total - costs).

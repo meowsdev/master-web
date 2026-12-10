@@ -42,7 +42,7 @@ import { ExpenseReviewPanel } from '../order-chat/ExpenseReviewPanel';
 import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
 import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
-import { ScheduleChangeCard } from '../order-chat/ScheduleChangeCard';
+import { useScheduleChangeItems } from '../order-chat/ScheduleChangeCard';
 import { ScheduleChangeDialog } from '../order-chat/ScheduleChangeDialog';
 import { canChangeSchedule } from '@/lib/schedule-change';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
@@ -91,6 +91,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
   // Staff's "শিডিউল চেঞ্জ": their change is the order's new visit time at once.
   const schedule = useOrderScheduleChange(order, userId);
+  const scheduleItems = useScheduleChangeItems(order, userId);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
   const statusHistory = useStatusHistoryItems(order.id, true);
 
@@ -121,7 +122,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="ADMIN" /> },
       // Deadlines and lateness; admins and managers decide "did not come" reports and may answer time requests.
       { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="ADMIN" canResolveDispute={canHoldOrders} /> },
-      { key: 'schedule', at: cardAt.schedule, node: <ScheduleChangeCard order={order} userId={userId} /> },
+      ...scheduleItems,
       // Completed: the provider's rating of the customer.
       { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="ADMIN" /> },
       // 7-day warranty: staff who may (admin) can send it back for revision.

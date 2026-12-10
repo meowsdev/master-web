@@ -76,15 +76,15 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
         </div>
       )}
 
-      {/* No price on the job yet: the provider sets it here before starting the work. */}
-      {isWorker && order.isPricePending && isTaken && quotes.every((quote) => quote.status !== 'PENDING') && (
+      {/* No price on the job yet: the provider sets it here, once they have arrived and seen the work (owner,
+          2026-12-10: before the arrival there is nothing to price, so the card is not there at all). */}
+      {isWorker && order.isPricePending && isTaken && !mustArriveFirst && quotes.every((quote) => quote.status !== 'PENDING') && (
         <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
           <p className="text-[15px] font-semibold text-ink">দাম</p>
           <p className="mt-[4px] text-[13px] text-muted">কাজটা দেখে প্রতিটি লাইন ধরে দাম ঠিক করুন: পার্টস, মজুরি বা অন্য খরচ। কাস্টমার Accept করলে কাজ শুরু করুন।</p>
-          <button type="button" disabled={mustArriveFirst} onClick={openPriceEditor} className={priceButtonClass}>
+          <button type="button" onClick={openPriceEditor} className={priceButtonClass}>
             দাম ঠিক করুন
           </button>
-          {mustArriveFirst && arriveFirstNote}
         </div>
       )}
       {quotes.map((quote, index) => {

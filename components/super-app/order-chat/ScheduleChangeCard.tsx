@@ -1,5 +1,6 @@
 'use client';
 
+import { TimedCard } from '@/hooks/useOrderCardTimes';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { OrderScheduleChange } from '@/types/order-schedule.types';
 import { Order } from '@/types/order.types';
@@ -40,20 +41,23 @@ function autoApproveText(autoApproveAt: string | null) {
  * - waiting: from → to, who asked, why, and the three-hour clock; হ্যাঁ / না for the side it waits for (and staff);
  * - answered: the new time, or that the old one stays.
  * The + menu's "শিডিউল চেঞ্জ" sends the request; nothing here changes the order on its own.
+ *
+ * Each change is its own item at its own moment (asked, or answered), so the chat reads in the order things
+ * happened — never an older change under a newer one (owner, 2026-12-10).
  */
-export function ScheduleChangeCard({ order, userId }: { order: Order; userId: string }) {
+export function useScheduleChangeItems(order: Order, userId: string): TimedCard[] {
   const { changes, respond } = useOrderScheduleChange(order, userId);
-  if (changes.length === 0) return null;
-  // Newest first from the backend; the chat reads oldest at the top.
-  const rows = [...changes].reverse();
-
-  return (
-    <div className="flex w-full flex-col gap-[12px]">
-      {rows.map((change) => (
-        <ScheduleChangeRow key={change.id} change={change} isAnswering={respond.isPending} onAnswer={(approve) => respond.mutate({ id: change.id, approve })} />
-      ))}
-    </div>
-  );
+  return changes.map((change) => ({
+    key: `schedule-${change.id}`,
+    at: new Date(change.decidedAt ?? change.createdAt).getTime(),
+    node: (
+      <ScheduleChangeRow
+        change={change}
+        isAnswering={respond.isPending}
+        onAnswer={(approve) => respond.mutate({ id: change.id, approve })}
+      />
+    ),
+  }));
 }
 
 function ScheduleChangeRow({

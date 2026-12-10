@@ -24,7 +24,7 @@ import { CustomerRatingNote } from './CustomerRatingNote';
 import { ExtraChargeCard } from './ExtraChargeCard';
 import { QuoteCard } from './QuoteCard';
 import { OrderTimingCard } from './OrderTimingCard';
-import { ScheduleChangeCard } from './ScheduleChangeCard';
+import { useScheduleChangeItems } from './ScheduleChangeCard';
 import { ScheduleChangeDialog } from './ScheduleChangeDialog';
 import { canChangeSchedule } from '@/lib/schedule-change';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
@@ -67,6 +67,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const cardAt = useOrderCardTimes(order, userId);
   // "শিডিউল চেঞ্জ" in the + menu: the customer asks for another day / hour; the provider approves it.
   const schedule = useOrderScheduleChange(order, userId);
+  // Each schedule change sits in the chat at its own moment, among the messages.
+  const scheduleItems = useScheduleChangeItems(order, userId);
   const [isChangingSchedule, setIsChangingSchedule] = useState(false);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
   const statusHistory = useStatusHistoryItems(order.id);
@@ -111,8 +113,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="CUSTOMER" /> },
       // When the provider comes and by when the work is done; requests for more time to accept.
       { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="CUSTOMER" /> },
-      // Every change of the visit day / time, with হ্যাঁ / না when it waits for this side.
-      { key: 'schedule', at: cardAt.schedule, node: <ScheduleChangeCard order={order} userId={userId} /> },
+      ...scheduleItems,
       // Completed: what the provider said about the customer.
       { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="CUSTOMER" /> },
       // 7-day warranty: send it back for revision, or see the one that is running.

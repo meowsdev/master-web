@@ -4,7 +4,6 @@ import { ordersService } from '@/services/orders.service';
 import { expenseClaimService } from '@/services/expense-claim.service';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { useOrderTiming } from '@/hooks/useOrderTiming';
-import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { openRevision } from '@/lib/revision';
 import { Order, OrderStatusRequestEntry } from '@/types/order.types';
 
@@ -28,7 +27,6 @@ export interface TimedCard {
 export function useOrderCardTimes(order: Order, userId: string, options: { withExpenses?: boolean; withStatusRequests?: boolean } = {}) {
   const { quotes } = useOrderQuotes(order, userId);
   const { extensions } = useOrderTiming(order, userId);
-  const { changes: scheduleChanges } = useOrderScheduleChange(order, userId);
 
   const { data: expenseClaims = [] } = useQuery({
     queryKey: ['expense-claims', userId, order.id],
@@ -46,15 +44,25 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
   });
 
   const orNow = (at: number) => at || Number.MAX_SAFE_INTEGER;
+  /*
+   * An action writes its chat bubble (the status update "পৌঁছেছেন, কাজ শুরু") and updates its cards in the same
+   * second. The bubble is the news, the cards are what follows from it, so each card is nudged a moment past the
+   * event: the bubble stays above, the cards under it (owner, 2026-12-10).
+   */
+  const after = (at: number, steps = 1) => (at > 0 ? at + steps * 1000 : 0);
 
-  // With no price yet, "দাম ঠিক করুন" is the next thing to do, so it waits at the bottom of the chat — under the
-  // arrival, not above it (owner, 2026-12-10). Once a price exists, the card sits at the moment it was sent.
-  const quote = quotes.length > 0 ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt])) : 0;
-  const timing = latest(
-    order.acceptedAt,
-    order.timing?.arrivedAt,
-    order.timing?.arrivalDisputedAt,
-    ...extensions.flatMap((extension) => [extension.createdAt, extension.respondedAt]),
+  // A price exists: the card sits at the moment it was sent. None yet: pricing opens when the provider arrives, so
+  // the card sits at that moment — right under the arrival, never above it (owner, 2026-12-10). Before the arrival
+  // there is nothing to price and the card is not shown at all (QuoteCard).
+  // Two steps past the arrival, so it reads: "পৌঁছেছেন, কাজ শুরু" → সময়সূচি → দাম.
+  const quote = quotes.length > 0 ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt])) : after(latest(order.timing?.arrivedAt), 2);
+  const timing = after(
+    latest(
+      order.acceptedAt,
+      order.timing?.arrivedAt,
+      order.timing?.arrivalDisputedAt,
+      ...extensions.flatMap((extension) => [extension.createdAt, extension.respondedAt]),
+    ),
   );
   const running = openRevision(order);
   const rejectedRequests = options.withStatusRequests ? statusRequests.filter((request) => request.state === 'REJECTED') : [];
@@ -62,8 +70,6 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
   return {
     quote: orNow(quote),
     timing: orNow(timing),
-    // A schedule change (asked or answered) is the latest news about the visit: it comes back to the bottom.
-    schedule: orNow(latest(...scheduleChanges.flatMap((change) => [change.createdAt, change.decidedAt]))),
     rating: orNow(latest(order.customerRating?.createdAt ?? order.completedAt)),
     revision: orNow(latest(running?.updatedAt, running?.createdAt)),
     expenses: orNow(expenseClaims.length > 0 ? latest(...expenseClaims.flatMap((claim) => [claim.createdAt, claim.reviewedAt])) : latest(order.completedAt)),

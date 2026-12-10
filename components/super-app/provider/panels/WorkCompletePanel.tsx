@@ -87,6 +87,14 @@ function useQuotedCosts(order: Order, userId: string) {
 }
 
 const MIN_REASON_LENGTH = 5;
+/** The "what was done" note is at most this long (the backend keeps 500 characters of it). */
+const MAX_NOTE_LENGTH = 500;
+
+/**
+ * The problem the customer (or whoever placed the order) wrote when the order was made. The Work Complete note
+ * starts from it (owner, 2026-12-10), so nothing is typed twice; the provider edits it, adds to it or cuts it down.
+ */
+export const orderProblemText = (order: Order) => (order.bookingDetail?.description ?? '').trim();
 
 /*
  * "Revision Done": the re-work is finished. The provider / technician writes why the order came back and
@@ -98,7 +106,8 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
   const issue = openRevision(order)?.issueDescription;
   const dueAmount = Number(order.dueAmount);
   const isMoneyDue = dueAmount > 0;
-  const [reason, setReason] = useState('');
+  // Opens with what the customer said when they sent it back; the provider corrects it to what was really wrong.
+  const [reason, setReason] = useState(() => (issue ?? '').trim().slice(0, 1000));
   const [wasQualityIssue, setWasQualityIssue] = useState<boolean | null>(null);
   const [paymentMode, setPaymentMode] = useState<CompletionPaymentMode>(canPayOnline(order) ? 'ONLINE' : 'CASH');
   // Parts of the extra charges billed in this revision (the warranty work itself has no costs to claim).
@@ -131,6 +140,11 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
         placeholder="যেমন: প্রথমবার গ্যাস লিক ধরা পড়েনি, তাই ঠান্ডা হচ্ছিল না।"
         className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
+      {issue && (
+        <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
+          কাস্টমারের লেখা সমস্যা থেকে আগেই বসানো হয়েছে। ঠিক করে, কম-বেশি করে লিখে দিন।
+        </p>
+      )}
 
       <p className="mt-[16px] text-[15px] font-semibold text-ink">প্রথম কাজের কোয়ালিটিতে কি সমস্যা ছিল?</p>
       <div className="mt-[10px] flex gap-[10px]">
@@ -198,7 +212,10 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Like the cancel form: a note on what was done, then the job's parts / costs (written now, there is no later
   // "send costs"; a forgotten one is added by an admin). The admin approves the costs.
-  const [note, setNote] = useState('');
+  // The note opens with the customer's own problem text, which the provider then corrects to what was actually
+  // done (owner, 2026-12-10): the field no longer blocks a finished job over typing the same thing again.
+  const problem = orderProblemText(order);
+  const [note, setNote] = useState(() => problem.slice(0, MAX_NOTE_LENGTH));
   const { costs, setCosts, hasQuotedRows } = useQuotedCosts(order, userId);
   const isCash = paymentMode === 'CASH';
   const bill = Number(billText);
@@ -293,11 +310,16 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
       <p className="mt-[20px] text-[15px] font-semibold text-ink">কী কাজ করা হয়েছে?</p>
       <textarea
         value={note}
-        onChange={(event) => setNote(event.target.value.slice(0, 500))}
+        onChange={(event) => setNote(event.target.value.slice(0, MAX_NOTE_LENGTH))}
         rows={3}
         placeholder="যেমন: কম্প্রেসার ক্যাপাসিটর বদলানো হয়েছে, এসি ঠান্ডা হচ্ছে। (সবাই দেখতে পাবে)"
         className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
+      {problem && (
+        <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
+          কাস্টমারের লেখা সমস্যা থেকে আগেই বসানো হয়েছে। যা আসলে করা হয়েছে, সেভাবে কম-বেশি করে ঠিক করে দিন।
+        </p>
+      )}
 
       <div className="mt-[16px]">
         <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
