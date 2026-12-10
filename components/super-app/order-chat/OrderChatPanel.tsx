@@ -101,7 +101,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       case 'review':
         return <ReviewCard order={order} userId={userId} />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} />;
     }
   };
 

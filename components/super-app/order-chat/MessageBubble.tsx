@@ -42,7 +42,7 @@ export interface BubbleUnread {
  * name on top. Unread (not read yet by me): a red-gradient bar on its edge and a soft red ring, and above the first one
  * a red-gradient "N টি নতুন মেসেজ" line, like WhatsApp and Messenger; it stays while the chat is open.
  */
-export function MessageBubble({ message, isMine, unread }: { message: Message; isMine: boolean; unread?: BubbleUnread }) {
+export function MessageBubble({ message, isMine, unread, senderPhoto }: { message: Message; isMine: boolean; unread?: BubbleUnread; /** The sender's picture, for the voice card (the order's people know it). */ senderPhoto?: string | null }) {
   const viewerId = useAuthStore((state) => state.user?.id);
   const unreadLine = unread?.firstOfCount ? (
     <div role="separator" className="flex shrink-0 items-center gap-[10px] py-[2px]">
@@ -98,7 +98,9 @@ export function MessageBubble({ message, isMine, unread }: { message: Message; i
           {roleLabel && <span className="shrink-0 text-[11px] font-medium text-muted">{roleLabel}</span>}
         </p>
       )}
-      {message.type === MessageType.AUDIO && message.fileUrl && <VoiceMessagePlayer fileUrl={message.fileUrl} />}
+      {message.type === MessageType.AUDIO && message.fileUrl && (
+        <VoiceMessagePlayer fileUrl={message.fileUrl} senderPhoto={senderPhoto} senderName={senderName ?? null} senderId={message.senderId} isMine={isMine} />
+      )}
       {/* A photo: up to 260px wide in the chat; tap it to see it full screen here, with zoom (ImageViewer). */}
       {message.type === MessageType.IMAGE && isChatImagePath(message.fileUrl) && (
         <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(message.fileUrl!))} title="বড় করে দেখুন" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>

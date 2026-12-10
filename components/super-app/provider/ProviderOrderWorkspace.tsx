@@ -91,7 +91,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         // The customer's review, read-only (it arrives only once published: blind reviews).
         return <ReceivedReviewCard order={order} viewer="PROVIDER" />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} />;
+        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} />;
       default:
         return null;
     }
