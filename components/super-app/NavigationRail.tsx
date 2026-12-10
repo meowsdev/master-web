@@ -5,6 +5,7 @@ import { RailSelection, RailTab } from '@/types/super-app.types';
 import { User } from '@/types/auth.types';
 import { isStaffRole } from '@/lib/roles';
 import { CustomerNavigationRail } from './CustomerNavigationRail';
+import { CustomerRailPlus } from './customer/CustomerRailPlus';
 import { AdminNavigationRail } from './admin/AdminNavigationRail';
 import { TeamButton } from './provider/team/TeamButton';
 import { EarningsButton } from './provider/earnings/EarningsButton';
@@ -24,7 +25,7 @@ interface NavigationRailProps {
   onSelectTab: (tab: RailTab) => void;
   onOpenProfile: () => void;
   onOpenAuth: () => void;
-  /** Kept for callers: a customer's + now lives only in the sidebar header, not on the rail. */
+  /** A customer's + lives in the sidebar header; while they owe money it moves to the rail (CustomerRailPlus). */
   onStartNewOrder?: () => void;
   user: User | null;
   activeRole: string | null;
@@ -36,7 +37,7 @@ interface NavigationRailProps {
 }
 
 /* One rail per kind of person: staff get the workspace rail (tabs by permission); everyone else the slim one. */
-export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOpenAuth, user, activeRole, runningCount = 0, onGoHome, hideOnPhone = false }: NavigationRailProps) {
+export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOpenAuth, user, activeRole, runningCount = 0, onGoHome, hideOnPhone = false, onStartNewOrder }: NavigationRailProps) {
   if (isStaffRole(activeRole)) {
     return <AdminNavigationRail selection={activeRailTab} onSelectTab={onSelectTab} profilePhoto={user?.profilePhoto} onOpenAccount={onOpenProfile} onGoHome={onGoHome} hideOnPhone={hideOnPhone} />;
   }
@@ -64,6 +65,9 @@ export function NavigationRail({ activeRailTab, onSelectTab, onOpenProfile, onOp
             <TeamButton userId={user.id} variant="rail" />
             <ProviderRailPlus userId={user.id} />
           </>
+        ) : user && !isWorkerView && onStartNewOrder ? (
+          /* A customer with a due: Pay Now holds the header's spot, so their + sits here, above the profile picture. */
+          <CustomerRailPlus userId={user.id} onStartNewOrder={onStartNewOrder} />
         ) : undefined
       }
     />

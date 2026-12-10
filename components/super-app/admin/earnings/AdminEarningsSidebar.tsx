@@ -10,6 +10,7 @@ import { AdminEarningsReport } from '@/types/provider-earnings.types';
 import { ChipRow } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
+import { SidebarHeaderBar } from '../../SidebarHeaderBar';
 import { ProviderOrderChargeCard } from './ProviderOrderChargeCard';
 import { PlatformCommissionCard } from './PlatformCommissionCard';
 import { StatTile } from '../../provider/earnings/StatTile';
@@ -37,10 +38,10 @@ export function AdminEarningsSidebar({ user, onPartnerOpened }: { user: User; on
 
   return (
     <>
-      <div className="shrink-0 px-[16px] pt-[16px]">
+      <SidebarHeaderBar>
         <StaffSidebarHeader user={user} />
-        <h2 className="mt-[14px] text-[18px] font-semibold tracking-[-0.36px] text-ink">আয়ের হিসাব</h2>
-      </div>
+      </SidebarHeaderBar>
+      <h2 className="shrink-0 px-[16px] pt-[14px] text-[18px] font-semibold tracking-[-0.36px] text-ink">আয়ের হিসাব</h2>
       <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label="Earnings" />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[24px]">

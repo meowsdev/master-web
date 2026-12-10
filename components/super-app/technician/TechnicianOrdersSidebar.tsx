@@ -2,9 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { useRequestedOrderChip } from '@/store/useOrderListChipRequest';
-import { avatarTone } from '@/lib/avatar-tone';
-import { newOrderMenu } from '@/lib/new-order-menu';
-import { PlusMenuButton } from '../PlusMenuButton';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { AdminCreateOrderPanel } from '../admin/panels/AdminCreateOrderPanel';
 import { useTechnicianOrders } from '@/hooks/useTechnicianOrders';
@@ -16,9 +13,8 @@ import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { providerOrderTitle } from '../provider/provider-order-filters';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
-import { MyRatingButton } from '../reviews/MyRatingButton';
-import { ProfileTrigger } from '../ProfileTrigger';
 import { SupportChatRow } from '../support/SupportChatRow';
+import { TechnicianProfileHeader } from './TechnicianProfileHeader';
 
 interface TechnicianOrdersSidebarProps {
   user: User;
@@ -76,31 +72,7 @@ export function TechnicianOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
         chipCounts={chipCounts}
         isSearchCollapsed={false}
         searchPlaceholder="Search my jobs..."
-        profileSlot={
-          <div className="flex items-center justify-between gap-[10px]">
-          <div className="flex min-w-0 items-center gap-[10px]">
-            <ProfileTrigger className="shrink-0">
-              {user.profilePhoto ? (
-                // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
-                <img src={user.profilePhoto} alt="" className="size-[44px] shrink-0 rounded-full object-cover" />
-              ) : (
-                <span className={`flex size-[44px] shrink-0 items-center justify-center rounded-full text-[18px] font-semibold ${avatarTone(user.id)}`}>{(user.name || '?').charAt(0).toUpperCase()}</span>
-              )}
-            </ProfileTrigger>
-            <div className="flex min-w-0 flex-col">
-              <div className="flex items-center gap-[8px]">
-                <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
-                {/* Opens "আমার রিভিউ": what customers said about the jobs this technician did. */}
-                <MyRatingButton userId={user.id} role="TECHNICIAN" />
-              </div>
-              {/* Name and role only: the phone number is not shown in the technician's header. */}
-              <span className="mt-[2px] w-fit rounded-full bg-ink px-[8px] py-[1px] text-[11px] font-semibold text-white">Technician</span>
-            </div>
-          </div>
-            {/* The customer's new-order + (same place, same look), offering New order or Quotation (owner, 2026-12-10). */}
-            <PlusMenuButton items={newOrderMenu('providerOrder', true)} label="New order or quotation" tone="warm" />
-          </div>
-        }
+        profileSlot={<TechnicianProfileHeader user={user} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">

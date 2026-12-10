@@ -34,6 +34,7 @@ export function CustomerProfileHeader({ user, onStartNewOrder }: CustomerProfile
   const completedCount = orders.filter((order) => order.orderStatus === OrderStatus.COMPLETED).length;
   // What they still owe on their running orders, shown like a provider's due (owner, 2026-12-10).
   const { dueAmount, isLoaded: isDueLoaded } = useCustomerDue(user.id);
+  const hasDue = dueAmount > 0;
   // Average of the ratings providers gave; "New" before the first one rather than inventing a number.
   const storedRating = Number(user.customerProfile?.rating) || 0;
 
@@ -57,7 +58,7 @@ export function CustomerProfileHeader({ user, onStartNewOrder }: CustomerProfile
               {completedCount}+ Completed
             </span>
             {/* The same white pill a provider has: what the platform is still owed for their orders. */}
-            {isDueLoaded && dueAmount > 0 && (
+            {isDueLoaded && hasDue && (
               <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title="আপনার অর্ডারের বাকি টাকা">
                 {formatTaka(dueAmount)}
                 <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">Due</span>
@@ -67,19 +68,26 @@ export function CustomerProfileHeader({ user, onStartNewOrder }: CustomerProfile
         </div>
       </div>
 
+      {/*
+       * The same spot, one of two, exactly as a provider's header works (owner, 2026-12-10): Pay Now while
+       * something is due, otherwise the + that starts a new order. Nothing until the due has answered, so the +
+       * never flashes first for a customer who owes money.
+       */}
       <div className="flex shrink-0 items-center gap-[8px]">
-      {/* Pay Now while something is due, beside the + (the customer must still be able to start an order). */}
-      <CustomerDueButton userId={user.id} />
-      <button
-        type="button"
-        onClick={onStartNewOrder}
-        title="Start a new order"
-        aria-label="Start a new order"
-        // No btn-raised here: this + has no white border, only btn-warm's own soft pink shadow.
-        className="btn-warm flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
-      >
-        <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />
-      </button>
+        {isDueLoaded && (hasDue ? (
+          <CustomerDueButton userId={user.id} />
+        ) : (
+          <button
+            type="button"
+            onClick={onStartNewOrder}
+            title="Start a new order"
+            aria-label="Start a new order"
+            // No btn-raised here: this + has no white border, only btn-warm's own soft pink shadow.
+            className="btn-warm flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
+          >
+            <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />
+          </button>
+        ))}
       </div>
     </div>
   );

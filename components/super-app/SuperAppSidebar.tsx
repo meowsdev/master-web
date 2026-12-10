@@ -11,7 +11,7 @@ import { AdminServicesSidebar } from './admin/AdminServicesSidebar';
 import { StaffSidebar } from './admin/staff/StaffSidebar';
 import { ApprovalsSidebar } from './admin/approvals/ApprovalsSidebar';
 import { NotificationsSidebar } from './notifications/NotificationsSidebar';
-import { StaffSidebarHeader } from './admin/AdminProfileHeader';
+import { RoleSidebarHeader } from './RoleSidebarHeader';
 import { WithdrawalsSidebar } from './admin/withdrawals/WithdrawalsSidebar';
 import { AdminEarningsSidebar } from './admin/earnings/AdminEarningsSidebar';
 import { LevelsSidebar } from './admin/levels/LevelsSidebar';
@@ -136,7 +136,8 @@ export function SuperAppSidebar({
           onOpened={() => setMobileView('CHAT')}
           onOpenAuth={openAuth}
           onOpenOrderTab={isStaff || isProvider || isTechnician ? undefined : () => onSelectRailTab?.('ORDERS')}
-          profileSlot={isStaff ? <StaffSidebarHeader user={user} /> : undefined}
+          /* The same header as every other tab of this role (owner, 2026-12-10): only the list under it changes. */
+          profileSlot={<RoleSidebarHeader user={user} role={activeRole} onStartNewOrder={onStartNewOrder} />}
         />
       ) : isStaff && user && memberChatRole ? (
         /* Staff: the one Support page (owner, 2026-12-07): broadcast, then "কাস্টমার | প্রোভাইডার | টেকনিশিয়ান"
