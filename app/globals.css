@@ -377,3 +377,19 @@ button:is(.bg-primary, .bg-ink, .bg-black):disabled {
 .avatar-tone-4 { background: #FFD60C; color: #202939; }
 .avatar-tone-5 { background: #FF63A0; color: #ffffff; }
 .avatar-tone-6 { background: linear-gradient(130deg, #38C792 0%, #3388FE 100%); color: #ffffff; }
+
+/*
+ * The logged-out welcome banner's controls (the two arrows and the store badges): on a mouse, they stay out of the
+ * picture and fade in while the pointer is over the banner (or something in it has keyboard focus). A touch screen
+ * has no hover, so there they are always shown — nothing a finger has to find first.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .banner-hover-zone .banner-on-hover {
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .banner-hover-zone:hover .banner-on-hover,
+  .banner-hover-zone:focus-within .banner-on-hover {
+    opacity: 1;
+  }
+}
