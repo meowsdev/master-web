@@ -10,6 +10,8 @@ import { AdminOrdersSidebar } from './admin/AdminOrdersSidebar';
 import { AdminServicesSidebar } from './admin/AdminServicesSidebar';
 import { StaffSidebar } from './admin/staff/StaffSidebar';
 import { ApprovalsSidebar } from './admin/approvals/ApprovalsSidebar';
+import { NotificationsSidebar } from './notifications/NotificationsSidebar';
+import { StaffSidebarHeader } from './admin/AdminProfileHeader';
 import { WithdrawalsSidebar } from './admin/withdrawals/WithdrawalsSidebar';
 import { AdminEarningsSidebar } from './admin/earnings/AdminEarningsSidebar';
 import { LevelsSidebar } from './admin/levels/LevelsSidebar';
@@ -127,7 +129,16 @@ export function SuperAppSidebar({
       } flex-col w-full md:w-[380px] lg:w-[420px] border-r min-h-0 flex-1 md:flex-none md:shrink-0 md:h-full relative z-10 ${bgSidebar}`}
       style={{ fontFamily: 'var(--font-brand)' }}
     >
-      {isStaff && user && memberChatRole ? (
+      {user && activeRailTab === 'NOTIFICATIONS' ? (
+        /* The bell's own list, for every role (owner, 2026-12-10): All / আনরিড / পড়া, a row opens its order. */
+        <NotificationsSidebar
+          user={user}
+          onOpened={() => setMobileView('CHAT')}
+          onOpenAuth={openAuth}
+          onOpenOrderTab={isStaff || isProvider || isTechnician ? undefined : () => onSelectRailTab?.('ORDERS')}
+          profileSlot={isStaff ? <StaffSidebarHeader user={user} /> : undefined}
+        />
+      ) : isStaff && user && memberChatRole ? (
         /* Staff: the one Support page (owner, 2026-12-07): broadcast, then "কাস্টমার | প্রোভাইডার | টেকনিশিয়ান"
            tabs, then the chosen list with its own search and chips. Each tab is still its own rail tab value, so the
            canvas and everything else keep working as before. */

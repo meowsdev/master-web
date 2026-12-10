@@ -13,6 +13,8 @@ import { ChatNotification } from '@/types/chat.types';
 import { SupportNotification } from '@/types/support-chat.types';
 import { chatUnreadKey, useChatUnread } from './useChatUnread';
 import { supportUnreadKey, useMySupportThread, useSupportUnreadForStaff } from './useSupportChat';
+import { notificationsKey, notificationsUnreadKey } from './useNotifications';
+import { AppNotification } from '@/types/notification.types';
 
 interface ChatNotificationsProps {
   userId?: string | null;
@@ -110,6 +112,7 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
     const refreshAll = () => {
       refreshUnread();
       refreshSupport();
+      void queryClient.invalidateQueries({ queryKey: notificationsUnreadKey(userId) });
     };
     // An admin paid or rejected this provider's withdrawal (the words came as a Support message): their lists refresh.
     const refreshWithdrawals = () => {
@@ -118,7 +121,18 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       void queryClient.invalidateQueries({ queryKey: ['provider-wallet', userId] });
     };
 
+    // The bell (owner, 2026-12-10): news the platform sends this person, kept with its own read mark. The list and
+    // the count refresh, and a popup tells them at once.
+    const handleAppNotification = (item: AppNotification) => {
+      void queryClient.invalidateQueries({ queryKey: notificationsKey(userId) });
+      void queryClient.invalidateQueries({ queryKey: notificationsUnreadKey(userId) });
+      playSound('receive');
+      toast(`🔔 ${item.title}`, { description: item.body ?? undefined, duration: 8000 });
+      showSystemNotification(item.title, item.body ?? '', `notification-${item.id}`);
+    };
+
     socket.on('chatNotification', handleNotification);
+    socket.on('notification', handleAppNotification);
     socket.on('chatRead', refreshUnread);
     socket.on('supportNotification', handleSupportNotification);
     socket.on('supportRead', refreshSupport);
@@ -128,6 +142,7 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
     socket.on('connect', refreshAll);
     return () => {
       socket.off('chatNotification', handleNotification);
+      socket.off('notification', handleAppNotification);
       socket.off('chatRead', refreshUnread);
       socket.off('supportNotification', handleSupportNotification);
       socket.off('supportRead', refreshSupport);

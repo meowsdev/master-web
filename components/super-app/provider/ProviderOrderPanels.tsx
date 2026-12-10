@@ -23,7 +23,7 @@ export function ProviderOrderPanels({ order, userId, viewer = 'PROVIDER' }: { or
   if (details.isOpen) return <OrderDetailsPanel order={order} viewer={viewer} onClose={close} />;
   if (kind === 'extraCharge') return <ExtraChargePanel order={order} userId={userId} onClose={close} />;
   if (kind === 'quote') return <SendQuotePanel order={order} userId={userId} onClose={close} />;
-  if (kind === 'complete') return <WorkCompletePanel order={order} onClose={close} />;
+  if (kind === 'complete') return <WorkCompletePanel order={order} userId={userId} onClose={close} />;
   // The status box's Hold / Resume / Cancel form.
   if (kind === 'statusChange') return <StatusChangePanel order={order} onClose={close} />;
   if (kind === 'assign') return <AssignWorkerPanel order={order} userId={userId} onClose={close} />;

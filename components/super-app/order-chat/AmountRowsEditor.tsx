@@ -3,11 +3,17 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Delete02Icon, Note01Icon } from '@hugeicons/core-free-icons';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
+import { formatTaka } from '@/components/modals/place-order/format-taka';
 
 /** One "what + how much" line while it is being typed. */
 export interface AmountRow {
   label: string;
   amount: string;
+  /**
+   * Only on a line that came from the price the customer accepted: what they were charged for it. Shown under the
+   * line so the provider knows which one it is while typing what they actually paid. Never sent anywhere.
+   */
+  soldFor?: number;
 }
 
 export const EMPTY_AMOUNT_ROW: AmountRow = { label: '', amount: '' };
@@ -27,22 +33,25 @@ interface AmountRowsEditorProps {
   labelPlaceholder: string;
   addLabel: string;
   maxRows?: number;
+  /** Defaults to "৳ পরিমাণ"; the Work Complete form asks for the purchase price instead. */
+  amountPlaceholder?: string;
 }
 
 /* Editable "item + amount" lines with add / remove. Used for extra charges, job costs and the admin's cost review. */
-export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, maxRows = 10 }: AmountRowsEditorProps) {
+export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, maxRows = 10, amountPlaceholder = '৳ পরিমাণ' }: AmountRowsEditorProps) {
   const updateRow = (index: number, changes: Partial<AmountRow>) => onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
 
   return (
     <>
       {rows.map((row, index) => (
-        <OrderField key={index} icon={Note01Icon}>
+        <div key={index}>
+        <OrderField icon={Note01Icon}>
           <input value={row.label} onChange={(event) => updateRow(index, { label: event.target.value })} maxLength={100} placeholder={labelPlaceholder} className={fieldControlClass} />
           <input
             inputMode="numeric"
             value={row.amount}
             onChange={(event) => updateRow(index, { amount: event.target.value.replace(/\D/g, '').slice(0, 7) })}
-            placeholder="৳ পরিমাণ"
+            placeholder={amountPlaceholder}
             aria-label="Amount"
             className={`${fieldControlClass} max-w-[110px] flex-none text-right`}
           />
@@ -52,6 +61,8 @@ export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, m
             </button>
           )}
         </OrderField>
+        {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">কাস্টমারের কাছে নেওয়া হয়েছে {formatTaka(row.soldFor)}</p>}
+        </div>
       ))}
 
       {rows.length < maxRows && (

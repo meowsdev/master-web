@@ -27,6 +27,21 @@ export const EMPTY_COSTS: CostsAnswer = { hasCosts: null, rows: [EMPTY_AMOUNT_RO
 export const isCostsReady = (answer: CostsAnswer) =>
   answer.hasCosts === false ||
   (answer.hasCosts === true && answer.rows.length > 0 && answer.rows.every((row) => row.label.trim().length >= 2 && Number(row.amount) > 0));
+/**
+ * The job's own costs, started from the price the customer already accepted (owner, 2026-12-10): the same parts,
+ * so nothing is typed twice, with the amount left empty — there the provider writes what they **paid** for it
+ * (ক্রয় মূল্য), not what the customer was charged. Labour is not a cost, so it is left out. Nothing yet priced
+ * (a catalog order) gives an empty list, as before.
+ */
+export const costRowsFromQuote = (items: Array<{ label: string; amount: number | string; quantity?: number; type?: string }>): AmountRow[] =>
+  items
+    .filter((item) => item.type !== 'LABOUR')
+    .map((item) => ({
+      label: item.quantity && item.quantity > 1 ? `${item.label} × ${item.quantity}` : item.label,
+      amount: '',
+      soldFor: Number(item.amount),
+    }));
+
 /** The costs to send, or undefined when there are none. */
 export const costsPayload = (answer: CostsAnswer) => (answer.hasCosts ? toAmountItems(answer.rows) : undefined);
 
@@ -87,18 +102,44 @@ export function CustomerPaidQuestion({ value, onChange, isCancel, hint }: { valu
 }
 
 /** "Any extra costs (parts)?", and what they were. */
-export function CostsQuestion({ value, onChange, maxTotal, hint = '। Admin দেখে অনুমোদন দিলে কমিশন কমবে।' }: { value: CostsAnswer; onChange: (value: CostsAnswer) => void; maxTotal?: number; hint?: string }) {
+export function CostsQuestion({
+  value,
+  onChange,
+  maxTotal,
+  hint = '। Admin দেখে অনুমোদন দিলে কমিশন কমবে।',
+  /** Work Complete: the lines come from the accepted price and the amount asked for is the purchase price. */
+  isPurchasePrice = false,
+}: {
+  value: CostsAnswer;
+  onChange: (value: CostsAnswer) => void;
+  maxTotal?: number;
+  hint?: string;
+  isPurchasePrice?: boolean;
+}) {
   const total = sumAmountRows(value.rows);
   const isOver = maxTotal !== undefined && value.hasCosts === true && total > maxTotal;
   return (
     <div className="rounded-[10px] border border-line p-[10px]">
-      <p className="text-[13px] font-semibold text-ink">বাড়তি কোনো খরচ (পার্টস ইত্যাদি) হয়েছে?</p>
+      <p className="text-[13px] font-semibold text-ink">{isPurchasePrice ? 'পার্টস বা অন্য কিছু কিনতে হয়েছে?' : 'বাড়তি কোনো খরচ (পার্টস ইত্যাদি) হয়েছে?'}</p>
       <YesNo value={value.hasCosts} onChange={(hasCosts) => onChange({ ...value, hasCosts })} />
       {value.hasCosts && (
         <>
-          <AmountRowsEditor rows={value.rows} onChange={(rows) => onChange({ ...value, rows })} labelPlaceholder="কী খরচ? (যেমন: ক্যাপাসিটর)" addLabel="আরেকটা খরচ" maxRows={20} />
+          {isPurchasePrice && (
+            <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+              কাস্টমারকে যে দাম বলেছিলেন সেটাই নিচে আছে। প্রতিটির পাশে <span className="font-semibold text-ink">আপনার ক্রয় মূল্য</span> লিখুন (যেমন: কাস্টমারের কাছে ৳100, কিনেছেন ৳50 হলে লিখবেন 50)। ক্রয় মূল্যটা আপনি ফেরত পাবেন; বাকি লাভ ও মজুরির উপর প্ল্যাটফর্ম চার্জ হিসাব হবে।
+            </p>
+          )}
+          <AmountRowsEditor
+            rows={value.rows}
+            onChange={(rows) => onChange({ ...value, rows })}
+            labelPlaceholder="কী খরচ? (যেমন: ক্যাপাসিটর)"
+            addLabel="আরেকটা খরচ"
+            maxRows={20}
+            amountPlaceholder={isPurchasePrice ? '৳ ক্রয় মূল্য' : '৳ পরিমাণ'}
+          />
           <p className={`mt-[8px] text-[12px] font-medium ${isOver ? 'text-[#d64545]' : 'text-muted'}`}>
-            মোট খরচ: {formatTaka(total)}
+            {isPurchasePrice ? 'মোট ক্রয় মূল্য: ' : 'মোট খরচ: '}
+            {formatTaka(total)}
             {isOver ? ` (${formatTaka(maxTotal)}-এর বেশি হতে পারবে না)` : hint}
           </p>
         </>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -9,7 +9,8 @@ import { CompletionPaymentMode, orderCompletionService } from '@/services/order-
 import { Order } from '@/types/order.types';
 import { useOrderRevision } from '@/hooks/useOrderRevision';
 import { openRevision } from '@/lib/revision';
-import { CostsQuestion, EMPTY_COSTS, costsPayload, isCostsReady } from '@/components/super-app/order-chat/CloseQuestions';
+import { CostsAnswer, CostsQuestion, EMPTY_COSTS, costRowsFromQuote, costsPayload, isCostsReady } from '@/components/super-app/order-chat/CloseQuestions';
+import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
@@ -65,10 +66,24 @@ const apiErrorMessage = (error: unknown) => {
  * "কাজ শেষ" as a right-hand panel: how the customer pays and, for cash, whether they gave a tip.
  * All rules (status, who may complete, cash vs online) are enforced by the backend.
  */
-export function WorkCompletePanel({ order, onClose }: { order: Order; onClose: () => void }) {
+export function WorkCompletePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
   // A revision was already paid for: finishing it only closes the order again.
   if (openRevision(order)) return <RevisionDonePanel order={order} onClose={onClose} />;
-  return <PaymentCompletePanel order={order} onClose={onClose} />;
+  return <PaymentCompletePanel order={order} userId={userId} onClose={onClose} />;
+}
+
+/**
+ * The costs list starts from the price the customer accepted, so the same parts are never typed twice; the amounts
+ * are empty, for the purchase price (owner, 2026-12-10). Untouched by the provider it follows the quote; the first
+ * edit takes over.
+ */
+function useQuotedCosts(order: Order, userId: string) {
+  const { quotes } = useOrderQuotes(order, userId);
+  const [answer, setAnswer] = useState<CostsAnswer | null>(null);
+  const accepted = quotes.find((quote) => quote.status === 'ACCEPTED') ?? null;
+  const rows = useMemo(() => (accepted ? costRowsFromQuote(accepted.items) : []), [accepted]);
+  const costs = answer ?? (rows.length > 0 ? { hasCosts: true, rows } : EMPTY_COSTS);
+  return { costs, setCosts: setAnswer, hasQuotedRows: rows.length > 0 };
 }
 
 const MIN_REASON_LENGTH = 5;
@@ -172,7 +187,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
  * The first completion: how the customer pays. Cash: the bill it was finished for (the order's bill, changeable),
  * the tip and the costs go to an admin, who checks them with the customer; the order completes once approved.
  */
-function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () => void }) {
+function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [paymentMode, setPaymentMode] = useState<CompletionPaymentMode>(canPayOnline(order) ? 'ONLINE' : 'CASH');
   const orderBill = Number(order.totalPrice);
@@ -184,7 +199,7 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
   // Like the cancel form: a note on what was done, then the job's parts / costs (written now, there is no later
   // "send costs"; a forgotten one is added by an admin). The admin approves the costs.
   const [note, setNote] = useState('');
-  const [costs, setCosts] = useState(EMPTY_COSTS);
+  const { costs, setCosts, hasQuotedRows } = useQuotedCosts(order, userId);
   const isCash = paymentMode === 'CASH';
   const bill = Number(billText);
   // The bill cannot go below what the customer already paid in the app.
@@ -285,7 +300,7 @@ function PaymentCompletePanel({ order, onClose }: { order: Order; onClose: () =>
       />
 
       <div className="mt-[16px]">
-        <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} />
+        <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
       </div>
       <p className="mt-[8px] text-[12px] font-medium text-muted">খরচ শুধু এখনই লেখা যাবে। পরে কিছু যোগ করতে হলে Admin-এর সাথে যোগাযোগ করুন।</p>
       {isCash && (

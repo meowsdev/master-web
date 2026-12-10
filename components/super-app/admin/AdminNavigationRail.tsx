@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { RailSelection, RailTab } from '@/types/super-app.types';
 import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, railIconClass, RailUnreadBadge } from '../RailIconButton';
+import { NotificationBell } from '../notifications/NotificationBell';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
 import { DEFAULT_SUPPORT_TAB, supportRoleForTab } from '../support/support-tabs';
@@ -219,7 +220,19 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           >
             <HugeiconsIcon icon={Settings02Icon} size={22} strokeWidth={isSettingsSelected ? 2 : 1.7} />
           </button>
-        )}      </div>
+        )}
+
+        {/* The bell: what the platform has told this staff member, in its own list (owner, 2026-12-10). */}
+        {staffId && (
+          <NotificationBell
+            isActive={selection === 'NOTIFICATIONS'}
+            onClick={() => {
+              closePanel();
+              onSelectTab('NOTIFICATIONS');
+            }}
+          />
+        )}
+      </div>
 
       {/* The bottom of the rail, kept together: Staff, then the broadcast icon, then the profile photo. */}
       <div className="flex shrink-0 items-center gap-[10px] md:flex-col">
@@ -247,8 +260,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         <button
           type="button"
           onClick={() => (isBroadcastOpen ? closePanel() : openPanel(supportRoleForTab(selection as RailTab) ?? 'CUSTOMER', 'adminBroadcast'))}
-          title="সবাইকে মেসেজ পাঠান"
-          aria-label="সবাইকে মেসেজ পাঠান"
+          title="সবাইকে পাঠান: নোটিফিকেশন বা মেসেজ"
+          aria-label="সবাইকে পাঠান"
           aria-current={isBroadcastOpen ? 'page' : undefined}
           className={`${railIconClass(isBroadcastOpen)}`}
         >

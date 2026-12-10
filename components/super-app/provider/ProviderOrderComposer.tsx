@@ -46,7 +46,17 @@ export function workCompleteState(order: Order): { label: string; isEnabled: boo
   // A cash Work Complete already sent: it waits for an admin's approval.
   const isWaitingForApproval = Boolean(waitingCompletion(order));
   return {
-    label: isWaitingForOnlinePayment ? 'Waiting for payment...' : isWaitingForApproval ? 'অনুমোদনের অপেক্ষায়...' : isInRevision ? 'Revision Done' : 'Work Complete',
+    // A job with no agreed price cannot be finished (the backend refuses it too): the box says why, instead of a
+    // greyed "Work Complete" with no reason (owner, 2026-12-10).
+    label: isWaitingForOnlinePayment
+      ? 'Waiting for payment...'
+      : isWaitingForApproval
+        ? 'অনুমোদনের অপেক্ষায়...'
+        : isInRevision
+          ? 'Revision Done'
+          : order.isPricePending
+            ? 'আগে দাম ঠিক করুন'
+            : 'Work Complete',
     isEnabled: order.orderStatus === OrderStatus.IN_PROGRESS && !isWaitingForOnlinePayment && !isWaitingForApproval && !order.isPricePending && !order.isOnHold,
   };
 }

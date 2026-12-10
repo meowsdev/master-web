@@ -7,21 +7,31 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
-import { Broadcast, BroadcastAudience, BroadcastAudienceRole, BroadcastPickMode, BroadcastVerification, broadcastService } from '@/services/broadcast.service';
+import { Broadcast, BroadcastAudience, BroadcastAudienceRole, BroadcastChannel, BroadcastPickMode, BroadcastVerification, broadcastService } from '@/services/broadcast.service';
 import { ChipRow, filterChipClass } from '../../ChipRow';
+import { UnderlineTabs } from '../../UnderlineTabs';
 import { SupportAvatar } from '../../support/SupportAvatar';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+/** The two things an admin can send (owner, 2026-12-10): a notification (the bell) or a Support-chat message. */
+const CHANNELS = [
+  { id: 'NOTIFICATION', label: 'নোটিফিকেশন' },
+  { id: 'MESSAGE', label: 'মেসেজ' },
+] as const;
 const MODES = [
-  { id: 'NEW', label: 'নতুন মেসেজ' },
+  { id: 'NEW', label: 'নতুন' },
   { id: 'HISTORY', label: 'আগে পাঠানো' },
 ] as const;
 const ROLES = [
   { id: 'CUSTOMER', label: 'Customers' },
   { id: 'PROVIDER', label: 'Providers' },
   { id: 'TECHNICIAN', label: 'Technicians' },
-  { id: 'ALL', label: 'সবাই' },
+  { id: 'COUNSELOR', label: 'Counselors' },
+  { id: 'STAFF', label: 'অফিস স্টাফ' },
+  { id: 'ALL', label: 'সব মেম্বার' },
+  { id: 'EVERYONE', label: 'সবাই (স্টাফসহ)' },
 ] as const;
+const MAX_TITLE = 160;
 const VERIFICATIONS = [
   { id: 'ALL', label: 'সবাই' },
   { id: 'VERIFIED', label: 'ভেরিফাইড' },
@@ -38,7 +48,19 @@ const WHEN = [
 ] as const;
 const TOP_PRESETS = [5, 7, 10];
 const MAX_MESSAGE = 2000;
-const ROLE_WORD: Record<string, string> = { CUSTOMER: 'Customer', PROVIDER: 'Provider', TECHNICIAN: 'Technician', ALL: 'সবাই' };
+const ROLE_WORD: Record<string, string> = {
+  CUSTOMER: 'Customer',
+  PROVIDER: 'Provider',
+  TECHNICIAN: 'Technician',
+  COUNSELOR: 'Counselor',
+  ADMIN: 'Admin',
+  MANAGER: 'Manager',
+  SUPPORT: 'Support',
+  HR: 'HR',
+  STAFF: 'অফিস স্টাফ',
+  ALL: 'সব মেম্বার',
+  EVERYONE: 'সবাই',
+};
 const STATUS: Record<Broadcast['status'], { text: string; className: string }> = {
   SCHEDULED: { text: 'শিডিউল করা', className: 'text-[#b7791f]' },
   SENDING: { text: 'পাঠানো হচ্ছে', className: 'text-primary' },
@@ -72,11 +94,19 @@ function useDebounced<T>(value: T, ms = 300): T {
  * SMS gateway is set up.
  */
 export function BroadcastPanel({ adminId, initialRole, onClose }: { adminId: string; initialRole: BroadcastAudienceRole; onClose: () => void }) {
+  const [channel, setChannel] = useState<BroadcastChannel>('NOTIFICATION');
   const [mode, setMode] = useState<'NEW' | 'HISTORY'>('NEW');
   return (
-    <SidePanelShell title="সবাইকে মেসেজ পাঠান" onClose={onClose}>
-      <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="Broadcast" rowClassName="px-0 pb-[12px]" />
-      {mode === 'NEW' ? <Composer adminId={adminId} initialRole={initialRole} onSent={() => setMode('HISTORY')} /> : <History adminId={adminId} />}
+    <SidePanelShell title="সবাইকে পাঠান" onClose={onClose}>
+      {/* Which of the two: the bell, or the Support chat. The sidebar's own "which list" tabs (owner, 2026-12-10):
+          full width, equal halves, the chosen one underlined with the brand gradient. */}
+      <UnderlineTabs tabs={CHANNELS} activeId={channel} onSelect={setChannel} label="Channel" />
+      <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="Broadcast" rowClassName="px-0 py-[12px]" />
+      {mode === 'NEW' ? (
+        <Composer key={channel} adminId={adminId} channel={channel} initialRole={initialRole} onSent={() => setMode('HISTORY')} />
+      ) : (
+        <History adminId={adminId} channel={channel} />
+      )}
     </SidePanelShell>
   );
 }
@@ -85,8 +115,10 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   return <p className="mt-[16px] text-[13px] font-semibold text-muted">{children}</p>;
 }
 
-function Composer({ adminId, initialRole, onSent }: { adminId: string; initialRole: BroadcastAudienceRole; onSent: () => void }) {
+function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; channel: BroadcastChannel; initialRole: BroadcastAudienceRole; onSent: () => void }) {
+  const isNotification = channel === 'NOTIFICATION';
   const queryClient = useQueryClient();
+  const [title, setTitle] = useState('');
   const [role, setRole] = useState<BroadcastAudienceRole>(initialRole);
   const [verification, setVerification] = useState<BroadcastVerification>('ALL');
   const [pickMode, setPickMode] = useState<BroadcastPickMode>('ALL');
@@ -148,13 +180,25 @@ function Composer({ adminId, initialRole, onSent }: { adminId: string; initialRo
   const count = isPicking && included.length === 0 ? 0 : (preview.data?.count ?? 0);
   const scheduleDate = when === 'LATER' ? new Date(scheduledAt) : null;
   const isScheduleValid = when === 'NOW' || (scheduleDate !== null && !Number.isNaN(scheduleDate.getTime()) && scheduleDate.getTime() > nowMs);
-  const canSend = message.trim().length > 0 && (viaApp || viaSms) && count > 0 && isScheduleValid && !preview.isFetching;
+  const canSend =
+    message.trim().length > 0 && (!isNotification || title.trim().length > 0) && (viaApp || viaSms) && count > 0 && isScheduleValid && !preview.isFetching;
 
   const send = useMutation({
-    mutationFn: () => broadcastService.create({ ...audience, message: message.trim(), viaApp, viaSms, scheduledAt: scheduleDate ? scheduleDate.toISOString() : undefined }),
+    mutationFn: () =>
+      broadcastService.create({
+        ...audience,
+        channel,
+        title: isNotification ? title.trim() : undefined,
+        message: message.trim(),
+        viaApp,
+        // A notification lives in the app only; SMS belongs to the Support-chat message.
+        viaSms: isNotification ? false : viaSms,
+        scheduledAt: scheduleDate ? scheduleDate.toISOString() : undefined,
+      }),
     onSuccess: (created) => {
       toast.success(when === 'NOW' ? `${created.recipientCount} জনের কাছে পাঠানো হচ্ছে।` : `${dateTime(created.scheduledAt)}-এ ${created.recipientCount} জনের কাছে যাবে।`);
       setIsConfirming(false);
+      setTitle('');
       setMessage('');
       void queryClient.invalidateQueries({ queryKey: ['broadcasts', adminId] });
       onSent();
@@ -245,12 +289,27 @@ function Composer({ adminId, initialRole, onSent }: { adminId: string; initialRo
         <p className="mt-[4px] text-[12px] font-medium text-muted">Banned অ্যাকাউন্ট কখনো পায় না।</p>
       </div>
 
-      <SectionTitle>মেসেজ</SectionTitle>
+      {isNotification && (
+        <>
+          <SectionTitle>নোটিফিকেশনের টাইটেল</SectionTitle>
+          <input
+            value={title}
+            onChange={(event) => setTitle(event.target.value.slice(0, MAX_TITLE))}
+            placeholder="যেমন: এই সপ্তাহে এসি সার্ভিসে ২০% ছাড়"
+            className={`${fieldControlClass} mt-[8px] h-[40px] w-full rounded-[10px] border border-line px-[12px]`}
+          />
+          <p className="text-right text-[12px] font-medium text-muted">
+            {title.length}/{MAX_TITLE}
+          </p>
+        </>
+      )}
+
+      <SectionTitle>{isNotification ? 'বিস্তারিত' : 'মেসেজ'}</SectionTitle>
       <textarea
         value={message}
         onChange={(event) => setMessage(event.target.value.slice(0, MAX_MESSAGE))}
         rows={5}
-        placeholder="যেমন: এই সপ্তাহে এসি সার্ভিসে ২০% ছাড়!"
+        placeholder={isNotification ? 'টাইটেলের নিচে যা দেখাবে' : 'যেমন: এই সপ্তাহে এসি সার্ভিসে ২০% ছাড়!'}
         className={`${fieldControlClass} mt-[8px] w-full resize-y rounded-[10px] border border-line px-[12px] py-[10px] leading-relaxed`}
       />
       <p className="text-right text-[12px] font-medium text-muted">
@@ -261,10 +320,15 @@ function Composer({ adminId, initialRole, onSent }: { adminId: string; initialRo
       <label className="mt-[8px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line bg-white p-[12px]">
         <input type="checkbox" checked={viaApp} onChange={(event) => setViaApp(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
         <span>
-          <span className="block text-[14px] font-semibold text-ink">অ্যাপে (Support চ্যাটে)</span>
-          <span className="block text-[12px] font-medium text-muted">প্রত্যেকের Support চ্যাটে মেসেজটা থাকবে, সাথে নোটিফিকেশন।</span>
+          <span className="block text-[14px] font-semibold text-ink">{isNotification ? 'অ্যাপে (নোটিফিকেশনে)' : 'অ্যাপে (Support চ্যাটে)'}</span>
+          <span className="block text-[12px] font-medium text-muted">
+            {isNotification
+              ? 'প্রত্যেকের ঘণ্টায় জমা থাকবে (আনরিড), অ্যাপ খোলা থাকলে সাথে সাথে পপআপ।'
+              : 'প্রত্যেকের Support চ্যাটে মেসেজটা থাকবে, সাথে নোটিফিকেশন।'}
+          </span>
         </span>
       </label>
+      {!isNotification && (
       <label className="mt-[8px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line bg-white p-[12px]">
         <input type="checkbox" checked={viaSms} onChange={(event) => setViaSms(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
         <span>
@@ -272,6 +336,7 @@ function Composer({ adminId, initialRole, onSent }: { adminId: string; initialRo
           <span className="block text-[12px] font-medium text-[#b7791f]">SMS গেটওয়ে এখনো সেট করা হয়নি। এখন বেছে নিলে রেকর্ড থাকবে, SMS যাবে না।</span>
         </span>
       </label>
+      )}
 
       <SectionTitle>কখন</SectionTitle>
       <ChipRow chips={WHEN} activeId={when} onSelect={setWhen} label="When" rowClassName="px-0 py-[8px]" />
@@ -311,11 +376,11 @@ function Composer({ adminId, initialRole, onSent }: { adminId: string; initialRo
   );
 }
 
-function History({ adminId }: { adminId: string }) {
+function History({ adminId, channel }: { adminId: string; channel: BroadcastChannel }) {
   const queryClient = useQueryClient();
   const queryKey = ['broadcasts', adminId];
   // While one is sending or waiting, keep the counts fresh.
-  const { data = [], isLoading } = useQuery({
+  const { data: all = [], isLoading } = useQuery({
     queryKey,
     queryFn: broadcastService.list,
     refetchInterval: (query) => (query.state.data?.some((row) => row.status === 'SENDING' || row.status === 'SCHEDULED') ? 10_000 : false),
@@ -329,8 +394,12 @@ function History({ adminId }: { adminId: string }) {
     onError: (error) => toast.error(apiError(error, 'বাতিল করা যায়নি।')),
   });
 
+  // Each tab shows its own: notifications sent, or Support-chat messages sent. Older rows are messages.
+  const data = all.filter((row) => (row.channel ?? 'MESSAGE') === channel);
+
   if (isLoading) return <LoadingState />;
-  if (data.length === 0) return <p className="text-[14px] font-medium text-muted">এখনো কোনো মেসেজ পাঠানো হয়নি।</p>;
+  if (data.length === 0)
+    return <p className="text-[14px] font-medium text-muted">{channel === 'NOTIFICATION' ? 'এখনো কোনো নোটিফিকেশন পাঠানো হয়নি।' : 'এখনো কোনো মেসেজ পাঠানো হয়নি।'}</p>;
   return (
     <ul className="flex flex-col gap-[10px] pb-[24px]">
       {data.map((row) => {
@@ -345,10 +414,11 @@ function History({ adminId }: { adminId: string }) {
               </span>
               <span className={`shrink-0 text-[12px] font-semibold ${status.className}`}>{status.text}</span>
             </div>
-            <p className="mt-[6px] line-clamp-3 whitespace-pre-wrap text-[14px] font-medium text-ink">{row.message}</p>
+            {row.title && <p className="mt-[6px] text-[14px] font-semibold text-ink">{row.title}</p>}
+            <p className={`line-clamp-3 whitespace-pre-wrap text-[14px] font-medium ${row.title ? 'text-muted' : 'mt-[6px] text-ink'}`}>{row.message}</p>
             <p className="mt-[6px] text-[12px] font-medium text-muted">
               {row.recipientCount} জন
-              {row.viaApp && ` · অ্যাপে ${row.appSent} জন পেয়েছেন`}
+              {row.viaApp && ` · ${row.channel === 'NOTIFICATION' ? 'নোটিফিকেশন' : 'অ্যাপে'} ${row.appSent} জন পেয়েছেন`}
               {row.viaSms && (row.smsStatus === 'NO_GATEWAY' ? ' · SMS: গেটওয়ে সেট হয়নি' : ' · SMS')}
             </p>
             {row.status === 'FAILED' && row.error && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">{row.error}</p>}

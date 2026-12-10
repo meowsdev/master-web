@@ -1,6 +1,8 @@
 import { apiClient } from '@/lib/axios';
 
-export type BroadcastAudienceRole = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ALL';
+export type BroadcastAudienceRole = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'COUNSELOR' | 'STAFF' | 'ALL' | 'EVERYONE';
+/** Where a broadcast lands: the person's Support chat, or their notification bell. */
+export type BroadcastChannel = 'MESSAGE' | 'NOTIFICATION';
 export type BroadcastVerification = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
 export type BroadcastPickMode = 'ALL' | 'TOP' | 'SELECTED';
 
@@ -17,7 +19,7 @@ export interface BroadcastAudience {
 export interface BroadcastPerson {
   id: string;
   name: string | null;
-  role: 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN';
+  role: string;
   mobileNumber: string;
   profilePhoto: string | null;
   isVerified: boolean;
@@ -32,6 +34,9 @@ export interface BroadcastPreview {
 
 export interface Broadcast {
   id: string;
+  channel: BroadcastChannel;
+  /** NOTIFICATION only: its one-line title. */
+  title: string | null;
   message: string;
   audienceRole: BroadcastAudienceRole;
   verification: BroadcastVerification;
@@ -57,6 +62,6 @@ export const broadcastService = {
   candidates: async (role: BroadcastAudienceRole, verification: BroadcastVerification, search: string) =>
     (await apiClient.get<BroadcastPerson[]>('/broadcasts/candidates', { params: { role, verification, search: search || undefined } })).data,
   preview: async (audience: BroadcastAudience) => (await apiClient.post<BroadcastPreview>('/broadcasts/preview', audience)).data,
-  create: async (body: BroadcastAudience & { message: string; viaApp: boolean; viaSms: boolean; scheduledAt?: string }) => (await apiClient.post<Broadcast>('/broadcasts', body)).data,
+  create: async (body: BroadcastAudience & { channel: BroadcastChannel; title?: string; message: string; viaApp: boolean; viaSms: boolean; scheduledAt?: string }) => (await apiClient.post<Broadcast>('/broadcasts', body)).data,
   cancel: async (id: string) => (await apiClient.post<Broadcast>(`/broadcasts/${id}/cancel`)).data,
 };

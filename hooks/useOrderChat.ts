@@ -10,6 +10,7 @@ import { RecordedVoice } from './useVoiceRecorder';
 import { voiceFileUrl } from '@/lib/voice-message';
 import { compressImage } from '@/lib/image-compress';
 import { useOpenChatStore } from '@/store/useOpenChatStore';
+import { useReadOrderNotifications } from './useNotifications';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { chatUnreadKey, useChatUnread } from './useChatUnread';
 
@@ -143,6 +144,7 @@ const isWatching = () => typeof document !== 'undefined' && document.visibilityS
 function useUnreadMarker(orderId: string, userId: string, conversationId: string | undefined, messages: Message[]) {
   const queryClient = useQueryClient();
   const summary = useChatUnread();
+  const readOrderNotifications = useReadOrderNotifications();
   // The highlighted batch: messages from others with from < time <= to. `to` stays open (Infinity) until the chat is
   // first seen on screen; then it freezes, so what arrives while watching is not highlighted.
   const [batch, setBatch] = useState<{ orderId: string; from: number; to: number } | null>(null);
@@ -160,6 +162,11 @@ function useUnreadMarker(orderId: string, userId: string, conversationId: string
       if (useOpenChatStore.getState().orderId === orderId) useOpenChatStore.getState().setOrderId(null);
     };
   }, [orderId]);
+
+  // Opening the order itself reads what the bell said about it, so the same news is never unread twice.
+  useEffect(() => {
+    void readOrderNotifications(orderId);
+  }, [orderId, readOrderNotifications]);
 
   useEffect(() => {
     const update = () => setIsOnScreen(isWatching());

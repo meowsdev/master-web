@@ -8,6 +8,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { BubbleChatIcon, PlusSignIcon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { RailSelection, RailTab } from '@/types/super-app.types';
 import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, RailIconButton, railIconClass, RailUnreadBadge } from './RailIconButton';
+import { NotificationBell } from './notifications/NotificationBell';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useMySupportThread } from '@/hooks/useSupportChat';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -91,6 +92,8 @@ export function CustomerNavigationRail({
         />
         )}
 
+        {/* The bell: its own list in the middle column, like Chats and Orders (owner, 2026-12-10). */}
+        {isAuthenticated && <NotificationBell isActive={selection === 'NOTIFICATIONS'} onClick={() => onSelectTab('NOTIFICATIONS')} />}
       </div>
 
       <div className="flex shrink-0 items-center gap-[12px] max-md:contents md:flex-col">
