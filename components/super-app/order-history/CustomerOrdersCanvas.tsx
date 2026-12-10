@@ -47,7 +47,7 @@ export function CustomerOrdersCanvas({ userId, onBackMobile, onOpenOrdersDrawer 
         menuItems={[]}
         // The customer sees the status change (Pending, Active, Complete...) but cannot change it; once the work is
         // complete and the warranty runs, the box opens to send it back for revision.
-        trailing={<OrderStatusBox order={order} onRequestRevision={() => openPanel(order.id, 'revision')} />}
+        trailing={<OrderStatusBox order={order} isCustomer onRequestRevision={() => openPanel(order.id, 'revision')} />}
       />
       {/* key: a different order starts a fresh timeline and scroll position. */}
       <OrderChatPanel key={order.id} order={order} userId={userId} onOpenOrders={onOpenOrdersDrawer} />

@@ -8,8 +8,13 @@ export interface ChosenStatusChange {
   label: string;
   /** What this change cannot undo, shown before confirming. */
   warning?: string;
-  /** A provider's / technician's hold or cancel: it goes to an admin as a request. */
+  /** A provider's / technician's hold or cancel, or the customer's cancel: it goes to staff as a request. */
   needsApproval: boolean;
+  /**
+   * The customer asking to cancel their own order (owner, 2026-12-10): they are asked only why. What was paid and
+   * what the parts cost is for the worker and the staff who approve, so the form leaves those questions out.
+   */
+  isCustomerRequest?: boolean;
 }
 
 interface StatusChangeState {

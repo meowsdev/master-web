@@ -41,7 +41,8 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
 
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   const isCancel = 'status' in chosen.change && chosen.change.status === OrderStatus.CANCELLED;
-  const asksPaid = isRunning && (isCancel || ('onHold' in chosen.change && chosen.change.onHold));
+  // The customer is asked why and nothing else; money is settled by whoever approves.
+  const asksPaid = !chosen.isCustomerRequest && isRunning && (isCancel || ('onHold' in chosen.change && chosen.change.onHold));
   const asksCosts = asksPaid && isCancel && paid.paid === true;
   // Holding a running order: when to follow up with the customer, required for every role (owner, 2026-12-08).
   const asksFollowUp = isRunning && 'onHold' in chosen.change && chosen.change.onHold === true;
@@ -65,7 +66,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
       void queryClient.invalidateQueries({ queryKey: ['order-status-log', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['order-status-requests', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['expense-claims'] });
-      toast.success(chosen.needsApproval ? 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে' : 'Status বদলানো হয়েছে');
+      toast.success(chosen.needsApproval ? (chosen.isCustomerRequest ? 'আপনার অনুরোধ পাঠানো হয়েছে' : 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে') : 'Status বদলানো হয়েছে');
       onClose();
     },
     onError: (error) => toast.error(apiErrorMessage(error)),
@@ -80,16 +81,18 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
   ].filter(Boolean);
 
   return (
-    <SidePanelShell title="Status বদলান" onClose={onClose}>
+    <SidePanelShell title={chosen.isCustomerRequest ? 'অর্ডার বাতিলের অনুরোধ' : 'Status বদলান'} onClose={onClose}>
       <p className="text-[15px] font-semibold text-ink">{chosen.label}</p>
       {chosen.warning && <p className="mt-[10px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">{chosen.warning}</p>}
       {chosen.needsApproval && (
         <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
-          এটা Admin-এর কাছে অনুরোধ হিসেবে যাবে। অনুমোদন দিলে তবেই status বদলাবে; ততক্ষণ order আগের মতোই চলবে।
+          {chosen.isCustomerRequest
+            ? 'আপনার অনুরোধটি আমাদের টিমের কাছে যাবে। তাঁরা অনুমোদন দিলে তবেই অর্ডারটি Cancel হবে; ততক্ষণ অর্ডার আগের মতোই চলবে।'
+            : 'এটা Admin-এর কাছে অনুরোধ হিসেবে যাবে। অনুমোদন দিলে তবেই status বদলাবে; ততক্ষণ order আগের মতোই চলবে।'}
         </p>
       )}
 
-      <p className="mt-[20px] text-[14px] font-semibold text-ink">কেন বদলাচ্ছেন?</p>
+      <p className="mt-[20px] text-[14px] font-semibold text-ink">{chosen.isCustomerRequest ? 'কেন বাতিল করতে চান?' : 'কেন বদলাচ্ছেন?'}</p>
       <textarea
         autoFocus
         value={reason}

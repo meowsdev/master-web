@@ -72,7 +72,7 @@ export function CustomerChatCanvas({
         onOpenDetails={onOpenDetails}
         isDarkMode={isDarkMode}
         // An order tab is open: its status, which opens for a revision once the work is complete (7-day warranty).
-        trailing={selectedOrder ? <OrderStatusBox order={selectedOrder} onRequestRevision={() => openPanel(selectedOrder.id, 'revision')} /> : undefined}
+        trailing={selectedOrder ? <OrderStatusBox order={selectedOrder} isCustomer onRequestRevision={() => openPanel(selectedOrder.id, 'revision')} /> : undefined}
       />
 
       {isAuthenticated && orderTabs.length > 0 && <OrderTabsBar orders={orderTabs} selectedTab={selectedTab} onSelect={onSelectOrderTab} />}

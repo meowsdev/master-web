@@ -74,6 +74,11 @@ interface OrderStatusBoxProps {
    * (opens the revision form). For the customer this is the box's only entry, so it is clickable only then.
    */
   onRequestRevision?: () => void;
+  /**
+   * The customer of this order: they may ask to cancel it, from the moment it is placed until it is finished
+   * (owner, 2026-12-10). Staff approve; nothing changes until they do.
+   */
+  isCustomer?: boolean;
 }
 
 /*
@@ -82,9 +87,10 @@ interface OrderStatusBoxProps {
  * Hold / Resume, Cancel and Complete (which opens Work Complete, so the payment is taken as before), managers Hold /
  * Resume. Every change asks why, and the reason is saved in the order's status history. Everyone else only sees it.
  * A provider's or technician's Hold and Cancel are requests: they wait for an admin (one at a time), Resume is at once.
+ * The customer's own Cancel is a request too (owner, 2026-12-10): staff approve it before the order is cancelled.
  * The form (why, did the customer pay, parts costs) opens in the right-hand panel (StatusChangePanel), not here.
  */
-export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision }: OrderStatusBoxProps) {
+export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision, isCustomer = false }: OrderStatusBoxProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -133,6 +139,22 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
       isEnabled: !hasWaitingRequest,
     });
     if (onComplete) options.push({ key: 'complete', label: completeLabel, dot: ORDER_STATUS_BOX_LABEL.COMPLETED.dot, change: 'complete', isEnabled: canComplete });
+  }
+
+  /*
+   * The customer's own cancel request (owner, 2026-12-10): while the order is still open — placed and waiting for a
+   * provider, or running — and not in a revision. One at a time, like the worker's.
+   */
+  if (isCustomer && !canSetAnyStatus && !isInRevision && (isRunning || order.orderStatus === OrderStatus.PENDING)) {
+    options.push({
+      key: 'customer-cancel',
+      label: 'অর্ডার বাতিলের অনুরোধ',
+      dot: ORDER_STATUS_BOX_LABEL.CANCELLED.dot,
+      change: { status: OrderStatus.CANCELLED },
+      needsApproval: true,
+      isEnabled: !hasWaitingRequest,
+      warning: isPaid ? 'আপনি টাকা দিয়েছেন; বাতিল হলে রিফান্ড নিজে থেকে হবে না, টিম আপনার সাথে যোগাযোগ করবে।' : undefined,
+    });
   }
 
   // Completed and still under warranty: Revision, for whoever may ask for it.
@@ -199,7 +221,14 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
                     }
                     // The form opens on the right, where there is room for the reason, the payment and the costs.
                     close();
-                    chooseChange({ change: option.change, label: `${current.text} → ${option.label}`, warning: option.warning, needsApproval: Boolean(option.needsApproval) });
+                    const isCustomerRequest = option.key === 'customer-cancel';
+                    chooseChange({
+                      change: option.change,
+                      label: isCustomerRequest ? option.label : `${current.text} → ${option.label}`,
+                      warning: option.warning,
+                      needsApproval: Boolean(option.needsApproval),
+                      isCustomerRequest,
+                    });
                     openPanel(order.id, 'statusChange');
                   }}
                   className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"

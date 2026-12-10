@@ -17,6 +17,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { AdvancePaymentCard } from './AdvancePaymentCard';
 import { AssignmentCard } from './AssignmentCard';
 import { CustomerOrderPanels } from './CustomerOrderPanels';
+import { OrderStatusRequestBar } from './OrderStatusRequestBar';
 import { CompletionCard } from './CompletionCard';
 import { RevisionCard } from './RevisionCard';
 import { CustomerRatingNote } from './CustomerRatingNote';
@@ -117,6 +118,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   return (
     <>
       <OrderHoldBanner order={order} />
+      {/* The customer's own cancel request, while staff have not answered it yet (owner, 2026-12-10). */}
+      <OrderStatusRequestBar order={order} isOwnRequest />
       <OrderCompletionCheckBanner order={order} />
       {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
       <OngoingCallBar scope="ORDER" scopeId={order.id} />
