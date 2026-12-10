@@ -10,12 +10,23 @@ import { OrderSelect } from '@/components/modals/place-order/OrderField';
 import { useAdminMember } from '@/hooks/useAdminMember';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { KycGender, MemberKyc, providerKycService } from '@/services/provider-kyc.service';
-import { ContactsStep, DocumentsStep, KycDraft, PersonalStep, emptyKycDraft, kycMissingByStep, localPhone } from '../../kyc/ProviderKycPanel';
+import {
+  BN_DIGITS,
+  ContactsStep,
+  DocumentsStep,
+  KycDraft,
+  PersonalStep,
+  ProviderTermsView,
+  STEPS,
+  StepBar,
+  emptyKycDraft,
+  kycMissingByStep,
+  localPhone,
+} from '../../kyc/ProviderKycPanel';
+import { providerTermsService } from '@/services/provider-terms.service';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 type Area = { districtId: number; upazilaId: number; name?: string | null };
-
-const sectionTitle = 'mb-[2px] mt-[24px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted';
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -78,7 +89,16 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
   const [draft, setDraftState] = useState<KycDraft>(() => draftFrom(info));
   const setDraft = (change: Partial<KycDraft>) => setDraftState((current) => ({ ...current, ...change }));
   const [areas, setAreas] = useState<Area[]>(initialAreas);
-  const missing = kycMissingByStep(draft, areas.length > 0).flat();
+  const [isReadingTerms, setIsReadingTerms] = useState(false);
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
+  // The terms in force, fetched when they are about to be read (an admin may have changed them).
+  const termsQuery = useQuery({ queryKey: ['provider-terms-current'], queryFn: providerTermsService.current, enabled: isReadingTerms, staleTime: 0 });
+
+  // The same four steps, with the same per-step checks, as the provider's own form.
+  const missingByStep = kycMissingByStep(draft, areas.length > 0);
+  const missing = missingByStep[draft.step];
+  const isLast = draft.step === STEPS.length - 1;
+  const canOpenStep = (index: number) => missingByStep.slice(0, index).every((items) => items.length === 0);
 
   const verify = useMutation({
     mutationFn: () =>
@@ -98,6 +118,9 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         ...(draft.tradeLicenseNo.trim() ? { tradeLicenseNo: draft.tradeLicenseNo.trim() } : {}),
         emergencyContacts: draft.contacts.map((contact) => ({ name: contact.name.trim(), relation: contact.relation, phone: contact.phone.trim() })),
         serviceAreas: areas.map(({ districtId, upazilaId }) => ({ districtId, upazilaId })),
+        // Accepted here, on the provider's behalf, exactly as the provider accepts before their own send.
+        acceptTerms: true,
+        termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
       toast.success('KYC পূরণ ও ভেরিফাই হয়েছে। প্রোভাইডার এখন অর্ডার পাবে।');
@@ -105,38 +128,77 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
       onDone();
     },
-    onError: (error) => toast.error(apiError(error, 'সেভ করা যায়নি।')),
+    onError: (error) => {
+      // New terms were published while the form was open: show those, to be read and accepted.
+      if ((error as { response?: { status?: number } })?.response?.status === 409) {
+        setHasAcceptedTerms(false);
+        void termsQuery.refetch();
+        toast.info('শর্তাবলি বদলেছে। নতুনগুলো পড়ে আবার মেনে নিন।');
+        return;
+      }
+      toast.error(apiError(error, 'সেভ করা যায়নি।'));
+    },
   });
+
+  /* After step 4: the provider terms, read with the provider and accepted on their behalf, then Save & verify. */
+  if (isReadingTerms)
+    return (
+      <ProviderTermsView
+        terms={termsQuery.data ?? null}
+        isLoadingTerms={termsQuery.isLoading}
+        hasAccepted={hasAcceptedTerms}
+        onAcceptedChange={setHasAcceptedTerms}
+        isSending={verify.isPending}
+        onBack={() => setIsReadingTerms(false)}
+        onConfirm={() => verify.mutate()}
+        confirmLabel="সেভ ও ভেরিফাই করুন"
+        intro="প্রোভাইডারকে নিচের শর্তগুলো পড়ে শোনান। তিনি রাজি হলে টিক দিয়ে সেভ করুন।"
+        acceptLabel="প্রোভাইডার উপরের সব শর্ত পড়েছেন / শুনেছেন, বুঝেছেন এবং মেনে নিয়েছেন। তার কাজ ও আচরণের সম্পূর্ণ দায়ভার তার নিজের।"
+      />
+    );
 
   return (
     <div className="pb-[24px]">
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
-        প্রোভাইডারের হয়ে সব তথ্য পূরণ করুন। সেভ করলে সাথে সাথে ভেরিফাইড হবে এবং অর্ডার পাবে। প্রোভাইডার প্রথমবার অ্যাপ খুললে শর্তাবলি পড়ে নিজে মেনে নেবে।
+        প্রোভাইডার নিজে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। শেষে শর্তাবলি পড়ে মেনে নিলে সাথে সাথে ভেরিফাইড হবে এবং অর্ডার পাবে।
       </p>
 
-      <p className={sectionTitle}>১. ব্যক্তিগত তথ্য</p>
-      <PersonalStep draft={draft} setDraft={setDraft} />
+      <StepBar current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
-      <p className={sectionTitle}>২. NID ও ছবি</p>
-      <DocumentsStep draft={draft} setDraft={setDraft} upload={(file) => providerKycService.uploadForMember(memberId, file)} />
+      <h3 className="mt-[18px] text-[16px] font-semibold text-ink">
+        ধাপ {BN_DIGITS[draft.step]}: {STEPS[draft.step]}
+      </h3>
+      {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
+      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} upload={(file) => providerKycService.uploadForMember(memberId, file)} />}
+      {draft.step === 2 && (
+        <>
+          <p className="mt-[4px] text-[12px] font-medium text-muted">যেসব উপজেলায় গিয়ে কাজ করবেন সেগুলো বেছে নিন। এই এলাকার অর্ডারই তার কাছে যাবে।</p>
+          <AreaPicker areas={areas} onChange={setAreas} />
+        </>
+      )}
+      {draft.step === 3 && <ContactsStep draft={draft} setDraft={setDraft} />}
 
-      <p className={sectionTitle}>৩. কাজের এলাকা</p>
-      <AreaPicker areas={areas} onChange={setAreas} />
-
-      <p className={sectionTitle}>৪. জরুরি যোগাযোগ</p>
-      <ContactsStep draft={draft} setDraft={setDraft} />
-
-      <div className="mt-[24px]">
+      <div className="mt-[28px] flex items-center gap-[10px]">
+        {draft.step > 0 && (
+          <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
+            পেছনে
+          </button>
+        )}
         <button
           type="button"
-          disabled={missing.length > 0 || verify.isPending}
-          onClick={() => verify.mutate()}
-          className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+          disabled={missing.length > 0}
+          onClick={() => {
+            if (!isLast) return setDraft({ step: draft.step + 1 });
+            // Not saved yet: the terms come first, read and accepted every time.
+            setHasAcceptedTerms(false);
+            setIsReadingTerms(true);
+          }}
+          className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {verify.isPending ? 'সেভ হচ্ছে...' : 'সেভ ও ভেরিফাই করুন'}
+          {isLast ? 'শর্তাবলি ও ভেরিফাই' : 'পরবর্তী'}
         </button>
-        {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
       </div>
+      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
     </div>
   );
 }

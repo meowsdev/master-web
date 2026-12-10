@@ -8,6 +8,8 @@ export interface NewMemberInput {
   companyName?: string;
   districtId?: number;
   upazilaId?: number;
+  /** Home address; the backend saves it as their default one. Asked for when adding a customer. */
+  address?: string;
 }
 
 export const adminMembersService = {
@@ -15,7 +17,17 @@ export const adminMembersService = {
   createMember: async (role: 'PROVIDER' | 'CUSTOMER', input: NewMemberInput) => (await apiClient.post<{ id: string; role: string }>('/admin/members', { role, ...input })).data,
 
   /** Adds a technician, optionally under a provider (a provider profile id). Admin only. */
-  createTechnician: async (input: { mobileNumber: string; name: string; providerAgencyId?: string }) =>
+  createTechnician: async (input: {
+    mobileNumber: string;
+    name: string;
+    providerAgencyId?: string;
+    districtId?: number;
+    upazilaId?: number;
+    /** Workshop or home address. */
+    address?: string;
+    /** Expertise: the sub-services they work in. */
+    serviceIds?: string[];
+  }) =>
     (await apiClient.post<{ userId: string }>('/technician-profile', input)).data,
 
   /** Moves a technician to another provider, or to none (null). */

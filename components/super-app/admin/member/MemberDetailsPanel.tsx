@@ -1,7 +1,9 @@
 'use client';
 import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
+import { useState } from 'react';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
+import { AdminAddProviderPanel } from '../panels/AdminAddProviderPanel';
 import { useAdminMember, useModerateMember } from '@/hooks/useAdminMember';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { PermanentTag } from '../../PermanentTag';
@@ -28,6 +30,27 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
   const { data: member, isLoading, isError } = useAdminMember(adminId, memberId);
   const moderate = useModerateMember(adminId, memberId);
   const { canBanMembers, canManageTechnicians, canSetCommission, canViewKyc, canReviewKyc } = useStaffPermissions();
+  // "Switch to Provider" on a technician: the provider form, filled in for them (owner, 2026-12-10).
+  const [isMakingProvider, setIsMakingProvider] = useState(false);
+  // Only someone with a technician side and no provider side yet; the office fills their provider form in.
+  const canMakeProvider = Boolean(member?.technician) && !member?.provider && canReviewKyc;
+
+  if (isMakingProvider && member)
+    return (
+      <AdminAddProviderPanel
+        adminId={adminId}
+        title="Switch to Provider"
+        existing={{
+          userId: member.id,
+          mobileNumber: member.mobileNumber,
+          name: member.name,
+          districtId: member.districtId,
+          upazilaId: member.upazilaId,
+          addressDetail: member.addresses.find((address) => address.isDefault)?.addressText ?? member.addresses[0]?.addressText ?? '',
+        }}
+        onClose={() => setIsMakingProvider(false)}
+      />
+    );
 
   return (
     <SidePanelShell title={member ? ROLE_LABEL[member.role] : 'Details'} onClose={onClose}>
@@ -37,7 +60,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
         <div>
           <div className="flex items-center gap-[14px] pb-[16px]">
             <SupportAvatar name={member.name || member.mobileNumber} photo={member.profilePhoto} sizeClass="size-[64px]" />
-            <div className="flex min-w-0 flex-col gap-[4px]">
+            <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
               <p className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">{member.name || 'No name yet'}</p>
               {member.username && <p className="truncate text-[13px] font-medium text-muted">@{member.username}</p>}
               <StatusBadges status={member.status} isRestricted={member.isRestricted} />
@@ -48,6 +71,16 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
                 </span>
               )}
             </div>
+            {/* Right of the name: the provider form, prefilled with what is already known about them. */}
+            {canMakeProvider && (
+              <button
+                type="button"
+                onClick={() => setIsMakingProvider(true)}
+                className="h-[36px] shrink-0 cursor-pointer self-start rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink hover:bg-surface"
+              >
+                Switch to Provider
+              </button>
+            )}
           </div>
 
           <Section title="Contact">

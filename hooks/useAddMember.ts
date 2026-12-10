@@ -24,15 +24,29 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
   const [name, setName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [providerProfileId, setProviderProfileId] = useState('');
+  const [address, setAddress] = useState('');
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [districtId, setDistrictId] = useState<number | null>(null);
   const [upazilaId, setUpazilaId] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const locations = useLocationOptions(districtId);
 
-  const isNameRequired = role === 'TECHNICIAN';
+  /*
+   * What the office must fill in (owner, 2026-12-10). A technician never signs up themselves, so the whole form is
+   * theirs: name, number, district, upazila, workshop / home address and what they are expert in. A customer only
+   * needs their number and their home address (no address, no order); everything else they add themselves. A
+   * provider is created by number here and then the whole provider application form opens on them.
+   */
+  const isTechnician = role === 'TECHNICIAN';
+  const isCustomer = role === 'CUSTOMER';
   const missing = [
     !(phone !== '' && isValidPhoneNumber(phone)) && 'ফোন নম্বর',
-    isNameRequired && !name.trim() && 'নাম',
+    isTechnician && !name.trim() && 'নাম',
+    isTechnician && districtId === null && 'জেলা',
+    isTechnician && upazilaId === null && 'উপজেলা',
+    isTechnician && !address.trim() && 'ওয়ার্কশপ / বাসার ঠিকানা',
+    isTechnician && serviceIds.length === 0 && 'দক্ষতা (সার্ভিস)',
+    isCustomer && !address.trim() && 'বাসার ঠিকানা',
     (districtId === null) !== (upazilaId === null) && 'উপজেলা',
   ].filter((field): field is string => Boolean(field));
 
@@ -47,7 +61,14 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
     try {
       let memberId: string;
       if (role === 'TECHNICIAN') {
-        const technician = await adminMembersService.createTechnician({ mobileNumber: phone, name: name.trim(), ...(providerProfileId ? { providerAgencyId: providerProfileId } : {}) });
+        const technician = await adminMembersService.createTechnician({
+          mobileNumber: phone,
+          name: name.trim(),
+          ...(providerProfileId ? { providerAgencyId: providerProfileId } : {}),
+          ...(districtId !== null && upazilaId !== null ? { districtId, upazilaId } : {}),
+          ...(address.trim() ? { address: address.trim() } : {}),
+          ...(serviceIds.length > 0 ? { serviceIds } : {}),
+        });
         memberId = technician.userId;
       } else {
         const created = await adminMembersService.createMember(role, {
@@ -55,6 +76,7 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
           ...(name.trim() ? { name: name.trim() } : {}),
           ...(role === 'PROVIDER' && companyName.trim() ? { companyName: companyName.trim() } : {}),
           ...(districtId !== null && upazilaId !== null ? { districtId, upazilaId } : {}),
+          ...(address.trim() ? { address: address.trim() } : {}),
         });
         memberId = created.id;
       }
@@ -80,6 +102,7 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
   return {
     phone, setPhone, name, setName, companyName, setCompanyName,
     providerProfileId, setProviderProfileId,
+    address, setAddress, serviceIds, setServiceIds,
     locations, districtId, selectDistrict, upazilaId, setUpazilaId,
     missing, isSaving, save,
   };

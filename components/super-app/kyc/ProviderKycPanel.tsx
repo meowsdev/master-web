@@ -27,14 +27,14 @@ const GENDERS: Array<{ value: KycGender; label: string }> = [
   { value: 'FEMALE', label: 'মহিলা' },
   { value: 'OTHER', label: 'অন্যান্য' },
 ];
-const STEPS = ['ব্যক্তিগত তথ্য', 'NID ও ছবি', 'কাজের এলাকা', 'জরুরি যোগাযোগ'] as const;
+export const STEPS = ['ব্যক্তিগত তথ্য', 'NID ও ছবি', 'কাজের এলাকা', 'জরুরি যোগাযোগ'] as const;
 
 const isBdMobile = (phone: string) => /^(?:\+?880|0)?1[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ''));
 const isNid = (nid: string) => /^(\d{10}|\d{13}|\d{17})$/.test(nid.replace(/\s/g, ''));
 /** "+8801712345678" → "01712345678", the way people type it. */
 export const localPhone = (phone: string | null) => (phone ? phone.replace(/^\+?880/, '0') : '');
 const EMPTY_CONTACT: EmergencyContact = { name: '', relation: '', phone: '' };
-const BN_DIGITS = ['১', '২', '৩', '৪'];
+export const BN_DIGITS = ['১', '২', '৩', '৪'];
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -258,7 +258,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
 }
 
 /* The provider terms: text only, then the acceptance box and Submit & Confirm at the end of it. */
-function ProviderTermsView({
+export function ProviderTermsView({
   terms,
   isLoadingTerms,
   hasAccepted,
@@ -266,6 +266,9 @@ function ProviderTermsView({
   isSending,
   onBack,
   onConfirm,
+  intro = 'জমা দেওয়ার আগে নিচের শর্তগুলো মন দিয়ে পড়ুন।',
+  acceptLabel = 'আমি উপরের সব শর্ত পড়েছি, বুঝেছি এবং মেনে নিচ্ছি। আমার কাজ ও আচরণের সম্পূর্ণ দায়ভার আমার নিজের।',
+  confirmLabel = 'Submit & Confirm',
 }: {
   terms: ProviderTerms | null;
   isLoadingTerms: boolean;
@@ -274,19 +277,21 @@ function ProviderTermsView({
   isSending: boolean;
   onBack: () => void;
   onConfirm: () => void;
+  /** The office fills this form in for a provider: the same page, its wording addressed to them. */
+  intro?: string;
+  acceptLabel?: string;
+  confirmLabel?: string;
 }) {
   return (
     <div className="mt-[16px]">
-      <p className="mb-[10px] text-[12px] font-medium text-muted">জমা দেওয়ার আগে নিচের শর্তগুলো মন দিয়ে পড়ুন।</p>
+      <p className="mb-[10px] text-[12px] font-medium text-muted">{intro}</p>
       {isLoadingTerms && <p className="text-[14px] font-medium text-muted">শর্তাবলি আনা হচ্ছে...</p>}
       {!isLoadingTerms && !terms && <p className="text-[14px] font-medium text-[#d64545]">শর্তাবলি আনা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>}
       {terms && <TermsText terms={terms} />}
 
       <label className="mt-[16px] flex cursor-pointer items-start gap-[10px] rounded-[12px] bg-surface p-[12px]">
         <input type="checkbox" checked={hasAccepted} onChange={(event) => onAcceptedChange(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
-        <span className="text-[13px] font-semibold leading-relaxed text-ink">
-          আমি উপরের সব শর্ত পড়েছি, বুঝেছি এবং মেনে নিচ্ছি। আমার কাজ ও আচরণের সম্পূর্ণ দায়ভার আমার নিজের।
-        </span>
+        <span className="text-[13px] font-semibold leading-relaxed text-ink">{acceptLabel}</span>
       </label>
 
       <div className="mt-[20px] flex items-center gap-[10px]">
@@ -299,7 +304,7 @@ function ProviderTermsView({
           onClick={onConfirm}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {isSending ? 'জমা হচ্ছে...' : 'Submit & Confirm'}
+          {isSending ? 'জমা হচ্ছে...' : confirmLabel}
         </button>
       </div>
       {!hasAccepted && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">জমা দিতে আগে শর্তগুলো মেনে নেওয়ার ঘরে টিক দিন।</p>}
@@ -308,7 +313,7 @@ function ProviderTermsView({
 }
 
 /* 1 ─ 2 ─ 3 ─ 4: done steps show a tick and can be reopened; later steps stay shut until the ones before are complete. */
-function StepBar({ current, isDone, canOpen, onOpen }: { current: number; isDone: (index: number) => boolean; canOpen: (index: number) => boolean; onOpen: (index: number) => void }) {
+export function StepBar({ current, isDone, canOpen, onOpen }: { current: number; isDone: (index: number) => boolean; canOpen: (index: number) => boolean; onOpen: (index: number) => void }) {
   return (
     <ol className="mt-[16px] flex items-start">
       {STEPS.map((label, index) => {
@@ -382,12 +387,22 @@ export const emptyKycDraft = (loginNumber: string | null): KycDraft => ({
   contacts: [EMPTY_CONTACT, EMPTY_CONTACT],
 });
 
-export type StepProps = { draft: KycDraft; setDraft: (change: Partial<KycDraft>) => void };
+export type StepProps = {
+  draft: KycDraft;
+  setDraft: (change: Partial<KycDraft>) => void;
+  /**
+   * The office filling this in for someone who has no account yet (Add provider): the number is typed here and
+   * becomes the account's login number. The provider's own form never lets it be changed.
+   */
+  editablePhone?: boolean;
+  /** Set once the account exists: the number is kept on screen but no longer editable. */
+  isPhoneLocked?: boolean;
+};
 /** Where a KYC picture is uploaded: the provider's own, or an admin's on their behalf. */
 export type KycUpload = (file: File) => Promise<{ key: string }>;
 
 /* Step 1: who they are, and the address written on their NID. */
-export function PersonalStep({ draft, setDraft }: StepProps) {
+export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLocked = false }: StepProps) {
   const { districts, upazilas } = useLocationOptions(draft.districtId);
   return (
     <>
@@ -400,12 +415,37 @@ export function PersonalStep({ draft, setDraft }: StepProps) {
       <OrderField icon={UserIcon}>
         <input value={draft.motherName} onChange={(event) => setDraft({ motherName: event.target.value })} maxLength={100} placeholder="মায়ের নাম" className={fieldControlClass} />
       </OrderField>
-      <OrderField icon={Call02Icon}>
-        {/* The login number: it identifies the account (and every role on it), so it cannot be changed here. */}
-        <input value={draft.contactPhone} readOnly aria-readonly="true" aria-label="ফোন নম্বর" className={`${fieldControlClass} cursor-not-allowed text-muted`} />
-        <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />
-      </OrderField>
-      <p className="mt-[4px] text-[12px] font-medium text-muted">লগইনের নম্বর, বদলানো যাবে না।</p>
+      {editablePhone ? (
+        <>
+          {/* Add provider: the office types the number that becomes the account (owner, 2026-12-10). +88 is fixed
+              and 11 digits are typed with the leading 0, as everywhere else in the app. */}
+          <OrderField icon={Call02Icon}>
+            <span className="shrink-0 text-[14px] font-semibold text-muted">+88</span>
+            <input
+              value={draft.contactPhone}
+              onChange={(event) => setDraft({ contactPhone: event.target.value.replace(/\D/g, '').slice(0, 11) })}
+              readOnly={isPhoneLocked}
+              inputMode="numeric"
+              aria-label="ফোন নম্বর"
+              placeholder="01XXXXXXXXX"
+              className={`${fieldControlClass} ${isPhoneLocked ? 'cursor-not-allowed text-muted' : ''}`}
+            />
+            {isPhoneLocked && <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />}
+          </OrderField>
+          <p className="mt-[4px] text-[12px] font-medium text-muted">
+            {isPhoneLocked ? 'অ্যাকাউন্ট এই নম্বরে তৈরি হয়ে গেছে, এখন আর বদলানো যাবে না।' : 'এই নম্বরেই প্রোভাইডার OTP দিয়ে লগইন করবে।'}
+          </p>
+        </>
+      ) : (
+        <>
+          <OrderField icon={Call02Icon}>
+            {/* The login number: it identifies the account (and every role on it), so it cannot be changed here. */}
+            <input value={draft.contactPhone} readOnly aria-readonly="true" aria-label="ফোন নম্বর" className={`${fieldControlClass} cursor-not-allowed text-muted`} />
+            <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />
+          </OrderField>
+          <p className="mt-[4px] text-[12px] font-medium text-muted">লগইনের নম্বর, বদলানো যাবে না।</p>
+        </>
+      )}
 
       <p className="mt-[20px] text-[13px] font-semibold text-ink">লিঙ্গ</p>
       <div className="mt-[8px] flex gap-[8px]" role="radiogroup" aria-label="লিঙ্গ">

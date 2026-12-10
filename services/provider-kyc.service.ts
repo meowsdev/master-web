@@ -76,6 +76,9 @@ export interface SubmitKycRequest {
 export type AdminVerifyKycRequest = Omit<SubmitKycRequest, 'acceptTerms' | 'termsVersion'> & {
   /** Replaces the provider's work areas; leave out to keep them. */
   serviceAreas?: Array<{ districtId: number; upazilaId: number }>;
+  /** The office accepted the provider terms with them; left out, the provider accepts on their first visit. */
+  acceptTerms?: true;
+  termsVersion?: string;
 };
 
 export const providerKycService = {
@@ -109,6 +112,9 @@ export const providerKycService = {
   },
 
   /** Admin: the provider's whole KYC, entered for them and verified at once (they accept the terms on first visit). */
+  /** Opens a provider side for an existing account (a technician or customer); their role does not change. */
+  applyForMember: async (userId: string) => (await apiClient.post<MemberKyc>(`/provider-kyc/member/${userId}/apply`)).data,
+
   verifyForMember: async (userId: string, request: AdminVerifyKycRequest) =>
     (await apiClient.put<MemberKyc>(`/provider-kyc/member/${userId}`, request)).data,
 
