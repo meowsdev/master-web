@@ -122,9 +122,11 @@ export function CustomerSidebarTop({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="btn-raised flex h-[40px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105 md:hidden"
+                className="btn-warm relative flex h-[40px] shrink-0 overflow-hidden cursor-pointer items-center justify-center whitespace-nowrap rounded-[10px] px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105 md:hidden" style={{ filter: 'none' }}
               >
-                Join Now
+                {/* A soft light sweeps left to right across it, like the Tap to Schedule bar. */}
+                <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+                <span className="relative">Join Now</span>
               </button>
               {/* A visitor can order too: the form ends with their number and OTP, which signs them in. */}
               {onStartNewOrder && (

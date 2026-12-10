@@ -187,12 +187,27 @@ function MeRow() {
   );
 }
 
-function useStatusLine(call: CallSummary) {
+/*
+ * Who this call is with, for the viewer's own card (1-to-1 only): the other person once they are in the call,
+ * otherwise whom the caller called (call.peer: the member's name for staff, "Support" for a member) or, on the
+ * ringing side, the caller. A group call keeps the scope's title (the order).
+ */
+function useCallHeading(call: CallSummary): { name: string; photo?: string | null; seed: string } {
+  const myId = useAuthStore((state) => state.user?.id);
+  const other = useCallStore((state) => Object.values(state.peers)[0]);
+  if (call.mode === 'GROUP') return { name: call.title, photo: null, seed: call.scopeId };
+  if (other) return { name: other.name, photo: other.photo, seed: other.userId };
+  const isMine = call.caller.userId === myId;
+  if (!isMine) return { name: call.caller.name, photo: call.caller.photo, seed: call.caller.userId };
+  return { name: call.peer?.name ?? call.title, photo: call.peer?.photo ?? null, seed: call.scopeId };
+}
+
+function useStatusLine(call: CallSummary, peerName?: string) {
   const status = useCallStore((state) => state.status);
   const clock = useCallClock(call.startedAt);
   if (status === 'reconnecting') return 'আবার সংযোগ হচ্ছে...';
   if (status === 'connecting') return 'সংযোগ হচ্ছে...';
-  if (status === 'outgoing') return call.mode === 'GROUP' ? 'রিং হচ্ছে...' : 'Support-কে কল করা হচ্ছে...';
+  if (status === 'outgoing') return call.mode === 'GROUP' ? 'রিং হচ্ছে...' : `${peerName ?? 'Support'}-কে কল করা হচ্ছে...`;
   return clock ?? 'সংযোগ হচ্ছে...';
 }
 
@@ -225,19 +240,18 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
   const remoteStreams = useCallStore((state) => state.remoteStreams);
   const localStream = useCallStore((state) => state.localStream);
   const cameraOff = useCallStore((state) => state.cameraOff);
-  const statusLine = useStatusLine(call);
+  const heading = useCallHeading(call);
+  const statusLine = useStatusLine(call, heading.name);
   const others = Object.values(peers);
   const isVideo = call.kind === 'VIDEO';
   const me = useMe();
-  // 1-to-1: the header shows the other person's picture; a group call shows the order's initial.
-  const other = call.mode === 'DIRECT' ? others[0] : undefined;
 
   return (
     <div role="dialog" aria-label="Call" className={`${isVideo ? 'w-[420px]' : 'w-[340px]'} max-w-[calc(100vw-32px)] rounded-[16px] border border-line bg-white p-[16px] shadow-lg`}>
       <div className="flex items-center gap-[12px]">
-        <Avatar seed={other?.userId ?? call.scopeId} name={other?.name ?? call.title} photo={other?.photo} size={44} />
+        <Avatar seed={heading.seed} name={heading.name} photo={heading.photo} size={44} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold text-ink">{call.title}</p>
+          <p className="truncate text-[15px] font-semibold text-ink">{heading.name}</p>
           <p className="text-[13px] font-medium text-muted">
             {statusLine}
             {call.mode === 'GROUP' && ` · ${others.length + 1} জন`}
@@ -273,13 +287,14 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
 
 /** The call shrunk to a bar: still on top, still showing the time, mute and end. */
 function MinimizedCallBar({ call }: { call: CallSummary }) {
-  const statusLine = useStatusLine(call);
+  const heading = useCallHeading(call);
+  const statusLine = useStatusLine(call, heading.name);
   const count = useCallStore((state) => Object.keys(state.peers).length + 1);
   return (
     <div role="dialog" aria-label="Call" className="flex w-[340px] max-w-[calc(100vw-32px)] items-center gap-[8px] rounded-full border border-line bg-white py-[6px] pl-[14px] pr-[6px] shadow-lg">
       <span className="size-[10px] shrink-0 animate-pulse rounded-full bg-primary" />
       <button type="button" onClick={() => useCallStore.setState({ minimized: false })} className="min-w-0 flex-1 cursor-pointer text-left" title="বড় করুন">
-        <span className="block truncate text-[13px] font-semibold text-ink">{call.title}</span>
+        <span className="block truncate text-[13px] font-semibold text-ink">{heading.name}</span>
         <span className="block text-[12px] font-medium text-muted">
           {statusLine}
           {call.mode === 'GROUP' && ` · ${count} জন`}

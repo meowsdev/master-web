@@ -33,10 +33,23 @@ export const UNSERVED_CHIP = 'Unserved';
  */
 export const FOLLOW_UP_TODAY_FILTER = 'আজকের ফলো-আপ';
 
-/** The status word a held order shows instead of its Pending / running status: Unserved, or Hold. Null otherwise. */
+/**
+ * The status word a held order shows instead of its Pending / running status: Unserved, Unassigned (staff's order
+ * with no provider yet: it reads Unassigned everywhere, never Hold — owner, 2026-12-10), or Hold. Null otherwise.
+ */
 export const heldStatusLabel = (order: Order): { text: string; className: string } | null =>
-  isUnservedHold(order) ? { text: 'Unserved', className: 'text-[#b7791f]' } : isHeld(order) ? { text: 'Hold', className: 'text-[#b7791f]' } : null;
-export const STAFF_ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, UNASSIGNED_CHIP, ...ORDER_TIME_CHIPS] as const;
+  isUnservedHold(order)
+    ? { text: 'Unserved', className: 'text-[#b7791f]' }
+    : isUnassignedHold(order)
+      ? { text: 'Unassigned', className: 'text-[#b7791f]' }
+      : isHeld(order)
+        ? { text: 'Hold', className: 'text-[#b7791f]' }
+        : null;
+/*
+ * Staff see Unassigned first, right after All (owner, 2026-12-10): those orders are the ones waiting for the office
+ * to act, and at the end of the row they sat off-screen behind the chip row's arrows.
+ */
+export const STAFF_ORDER_LIST_CHIPS = [UNASSIGNED_CHIP, ...ORDER_STATUS_CHIPS, ...ORDER_TIME_CHIPS] as const;
 /** The customer's chips: the shared ones plus Unserved after Hold. */
 export const CUSTOMER_ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, UNSERVED_CHIP, ...ORDER_TIME_CHIPS] as const;
 

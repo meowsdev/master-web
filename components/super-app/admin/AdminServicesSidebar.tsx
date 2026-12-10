@@ -151,7 +151,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
         <button
           type="button"
           onClick={newMainService}
-          className="btn-raised mx-auto mt-[16px] flex h-[40px] cursor-pointer items-center gap-[6px] rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90"
+          className="mx-auto mt-[16px] flex h-[40px] cursor-pointer items-center gap-[6px] rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
           Add New Services

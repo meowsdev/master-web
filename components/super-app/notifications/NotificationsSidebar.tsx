@@ -115,7 +115,8 @@ export function NotificationsSidebar({
             key={item.id}
             type="button"
             onClick={() => open(item)}
-            className={`flex w-full cursor-pointer items-start gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${
+            // The same 4px gap as the order rows, so a selected or hovered one is plainly its own row.
+            className={`mb-[4px] flex w-full cursor-pointer items-start gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${
               item.orderId && openOrderId === item.orderId ? 'bg-surface' : item.readAt ? '' : 'bg-secondary/25'
             }`}
           >

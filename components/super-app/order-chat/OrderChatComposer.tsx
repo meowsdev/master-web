@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { CHAT_IMAGE_TYPES } from '@/lib/image-compress';
 import { RecordedVoice, useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { formatVoiceTime } from '@/lib/voice-message';
+import { VoiceWaveform } from './VoiceWaveform';
 import { ComingSoonDialog } from '../provider/ComingSoonDialog';
 
 interface OrderChatComposerProps {
@@ -142,7 +143,8 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
               <>
                 <span className="size-[10px] shrink-0 animate-pulse rounded-full bg-[#d64545]" />
                 {formatVoiceTime(voice.seconds)}
-                <span className="truncate text-[13px] font-medium text-muted">রেকর্ড হচ্ছে...</span>
+                {/* The live sound bars, so it is plain the microphone is hearing (WhatsApp / Messenger style). */}
+                <VoiceWaveform stream={voice.stream} />
               </>
             ) : (
               <span className="truncate text-[13px] font-medium text-muted">ভয়েস মেসেজ পাঠানো হচ্ছে...</span>

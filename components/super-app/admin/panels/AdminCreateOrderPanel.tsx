@@ -19,7 +19,6 @@ import { UserIcon } from '@hugeicons/core-free-icons';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { FormPart } from '@/components/modals/place-order/FormPart';
-import { ChipRow } from '@/components/super-app/ChipRow';
 import { CustomPriceField, CustomServiceForm, EMPTY_CUSTOM_SERVICE, WorkTimeField, parseCustomOrderPrice, parseWorkTime } from './CustomServiceSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from '@/components/modals/catalog/CustomProblemSection';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems } from '../../order-chat/QuoteItemsEditor';
@@ -119,13 +118,14 @@ export function AdminCreateOrderPanel({
   const [custom, setCustom] = useState<CustomServiceForm>(EMPTY_CUSTOM_SERVICE);
   const [isPlacingCustom, setIsPlacingCustom] = useState(false);
   const isQuotation = orderKind === 'QUOTATION';
-  // Unassigned (staff): the Custom form, kept with no provider and offered to nobody. Hold = staff follow up with the
-  // customer at a set time, then send it to a provider (the visit's day is chosen there); Cancel = kept as cancelled.
+  /*
+   * Unassigned (staff): the Custom form, kept with no provider and offered to nobody. It is always created as
+   * Unassigned (owner, 2026-12-10): no Hold / Cancel choice here any more. Staff follow up with the customer at the
+   * set time, then send it to a provider (the visit's day is chosen there) or cancel it from the status box.
+   */
   const isHold = orderKind === 'HOLD' && !isProvider;
-  const [unassignedStatus, setUnassignedStatus] = useState<'HOLD' | 'CANCELLED'>('HOLD');
   const [holdReason, setHoldReason] = useState('');
-  const isUnassignedCancel = isHold && unassignedStatus === 'CANCELLED';
-  const reasonMissing = isUnassignedCancel && holdReason.trim().length < 3 ? ['বাতিলের কারণ'] : [];
+  const reasonMissing: string[] = [];
   // Custom: the customer's own Custom Request form (category, service, the problem in words), plus the price.
   const isPlainCustom = orderKind === 'CUSTOM' || isHold;
   const problem = useCustomProblem(null);
@@ -142,9 +142,9 @@ export function AdminCreateOrderPanel({
   // A number of a provider / technician / staff, or a blocked customer: the backend refuses the order too.
   const cannotOrderFor = lookup?.found === true && (lookup.role !== 'CUSTOMER' || lookup.status !== 'ACTIVE');
   // A custom order is checked here: the catalog form's "problem" does not apply; place and time still do.
-  // A cancelled Unassigned order has no time at all; a held one's time is its follow-up.
+  // An Unassigned order's time is its follow-up with the customer.
   const placeAndTimeMissing = state.missingFields
-    .filter((field) => field !== 'সমস্যা' && !(isUnassignedCancel && (field === 'তারিখ' || field === 'টাইম')))
+    .filter((field) => field !== 'সমস্যা')
     .map((field) => (isHold && field === 'তারিখ' ? 'ফলো-আপের তারিখ' : isHold && field === 'টাইম' ? 'ফলো-আপের টাইম' : field));
   const customPrice = parseCustomOrderPrice(custom.price);
   // Custom: the price is optional (left empty, the provider sends it after the visit); a typed one must be valid.
@@ -174,9 +174,11 @@ export function AdminCreateOrderPanel({
         ...(isHold
           ? {
               categoryId: problem.chosenMainServiceId,
-              unassignedStatus,
+              // Always kept, never cancelled at creation: HOLD is how the backend stores "no provider yet".
+              unassignedStatus: 'HOLD' as const,
               ...(holdReason.trim().length >= 3 ? { unassignedReason: holdReason.trim().slice(0, 300) } : {}),
-              ...(unassignedStatus === 'HOLD' ? { followUpDate: state.scheduledDate, followUpSlot: state.timeSlot } : {}),
+              followUpDate: state.scheduledDate,
+              followUpSlot: state.timeSlot,
             }
           : {}),
         districtId: state.districtId,
@@ -268,28 +270,18 @@ export function AdminCreateOrderPanel({
             </FormPart>
             )}
             {isHold && (
-              <FormPart step={3} title="স্ট্যাটাস" hint="Hold নাকি Cancel" isDone={reasonMissing.length === 0}>
-                <ChipRow
-                  label="স্ট্যাটাস"
-                  chips={[
-                    { id: 'HOLD', label: 'Hold' },
-                    { id: 'CANCELLED', label: 'Cancel' },
-                  ]}
-                  activeId={unassignedStatus}
-                  onSelect={setUnassignedStatus}
-                  rowClassName="pt-[14px]"
-                />
+              <FormPart step={3} title="স্ট্যাটাস" hint="Unassigned" isDone>
                 <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
-                  {isUnassignedCancel
-                    ? 'অর্ডারটি Cancel হিসেবে থাকবে: কোনো প্রোভাইডারকে পাঠানো হবে না।'
-                    : 'অর্ডারটি Hold-এ থাকবে: কোনো প্রোভাইডারকে পাঠানো হবে না, কেউ নোটিফিকেশনও পাবেন না। ফলো-আপের সময়ে কাস্টমারের সাথে চ্যাটে কথা বলুন; রাজি হলে + থেকে "Send to a provider" দিয়ে ভিজিটের দিন ঠিক করে প্রোভাইডার দিন।'}
+                  অর্ডারটি <span className="font-semibold text-ink">Unassigned</span> হিসেবে থাকবে: কোনো প্রোভাইডারকে পাঠানো হবে না, কেউ
+                  নোটিফিকেশনও পাবেন না। ফলো-আপের সময়ে কাস্টমারের সাথে চ্যাটে কথা বলুন; রাজি হলে + থেকে &quot;Send to a provider&quot; দিয়ে
+                  ভিজিটের দিন ঠিক করে প্রোভাইডার দিন, নয়তো স্ট্যাটাস থেকে Cancel করুন।
                 </p>
                 <textarea
                   value={holdReason}
                   onChange={(event) => setHoldReason(event.target.value)}
                   maxLength={300}
                   rows={2}
-                  placeholder={isUnassignedCancel ? 'বাতিলের কারণ (আবশ্যক)' : 'কারণ (ঐচ্ছিক), যেমন: কাস্টমার পরে সময় জানাবেন'}
+                  placeholder="কারণ (ঐচ্ছিক), যেমন: কাস্টমার পরে সময় জানাবেন"
                   className="mt-[10px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
                 />
               </FormPart>
@@ -314,7 +306,7 @@ export function AdminCreateOrderPanel({
             <WorkTimeField value={workHours} onChange={setWorkHours} />
           </FormPart>
         )}
-        <ScheduleSection state={state} when={isUnassignedCancel ? null : isHold ? { title: 'ফলো-আপ', hint: 'কবে কাস্টমারের সাথে কথা বলবেন' } : undefined} />
+        <ScheduleSection state={state} when={isHold ? { title: 'ফলো-আপ', hint: 'কবে কাস্টমারের সাথে কথা বলবেন' } : undefined} />
 
         {isQuotation
           ? null
@@ -334,7 +326,7 @@ export function AdminCreateOrderPanel({
             disabled={!canSubmit}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {isSubmitting ? 'Creating order...' : isQuotation ? 'Quotation পাঠান' : isHold ? (isUnassignedCancel ? 'Cancel হিসেবে রাখুন' : 'Hold-এ রাখুন') : 'Create order'}
+            {isSubmitting ? 'Creating order...' : isQuotation ? 'Quotation পাঠান' : isHold ? 'Unassigned হিসেবে রাখুন' : 'Create order'}
           </button>
         </div>
         {!canSubmit && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}

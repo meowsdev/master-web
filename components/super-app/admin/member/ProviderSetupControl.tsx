@@ -15,7 +15,7 @@ import { Section } from './MemberParts';
 
 const inputClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white px-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 const saveClass =
-  'h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
+  'mx-auto mt-[12px] block h-[40px] w-fit min-w-[220px] cursor-pointer rounded-[10px] border border-chip bg-white px-[24px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint';
 const subTitle = 'mt-[20px] mb-[6px] text-[13px] font-semibold text-ink';
 
 /*
@@ -149,7 +149,7 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
         type="button"
         disabled={areas.length === 0 || save.isPending}
         onClick={() => save.mutate(areas.map(({ districtId, upazilaId }) => ({ districtId, upazilaId })))}
-        className={`mt-[10px] ${saveClass}`}
+        className={saveClass}
       >
         {save.isPending ? 'সেভ হচ্ছে...' : 'এলাকা সেভ করুন'}
       </button>
@@ -224,7 +224,7 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
         </div>
       )}
       <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? 'কোনো সার্ভিস বাছাই হয়নি' : `${chosenCount}টি সার্ভিস বাছাই করা`}</p>
-      <button type="button" disabled={save.isPending || isLoadingServices} onClick={() => save.mutate([...selectedIds])} className={`mt-[10px] ${saveClass}`}>
+      <button type="button" disabled={save.isPending || isLoadingServices} onClick={() => save.mutate([...selectedIds])} className={saveClass}>
         {save.isPending ? 'সেভ হচ্ছে...' : 'সার্ভিস সেভ করুন'}
       </button>
     </div>

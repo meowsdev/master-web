@@ -34,6 +34,8 @@ export interface CallSummary {
   kind: CallKind;
   title: string;
   caller: { userId: string; name: string; photo?: string | null };
+  /** DIRECT calls: the side that was called, for the caller's own card (an older backend leaves it out). */
+  peer?: { name: string; photo?: string | null } | null;
   createdAt: string;
   startedAt: string | null;
   maxParticipants: number;

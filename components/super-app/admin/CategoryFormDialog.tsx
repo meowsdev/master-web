@@ -1,10 +1,9 @@
 'use client';
 
-import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon, ImageAdd01Icon } from '@hugeicons/core-free-icons';
+import { SidePanelShell } from '@/components/modals/SidePanelShell';
+import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
 import { adminService } from '@/services/admin.service';
 import { AdminGroup, catalogAdminService } from '@/services/catalog-admin.service';
 import { useAction } from './panels/ServiceContentEditor';
@@ -12,7 +11,7 @@ import { useAction } from './panels/ServiceContentEditor';
 const inputClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white px-[12px] text-[15px] font-medium text-ink outline-none focus:border-primary';
 
 /*
- * The one box for adding a category and for editing one (the same fields both times): its name, an optional
+ * The one right-hand panel for adding a category and for editing one (the same fields both times): its name, an optional
  * Bangla name, and its icon, an image uploaded from the computer. The picture is uploaded the moment it is
  * chosen, and saved with the category on Save.
  */
@@ -31,7 +30,6 @@ export function CategoryFormDialog({
   const [nameBn, setNameBn] = useState(group?.nameBn ?? '');
   const [iconUrl, setIconUrl] = useState<string | null>(group?.iconUrl ?? null);
   const [isUploading, setIsUploading] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
 
   const save = useAction(
     () => {
@@ -53,8 +51,10 @@ export function CategoryFormDialog({
   }, [onClose]);
 
   const pickIcon = async (file: File) => {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('ছবি 5MB-এর বেশি হতে পারবে না');
+    // Shrunk in the browser before upload (services/admin.service → shrinkImageFile), like the profile photo,
+    // so a big picture is stored small and still sharp.
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
       return;
     }
     setIsUploading(true);
@@ -70,68 +70,33 @@ export function CategoryFormDialog({
   const canSave = name.trim().length > 0 && !isUploading && !save.isPending;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-[16px]" onClick={onClose}>
+    <SidePanelShell title={isEdit ? 'Edit category' : 'Add category'} onClose={onClose}>
       <form
-        role="dialog"
-        aria-label={isEdit ? 'Edit category' : 'Add category'}
-        onClick={(event) => event.stopPropagation()}
         onSubmit={(event) => {
           event.preventDefault();
           if (canSave) save.mutate(undefined, { onSuccess: () => { onSaved?.(name.trim()); onClose(); } });
         }}
-        className="flex w-full max-w-[400px] flex-col gap-[16px] rounded-[16px] bg-white p-[20px] text-ink shadow-lg"
+        className="flex flex-col gap-[16px] pb-[24px] text-ink"
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-[18px] font-semibold">{isEdit ? 'Edit category' : 'Add category'}</h3>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink">
-            <HugeiconsIcon icon={Cancel01Icon} size={18} />
-          </button>
-        </div>
-
-        {/* The icon: press to choose an image; it shows here as soon as it is uploaded. */}
-        <div className="flex items-center gap-[14px]">
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={() => fileInput.current?.click()}
-            aria-label="Choose category icon"
-            className="flex size-[72px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[14px] border border-dashed border-chip bg-surface text-muted hover:border-primary disabled:cursor-wait"
-          >
-            {iconUrl ? (
-              <Image src={iconUrl} alt="Category icon" width={72} height={72} unoptimized className="size-full object-cover" />
-            ) : (
-              <HugeiconsIcon icon={ImageAdd01Icon} size={28} strokeWidth={1.6} />
-            )}
-          </button>
-          <div className="flex flex-col gap-[4px]">
-            <span className="text-[14px] font-semibold">Icon</span>
-            <span className="text-[13px] font-medium text-muted">{isUploading ? 'Uploading...' : iconUrl ? 'ছবিতে চাপ দিয়ে বদলান' : 'ছবি বেছে নিন (JPG, PNG, WEBP; 5MB পর্যন্ত)'}</span>
-          </div>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = '';
-              if (file) void pickIcon(file);
-            }}
-          />
+        {/* The icon is changed exactly like a profile photo: press the circle, pick a picture, it uploads at once. */}
+        <div className="flex flex-col items-center gap-[8px]">
+          <ProfilePhoto photoUrl={iconUrl} onPick={(file) => void pickIcon(file)} isUploading={isUploading} label="Choose category icon" isLogo />
+          <span className="text-[13px] font-medium text-muted">
+            {isUploading ? 'আপলোড হচ্ছে...' : iconUrl ? 'ছবিতে চাপ দিয়ে বদলান' : 'আইকন বেছে নিন (JPG, PNG, WEBP)'}
+          </span>
         </div>
 
         <input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Category নাম" className={inputClass} />
         <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="বাংলা নাম (ঐচ্ছিক)" className={inputClass} />
 
-        <div className="flex gap-[8px]">
-          <button type="button" onClick={onClose} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip text-[14px] font-semibold hover:bg-surface">
-            বাতিল
-          </button>
-          <button type="submit" disabled={!canSave} className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-            {save.isPending ? 'Saving...' : 'Save'}
-          </button>
-        </div>
+        <button
+          type="submit"
+          disabled={!canSave}
+          className="mx-auto mt-[12px] block h-[40px] w-fit min-w-[220px] cursor-pointer rounded-[10px] border border-chip bg-white px-[24px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
+        >
+          {save.isPending ? 'Saving...' : 'Save'}
+        </button>
       </form>
-    </div>
+    </SidePanelShell>
   );
 }

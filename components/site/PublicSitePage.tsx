@@ -25,8 +25,14 @@ export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
           {/* The full logo (mark + name), larger than the app header's (owner, 2026-12-08). */}
           <Image src="/brand/full-logo.svg" alt="SupeerApp" width={121} height={24} priority className="h-[36px] w-auto" />
         </Link>
-        <Link href="/" className="btn-raised flex h-[40px] items-center rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90">
-          অ্যাপে যান
+        {/* The same button as Join Now: the pink -> red gradient, no shadow, a light sweeping across it. */}
+        <Link
+          href="/"
+          className="btn-warm relative flex h-[40px] shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[10px] px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105"
+          style={{ filter: 'none' }}
+        >
+          <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          <span className="relative">অ্যাপে যান</span>
         </Link>
       </header>
       <main className="mx-auto w-full max-w-[760px] flex-1 px-[16px] py-[24px] sm:py-[40px]">

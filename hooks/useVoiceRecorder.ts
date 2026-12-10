@@ -18,6 +18,8 @@ export interface RecordedVoice {
 export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
   const [isRecording, setIsRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  // The live microphone stream while recording, for the sound bars in the chat box (VoiceWaveform).
+  const [stream, setStream] = useState<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -35,6 +37,7 @@ export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     recorderRef.current = null;
+    setStream(null);
     setIsRecording(false);
     setSeconds(0);
   }, []);
@@ -85,6 +88,7 @@ export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
     recorder.start(250);
     startedAtRef.current = Date.now();
     setSeconds(0);
+    setStream(stream);
     setIsRecording(true);
     timerRef.current = setInterval(() => {
       const elapsed = (Date.now() - startedAtRef.current) / 1000;
@@ -101,5 +105,5 @@ export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
     streamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
 
-  return { isRecording, seconds, start, cancel: () => stop(false), finish: () => stop(true) };
+  return { isRecording, seconds, stream, start, cancel: () => stop(false), finish: () => stop(true) };
 }
