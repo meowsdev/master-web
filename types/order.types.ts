@@ -290,6 +290,11 @@ export interface Order {
   isCustomService?: boolean;
   /** False when the customer has not verified their number by OTP: online payment is off, cash only. */
   canPayOnline?: boolean;
+  /**
+   * The customer's phone number, sent only to the provider / technician doing this job and only when the customer
+   * never verified their number by OTP (owner, 2026-12-10). Null for everyone else and for a verified customer.
+   */
+  customerPhoneForWorker?: string | null;
   /** Last moment a revision may be requested (7-day warranty from completion); null if never completed. */
   revisionDeadline?: string | null;
 }

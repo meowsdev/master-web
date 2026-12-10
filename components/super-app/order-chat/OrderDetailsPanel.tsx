@@ -135,7 +135,22 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       <Section title="Customer">
         <Fact label="Name">{personName(customer)}</Fact>
         {customer?.username && customer.name && <Fact label="Username">@{customer.username}</Fact>}
-        {customer?.mobileNumber && <Fact label="Phone">{customer.mobileNumber}</Fact>}
+        {/*
+          Staff see the number as the backend sends it. A provider / technician gets it masked, except when the
+          customer never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
+        */}
+        {(order.customerPhoneForWorker || customer?.mobileNumber) && (
+          <Fact label="Phone">
+            {order.customerPhoneForWorker ? (
+              <a href={`tel:${order.customerPhoneForWorker}`} className="font-semibold text-primary hover:underline">
+                {order.customerPhoneForWorker}
+              </a>
+            ) : (
+              customer?.mobileNumber
+            )}
+          </Fact>
+        )}
+        {order.customerPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">কাস্টমার OTP ভেরিফাই করেননি, তাই নম্বরটি দেখানো হচ্ছে।</p>}
       </Section>
 
       <Section title="Provider">

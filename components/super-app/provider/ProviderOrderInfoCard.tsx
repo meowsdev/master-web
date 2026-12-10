@@ -20,7 +20,11 @@ interface ProviderOrderInfoCardProps {
   showParties?: boolean;
 }
 
-/* Everything the provider needs to know about the job: who, what, where, when and the money. The customer's phone number is never shown; the backend does not send it either. */
+/*
+ * Everything the provider needs to know about the job: who, what, where, when and the money. A verified customer's
+ * phone number is never shown and the backend does not send it either; an unverified customer's comes through as
+ * `customerPhoneForWorker` (owner, 2026-12-10), because they cannot be reached in the app.
+ */
 export function ProviderOrderInfoCard({ order, actions, showParties = false }: ProviderOrderInfoCardProps) {
   const detail = order.bookingDetail;
   const customer = order.customer?.user;
@@ -41,6 +45,15 @@ export function ProviderOrderInfoCard({ order, actions, showParties = false }: P
       <ul className="mt-[14px] flex flex-col gap-[10px]">
         <OrderDetailLine icon={UserIcon}>{customer?.name ?? (customer?.username ? `@${customer.username}` : customer?.maskedPhone) ?? 'Customer'}</OrderDetailLine>
         {showParties && customer?.mobileNumber && <OrderDetailLine icon={Call02Icon}>Customer: {customer.mobileNumber}</OrderDetailLine>}
+        {/* Not staff (they have the line above): the number of a customer who never verified theirs by OTP. */}
+        {!showParties && order.customerPhoneForWorker && (
+          <OrderDetailLine icon={Call02Icon}>
+            <a href={`tel:${order.customerPhoneForWorker}`} className="font-semibold text-primary hover:underline">
+              {order.customerPhoneForWorker}
+            </a>
+            <span className="ml-[6px] text-[12px] font-medium text-muted">(কাস্টমার OTP ভেরিফাই করেননি)</span>
+          </OrderDetailLine>
+        )}
         {/* Until a provider accepts, the provider on the order is only a stand-in, so nobody is named. */}
         {showParties && !order.isAccepted && <OrderDetailLine icon={Store01Icon}>{isUnassigned ? 'Provider: Unassigned, no provider yet' : 'Provider: waiting for a provider to accept'}</OrderDetailLine>}
         {showParties && order.isAccepted && (
