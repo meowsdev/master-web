@@ -8,6 +8,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ordersService } from '@/services/orders.service';
 import { Order, OrderStatus } from '@/types/order.types';
 import { User } from '@/types/auth.types';
+import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { useCustomerDue } from '@/hooks/useCustomerDue';
+import { CustomerDueButton } from './customer/CustomerDueButton';
 import { MyRatingButton } from './reviews/MyRatingButton';
 import { ProfileTrigger } from './ProfileTrigger';
 
@@ -29,6 +32,8 @@ export function CustomerProfileHeader({ user, onStartNewOrder }: CustomerProfile
   });
 
   const completedCount = orders.filter((order) => order.orderStatus === OrderStatus.COMPLETED).length;
+  // What they still owe on their running orders, shown like a provider's due (owner, 2026-12-10).
+  const { dueAmount, isLoaded: isDueLoaded } = useCustomerDue(user.id);
   // Average of the ratings providers gave; "New" before the first one rather than inventing a number.
   const storedRating = Number(user.customerProfile?.rating) || 0;
 
@@ -46,13 +51,25 @@ export function CustomerProfileHeader({ user, onStartNewOrder }: CustomerProfile
             {/* Opens "আমার রিভিউ": what each provider said about this customer. */}
             <MyRatingButton userId={user.id} role="CUSTOMER" storedRating={storedRating} />
           </div>
-          <span className="flex items-center gap-[4px] text-[12px] font-medium text-muted">
-            <VerifiedMark size={18} />
-            {completedCount}+ Completed
+          <span className="flex items-center gap-[6px] text-[12px] font-medium text-muted">
+            <span className="flex items-center gap-[4px]">
+              <VerifiedMark size={18} />
+              {completedCount}+ Completed
+            </span>
+            {/* The same white pill a provider has: what the platform is still owed for their orders. */}
+            {isDueLoaded && dueAmount > 0 && (
+              <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title="আপনার অর্ডারের বাকি টাকা">
+                {formatTaka(dueAmount)}
+                <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">Due</span>
+              </span>
+            )}
           </span>
         </div>
       </div>
 
+      <div className="flex shrink-0 items-center gap-[8px]">
+      {/* Pay Now while something is due, beside the + (the customer must still be able to start an order). */}
+      <CustomerDueButton userId={user.id} />
       <button
         type="button"
         onClick={onStartNewOrder}
@@ -63,6 +80,7 @@ export function CustomerProfileHeader({ user, onStartNewOrder }: CustomerProfile
       >
         <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />
       </button>
+      </div>
     </div>
   );
 }
