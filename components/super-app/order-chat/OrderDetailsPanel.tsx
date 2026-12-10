@@ -14,6 +14,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 import { formatScheduleDate } from './order-labels';
 import { OrderDueCashSection } from './OrderDueCashSection';
+import { CopyButton, PhoneCopyButton, isWholePhoneNumber } from '@/components/ui/CopyButton';
 
 export type OrderDetailsViewer = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ADMIN';
 
@@ -22,6 +23,29 @@ const formatDateTime = (isoDate?: string | null) =>
 
 const personName = (person?: OrderUserProfile | null) =>
   person ? person.name || (person.username ? `@${person.username}` : person.maskedPhone) || '—' : '—';
+
+/**
+ * A phone number with a copy button, but only when it is the whole number: a number the backend hid reads
+ * "017****4585", and a masked number is of no use to copy or call (owner, 2026-12-10).
+ */
+function PhoneFact({ person, full }: { person?: OrderUserProfile | null; full?: string | null }) {
+  const number = full ?? person?.mobileNumber;
+  if (!number) return null;
+  return (
+    <Fact label="Phone">
+      <span className="inline-flex items-center gap-[2px]">
+        {isWholePhoneNumber(number) ? (
+          <a href={`tel:${number}`} className="font-semibold text-primary hover:underline">
+            {number}
+          </a>
+        ) : (
+          number
+        )}
+        <PhoneCopyButton number={number} size={14} />
+      </span>
+    </Fact>
+  );
+}
 
 /** Who made the order, in words: the customer themselves, their provider, or the office. */
 const CREATOR_HOW: Record<string, string> = {
@@ -106,7 +130,10 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
     <SidePanelShell title="Order details" onClose={onClose}>
       <div className="flex items-center justify-between gap-[12px] pb-[16px]">
         <div className="flex min-w-0 flex-col gap-[4px]">
-          <p className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">#{order.referenceCode}</p>
+          <p className="flex items-center gap-[2px] text-[18px] font-semibold tracking-[-0.36px] text-ink">
+            <span className="truncate">#{order.referenceCode}</span>
+            <CopyButton value={order.referenceCode} label="অর্ডার নম্বর কপি করুন" size={16} />
+          </p>
           <p className="truncate text-[13px] font-medium text-muted">{order.service?.category?.name ?? order.service?.name ?? 'Service'}</p>
         </div>
         <span className={`shrink-0 rounded-[8px] bg-surface px-[10px] py-[4px] text-[13px] font-semibold ${status.className}`}>{status.text}</span>
@@ -139,17 +166,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           Staff see the number as the backend sends it. A provider / technician gets it masked, except when the
           customer never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
         */}
-        {(order.customerPhoneForWorker || customer?.mobileNumber) && (
-          <Fact label="Phone">
-            {order.customerPhoneForWorker ? (
-              <a href={`tel:${order.customerPhoneForWorker}`} className="font-semibold text-primary hover:underline">
-                {order.customerPhoneForWorker}
-              </a>
-            ) : (
-              customer?.mobileNumber
-            )}
-          </Fact>
-        )}
+        <PhoneFact person={customer} full={order.customerPhoneForWorker} />
         {order.customerPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">কাস্টমার OTP ভেরিফাই করেননি, তাই নম্বরটি দেখানো হচ্ছে।</p>}
       </Section>
 
@@ -162,7 +179,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
             <Fact label="Name">{provider?.companyName || personName(provider?.user)}</Fact>
             {provider?.user?.username && <Fact label="Username">@{provider.user.username}</Fact>}
             <Fact label="Rating">{providerRating > 0 ? `★ ${providerRating.toFixed(1)}` : 'New'}</Fact>
-            {provider?.user?.mobileNumber && <Fact label="Phone">{provider.user.mobileNumber}</Fact>}
+            <PhoneFact person={provider?.user} />
           </>
         )}
       </Section>
@@ -172,7 +189,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           {technician ? (
             <>
               <Fact label="Name">{personName(technician)}</Fact>
-              {technician.mobileNumber && <Fact label="Phone">{technician.mobileNumber}</Fact>}
+              <PhoneFact person={technician} />
             </>
           ) : (
             <p className="text-[14px] font-medium text-muted">The provider is doing the work; no technician assigned.</p>

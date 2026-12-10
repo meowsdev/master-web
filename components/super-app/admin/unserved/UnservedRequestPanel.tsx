@@ -1,4 +1,6 @@
 'use client';
+import type { ReactNode } from 'react';
+import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,7 +17,7 @@ const errorMessage = (error: unknown) => {
   return Array.isArray(message) ? message[0] : message || 'Could not save';
 };
 
-function Row({ label, value }: { label: string; value: string | null | undefined }) {
+function Row({ label, value }: { label: string; value: ReactNode }) {
   if (!value) return null;
   return (
     <div className="flex justify-between gap-[12px] py-[6px] text-[14px]">
@@ -68,7 +70,15 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
         <Row label="Status" value={UNSERVED_STATUS_LABEL[request.status].text} />
         <Row label="Service" value={request.serviceName} />
         <Row label="Customer" value={request.customer.name || 'Customer'} />
-        <Row label="Phone" value={request.customer.mobileNumber} />
+        <Row
+          label="Phone"
+          value={
+            <span className="inline-flex items-center gap-[2px]">
+              {request.customer.mobileNumber}
+              <PhoneCopyButton number={request.customer.mobileNumber} />
+            </span>
+          }
+        />
         <Row label="Area" value={unservedPlace(request)} />
         <Row label="Address" value={request.addressDetail} />
         <Row label="Wanted on" value={wantedOn} />

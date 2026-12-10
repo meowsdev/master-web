@@ -1,4 +1,5 @@
 'use client';
+import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -80,7 +81,7 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
                     <SupportAvatar name={name} photo={technician.profilePhoto} sizeClass="size-[40px]" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-[14px] font-semibold text-ink">{name}</span>
-                      <span className="truncate text-[12px] font-medium text-muted">{technician.mobileNumber}</span>
+                      <span className="flex items-center gap-[2px] text-[12px] font-medium text-muted"><span className="truncate">{technician.mobileNumber}</span><PhoneCopyButton number={technician.mobileNumber} size={12} /></span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-[4px]">
                       <span className={`text-[12px] font-semibold ${technician.isActive ? 'text-ink' : 'text-[#d64545]'}`}>

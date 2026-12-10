@@ -1,4 +1,5 @@
 'use client';
+import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { useAdminMember, useModerateMember } from '@/hooks/useAdminMember';
@@ -50,7 +51,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           </div>
 
           <Section title="Contact">
-            <Fact label="Phone">{member.mobileNumber}</Fact>
+            <Fact label="Phone"><span className="inline-flex items-center gap-[2px]">{member.mobileNumber}<PhoneCopyButton number={member.mobileNumber} /></span></Fact>
             {member.email && <Fact label="Email">{member.email}</Fact>}
             {member.area && <Fact label="Area">{member.area}</Fact>}
             {member.addresses.map((address) => (

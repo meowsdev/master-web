@@ -1,4 +1,5 @@
 'use client';
+import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
 import { useState } from 'react';
 import { isValidPhoneNumber } from 'react-phone-number-input/mobile';
@@ -74,7 +75,7 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
   return (
     <SidePanelShell title={person.name || person.mobileNumber} onClose={onClose}>
       <dl className="flex flex-col gap-[10px] text-[14px] font-medium text-ink">
-        <div className="flex justify-between gap-[12px]"><dt className="text-muted">ফোন</dt><dd>{person.mobileNumber}</dd></div>
+        <div className="flex justify-between gap-[12px]"><dt className="text-muted">ফোন</dt><dd className="inline-flex items-center gap-[2px]">{person.mobileNumber}<PhoneCopyButton number={person.mobileNumber} /></dd></div>
         <div className="flex justify-between gap-[12px]"><dt className="text-muted">পদ</dt><dd>{STAFF_ROLE_LABEL[person.role] ?? person.role}</dd></div>
         <div className="flex justify-between gap-[12px]"><dt className="text-muted">অবস্থা</dt><dd className={isOff ? 'text-[#d64545]' : 'text-primary'}>{isOff ? 'বন্ধ' : 'চালু'}</dd></div>
         <div className="flex justify-between gap-[12px]"><dt className="text-muted">লগইন</dt><dd>{person.isVerified ? 'করেছেন' : 'এখনো করেননি'}</dd></div>

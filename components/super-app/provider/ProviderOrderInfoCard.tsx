@@ -11,6 +11,7 @@ import { ORDER_STATUS_LABEL } from '../order-history/order-status';
 import { providerOrderTitle } from './provider-order-filters';
 import { heldStatusLabel } from '../order-list-filters';
 import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
+import { CopyButton, PhoneCopyButton, isWholePhoneNumber } from '@/components/ui/CopyButton';
 
 interface ProviderOrderInfoCardProps {
   order: Order;
@@ -25,6 +26,25 @@ interface ProviderOrderInfoCardProps {
  * phone number is never shown and the backend does not send it either; an unverified customer's comes through as
  * `customerPhoneForWorker` (owner, 2026-12-10), because they cannot be reached in the app.
  */
+/**
+ * A number on the card: a tel: link when the whole number is there, and a copy button beside it. A masked number
+ * ("017****4585") is neither callable nor copyable (owner, 2026-12-10).
+ * `nameOnly`: the line already prints the number ("Customer: 017..."), so only the copy button is added.
+ */
+function CallablePhone({ number, nameOnly = false }: { number: string; nameOnly?: boolean }) {
+  if (!isWholePhoneNumber(number)) return null;
+  return (
+    <>
+      {!nameOnly && (
+        <a href={`tel:${number}`} className="font-semibold text-primary hover:underline">
+          {number}
+        </a>
+      )}
+      <PhoneCopyButton number={number} />
+    </>
+  );
+}
+
 export function ProviderOrderInfoCard({ order, actions, showParties = false }: ProviderOrderInfoCardProps) {
   const detail = order.bookingDetail;
   const customer = order.customer?.user;
@@ -38,19 +58,25 @@ export function ProviderOrderInfoCard({ order, actions, showParties = false }: P
   return (
     <article className="w-full max-w-[460px] rounded-[16px] bg-white p-[14px] text-ink shadow-sm">
       <header className="flex items-center justify-between gap-[8px]">
-        <span className="min-w-0 truncate text-[12px] font-medium">{providerOrderTitle(order)}</span>
+        <span className="flex min-w-0 items-center gap-[2px] text-[12px] font-medium">
+          <span className="truncate">{providerOrderTitle(order)}</span>
+          <CopyButton value={order.referenceCode} label="অর্ডার নম্বর কপি করুন" size={13} />
+        </span>
         <span className={`shrink-0 rounded-[8px] bg-surface px-[8px] py-[4px] text-[12px] font-semibold ${status.className}`}>{status.text}</span>
       </header>
 
       <ul className="mt-[14px] flex flex-col gap-[10px]">
         <OrderDetailLine icon={UserIcon}>{customer?.name ?? (customer?.username ? `@${customer.username}` : customer?.maskedPhone) ?? 'Customer'}</OrderDetailLine>
-        {showParties && customer?.mobileNumber && <OrderDetailLine icon={Call02Icon}>Customer: {customer.mobileNumber}</OrderDetailLine>}
+        {showParties && customer?.mobileNumber && (
+          <OrderDetailLine icon={Call02Icon}>
+            Customer: {customer.mobileNumber}
+            <CallablePhone number={customer.mobileNumber} nameOnly />
+          </OrderDetailLine>
+        )}
         {/* Not staff (they have the line above): the number of a customer who never verified theirs by OTP. */}
         {!showParties && order.customerPhoneForWorker && (
           <OrderDetailLine icon={Call02Icon}>
-            <a href={`tel:${order.customerPhoneForWorker}`} className="font-semibold text-primary hover:underline">
-              {order.customerPhoneForWorker}
-            </a>
+            <CallablePhone number={order.customerPhoneForWorker} />
             <span className="ml-[6px] text-[12px] font-medium text-muted">(কাস্টমার OTP ভেরিফাই করেননি)</span>
           </OrderDetailLine>
         )}
@@ -62,7 +88,12 @@ export function ProviderOrderInfoCard({ order, actions, showParties = false }: P
             {order.provider?.user?.username ? ` (@${order.provider.user.username})` : ''}
           </OrderDetailLine>
         )}
-        {showParties && order.isAccepted && order.provider?.user?.mobileNumber && <OrderDetailLine icon={Call02Icon}>Provider: {order.provider.user.mobileNumber}</OrderDetailLine>}
+        {showParties && order.isAccepted && order.provider?.user?.mobileNumber && (
+          <OrderDetailLine icon={Call02Icon}>
+            Provider: {order.provider.user.mobileNumber}
+            <CallablePhone number={order.provider.user.mobileNumber} nameOnly />
+          </OrderDetailLine>
+        )}
         {showParties && order.isAccepted && order.technician?.user && <OrderDetailLine icon={UserIcon}>Technician: {order.technician.user.name ?? order.technician.user.username}</OrderDetailLine>}
         <OrderDetailLine icon={Wrench01Icon}>{order.service?.category?.name}</OrderDetailLine>
         {problemLine && (
