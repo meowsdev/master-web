@@ -12,6 +12,7 @@ import { Order } from '@/types/order.types';
 import { OrderQuote } from '@/types/catalog.types';
 import { isQuotationOrder } from '../provider/panels/SendQuotePanel';
 import { QUOTE_ITEM_TYPE_LABEL } from './QuoteItemsEditor';
+import { chatActionClass } from './chat-action';
 
 const STATUS_LABEL: Record<OrderQuote['status'], string> = {
   PENDING: 'আপনার উত্তরের অপেক্ষায়',
@@ -61,8 +62,7 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
   const mustArriveFirst = mustArriveBeforePricing(order);
   const openPriceEditor = () => useOrderPanelStore.getState().open(order.id, 'quote');
   const arriveFirstNote = <p className="mt-[6px] text-center text-[12px] text-muted">আগে “পৌঁছেছি, কাজ শুরু” চাপুন, তারপর দাম ঠিক করা যাবে।</p>;
-  const priceButtonClass =
-    'mt-[12px] h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
+  const priceButtonClass = `mt-[12px] w-full ${chatActionClass}`;
 
   const downloadPdf = (quote: OrderQuote, version: number) => {
     if (!openQuotationPdf(memoFromOrderQuote(order, quote, version))) toast.error('Pop-up blocked. Allow pop-ups for this site to download the PDF.');

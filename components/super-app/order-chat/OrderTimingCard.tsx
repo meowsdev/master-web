@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useOrderTiming } from '@/hooks/useOrderTiming';
 import { formatDhakaTime, formatDuration, hoursTextToMinutes, sanitizeHoursInput } from '@/lib/duration';
 import { arrivalOpensAt, awaitsArrival } from '@/lib/order-countdown';
+import { chatActionClass } from './chat-action';
 import { Order, OrderStatus, OrderTimeExtension, TimeExtensionKind } from '@/types/order.types';
 
 type Viewer = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
@@ -140,7 +141,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             type="button"
             disabled={!timing.canMarkArrived || markArrived.isPending}
             onClick={() => markArrived.mutate()}
-            className="mt-[12px] h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+            className={`mt-[12px] w-full ${chatActionClass}`}
           >
             {markArrived.isPending ? 'Saving...' : 'পৌঁছেছি, কাজ শুরু'}
           </button>
@@ -187,7 +188,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                       type="button"
                       disabled={respond.isPending}
                       onClick={() => respond.mutate({ id: extension.id, accept: true })}
-                      className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+                      className={`flex-1 ${chatActionClass}`}
                     >
                       Accept
                     </button>
@@ -242,7 +243,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               <button
                 type="submit"
                 disabled={!isAskValid || requestExtension.isPending}
-                className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+                className={`flex-1 ${chatActionClass}`}
               >
                 {requestExtension.isPending ? 'Sending...' : 'অনুরোধ পাঠান'}
               </button>

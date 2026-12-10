@@ -5,6 +5,7 @@ import { useExpenseClaims } from '@/hooks/useExpenseClaims';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { ExpenseClaim, ExpenseClaimStep, ExpenseItem } from '@/types/expense-claim.types';
+import { chatActionClass } from './chat-action';
 import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
 
@@ -86,7 +87,7 @@ function ClaimSummary({ claim }: { claim: ExpenseClaim }) {
   );
 }
 
-const buttonClass = 'mt-[12px] h-[36px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90';
+const buttonClass = `mt-[12px] px-[16px] ${chatActionClass}`;
 
 /*
  * Job costs on the order timeline, one card for everyone who handles them (the customer never sees it):

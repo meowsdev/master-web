@@ -18,6 +18,7 @@ import type { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import { ComposerPlusItem, OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
 import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
+import { daySeparatedNodes } from '../order-chat/DaySeparator';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { parseCallLog } from '@/lib/call/call-log';
@@ -219,9 +220,12 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
       >
         {isLoading && <LoadingState className="m-auto" />}
         {!isLoading && messages.length === 0 && !footerCard && <p className="m-auto text-center text-[14px] font-medium text-muted">{emptyHint}</p>}
-        {messages.map((message) => (
-          <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} onCall={callSupport} />
-        ))}
+        {/* A day pill before the first message of each day, like WhatsApp (owner, 2026-12-10). */}
+        {daySeparatedNodes(
+          messages,
+          (message) => message.createdAt,
+          (message) => <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} onCall={callSupport} />,
+        )}
         {footerCard}
       </ChatHistoryScroll>
 

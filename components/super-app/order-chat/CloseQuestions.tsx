@@ -1,5 +1,6 @@
 'use client';
 
+import { chatActionClass, chatActionPlainClass } from './chat-action';
 import { AmountRow, AmountRowsEditor, EMPTY_AMOUNT_ROW, sumAmountRows, toAmountItems } from './AmountRowsEditor';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 
@@ -66,7 +67,7 @@ function YesNo({ value, onChange, yes = 'হ্যাঁ', no = 'না' }: { va
           type="button"
           aria-pressed={value === choice.value}
           onClick={() => onChange(choice.value)}
-          className={`h-[40px] flex-1 cursor-pointer rounded-[10px] text-[14px] font-semibold ${value === choice.value ? 'bg-primary text-white' : 'bg-surface text-ink'}`}
+          className={`flex-1 ${value === choice.value ? chatActionClass : chatActionPlainClass}`}
         >
           {choice.label}
         </button>

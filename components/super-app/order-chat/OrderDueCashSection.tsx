@@ -4,6 +4,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useDecideDueCash, useOrderDueCash } from '@/hooks/useDueCash';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Section } from '../admin/member/MemberParts';
+import { chatActionClass } from './chat-action';
 
 const STATUS_TEXT = { PENDING: 'অপেক্ষায়', CONFIRMED: 'গ্রহণ করা হয়েছে', REJECTED: 'বাতিল' } as const;
 const STATUS_CLASS = { PENDING: 'text-[#b7791f]', CONFIRMED: 'text-primary', REJECTED: 'text-[#d64545]' } as const;
@@ -47,7 +48,7 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
                   type="button"
                   disabled={decide.isPending}
                   onClick={() => decide.mutate({ id: payment.id, isReceived: true })}
-                  className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+                  className={`flex-1 ${chatActionClass}`}
                 >
                   টাকা পেয়েছি
                 </button>

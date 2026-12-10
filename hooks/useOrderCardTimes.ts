@@ -45,12 +45,9 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
 
   const orNow = (at: number) => at || Number.MAX_SAFE_INTEGER;
 
-  // With no price yet, the "দাম ঠিক করুন" section belongs where the provider is now — after they accepted and
-  // arrived — not at the top of the chat (owner, 2026-12-10).
-  const quote =
-    quotes.length > 0
-      ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt]))
-      : latest(order.createdAt, order.acceptedAt, order.timing?.arrivedAt);
+  // With no price yet, "দাম ঠিক করুন" is the next thing to do, so it waits at the bottom of the chat — under the
+  // arrival, not above it (owner, 2026-12-10). Once a price exists, the card sits at the moment it was sent.
+  const quote = quotes.length > 0 ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt])) : 0;
   const timing = latest(
     order.acceptedAt,
     order.timing?.arrivedAt,

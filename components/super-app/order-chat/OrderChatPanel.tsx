@@ -25,6 +25,7 @@ import { ExtraChargeCard } from './ExtraChargeCard';
 import { QuoteCard } from './QuoteCard';
 import { OrderTimingCard } from './OrderTimingCard';
 import { MessageBubble } from './MessageBubble';
+import { withDaySeparators } from './DaySeparator';
 import { ChatHistoryScroll } from './ChatHistoryScroll';
 import { OrderChatComposer } from './OrderChatComposer';
 import { ReviewCard } from './ReviewCard';
@@ -111,7 +112,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
     ],
   );
   // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
-  const items = onlyLoaded(allItems, messages, older.hasMore);
+  // A day pill before the first thing of each day, the way WhatsApp reads (owner, 2026-12-10).
+  const items = withDaySeparators(onlyLoaded(allItems, messages, older.hasMore));
   const lastKey = items.at(-1)?.key;
   const lastMessage = messages.at(-1);
 
