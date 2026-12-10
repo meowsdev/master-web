@@ -2,9 +2,9 @@
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useCall } from '@/hooks/useCall';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Invoice03Icon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, Invoice03Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
 import { ordersService } from '@/services/orders.service';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -24,6 +24,10 @@ import { CustomerRatingNote } from './CustomerRatingNote';
 import { ExtraChargeCard } from './ExtraChargeCard';
 import { QuoteCard } from './QuoteCard';
 import { OrderTimingCard } from './OrderTimingCard';
+import { ScheduleChangeCard } from './ScheduleChangeCard';
+import { ScheduleChangeDialog } from './ScheduleChangeDialog';
+import { canChangeSchedule } from '@/lib/schedule-change';
+import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { MessageBubble } from './MessageBubble';
 import { withDaySeparators } from './DaySeparator';
 import { ChatHistoryScroll } from './ChatHistoryScroll';
@@ -61,6 +65,9 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   // + menu: the invoice of the completed job, printable any number of times.
   const invoice = useOrderInvoice(order, userId);
   const cardAt = useOrderCardTimes(order, userId);
+  // "শিডিউল চেঞ্জ" in the + menu: the customer asks for another day / hour; the provider approves it.
+  const schedule = useOrderScheduleChange(order, userId);
+  const [isChangingSchedule, setIsChangingSchedule] = useState(false);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
   const statusHistory = useStatusHistoryItems(order.id);
 
@@ -104,6 +111,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="CUSTOMER" /> },
       // When the provider comes and by when the work is done; requests for more time to accept.
       { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="CUSTOMER" /> },
+      // Every change of the visit day / time, with হ্যাঁ / না when it waits for this side.
+      { key: 'schedule', at: cardAt.schedule, node: <ScheduleChangeCard order={order} userId={userId} /> },
       // Completed: what the provider said about the customer.
       { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="CUSTOMER" /> },
       // 7-day warranty: send it back for revision, or see the one that is running.
@@ -149,9 +158,21 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         isSendingImage={isSendingImage}
         isDisabled={order.isChatOpen === false}
         disabledHint={order.orderStatus === OrderStatus.PENDING ? 'প্রোভাইডার অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
-        plusMenu={[{ id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate }]}
+        plusMenu={[
+          ...(canChangeSchedule(order)
+            ? [{ id: 'schedule', label: 'শিডিউল চেঞ্জ', icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }]
+            : []),
+          { id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate },
+        ]}
         onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}
       />
+      {isChangingSchedule && (
+        <ScheduleChangeDialog
+          order={order}
+          onClose={() => setIsChangingSchedule(false)}
+          onConfirm={(date, timeSlot) => schedule.request.mutate({ scheduledDate: date, timeSlot })}
+        />
+      )}
     </>
   );
 }

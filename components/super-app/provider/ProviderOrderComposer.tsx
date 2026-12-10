@@ -34,6 +34,8 @@ interface ProviderOrderComposerProps {
   invoice?: { canGenerate: boolean; generate: () => void };
   /** "পৌঁছেছি, কাজ শুরু" in the + menu (same action as the timing card's button). */
   arrival?: { canMark: boolean; isPending: boolean; mark: () => void };
+  /** "শিডিউল চেঞ্জ": opens the day / hour picker; the customer approves the new time (owner, 2026-12-10). */
+  schedule?: { canChange: boolean; isWaiting: boolean; change: () => void };
 }
 
 /*
@@ -63,7 +65,7 @@ export function workCompleteState(order: Order): { label: string; isEnabled: boo
 
 interface PlusAction {
   /** A panel to open, or 'invoice' (prints) / 'arrived' (marks arrival) / 'followUp' (its picker) straight away. */
-  id: OrderPanelKind | 'invoice' | 'arrived' | 'followUp';
+  id: OrderPanelKind | 'invoice' | 'arrived' | 'followUp' | 'schedule';
   label: string;
   icon: IconSvgElement;
   isEnabled: boolean;
@@ -74,7 +76,7 @@ interface PlusAction {
  * the job actions. The menu only asks; the backend decides what
  * is allowed (status flow, who may act, price limits). Entries that do not fit the order's status are greyed.
  */
-export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onSendVoice, isSendingVoice, onSendImage, isSendingImage, onChooseAction, canAssignWorker = true, invoice, arrival }: ProviderOrderComposerProps) {
+export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onSendVoice, isSendingVoice, onSendImage, isSendingImage, onChooseAction, canAssignWorker = true, invoice, arrival, schedule }: ProviderOrderComposerProps) {
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
   const { startCall } = useCall();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -106,6 +108,8 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
     ...(isPricePending
       ? [{ id: 'quote' as const, label: priceLabel, icon: Invoice01Icon, isEnabled: isRunning && !mustArriveFirst }]
       : []),
+    // The visit day / hour: the customer approves the new time (3 hours unanswered and it stands).
+    ...(schedule?.canChange ? [{ id: 'schedule' as const, label: 'শিডিউল চেঞ্জ', icon: Calendar03Icon, isEnabled: !schedule.isWaiting }] : []),
     // On hold: move the follow-up with the customer (owner, 2026-12-08); it is theirs to keep.
     ...(isRunningHold(order) ? [{ id: 'followUp' as const, label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true }] : []),
     ...(canAssignWorker ? [{ id: 'assign' as const, label: 'Assign Worker', icon: UserAdd01Icon, isEnabled: isRunning }] : []),
@@ -156,6 +160,7 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
                     if (action.id === 'invoice') invoice?.generate();
                     else if (action.id === 'arrived') arrival?.mark();
                     else if (action.id === 'followUp') setIsMovingFollowUp(true);
+                    else if (action.id === 'schedule') schedule?.change();
                     else onChooseAction(action.id);
                   }}
                   className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"

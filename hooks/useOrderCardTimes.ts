@@ -4,6 +4,7 @@ import { ordersService } from '@/services/orders.service';
 import { expenseClaimService } from '@/services/expense-claim.service';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { useOrderTiming } from '@/hooks/useOrderTiming';
+import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { openRevision } from '@/lib/revision';
 import { Order, OrderStatusRequestEntry } from '@/types/order.types';
 
@@ -27,6 +28,7 @@ export interface TimedCard {
 export function useOrderCardTimes(order: Order, userId: string, options: { withExpenses?: boolean; withStatusRequests?: boolean } = {}) {
   const { quotes } = useOrderQuotes(order, userId);
   const { extensions } = useOrderTiming(order, userId);
+  const { changes: scheduleChanges } = useOrderScheduleChange(order, userId);
 
   const { data: expenseClaims = [] } = useQuery({
     queryKey: ['expense-claims', userId, order.id],
@@ -60,6 +62,8 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
   return {
     quote: orNow(quote),
     timing: orNow(timing),
+    // A schedule change (asked or answered) is the latest news about the visit: it comes back to the bottom.
+    schedule: orNow(latest(...scheduleChanges.flatMap((change) => [change.createdAt, change.decidedAt]))),
     rating: orNow(latest(order.customerRating?.createdAt ?? order.completedAt)),
     revision: orNow(latest(running?.updatedAt, running?.createdAt)),
     expenses: orNow(expenseClaims.length > 0 ? latest(...expenseClaims.flatMap((claim) => [claim.createdAt, claim.reviewedAt])) : latest(order.completedAt)),

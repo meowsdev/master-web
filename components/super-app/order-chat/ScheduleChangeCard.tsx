@@ -1,0 +1,123 @@
+'use client';
+
+import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
+import { OrderScheduleChange } from '@/types/order-schedule.types';
+import { Order } from '@/types/order.types';
+import { chatActionClass, chatActionPlainClass } from './chat-action';
+
+const badgeClass = 'shrink-0 rounded-full px-[8px] py-[2px] text-[11px] font-semibold';
+
+const ROLE_LABEL: Record<string, string> = {
+  CUSTOMER: 'কাস্টমার',
+  PROVIDER: 'প্রোভাইডার',
+  TECHNICIAN: 'টেকনিশিয়ান',
+  ADMIN: 'অ্যাডমিন',
+  MANAGER: 'ম্যানেজার',
+  SUPPORT: 'সাপোর্ট',
+  HR: 'এইচআর',
+  COUNSELOR: 'কাউন্সিলর',
+};
+
+/** "2026-12-14" → "14 ডিসেম্বর" (Bangla words, English digits), read as a calendar day. */
+const dayText = (iso: string) =>
+  new Date(`${iso}T00:00:00.000Z`).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+const scheduleText = (date: string, slot: string) => `${dayText(date)}, ${slot}`;
+
+/** Hours and minutes until the three hours are over, so the one who must answer sees the clock. */
+function autoApproveText(autoApproveAt: string | null) {
+  if (!autoApproveAt) return null;
+  const minutes = Math.round((new Date(autoApproveAt).getTime() - Date.now()) / 60_000);
+  if (minutes <= 0) return 'যেকোনো সময় নিজে থেকেই চালু হয়ে যাবে';
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const left = hours > 0 ? `${hours} ঘণ্টা${rest > 0 ? ` ${rest} মিনিট` : ''}` : `${rest} মিনিট`;
+  return `${left} পরে উত্তর না এলে নতুন সময়টিই চালু হয়ে যাবে`;
+}
+
+/*
+ * Every change of the order's visit day / time, in the chat (one card for every role, owner 2026-12-10):
+ * - waiting: from → to, who asked, why, and the three-hour clock; হ্যাঁ / না for the side it waits for (and staff);
+ * - answered: the new time, or that the old one stays.
+ * The + menu's "শিডিউল চেঞ্জ" sends the request; nothing here changes the order on its own.
+ */
+export function ScheduleChangeCard({ order, userId }: { order: Order; userId: string }) {
+  const { changes, respond } = useOrderScheduleChange(order, userId);
+  if (changes.length === 0) return null;
+  // Newest first from the backend; the chat reads oldest at the top.
+  const rows = [...changes].reverse();
+
+  return (
+    <div className="flex w-full flex-col gap-[12px]">
+      {rows.map((change) => (
+        <ScheduleChangeRow key={change.id} change={change} isAnswering={respond.isPending} onAnswer={(approve) => respond.mutate({ id: change.id, approve })} />
+      ))}
+    </div>
+  );
+}
+
+function ScheduleChangeRow({
+  change,
+  isAnswering,
+  onAnswer,
+}: {
+  change: OrderScheduleChange;
+  isAnswering: boolean;
+  onAnswer: (approve: boolean) => void;
+}) {
+  const who = change.isMine ? 'আপনি' : (change.requestedByName || ROLE_LABEL[change.requestedByRole] || 'একজন');
+  const isWaiting = change.state === 'PENDING';
+  const badge = isWaiting ? (
+    <span className={`${badgeClass} bg-surface text-muted`}>উত্তরের অপেক্ষায়</span>
+  ) : change.state === 'APPROVED' ? (
+    <span className={`${badgeClass} bg-secondary text-ink`}>{change.isAutoApproved ? 'নিজে থেকে চালু' : 'চালু হয়েছে'}</span>
+  ) : (
+    <span className={`${badgeClass} bg-[#fff4e5] text-[#b7791f]`}>গ্রহণ করা হয়নি</span>
+  );
+
+  return (
+    <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
+      <div className="mb-[8px] flex items-center justify-between gap-[8px]">
+        <p className="text-[15px] font-semibold text-ink">শিডিউল বদল</p>
+        {badge}
+      </div>
+
+      <div className="flex flex-col gap-[4px] text-[13px] text-ink">
+        <p>
+          <span className="text-muted">আগের সময়: </span>
+          {scheduleText(change.fromDate, change.fromSlot)}
+        </p>
+        <p>
+          <span className="text-muted">নতুন সময়: </span>
+          <span className="font-semibold">{scheduleText(change.toDate, change.toSlot)}</span>
+        </p>
+        <p className="text-muted">{who} পরিবর্তন {isWaiting ? 'চেয়েছেন' : 'করেছেন'}</p>
+        {change.reason && (
+          <p>
+            <span className="text-muted">কারণ: </span>
+            {change.reason}
+          </p>
+        )}
+        {change.state === 'REJECTED' && <p className="text-muted">{change.decisionNote || 'আগের সময়টিই থাকছে।'}</p>}
+      </div>
+
+      {isWaiting && (
+        <>
+          {autoApproveText(change.autoApproveAt) && (
+            <p className="mt-[10px] rounded-[8px] bg-surface px-[10px] py-[8px] text-[12px] font-medium text-muted">{autoApproveText(change.autoApproveAt)}</p>
+          )}
+          {change.canAnswer && (
+            <div className="mt-[12px] grid grid-cols-2 gap-[8px]">
+              <button type="button" disabled={isAnswering} onClick={() => onAnswer(true)} className={chatActionClass}>
+                হ্যাঁ, ঠিক আছে
+              </button>
+              <button type="button" disabled={isAnswering} onClick={() => onAnswer(false)} className={chatActionPlainClass}>
+                না
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

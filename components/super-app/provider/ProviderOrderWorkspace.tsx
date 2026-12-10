@@ -1,7 +1,7 @@
 'use client';
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderChat } from '@/hooks/useOrderChat';
@@ -22,6 +22,10 @@ import { CustomerRatingCard } from './CustomerRatingCard';
 import { ProviderOrderComposer, workCompleteState } from './ProviderOrderComposer';
 import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
+import { ScheduleChangeCard } from '../order-chat/ScheduleChangeCard';
+import { ScheduleChangeDialog } from '../order-chat/ScheduleChangeDialog';
+import { canChangeSchedule } from '@/lib/schedule-change';
+import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { ProviderOrderPanels } from './ProviderOrderPanels';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -66,6 +70,9 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   // "পৌঁছেছি, কাজ শুরু" from the + menu (the timing card has the same button).
   const { markArrived } = useOrderTiming(order, userId);
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
+  // "শিডিউল চেঞ্জ" in the + menu: the new day / hour waits for the customer's approval.
+  const schedule = useOrderScheduleChange(order, userId);
+  const [isChangingSchedule, setIsChangingSchedule] = useState(false);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
   const statusHistory = useStatusHistoryItems(order.id, true);
 
@@ -98,6 +105,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="PROVIDER" /> },
       // Provider or technician: "arrived, work started", the deadlines, and asking for more time.
       { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="PROVIDER" /> },
+      { key: 'schedule', at: cardAt.schedule, node: <ScheduleChangeCard order={order} userId={userId} /> },
       // 7-day warranty: what the customer sent back. Finished with "Revision Done" in the + menu.
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
       // After the job: parts / costs for the admin to review (commission is then taken on total - costs).
@@ -168,8 +176,15 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
       </ChatHistoryScroll>
 
-      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onSendVoice={sendVoice} isSendingVoice={isSendingVoice} onSendImage={sendImage} isSendingImage={isSendingImage} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} invoice={invoice} arrival={{ canMark: Boolean(order.timing?.canMarkArrived), isPending: markArrived.isPending, mark: () => markArrived.mutate() }} />
+      <ProviderOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onSendVoice={sendVoice} isSendingVoice={isSendingVoice} onSendImage={sendImage} isSendingImage={isSendingImage} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isProviderViewer} invoice={invoice} arrival={{ canMark: Boolean(order.timing?.canMarkArrived), isPending: markArrived.isPending, mark: () => markArrived.mutate() }} schedule={{ canChange: canChangeSchedule(order), isWaiting: Boolean(schedule.pending), change: () => setIsChangingSchedule(true) }} />
       <ProviderOrderPanels order={order} userId={userId} viewer={viewer} />
+      {isChangingSchedule && (
+        <ScheduleChangeDialog
+          order={order}
+          onClose={() => setIsChangingSchedule(false)}
+          onConfirm={(date, timeSlot) => schedule.request.mutate({ scheduledDate: date, timeSlot })}
+        />
+      )}
     </>
   );
 }

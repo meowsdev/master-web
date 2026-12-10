@@ -42,6 +42,10 @@ import { ExpenseReviewPanel } from '../order-chat/ExpenseReviewPanel';
 import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
 import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
+import { ScheduleChangeCard } from '../order-chat/ScheduleChangeCard';
+import { ScheduleChangeDialog } from '../order-chat/ScheduleChangeDialog';
+import { canChangeSchedule } from '@/lib/schedule-change';
+import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { SendQuotePanel, isQuotationOrder } from '../provider/panels/SendQuotePanel';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { ProviderOrderInfoCard } from '../provider/ProviderOrderInfoCard';
@@ -69,6 +73,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   // An Unassigned order on hold: staff follow up with the customer at a set time, which they may move.
   const isUnassigned = isUnassignedHold(order);
   const [isMovingFollowUp, setIsMovingFollowUp] = useState(false);
+  const [isChangingSchedule, setIsChangingSchedule] = useState(false);
   const { canAssignOrders, canSendToRevision, canHoldOrders, canChangeOrderStatus, canIssueQuotations, canHandoverOrders } = useStaffPermissions();
   // Its follow-up may be moved: an Unassigned order by staff who assign, a running hold by staff who may hold.
   const canMoveFollowUp = (canAssignOrders && isUnassigned) || (canHoldOrders && isRunningHold(order));
@@ -84,6 +89,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const panelOrderId = useOrderPanelStore((state) => state.orderId);
   const closePanel = useOrderPanelStore((state) => state.close);
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
+  // Staff's "শিডিউল চেঞ্জ": their change is the order's new visit time at once.
+  const schedule = useOrderScheduleChange(order, userId);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
   const statusHistory = useStatusHistoryItems(order.id, true);
 
@@ -114,6 +121,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="ADMIN" /> },
       // Deadlines and lateness; admins and managers decide "did not come" reports and may answer time requests.
       { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="ADMIN" canResolveDispute={canHoldOrders} /> },
+      { key: 'schedule', at: cardAt.schedule, node: <ScheduleChangeCard order={order} userId={userId} /> },
       // Completed: the provider's rating of the customer.
       { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="ADMIN" /> },
       // 7-day warranty: staff who may (admin) can send it back for revision.
@@ -202,6 +210,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
           ...(canEditQuotation ? [{ id: 'quote', label: 'Quotation edit', icon: Invoice02Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'quote') }] : []),
           ...(canAssignOrders && isWaitingForProvider ? [{ id: 'assign', label: 'Send to a provider', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
           ...(canMoveFollowUp ? [{ id: 'follow-up', label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),
+          // Staff change the visit day / hour straight away, and answer either side's request (owner, 2026-12-10).
+          ...(canChangeSchedule(order) ? [{ id: 'schedule', label: 'শিডিউল চেঞ্জ', icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }] : []),
           ...(canAssignOrders && canReassign(order) ? [{ id: 'reassign', label: 'পার্টনার বদলান', icon: UserSwitchIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminReassign') }] : []),
           ...(canHandoverOrders && counselors.length > 0 ? [{ id: 'handover', label: 'কাউন্সেলর হ্যান্ডওভার', icon: UserArrowLeftRightIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'counselorHandover') }] : []),
           { id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate },
@@ -210,6 +220,13 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       />
       {details.isOpen && <OrderDetailsPanel order={order} viewer="ADMIN" onClose={details.close} />}
       {isMovingFollowUp && canMoveFollowUp && <FollowUpPicker order={order} onClose={() => setIsMovingFollowUp(false)} />}
+      {isChangingSchedule && (
+        <ScheduleChangeDialog
+          order={order}
+          onClose={() => setIsChangingSchedule(false)}
+          onConfirm={(date, timeSlot) => schedule.request.mutate({ scheduledDate: date, timeSlot })}
+        />
+      )}
       {panelKind === 'revision' && panelOrderId === order.id && <RevisionRequestPanel order={order} onClose={closePanel} />}
       {panelKind === 'expenseReview' && panelOrderId === order.id && <ExpenseReviewPanel order={order} userId={userId} onClose={closePanel} />}
       {panelKind === 'statusRequestReview' && panelOrderId === order.id && <StatusRequestReviewPanel order={order} onClose={closePanel} />}
