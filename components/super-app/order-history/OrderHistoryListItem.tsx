@@ -9,6 +9,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { buildOrderTabLabel } from '@/components/super-app/order-chat/order-labels';
 import { OrderAvatar } from './OrderAvatar';
 import { SupportAvatar } from '../support/SupportAvatar';
+import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
@@ -85,12 +86,21 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
             <span className="flex min-w-0 items-center gap-[6px]">
               <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
               <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
-              {staffCounselor && (
-                <span title={`কাউন্সেলর: ${staffCounselor.name}`} className="flex min-w-0 shrink items-center gap-[4px]">
+              {/* Who is on the order: the one this role works with by name and photo, the rest as small photos
+                  (owner, 2026-12-10). Old API answers (no `people`) keep the counselor-only chip. */}
+              {order.people?.length ? (
+                <span className="flex min-w-0 shrink items-center gap-[4px]">
                   <span aria-hidden>·</span>
-                  <SupportAvatar name={staffCounselor.name} photo={staffCounselor.photo} sizeClass="size-[16px] text-[10px]!" />
-                  <span className="truncate text-ink">{staffCounselor.name}</span>
+                  <OrderPeopleStack order={order} variant="row" />
                 </span>
+              ) : (
+                staffCounselor && (
+                  <span title={`কাউন্সেলর: ${staffCounselor.name}`} className="flex min-w-0 shrink items-center gap-[4px]">
+                    <span aria-hidden>·</span>
+                    <SupportAvatar name={staffCounselor.name} photo={staffCounselor.photo} sizeClass="size-[16px] text-[10px]!" />
+                    <span className="truncate text-ink">{staffCounselor.name}</span>
+                  </span>
+                )
               )}
               {/* An Unassigned order's follow-up with the customer, on its day only. */}
               <FollowUpCountdown order={order} variant="row" />
@@ -103,6 +113,8 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
             <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
             <span className="truncate">{order.service?.category?.name ?? order.service?.name}</span>
             <OrderCountdown order={order} variant="row" />
+            {/* Who is on the order: the one this role works with by name and photo, the rest as small photos. */}
+            <OrderPeopleStack order={order} variant="row" />
           </span>
           )}
           <span className="flex shrink-0 items-center gap-[6px]">

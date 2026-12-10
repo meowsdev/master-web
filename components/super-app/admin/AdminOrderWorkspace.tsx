@@ -27,7 +27,7 @@ import { StatusChangePanel } from '../order-chat/StatusChangePanel';
 import { ExpenseClaimPanel } from '../order-chat/ExpenseClaimPanel';
 import { ConversationHeader } from '../ConversationHeader';
 import { OrderReassignBar, canReassign } from './OrderReassignBar';
-import { OrderCounselorTag } from './OrderCounselorTag';
+import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
@@ -140,8 +140,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         // Admin: any status; managers: hold / resume; other staff only see the status.
         trailing={
           <span className="flex min-w-0 items-center gap-[16px]">
-            {/* Who looks after this order: the counselor's photo and name, left of the status. */}
-            <OrderCounselorTag order={order} userId={userId} />
+            {/* Who is on this order: the counselor by name and photo, the rest as small photos (each opens a profile). */}
+            <OrderPeopleStack order={order} />
             {/* A held order's follow-up with the customer (Unassigned or a running hold), counting down on its day only. */}
             <FollowUpCountdown order={order} variant="header" />
             <OrderStatusBox

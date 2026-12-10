@@ -10,6 +10,7 @@ import { mergeByTime, onlyLoaded, useOrderCardTimes } from '@/hooks/useOrderCard
 import { useOrderTiming } from '@/hooks/useOrderTiming';
 import { Order, OrderStatus } from '@/types/order.types';
 import { ConversationHeader } from '../ConversationHeader';
+import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
@@ -123,6 +124,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
         menuItems={[]}
         trailing={
           <div className="flex shrink-0 items-center gap-[8px]">
+            {/* Who is on this order: the one they work with by name and photo, the rest as small photos. */}
+            <OrderPeopleStack order={order} />
             {/* Time left to go / to arrive / of the work, to the second; how late once past. A narrow chat: the strip below. */}
             <span className="@max-[720px]:hidden">
               <OrderCountdown order={order} variant="header" />

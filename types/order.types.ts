@@ -181,6 +181,19 @@ export interface OrderTimeExtension {
   createdAt: string;
 }
 
+export type OrderPersonRole = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'COUNSELOR' | 'ADMIN';
+
+/**
+ * One person on an order, with the id their profile panel opens by. The customer, provider and technician come to
+ * everyone; the counselor and an office creator only to staff and to the order's provider / technician.
+ */
+export interface OrderPerson {
+  userId: string;
+  role: OrderPersonRole;
+  name: string | null;
+  photoUrl: string | null;
+}
+
 export interface Order {
   id: string;
   /** Random 6-character code (A-Z, 0-9) the customer quotes, e.g. A94K2B. */
@@ -249,6 +262,8 @@ export interface Order {
   createdBy?: { name: string | null } | null;
   /** The counselor looking after the order (staff only; the backend leaves it out for everyone else). */
   counselorId?: string | null;
+  /** Who is on the order, for the avatar row (header and order card). The backend filters it per viewer. */
+  people?: OrderPerson[];
   providerReview?: ProviderReview | null;
   /** The provider's (or technician's) rating of the customer after completion; null until given. */
   customerRating?: { rating: number; comment?: string | null; createdAt: string; publishedAt?: string | null } | null;

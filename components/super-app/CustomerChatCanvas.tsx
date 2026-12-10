@@ -9,6 +9,7 @@ import { OrderTabsBar, SERVICES_TAB } from './order-chat/OrderTabsBar';
 import { ServicesTab } from './catalog/ServicesTab';
 import { OrderChatPanel } from './order-chat/OrderChatPanel';
 import { OrderStatusBox } from './order-chat/OrderStatusBox';
+import { OrderPeopleStack } from './order-chat/OrderPeopleStack';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useCustomerOrderTabs } from '@/hooks/useCustomerOrderTabs';
 
@@ -72,7 +73,15 @@ export function CustomerChatCanvas({
         onOpenDetails={onOpenDetails}
         isDarkMode={isDarkMode}
         // An order tab is open: its status, which opens for a revision once the work is complete (7-day warranty).
-        trailing={selectedOrder ? <OrderStatusBox order={selectedOrder} isCustomer onRequestRevision={() => openPanel(selectedOrder.id, 'revision')} /> : undefined}
+        trailing={
+          selectedOrder ? (
+            <span className="flex min-w-0 items-center gap-[12px]">
+              {/* Who is coming on the open order tab; tapping the photo opens their profile. */}
+              <OrderPeopleStack order={selectedOrder} />
+              <OrderStatusBox order={selectedOrder} isCustomer onRequestRevision={() => openPanel(selectedOrder.id, 'revision')} />
+            </span>
+          ) : undefined
+        }
       />
 
       {isAuthenticated && orderTabs.length > 0 && <OrderTabsBar orders={orderTabs} selectedTab={selectedTab} onSelect={onSelectOrderTab} />}
