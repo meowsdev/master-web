@@ -37,6 +37,17 @@ export interface MyManualPayment {
  * TrxID and a screenshot, and the office checks the bKash account and approves it. Only then is the money counted.
  * Cash is untouched and never passes through here.
  */
+/** One payment on an order and the staff member who confirmed it (office information). */
+export interface PaymentReceipt {
+  id: string;
+  method: 'ONLINE' | 'CASH';
+  amount: number;
+  tipAmount: number;
+  transactionId: string | null;
+  confirmedAt: string | null;
+  confirmedBy: { name: string | null; phone: string | null; role: string | null } | null;
+}
+
 export const manualPaymentService = {
   /** The company's bKash Personal number, shown wherever someone is about to pay. */
   bkashNumber: async () => (await apiClient.get<{ bkashNumber: string }>('/manual-payments/bkash-number')).data.bkashNumber,
@@ -54,6 +65,10 @@ export const manualPaymentService = {
   /** My own payments; with an order id, only that order's. */
   mine: async (orderId?: string) =>
     (await apiClient.get<MyManualPayment[]>('/manual-payments/mine', { params: orderId ? { orderId } : undefined })).data,
+
+  /** Who took the money on this order: office staff only (the API refuses anyone else). */
+  orderReceipts: async (orderId: string) =>
+    (await apiClient.get<PaymentReceipt[]>(`/manual-payments/order/${orderId}/receipts`)).data,
 
   /* ---- Office staff ---- */
   approve: async (id: string) => (await apiClient.post(`/admin/manual-payments/${id}/approve`, {})).data,

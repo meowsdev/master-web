@@ -12,6 +12,7 @@ import { openRevision } from '@/lib/revision';
 import { CostsAnswer, CostsQuestion, EMPTY_COSTS, costRowsFromQuote, costsPayload, isCostsReady } from '@/components/super-app/order-chat/CloseQuestions';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { isDigitalOrder } from '@/hooks/useOrderDelivery';
+import { workExamples } from '@/lib/work-examples';
 import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
@@ -284,15 +285,17 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
             aria-label="কাজের লিঙ্ক"
             className="mt-[10px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
-          <input
+          <p className="mt-[16px] text-[15px] font-semibold text-ink">কী কী কাজ করেছেন</p>
+          <textarea
             value={deliveryNote}
             onChange={(event) => setDeliveryNote(event.target.value.slice(0, 500))}
-            placeholder="কী দিলেন? (ঐচ্ছিক)"
-            aria-label="ডেলিভারির নোট"
-            className="mt-[8px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+            rows={5}
+            placeholder={'পয়েন্ট আকারে লিখুন\n- লগইন পেজ\n- অ্যাডমিন প্যানেল'}
+            aria-label="কাজের বিবরণ"
+            className="mt-[10px] w-full resize-y rounded-[10px] border border-line p-[12px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-            কাস্টমার লিঙ্কটি এসেছে দেখতে পাবেন, কিন্তু পেমেন্ট সম্পূর্ণ না করা পর্যন্ত খুলতে পারবেন না।
+            কাস্টমার এই বিবরণটি পড়তে পারবেন এবং লিঙ্কটি এসেছে দেখতে পাবেন; শুধু পেমেন্ট সম্পূর্ণ না করা পর্যন্ত লিঙ্কটি খুলতে পারবেন না।
           </p>
           <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
             ডিজিটাল সার্ভিসের পেমেন্ট সম্পূর্ণ অনলাইনে হয়। কাস্টমার &ldquo;Accept &amp; Pay&rdquo; করলে অর্ডার সম্পন্ন হবে এবং লিঙ্কটি খুলে যাবে।
@@ -357,7 +360,7 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
         value={note}
         onChange={(event) => setNote(event.target.value.slice(0, MAX_NOTE_LENGTH))}
         rows={3}
-        placeholder="যেমন: কম্প্রেসার ক্যাপাসিটর বদলানো হয়েছে, এসি ঠান্ডা হচ্ছে। (সবাই দেখতে পাবে)"
+        placeholder={workExamples(order).workNote}
         className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       {problem && (

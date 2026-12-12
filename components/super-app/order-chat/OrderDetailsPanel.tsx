@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 import { formatScheduleDate } from './order-labels';
 import { OrderDueCashSection } from './OrderDueCashSection';
+import { useOrderPaymentReceipts } from '@/hooks/useManualPayment';
 import { CopyButton, PhoneCopyButton, isWholePhoneNumber } from '@/components/ui/CopyButton';
 
 export type OrderDetailsViewer = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ADMIN';
@@ -56,6 +57,43 @@ const CREATOR_HOW: Record<string, string> = {
 };
 
 const PAYMENT_STATUS_TEXT: Record<string, string> = { UNPAID: 'Unpaid', PARTIAL: 'Partly paid', PAID: 'Paid', REFUNDED: 'Refunded' };
+
+const RECEIPT_ROLE_TEXT: Record<string, string> = {
+  ADMIN: 'অ্যাডমিন',
+  COUNSELOR: 'কাউন্সিলর',
+  MANAGER: 'ম্যানেজার',
+  SUPPORT: 'সাপোর্ট',
+  HR: 'এইচআর',
+};
+
+/*
+ * "টাকা গ্রহণ করেছেন": for each payment on this order, online or cash, the staff member who confirmed it — their
+ * name, their number and when (owner, 2026-12-12). Office staff only; the API refuses anyone else, and the panel
+ * only asks for it when the viewer is staff. Nothing shows while no payment has been confirmed.
+ */
+function PaymentReceivedBy({ orderId }: { orderId: string }) {
+  const { data: receipts = [] } = useOrderPaymentReceipts(orderId, true);
+  if (receipts.length === 0) return null;
+  return (
+    <>
+      {receipts.map((receipt) => (
+        <Fact key={receipt.id} label={`টাকা গ্রহণ করেছেন (${receipt.method === 'ONLINE' ? 'অনলাইন' : 'ক্যাশ'})`}>
+          <span className="flex flex-col items-end">
+            <span>
+              {receipt.confirmedBy?.name ?? 'অফিস'}
+              {receipt.confirmedBy?.role && ` · ${RECEIPT_ROLE_TEXT[receipt.confirmedBy.role] ?? receipt.confirmedBy.role}`}
+            </span>
+            {receipt.confirmedBy?.phone && <span className="text-[12px] font-medium text-muted">{receipt.confirmedBy.phone}</span>}
+            <span className="text-[12px] font-medium text-muted">
+              {formatTaka(receipt.amount + receipt.tipAmount)}
+              {receipt.confirmedAt ? ` · ${formatDateTime(receipt.confirmedAt)}` : ''}
+            </span>
+          </span>
+        </Fact>
+      ))}
+    </>
+  );
+}
 
 /*
  * One trip back for revision on the Timeline: when and why the customer sent it, then when it was finished,
@@ -235,6 +273,8 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         <Fact label="Status">{PAYMENT_STATUS_TEXT[order.paymentStatus] ?? order.paymentStatus}</Fact>
         {order.paymentAndTip && <Fact label="Paid by">{order.paymentAndTip.paymentMode}</Fact>}
         {order.paymentAndTip && Number(order.paymentAndTip.tipAmount) > 0 && <Fact label="Tip">{formatTaka(order.paymentAndTip.tipAmount)}</Fact>}
+        {/* Who took the money: office information, never shown to the customer or the provider (owner, 2026-12-12). */}
+        {isStaffViewer && <PaymentReceivedBy orderId={order.id} />}
       </Section>
 
       {/* Staff: cash the provider paid for this order's due, and who took it (owner, 2026-12-09). */}

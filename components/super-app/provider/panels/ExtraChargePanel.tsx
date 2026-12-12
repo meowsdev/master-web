@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { workExamples } from '@/lib/work-examples';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { extraChargeService } from '@/services/extra-charge.service';
@@ -50,7 +51,8 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
     <SidePanelShell title="Extra Charge" onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">কাস্টমার অনুমোদন দিলে মূল বিলের সাথে যোগ হবে।</p>
 
-      <AmountRowsEditor rows={rows} onChange={setRows} labelPlaceholder="যেমন: ক্যাপাসিটর পরিবর্তন" addLabel="আরেকটি চার্জ যোগ করুন" />
+      {/* The example fits the work: parts on a Home & Field job, a page or a revision on digital work. */}
+      <AmountRowsEditor rows={rows} onChange={setRows} labelPlaceholder={workExamples(order).extraCharge} addLabel="আরেকটি চার্জ যোগ করুন" />
 
       <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[14px]">
         <div className="flex justify-between text-[13px] font-medium text-muted"><span>পূর্বের বিল</span><span>{formatTaka(currentTotal)}</span></div>

@@ -6,7 +6,6 @@ import { Link01Icon, LockIcon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { Order, OrderStatus } from '@/types/order.types';
-import { BkashManualPay } from '../payment/BkashManualPay';
 import { chatActionClass } from './chat-action';
 
 const formatTime = (isoDate: string) =>
@@ -19,44 +18,6 @@ const formatTime = (isoDate: string) =>
  */
 export const isDeliverable = (order: Order) =>
   !order.isPricePending && (order.orderStatus === OrderStatus.IN_PROGRESS || order.orderStatus === OrderStatus.COMPLETED);
-
-/*
- * The locked card's "Accept & Pay" (owner, 2026-12-12): the customer pays the whole due right here and the links
- * open. The money is a bKash send money as everywhere else (docs/manual-bkash-payment.md), so the office approves
- * it first; the card polls while it is locked and unlocks itself the moment the due is cleared.
- * The order waits for its completion payment -> that payment; otherwise the due is cleared as an advance.
- */
-function PayToUnlock({ order, dueAmount }: { order: Order; dueAmount: number }) {
-  const [isPaying, setIsPaying] = useState(false);
-  const payment = order.paymentAndTip;
-  const isAwaitingCompletion =
-    order.orderStatus === OrderStatus.IN_PROGRESS && payment?.paymentMode === 'ONLINE' && payment?.confirmationStatus === 'PENDING';
-  const due = dueAmount > 0 ? dueAmount : Number(order.dueAmount);
-  if (!(due > 0)) return null;
-
-  if (isPaying) {
-    return (
-      <div className="mt-[12px]">
-        <BkashManualPay
-          purpose={isAwaitingCompletion ? 'ORDER_COMPLETION' : 'ORDER_ADVANCE'}
-          orderId={order.id}
-          amount={due}
-          submitLabel={`${formatTaka(due)} পাঠিয়েছি`}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={() => setIsPaying(true)}
-      className="btn-solid-ink mt-[12px] w-full cursor-pointer rounded-[10px] bg-ink px-[18px] py-[10px] text-[15px] font-semibold text-white"
-    >
-      {`Accept & Pay- ${formatTaka(due)}`}
-    </button>
-  );
-}
 
 /** The form the provider / technician / staff sends a link with. */
 function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; note?: string }) => void; isSending: boolean }) {
@@ -82,12 +43,14 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
         aria-label="কাজের লিঙ্ক"
         className="w-full rounded-[10px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
-      <input
+      {/* What was done, in the provider's own words: the customer reads it whether the link is open or not. */}
+      <textarea
         value={note}
         onChange={(event) => setNote(event.target.value.slice(0, 500))}
-        placeholder="কী দিলেন? (ঐচ্ছিক)"
-        aria-label="ডেলিভারির নোট"
-        className="mt-[8px] w-full rounded-[10px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+        rows={4}
+        placeholder={'কী কী কাজ করেছেন, পয়েন্ট আকারে লিখুন\n- লগইন পেজ\n- অ্যাডমিন প্যানেল'}
+        aria-label="কাজের বিবরণ"
+        className="mt-[8px] w-full resize-y rounded-[10px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       <div className="mt-[10px] flex gap-[10px]">
         <button
@@ -137,7 +100,10 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
         <ul className="mt-[12px] flex flex-col gap-[12px]">
           {items.map((item) => (
             <li key={item.id} className="rounded-[12px] border border-line p-[12px]">
-              {item.note && <p className="text-[13px] font-medium leading-relaxed text-ink [overflow-wrap:anywhere]">{item.note}</p>}
+              {/* The provider's own description of the work: always readable, payment or no payment. */}
+              {item.note && (
+                <p className="whitespace-pre-line text-[13px] font-medium leading-relaxed text-ink [overflow-wrap:anywhere]">{item.note}</p>
+              )}
               {item.link ? (
                 <a
                   href={item.link}
@@ -165,8 +131,6 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
           <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
             বাকি {formatTaka(dueAmount)} পেমেন্ট সম্পন্ন করলে লিঙ্কটি খুলে যাবে এবং অর্ডারটি কমপ্লিট হয়ে যাবে।
           </p>
-          {/* Only the customer is ever locked out, so this button is theirs alone. */}
-          <PayToUnlock order={order} dueAmount={dueAmount} />
         </>
       )}
 

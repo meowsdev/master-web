@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { workExamples } from '@/lib/work-examples';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useExpenseClaims } from '@/hooks/useExpenseClaims';
@@ -66,7 +67,7 @@ function ClaimForm({ order, userId, viewer, returned, onClose }: { order: Order;
         </p>
       )}
 
-      <AmountRowsEditor rows={rows} onChange={setRows} labelPlaceholder="যেমন: ক্যাপাসিটর কেনা" addLabel="আরেকটি খরচ যোগ করুন" maxRows={20} />
+      <AmountRowsEditor rows={rows} onChange={setRows} labelPlaceholder={workExamples(order).expense} addLabel="আরেকটি খরচ যোগ করুন" maxRows={20} />
 
       <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[14px]">
         <div className="flex justify-between text-[13px] font-medium text-muted"><span>{isCancelled ? 'কাস্টমারের দেওয়া টাকা (Cancel)' : 'অর্ডারের মোট বিল'}</span><span>{formatTaka(bill)}</span></div>

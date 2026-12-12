@@ -31,6 +31,19 @@ export function useMyManualPayments(orderId?: string, enabled = true) {
   });
 }
 
+/**
+ * Who took the money on this order (owner, 2026-12-12): shown in the order's details to office staff only. Asked
+ * for only when the viewer is staff; the API refuses everybody else.
+ */
+export function useOrderPaymentReceipts(orderId: string, isStaff: boolean) {
+  return useQuery({
+    queryKey: ['order-payment-receipts', orderId],
+    queryFn: () => manualPaymentService.orderReceipts(orderId),
+    enabled: isStaff,
+    staleTime: 60 * 1000,
+  });
+}
+
 /** Send the proof of a bKash send money. */
 export function useSubmitManualPayment(orderId?: string, onDone?: () => void) {
   const queryClient = useQueryClient();

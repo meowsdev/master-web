@@ -50,7 +50,9 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
             <ul className="mt-[16px] flex flex-col gap-[10px]">
               {items.map((item) => (
                 <li key={item.id} className="rounded-[12px] border border-line p-[12px]">
-                  {item.note && <p className="text-[13px] font-medium leading-relaxed text-ink [overflow-wrap:anywhere]">{item.note}</p>}
+                  {item.note && (
+                    <p className="whitespace-pre-line text-[13px] font-medium leading-relaxed text-ink [overflow-wrap:anywhere]">{item.note}</p>
+                  )}
                   {item.link ? (
                     <a
                       href={item.link}
@@ -89,13 +91,16 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
                 aria-label="কাজের লিঙ্ক"
                 className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
               />
-              <input
+              <p className="mt-[16px] text-[15px] font-semibold text-ink">কী কী কাজ করেছেন</p>
+              <textarea
                 value={note}
                 onChange={(event) => setNote(event.target.value.slice(0, 500))}
-                placeholder="কী দিলেন? (ঐচ্ছিক)"
-                aria-label="ডেলিভারির নোট"
-                className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+                rows={5}
+                placeholder={'পয়েন্ট আকারে লিখুন\n- লগইন পেজ\n- অ্যাডমিন প্যানেল'}
+                aria-label="কাজের বিবরণ"
+                className="mt-[10px] w-full resize-y rounded-[8px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
               />
+              <p className="mt-[6px] text-[12px] font-medium text-muted">কাস্টমার এটা পড়তে পারবেন; শুধু লিঙ্কটি পেমেন্টের আগে খুলবে না।</p>
               <div className="mt-[24px] flex justify-center">
                 <button
                   type="button"
