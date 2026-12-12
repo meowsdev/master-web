@@ -52,6 +52,11 @@ export interface CompanyShowcase {
   howItWorks: { title: string; steps: { title: string; text: string }[]; videoUrl: string | null };
   stories: { title: string; items: ShowcaseStory[] };
   app: { title: string; text: string; playStoreUrl: string | null; appStoreUrl: string | null };
+  /**
+   * The Support chat's own face for a member (owner, 2026-12-12): the picture, the headline and the sub-head a
+   * customer, provider or technician sees. Empty = the company profile's logo, name and tagline, as before.
+   */
+  support: { name: string; tagline: string; logoUrl: string | null };
   hotline: { text: string; phone: string | null };
   /** Social media pages: small icons beside the logo; a network without a link is not shown. */
   social: Record<SocialNetwork, string | null>;
@@ -71,12 +76,16 @@ const EMPTY_SOCIAL = Object.fromEntries(SOCIAL_NETWORKS.map((network) => [networ
 
 export const SHOWCASE_LIMITS = { stats: 4, whyUs: 6, steps: 5, stories: 10 } as const;
 
+/** How long the Support chat's headline and sub-head may be (the backend cuts to the same lengths). */
+export const SUPPORT_LIMITS = { name: 60, tagline: 120 } as const;
+
 export const EMPTY_SHOWCASE: CompanyShowcase = {
   stats: [],
   whyUs: { title: '', items: [], imageUrl: null },
   howItWorks: { title: '', steps: [], videoUrl: null },
   stories: { title: '', items: [] },
   app: { title: '', text: '', playStoreUrl: null, appStoreUrl: null },
+  support: { name: '', tagline: '', logoUrl: null },
   hotline: { text: '', phone: null },
   social: EMPTY_SOCIAL,
   customCard: { title: '', subtitle: '', color: null, iconUrl: null },
@@ -90,6 +99,8 @@ export const showcaseOf = (value: CompanyShowcase | null | undefined): CompanySh
   social: { ...EMPTY_SOCIAL, ...(value?.social ?? {}) },
   // An older backend has no Custom card settings: the standard card.
   customCard: { ...EMPTY_SHOWCASE.customCard, ...(value?.customCard ?? {}) },
+  // An older backend has no Support identity: the chat falls back to the company profile.
+  support: { ...EMPTY_SHOWCASE.support, ...(value?.support ?? {}) },
 });
 
 /**

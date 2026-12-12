@@ -13,6 +13,12 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
  * "Contact Us" (one contact row, owner 2026-12-07), through `CompanyContactEditor`.
  */
 export const COMPANY_SECTIONS = {
+  SUPPORT: {
+    name: 'সাপোর্ট',
+    hint: 'সাপোর্ট চ্যাটের ছবি, হেড ও সাব-হেড',
+    parts: ['support'] as ShowcasePart[],
+    note: 'কাস্টমার, প্রোভাইডার ও টেকনিশিয়ান তাঁদের Support চ্যাটের উপরে আর চ্যাট লিস্টে এটাই দেখেন। কোনো ঘর ফাঁকা রাখলে সেখানে কোম্পানি প্রোফাইলের লোগো, নাম বা ট্যাগলাইন দেখাবে।',
+  },
   APP: {
     name: 'অ্যাপ ডাউনলোড',
     hint: 'Google Play আর App Store-এর লিংক',

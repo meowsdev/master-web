@@ -12,6 +12,7 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
 import { SupportChatWindow } from './SupportChatWindow';
 import { SupportAvatar } from './SupportAvatar';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { supportIdentity } from '@/lib/support-identity';
 
 /** Wide screens have room for the chat and the drawer side by side; on a phone the drawer would cover the chat. */
 const isWideScreen = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
@@ -96,6 +97,12 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
     };
   }, []);
 
+  /*
+   * What the Support chat calls itself (owner, 2026-12-12): the picture, head and sub-head an admin sets in
+   * Settings > সাপোর্ট. Each field left empty there falls back to the company profile, as the chat always did.
+   */
+  const support = supportIdentity(company);
+
   // The drawer itself is CompanyProfilePanel (app/page.tsx), shared with the guest's logo.
   return (
     <>
@@ -104,12 +111,12 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
       onRequireAuth={isGuest ? requireAuth : undefined}
       threadId={threadId}
       onCallSupport={() => void handleCallSupport()}
-      // The company's name, tagline and logo; each is a skeleton until it has come from the server (no defaults).
-      title={company?.name || <Skeleton className="h-[14px] w-[120px] rounded-[4px]" />}
-      subtitle={company?.tagline || <Skeleton className="mt-[4px] h-[10px] w-[160px] rounded-[4px]" />}
+      // The Support head, sub-head and picture; each is a skeleton until it has come from the server (no defaults).
+      title={support.name || <Skeleton className="h-[14px] w-[120px] rounded-[4px]" />}
+      subtitle={support.tagline || <Skeleton className="mt-[4px] h-[10px] w-[160px] rounded-[4px]" />}
       avatar={
-        company?.logoUrl ? (
-          <SupportAvatar name={company.name || 'Support'} photo={company.logoUrl} sizeClass="size-[36px]" isLogo />
+        support.logoUrl ? (
+          <SupportAvatar name={support.name || 'Support'} photo={support.logoUrl} sizeClass="size-[36px]" isLogo />
         ) : (
           <Skeleton className="size-[36px] shrink-0 rounded-full" />
         )

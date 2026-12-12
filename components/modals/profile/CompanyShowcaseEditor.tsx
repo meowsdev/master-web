@@ -7,7 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, ArrowDown01Icon, ArrowUp01Icon, Delete02Icon, ImageAdd01Icon } from '@hugeicons/core-free-icons';
 import { adminService } from '@/services/admin.service';
 import { COMPANY_PROFILE_QUERY_KEY, CompanyProfile, companyProfileService } from '@/services/company-profile.service';
-import { CompanyShowcase, SHOWCASE_ICON, SHOWCASE_ICONS, SHOWCASE_LIMITS, SOCIAL_NETWORKS, ShowcaseIcon, showcaseOf } from '@/lib/company-showcase';
+import { CompanyShowcase, SHOWCASE_ICON, SHOWCASE_ICONS, SHOWCASE_LIMITS, SOCIAL_NETWORKS, SUPPORT_LIMITS, ShowcaseIcon, showcaseOf } from '@/lib/company-showcase';
 import { SOCIAL_ICON, SOCIAL_LABEL } from '@/components/super-app/support/CompanySocialLinks';
 
 // Before the shrink (lib/image-compress): a camera photo of up to 20MB is made small before upload.
@@ -169,7 +169,7 @@ const move = <T,>(list: T[], from: number, to: number) => {
 };
 
 /** The parts of the Support drawer an admin edits, in the order members see them. */
-export const SHOWCASE_PARTS = ['stats', 'whyUs', 'howItWorks', 'stories', 'app', 'hotline', 'social'] as const;
+export const SHOWCASE_PARTS = ['support', 'stats', 'whyUs', 'howItWorks', 'stories', 'app', 'hotline', 'social'] as const;
 export type ShowcasePart = (typeof SHOWCASE_PARTS)[number];
 
 /*
@@ -347,6 +347,39 @@ export function CompanyShowcaseEditor({
           limit={SHOWCASE_LIMITS.stories}
           onAdd={() => edit((next) => void next.stories.items.push({ quote: '', name: '', role: '', photoUrl: null, videoUrl: null }))}
         />
+      </EditorSection>
+      )}
+
+      {/*
+        * The Support chat's own face (owner, 2026-12-12): what a customer, provider or technician sees at the top of
+        * their Support chat and in their chat list. Each field left empty keeps the company profile's value.
+        */}
+      {has('support') && (
+      <EditorSection number={numberOf('support')} title="সাপোর্ট চ্যাটের পরিচয়" hint="কাস্টমার, প্রোভাইডার ও টেকনিশিয়ান চ্যাটের উপরে যা দেখেন">
+        <ImageField
+          label="প্রোফাইল পিকচার"
+          value={draft.support.logoUrl}
+          onChange={(url) => edit((next) => void (next.support.logoUrl = url))}
+          aspectClass="aspect-square"
+        />
+        <Label text="হেড (নাম)" hint="ফাঁকা রাখলে কোম্পানি প্রোফাইলের নাম দেখাবে">
+          <input
+            value={draft.support.name}
+            maxLength={SUPPORT_LIMITS.name}
+            placeholder="Support"
+            onChange={(e) => edit((next) => void (next.support.name = e.target.value))}
+            className={inputClass}
+          />
+        </Label>
+        <Label text="সাব-হেড" hint="ফাঁকা রাখলে কোম্পানি প্রোফাইলের ট্যাগলাইন দেখাবে">
+          <input
+            value={draft.support.tagline}
+            maxLength={SUPPORT_LIMITS.tagline}
+            placeholder="আমাদের টিম সবসময় আপনার পাশে"
+            onChange={(e) => edit((next) => void (next.support.tagline = e.target.value))}
+            className={inputClass}
+          />
+        </Label>
       </EditorSection>
       )}
 

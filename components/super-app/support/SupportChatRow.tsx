@@ -7,6 +7,7 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
+import { supportIdentity } from '@/lib/support-identity';
 
 interface SupportChatRowProps {
   /** null for a visitor who is not logged in: the row shows, with no messages or unread count. */
@@ -31,14 +32,16 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
   const lastMessage = support?.lastMessage ?? null;
   // A call as the last message: its own arrow (outgoing / incoming / missed), as in the chat. I made it when I am the caller.
   const lastCall = lastMessage?.type === 'CALL' ? parseCallLog(lastMessage.text) : null;
-  // The logo the admin uploads on the Company Profile; until it has loaded (or if there is none), a skeleton.
+  // The picture and head an admin sets in Settings > সাপোর্ট (falling back to the Company Profile, as before);
+  // until they have loaded, a skeleton.
   const { data: company } = useQuery({
     queryKey: COMPANY_PROFILE_QUERY_KEY,
     queryFn: companyProfileService.get,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
-  const logoUrl = company?.logoUrl || null;
+  const identity = supportIdentity(company);
+  const logoUrl = identity.logoUrl;
 
   return (
     <button
@@ -55,7 +58,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-[8px]">
-          <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>Support</span>
+          <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{identity.name || 'Support'}</span>
           {lastMessage && <time className={`shrink-0 text-[12px] font-medium ${unreadCount > 0 ? 'text-brand-red' : 'text-muted'}`}>{formatDay(lastMessage.createdAt)}</time>}
         </span>
         <span className="flex items-center justify-between gap-[8px]">

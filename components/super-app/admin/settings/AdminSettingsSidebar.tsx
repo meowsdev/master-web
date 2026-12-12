@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Building03Icon, DashboardSquare01Icon, Image01Icon, LegalDocument01Icon, SmartPhone01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { Building03Icon, CustomerSupportIcon, DashboardSquare01Icon, Image01Icon, LegalDocument01Icon, SmartPhone01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { COMPANY_SECTIONS, CompanySectionKey } from './CompanySectionPanel';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -12,6 +12,8 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 /*
  * The rail's settings tab (owner, 2026-12-07): the app's own content in one list, each opening its editor on the right.
+ * - "সাপোর্ট": the picture, head and sub-head members see on their Support chat (owner, 2026-12-12); each field
+ *   left empty falls back to the company profile's logo, name and tagline.
  * - "Company Profile": logo, name, tagline (its "about" is the About Us page); moved here from the admin's own profile drawer (owner, 2026-12-07).
  *   Its other parts are rows of their own: App download, the Support page's sections, store reviews; the hotline
  *   and social media are inside "Contact Us" (one contact row). Admin (canEditCompanyProfile).
@@ -107,6 +109,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
 }
 
 const COMPANY_SECTION_ICON: Record<CompanySectionKey, IconSvgElement> = {
+  SUPPORT: CustomerSupportIcon,
   APP: SmartPhone01Icon,
   SECTIONS: DashboardSquare01Icon,
   REVIEWS: StarIcon,
