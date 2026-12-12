@@ -186,11 +186,15 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       }
     />
   );
+  /*
+   * Outlined action (owner, 2026-12-12): white inside, the brand's 1px gradient border, like every other outlined
+   * button. globals.css gives any `border-chip bg-white` button that border and its hover by itself.
+   */
   const addPackage = canEdit && (
     <button
       type="button"
       onClick={() => openAdminPanel(`new:${mainServiceId}`, 'adminService')}
-      className="btn-raised mx-auto mt-[24px] flex h-[40px] cursor-pointer items-center gap-[6px] rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90"
+      className="mx-auto mt-[24px] flex h-[40px] cursor-pointer items-center gap-[6px] rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink transition-colors"
     >
       <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
       Add New Package

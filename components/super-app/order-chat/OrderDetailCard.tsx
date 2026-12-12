@@ -50,20 +50,18 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
       <header className="flex items-center justify-between gap-[8px]">
         <span className="min-w-0 truncate text-[12px] font-medium">{buildOrderTabLabel(order)}</span>
         <div className="flex shrink-0 items-center gap-[6px]">
-          {isPaid ? (
-            <span className="rounded-[8px] bg-white px-[8px] py-[4px] text-[12px] font-semibold text-primary">Paid</span>
-          ) : (
-            <span className="rounded-[8px] bg-white px-[8px] py-[4px] text-[12px] font-semibold">
-              {formatTaka(order.dueAmount)} <span className="rounded-full border border-ink/40 px-[5px] text-[10px]">Due</span>
-            </span>
-          )}
-          {/* Nothing left to pay (or the order is cancelled): the button stays but cannot be pressed. */}
+          {/*
+            * Two boxes, each with one job (owner, 2026-12-12): the bill on the left, the button on the right. The
+            * amount is the order's bill and stays whether it is paid or not, so "Paid" is never written twice.
+            */}
+          <span className="rounded-[8px] bg-white px-[8px] py-[4px] text-[12px] font-semibold text-ink">{formatTaka(order.totalPrice)}</span>
+          {/* Pay Now until it is paid; then it reads Paid and cannot be pressed (nor on a cancelled order). */}
           <button
             type="button"
             onClick={onPayNow}
             disabled={isPaid || isCancelled || !canPayAdvance}
             title={!canPayAdvance && !isPaid && !isCancelled ? 'You can pay once a provider accepts your order' : undefined}
-            className="btn-solid-ink cursor-pointer rounded-[8px] bg-ink px-[12px] py-[6px] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
+            className="cursor-pointer rounded-[8px] border border-chip bg-white px-[12px] py-[6px] text-[13px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-muted disabled:opacity-80"
           >
             {isPaid ? 'Paid' : 'Pay Now'}
           </button>
