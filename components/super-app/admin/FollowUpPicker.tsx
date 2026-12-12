@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SchedulePickerDialog } from '@/components/modals/place-order/SchedulePickerDialog';
 import { isUnassignedHold } from '@/lib/follow-up';
 import { adminOrdersService } from '@/services/admin-orders.service';
-import { orderPlacementService } from '@/services/order-placement.service';
+import { useBookingTimeSlots } from '@/hooks/useBookingTimeSlots';
 import { ordersService } from '@/services/orders.service';
 import { Order } from '@/types/order.types';
 
@@ -22,7 +22,8 @@ const KEYS_TO_REFRESH = ['admin-orders', 'provider-assigned-orders', 'my-orders-
  */
 export function FollowUpPicker({ order, onClose }: { order: Order; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const { data: catalog } = useQuery({ queryKey: ['order-catalog'], queryFn: orderPlacementService.getCatalog, staleTime: 60_000 });
+  // Staff only, so the hour windows (owner, 2026-12-12).
+  const timeSlots = useBookingTimeSlots();
   const [isSaving, setIsSaving] = useState(false);
 
   const save = async (date: string, slot: string) => {
@@ -44,7 +45,7 @@ export function FollowUpPicker({ order, onClose }: { order: Order; onClose: () =
 
   return (
     <SchedulePickerDialog
-      timeSlots={catalog?.timeSlots ?? []}
+      timeSlots={timeSlots}
       initialDate={order.followUpAt ? dhakaDay(order.followUpAt) : ''}
       initialTimeSlot=""
       onClose={onClose}

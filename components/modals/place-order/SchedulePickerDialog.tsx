@@ -31,9 +31,10 @@ function upcomingDays(now = new Date()): ScheduleDay[] {
   });
 }
 
-/** "09:00 AM - 11:00 AM" → the slot's start as minutes after midnight (540), or null if unreadable. */
-function slotStartMinutes(slot: string): number | null {
-  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(slot.trim());
+/** "09:00 AM - 11:00 AM" → the slot's end as minutes after midnight (660), or null if unreadable. */
+function slotEndMinutes(slot: string): number | null {
+  const end = slot.split('-')[1];
+  const match = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(end ?? '');
   if (!match) return null;
   const hour = (Number(match[1]) % 12) + (match[3].toUpperCase() === 'PM' ? 12 : 0);
   return hour * 60 + Number(match[2]);
@@ -50,17 +51,26 @@ export function shortSlotLabel(slot: string): { range: string; period: string } 
   return { range: `${hour(start)} - ${hour(end)}`, period: end[3].toLowerCase() };
 }
 
-/** Today's slots that have already started cannot be picked: nobody can arrive in the past. */
+/**
+ * Today's slots that are over cannot be picked. A window counts as over at its **end**, not its start (owner,
+ * 2026-12-12): 10 - 11 stays pickable until 11 o'clock, because there is still time inside it.
+ */
 function isSlotPast(slot: string, dayIso: string, now = new Date()) {
   if (dayIso !== now.toLocaleDateString('en-CA')) return false;
-  const start = slotStartMinutes(slot);
-  return start !== null && start <= now.getHours() * 60 + now.getMinutes();
+  const end = slotEndMinutes(slot);
+  return end !== null && end <= now.getHours() * 60 + now.getMinutes();
 }
 
 interface SchedulePickerDialogProps {
   timeSlots: readonly string[];
   initialDate: string;
   initialTimeSlot: string;
+  /**
+   * 'slot' (the default, and everything Home & Field): a visit day and a two-hour window, as always.
+   * 'deadline' (digital service only, docs/digital-service.md): nobody visits, so only the last date the work may
+   * be delivered on is asked, and Confirm sends an empty window.
+   */
+  mode?: 'slot' | 'deadline';
   onConfirm: (date: string, timeSlot: string) => void;
   onClose: () => void;
 }
@@ -70,7 +80,8 @@ interface SchedulePickerDialogProps {
  * time windows for that day then appear; Confirm turns on once a window is picked. Nothing reaches the form
  * until Confirm. The backend checks the date and slot again when the order is placed.
  */
-export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, onConfirm, onClose }: SchedulePickerDialogProps) {
+export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, mode = 'slot', onConfirm, onClose }: SchedulePickerDialogProps) {
+  const isDeadline = mode === 'deadline';
   const [days] = useState(() => upcomingDays());
   const [date, setDate] = useState(() => (days.some((day) => day.iso === initialDate) ? initialDate : ''));
   const [timeSlot, setTimeSlot] = useState(() => (date && !isSlotPast(initialTimeSlot, date) ? initialTimeSlot : ''));
@@ -110,15 +121,17 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
     >
       <div role="dialog" aria-modal="true" aria-labelledby="schedule-title" className="flex max-h-[calc(100dvh-32px)] w-full max-w-[680px] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
         <header className="flex items-center justify-between border-b border-line px-[20px] py-[14px]">
-          <h2 id="schedule-title" className="text-[17px] font-semibold text-ink">সময় নির্বাচন করুন</h2>
+          <h2 id="schedule-title" className="text-[17px] font-semibold text-ink">{isDeadline ? 'ডেলিভারি ডেডলাইন' : 'সময় নির্বাচন করুন'}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface">
             <HugeiconsIcon icon={Cancel01Icon} size={20} />
           </button>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-[20px] py-[20px]">
-          <p className="text-center text-[18px] font-semibold text-ink">কখন সার্ভিস নিতে চান?</p>
-          <p className="mt-[6px] text-center text-[13px] font-medium text-muted">তারিখ বেছে নিন</p>
+          <p className="text-center text-[18px] font-semibold text-ink">{isDeadline ? 'কত দিনের মধ্যে কাজটি শেষ করতে হবে?' : 'কখন সার্ভিস নিতে চান?'}</p>
+          <p className="mt-[6px] text-center text-[13px] font-medium text-muted">
+            {isDeadline ? 'সম্ভাব্য শেষের তারিখ বেছে নিন — এটাই কাজের ডেডলাইন হবে' : 'তারিখ বেছে নিন'}
+          </p>
 
           <div className="relative mt-[14px]">
             <button type="button" onClick={() => scrollStrip(-1)} aria-label="Earlier dates" className="absolute left-0 top-1/2 z-10 hidden size-[32px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-surface sm:flex">
@@ -147,7 +160,14 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
             </button>
           </div>
 
-          {date && (
+          {/* Digital: no visit, so no window to pick. The chosen date alone is the deadline. */}
+          {isDeadline && date && (
+            <p className="mt-[24px] rounded-[10px] border border-line bg-surface p-[12px] text-center text-[13px] font-medium text-ink">
+              এই তারিখের মধ্যেই কাজটি ডেলিভারি করতে হবে। কোনো টাইম স্লট লাগবে না।
+            </p>
+          )}
+
+          {!isDeadline && date && (
             <>
               <p className="mt-[24px] text-center text-[13px] font-medium text-muted">সময় বেছে নিন, এক্সপার্ট এই সময়ের মধ্যে পৌঁছাবেন</p>
               {hasNoSlotsLeft ? (
@@ -182,8 +202,8 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
         <footer className="flex justify-center border-t border-line px-[20px] py-[14px]">
           <button
             type="button"
-            disabled={!date || !timeSlot}
-            onClick={() => onConfirm(date, timeSlot)}
+            disabled={!date || (!isDeadline && !timeSlot)}
+            onClick={() => onConfirm(date, isDeadline ? '' : timeSlot)}
             className="h-[44px] min-w-[180px] cursor-pointer rounded-[10px] bg-primary px-[24px] text-[15px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
             Confirm

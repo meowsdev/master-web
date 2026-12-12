@@ -12,6 +12,7 @@ import { FormPart } from '@/components/modals/place-order/FormPart';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { orderErrorMessage, useOrderPlaceFields } from '@/hooks/useOrderPlaceFields';
+import { useMainServiceKind } from '@/hooks/useMainServiceKind';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { catalogService } from '@/services/catalog.service';
 import { authService } from '@/services/auth.service';
@@ -54,8 +55,13 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const queryClient = useQueryClient();
   const [customer, setCustomer] = useState<OrderCustomer>({ phone: '', name: '', lookup: null });
+  // A digital order is delivered online: one deadline date, no visit window (docs/digital-service.md).
+  const kind = useMainServiceKind(mainServiceId);
   // The day and time picked with Tap to Schedule come in already filled.
-  const place = useOrderPlaceFields(useScheduleStore.getState().schedules[mainServiceId], { forSomeoneElse: isForCustomer });
+  const place = useOrderPlaceFields(useScheduleStore.getState().schedules[mainServiceId], {
+    forSomeoneElse: isForCustomer,
+    scheduleMode: kind === 'DIGITAL' ? 'deadline' : 'slot',
+  });
   const missing = [...(isForCustomer ? customerMissing(customer) : []), ...place.missingFields];
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);

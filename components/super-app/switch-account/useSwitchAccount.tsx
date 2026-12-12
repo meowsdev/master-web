@@ -7,15 +7,21 @@ import { authService } from '@/services/auth.service';
 import { providerKycService } from '@/services/provider-kyc.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User, UserRole } from '@/types/auth.types';
+import type { ServiceKind } from '@/types/catalog.types';
 import { myKycQueryKey } from '../kyc/ProviderKycPanel';
 
 /** What the Switch Account dialog is asking. CHOOSE: which side (a technician has three). */
 export type SwitchPrompt = 'BECOME_PROVIDER' | 'TO_PROVIDER' | 'TO_CUSTOMER' | 'TO_TECHNICIAN' | 'CHOOSE';
 
-/** One choice of the Switch Account menu (technicians, and those who still have a technician side). */
+/** One choice of the Switch Account menu, shown as a dropdown under the button. */
 export interface SwitchOption {
   role: UserRole;
   label: string;
+  /**
+   * Only on "become a provider" choices (docs/digital-service.md): which kind of provider this choice signs them
+   * up as. Picking one opens the verification form for that kind straight away.
+   */
+  kind?: ServiceKind;
 }
 
 const OPTION_LABEL: Partial<Record<UserRole, string>> = {
@@ -23,6 +29,15 @@ const OPTION_LABEL: Partial<Record<UserRole, string>> = {
   [UserRole.CUSTOMER]: 'Switch to Customer',
   [UserRole.TECHNICIAN]: 'Switch to Technician',
 };
+
+/** No provider side yet: the two kinds of provider they may become (docs/digital-service.md). */
+const BECOME_PROVIDER_OPTIONS: SwitchOption[] = [
+  { role: UserRole.PROVIDER, kind: 'HOME', label: 'Home & Field প্রোভাইডার হন' },
+  { role: UserRole.PROVIDER, kind: 'DIGITAL', label: 'Digital প্রোভাইডার হন' },
+];
+
+/** The dropdown's React key: the two provider choices share a role, so the kind is part of it. */
+export const switchOptionKey = (option: SwitchOption) => `${option.role}:${option.kind ?? ''}`;
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -45,15 +60,25 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
 
   const openKyc = () => useOrderPanelStore.getState().open(null, 'providerKyc');
 
-  // A technician (or someone who can go back to being one) picks from a menu: Provider, Customer, Technician, without
-  // the side they are on. Provider is always offered: without an approved KYC it starts (or shows) the KYC.
+  /*
+   * The dropdown under Switch Account. Every side they already have is one line; the provider side, when they do
+   * not have one yet, is two lines instead — the two kinds of provider (owner, 2026-12-12). Picking a kind opens
+   * the verification form for that kind, with no question in between.
+   */
   const hasThreeSides = user?.role === UserRole.TECHNICIAN || Boolean(user?.availableRoles?.includes(UserRole.TECHNICIAN));
-  const options: SwitchOption[] | null =
-    user && hasThreeSides
-      ? [UserRole.PROVIDER, UserRole.CUSTOMER, UserRole.TECHNICIAN]
-          .filter((role) => role !== user.role && (role !== UserRole.TECHNICIAN || user.availableRoles?.includes(UserRole.TECHNICIAN)))
-          .map((role) => ({ role, label: OPTION_LABEL[role]! }))
-      : null;
+  const hasProviderSide = Boolean(user?.availableRoles?.includes(UserRole.PROVIDER));
+  const options: SwitchOption[] | null = (() => {
+    if (!user) return null;
+    const sides: SwitchOption[] = [];
+    if (user.role !== UserRole.PROVIDER) {
+      if (hasProviderSide) sides.push({ role: UserRole.PROVIDER, label: OPTION_LABEL[UserRole.PROVIDER]! });
+      else sides.push(...BECOME_PROVIDER_OPTIONS);
+    }
+    if (user.role !== UserRole.CUSTOMER) sides.push({ role: UserRole.CUSTOMER, label: OPTION_LABEL[UserRole.CUSTOMER]! });
+    if (user.role !== UserRole.TECHNICIAN && hasThreeSides) sides.push({ role: UserRole.TECHNICIAN, label: OPTION_LABEL[UserRole.TECHNICIAN]! });
+    // A provider with only the customer side has nothing to choose: the one question is asked as before.
+    return sides.length > 1 ? sides : null;
+  })();
 
   /** Toward the provider side: switch when verified, else the KYC (where it stands, or "become a provider?"). */
   const towardProvider = async (me: User) => {
@@ -64,6 +89,22 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       queryClient.setQueryData(myKycQueryKey(me.id), kyc);
       openKyc();
     } else setPrompt('BECOME_PROVIDER');
+  };
+
+  /*
+   * "Home & Field প্রোভাইডার হন" / "Digital প্রোভাইডার হন": nothing is asked, the verification form opens on that
+   * path. Already a provider: the switch question instead. A form already sent: where it stands.
+   */
+  const becomeProvider = async (me: User, kind: ServiceKind) => {
+    if (me.availableRoles?.includes(UserRole.PROVIDER)) return setPrompt('TO_PROVIDER');
+    const existing = await providerKycService.getMine().catch((error: unknown) => (isNotFound(error) ? null : Promise.reject(error)));
+    if (existing?.kyc) {
+      queryClient.setQueryData(myKycQueryKey(me.id), existing);
+      openKyc();
+      return;
+    }
+    queryClient.setQueryData(myKycQueryKey(me.id), await providerKycService.apply(kind));
+    openKyc();
   };
 
   const start = async () => {
@@ -82,12 +123,13 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
   };
 
   /** A choice from the menu: asks the server first (an approval may have just happened), then the one question. */
-  const choose = async (role: UserRole) => {
+  const choose = async ({ role, kind }: SwitchOption) => {
     if (!user || isBusy) return;
     setIsBusy(true);
     try {
       const me = await authService.getMe();
-      if (role === UserRole.PROVIDER) await towardProvider(me);
+      if (kind) await becomeProvider(me, kind);
+      else if (role === UserRole.PROVIDER) await towardProvider(me);
       else setPrompt(role === UserRole.TECHNICIAN ? 'TO_TECHNICIAN' : 'TO_CUSTOMER');
     } catch (error) {
       toast.error(apiError(error, 'এখন সুইচ করা যাচ্ছে না, একটু পরে চেষ্টা করুন।'));
@@ -101,6 +143,8 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
     setIsBusy(true);
     try {
       if (prompt === 'BECOME_PROVIDER') {
+        // The fallback path (no dropdown): Home & Field, as it always was. The dropdown's two choices go
+        // through becomeProvider instead and carry their own kind.
         queryClient.setQueryData(myKycQueryKey(user.id), await providerKycService.apply());
         setPrompt(null);
         openKyc();

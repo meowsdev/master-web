@@ -2,7 +2,7 @@
 
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Briefcase01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
-import { SwitchOption, SwitchPrompt } from './useSwitchAccount';
+import { SwitchOption, SwitchPrompt, switchOptionKey } from './useSwitchAccount';
 
 const TEXT: Record<Exclude<SwitchPrompt, 'CHOOSE'>, { title: string; body: string; yes: string; no: string; isProvider: boolean }> = {
   BECOME_PROVIDER: {
@@ -64,7 +64,7 @@ export function SwitchAccountDialog({
           <h3 className="text-[17px] font-semibold">Switch Account</h3>
           <div className="mt-[14px] flex flex-col gap-[8px]">
             {options.map((option) => (
-              <button key={option.role} type="button" disabled={isBusy} onClick={() => onChoose?.(option)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">
+              <button key={switchOptionKey(option)} type="button" disabled={isBusy} onClick={() => onChoose?.(option)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">
                 {option.label}
               </button>
             ))}

@@ -1,3 +1,4 @@
+import type { ServiceKind } from './catalog.types';
 export interface ServiceCategory {
   id: string;
   name: string;
@@ -29,6 +30,8 @@ export type PriceUnit = 'FIXED' | 'PER_UNIT' | 'PER_SQFT';
 export interface Service {
   id: string;
   categoryId: string;
+  /** Main services only: which of the two tabs it is in (docs/digital-service.md). Missing = HOME. */
+  kind?: ServiceKind;
   name: string;
   /** Bengali title shown on the public service page. */
   nameBn?: string | null;

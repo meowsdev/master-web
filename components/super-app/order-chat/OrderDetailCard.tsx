@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert02Icon, Calendar03Icon, Home01Icon, Note01Icon, ScaleIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { buildOrderTabLabel, formatMessageTime, formatScheduleDate } from './order-labels';
+import { buildOrderTabLabel, formatMessageTime, formatScheduleLine } from './order-labels';
 import { OrderDetailLine } from './OrderDetailLine';
 import { isUnassignedHold } from '@/lib/follow-up';
 
@@ -86,7 +86,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
         {/* An Unassigned order (staff's, on hold) has no visit day yet: staff set it with the customer. */}
         {detail && (
           <OrderDetailLine icon={Calendar03Icon}>
-            {isUnassignedHold(order) ? 'ভিজিটের দিন পরে ঠিক করা হবে' : `${formatScheduleDate(detail.scheduledDate)} | ${detail.timeSlot}`}
+            {isUnassignedHold(order) ? 'ভিজিটের দিন পরে ঠিক করা হবে' : formatScheduleLine(detail)}
           </OrderDetailLine>
         )}
       </ul>

@@ -18,6 +18,8 @@ import { LevelsSidebar } from './admin/levels/LevelsSidebar';
 import { DuesSidebar } from './admin/dues/DuesSidebar';
 import { AdminSettingsSidebar } from './admin/settings/AdminSettingsSidebar';
 import { ServiceList } from './ServiceList';
+import { ServiceKindTabs } from './ServiceKindTabs';
+import type { ServiceKind } from '@/types/catalog.types';
 import { CustomerSidebarTop } from './CustomerSidebarTop';
 import { CustomerOrdersSidebar } from './order-history/CustomerOrdersSidebar';
 import { RailTab, ChatMessage } from '@/types/super-app.types';
@@ -65,6 +67,9 @@ interface SuperAppSidebarProps {
   runningServiceIds: string[];
   filteredServices: Service[];
   categoryNames: string[];
+  /** The services list's two tabs (docs/digital-service.md). */
+  serviceKind: ServiceKind;
+  setServiceKind: (kind: ServiceKind) => void;
   allDbServicesCount: number;
   isServicesLoading: boolean;
   activeServiceId: string | null;
@@ -104,6 +109,8 @@ export function SuperAppSidebar({
   runningServiceIds,
   filteredServices,
   categoryNames,
+  serviceKind,
+  setServiceKind,
   allDbServicesCount,
   isServicesLoading,
   activeServiceId,
@@ -218,6 +225,7 @@ export function SuperAppSidebar({
             activeFilterChip={activeFilterChip}
             onSelectFilterChip={setActiveFilterChip}
             categoryNames={categoryNames}
+            afterSearch={<ServiceKindTabs activeKind={serviceKind} onSelect={setServiceKind} />}
             isSearchCollapsed={isSearchCollapsed}
             onBrandClick={onBrandClick}
           />

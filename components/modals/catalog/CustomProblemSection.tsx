@@ -7,7 +7,9 @@ import { EntityPicture } from '@/components/common/EntityPicture';
 import { FormPart } from '@/components/modals/place-order/FormPart';
 import { OrderSelect } from '@/components/modals/place-order/OrderField';
 import { ChipRow } from '@/components/super-app/ChipRow';
+import { ServiceKindTabs, kindOf } from '@/components/super-app/ServiceKindTabs';
 import { catalogService } from '@/services/catalog.service';
+import { ServiceKind } from '@/types/catalog.types';
 
 /**
  * The "what is the problem" part of a custom order: a category, one of its main services, and the problem in words.
@@ -17,12 +19,19 @@ import { catalogService } from '@/services/catalog.service';
 export function useCustomProblem(initialMainServiceId: string | null = null) {
   const [chosenMainServiceId, setChosenMainServiceId] = useState(initialMainServiceId ?? '');
   const [groupChoice, setGroupChoice] = useState<string | null>(null);
+  const [kindChoice, setKindChoice] = useState<ServiceKind | null>(null);
   const [description, setDescription] = useState('');
 
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [] } = useQuery({ queryKey: ['catalog-main-services-all'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
-  // A category is always chosen: the pick, else the open chat's category, else the first one.
-  const groupId = groupChoice ?? mainServices.find((main) => main.id === chosenMainServiceId)?.groupId ?? groups[0]?.id ?? null;
+  // The chosen service's own group, so a chat opened from a digital service opens the form on the Digital tab.
+  const openGroup = groups.find((group) => group.id === mainServices.find((main) => main.id === chosenMainServiceId)?.groupId);
+  // Home & Field or Digital (owner, 2026-12-12): the same two tabs as the services list, one level above the
+  // category chips. The tab decides which categories are offered below, and nothing else.
+  const serviceKind = kindChoice ?? (openGroup ? kindOf(openGroup) : 'HOME');
+  const kindGroups = groups.filter((group) => kindOf(group) === serviceKind);
+  // A category is always chosen: the pick, else the open chat's category, else the first one of this kind.
+  const groupId = groupChoice ?? (openGroup && kindOf(openGroup) === serviceKind ? openGroup.id : null) ?? kindGroups[0]?.id ?? null;
   const mainOptions = mainServices.filter((main) => main.groupId === groupId);
   const chosenMain = mainServices.find((main) => main.id === chosenMainServiceId);
   // The picture at the top: the chosen service's icon, else the chosen category's.
@@ -37,7 +46,15 @@ export function useCustomProblem(initialMainServiceId: string | null = null) {
     setChosenMainServiceId('');
   };
 
-  return { groups, groupId, selectGroup, mainOptions, chosenMainServiceId, setChosenMainServiceId, chosenMain, description, setDescription, headerPicture, isDone, missing };
+  /** The other tab: the category and the service start again, because both belong to the kind. */
+  const selectKind = (kind: ServiceKind) => {
+    if (kind === serviceKind) return;
+    setKindChoice(kind);
+    setGroupChoice(null);
+    setChosenMainServiceId('');
+  };
+
+  return { groups: kindGroups, serviceKind, selectKind, groupId, selectGroup, mainOptions, chosenMainServiceId, setChosenMainServiceId, chosenMain, description, setDescription, headerPicture, isDone, missing };
 }
 
 export type CustomProblem = ReturnType<typeof useCustomProblem>;
@@ -60,6 +77,11 @@ export function CustomProblemPicture({ problem }: { problem: CustomProblem }) {
 export function CustomProblemSection({ problem, isDone = problem.isDone, children }: { problem: CustomProblem; isDone?: boolean; children?: ReactNode }) {
   return (
     <FormPart step={1} title="সমস্যা" hint="কী হয়েছে" isDone={isDone}>
+      {/* The kind first, exactly as in the services list: it decides which categories the chips below show. */}
+      <div className="pb-[4px]">
+        <ServiceKindTabs activeKind={problem.serviceKind} onSelect={problem.selectKind} />
+      </div>
+
       {/* Categories, like the sidebar filters but with their icons; scroll sideways for more. */}
       <ChipRow
         label="Categories"

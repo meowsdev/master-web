@@ -6,6 +6,7 @@ import { useCall } from '@/hooks/useCall';
 import { Fragment, useState } from 'react';
 import { Calendar03Icon, Invoice02Icon, Invoice03Icon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
 import { isRunningHold, isUnassignedHold } from '@/lib/follow-up';
+import { OrderDeliveryCard } from '../order-chat/OrderDeliveryCard';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { FollowUpPicker } from './FollowUpPicker';
 import { useOrderCounselors } from '@/hooks/useOrderCounselors';
@@ -132,6 +133,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
       // The provider's job costs; an admin reviews and approves them.
       { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer="ADMIN" /> },
+      // Digital order: the finished work's link, which the customer can open only once they have paid.
+      { key: 'delivery', at: Number.MAX_SAFE_INTEGER, node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
   );

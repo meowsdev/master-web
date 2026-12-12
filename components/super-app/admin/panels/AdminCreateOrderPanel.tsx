@@ -102,9 +102,14 @@ export function AdminCreateOrderPanel({
     onClose();
   };
 
+  // Home & Field or Digital, then the category (owner, 2026-12-12): the same two tabs as the services list.
+  const problem = useCustomProblem(null);
   const state = usePlaceOrderForm({
     initialServiceId: null,
     onPlaced: handlePlaced,
+    // A digital job is delivered online: one deadline date, no visit window (docs/digital-service.md). An
+    // Unassigned order keeps the slot picker: that time is the follow-up call with the customer, not a visit.
+    scheduleMode: problem.serviceKind === 'DIGITAL' && !(initialKind === 'HOLD' && !isProvider) ? 'deadline' : 'slot',
     placeOrder: (request) =>
       orderPlacementService.placeOrderForCustomer(request, {
         customerPhone,
@@ -128,7 +133,6 @@ export function AdminCreateOrderPanel({
   const reasonMissing: string[] = [];
   // Custom: the customer's own Custom Request form (category, service, the problem in words), plus the price.
   const isPlainCustom = orderKind === 'CUSTOM' || isHold;
-  const problem = useCustomProblem(null);
   // A Quotation is a custom order too: the same card (category, service, details), with its price written as lines.
   const isCustom = isPlainCustom || isQuotation;
   const [quoteRows, setQuoteRows] = useState<QuoteItemRow[]>([EMPTY_QUOTE_ROW]);

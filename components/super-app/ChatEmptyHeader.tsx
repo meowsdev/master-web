@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { HeaderMenuItem } from './HeaderOptionsMenu';
-import { SwitchOption } from './switch-account/useSwitchAccount';
+import { SwitchOption, switchOptionKey } from './switch-account/useSwitchAccount';
 
 interface ChatEmptyHeaderProps {
   /** Customers and providers only; without it the button is not shown (technicians, staff). */
@@ -35,7 +35,7 @@ export function ChatEmptyHeader({ onSwitchAccount, switchOptions, onChooseSwitch
               <div className="fixed inset-0 z-40" onClick={() => setIsMenuOpen(false)} />
               <ul role="menu" className="absolute right-0 top-[42px] z-50 min-w-[200px] overflow-hidden rounded-[12px] border border-line bg-white py-[4px] shadow-lg">
                 {switchOptions.map((option) => (
-                  <li key={option.role}>
+                  <li key={switchOptionKey(option)}>
                     <button
                       type="button"
                       role="menuitem"

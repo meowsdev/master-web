@@ -3,7 +3,10 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useProviderSkills, useSaveProviderSkills } from '@/hooks/useProviderSkills';
+import { kindOf } from '@/components/super-app/ServiceKindTabs';
 import { catalogService } from '@/services/catalog.service';
+import { providerKycService } from '@/services/provider-kyc.service';
+import { ServiceKind } from '@/types/catalog.types';
 import { Service } from '@/types/service.types';
 
 const selectClass =
@@ -14,10 +17,22 @@ const selectClass =
  * AC, BC, ...) from the dropdown, and its main services appear below to tick; a main service is the skill. Picking
  * another category shows that one instead; ticks made under the first are kept. Ticking a main service saves all of
  * its current sub-services (orders match on those). One with no sub-service yet cannot be ticked.
- * It lives inside Edit Profile and saves on its own button.
+ * It lives inside Edit Profile and in the verification form, and saves on its own button.
+ *
+ * Only the categories of the provider's own kind are offered (owner, 2026-12-12): a digital provider sees digital
+ * categories, a Home & Field provider sees Home & Field ones. Without a kind (a provider from before the two kinds)
+ * the list is the whole catalog, as it always was.
  */
-export function ProviderSkillsSection({ userId }: { userId: string }) {
+export function ProviderSkillsSection({ userId, kind }: { userId: string; kind?: ServiceKind }) {
   const { services, mySkills, isLoading: isLoadingSkills } = useProviderSkills(userId);
+  // The kind of the account's own provider side, when the caller does not say which.
+  const { data: myKyc } = useQuery({
+    queryKey: ['provider-kyc', userId],
+    queryFn: () => providerKycService.getMine().catch(() => null),
+    staleTime: 60_000,
+    enabled: !kind,
+  });
+  const shownKind = kind ?? myKyc?.kind;
   const save = useSaveProviderSkills(userId);
   const { data: groups = [], isLoading: isLoadingGroups } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [], isLoading: isLoadingMains } = useQuery({
@@ -26,6 +41,8 @@ export function ProviderSkillsSection({ userId }: { userId: string }) {
     staleTime: 0,
   });
   const isLoading = isLoadingSkills || isLoadingGroups || isLoadingMains;
+  // The categories this provider may work in; everything below is built from these only.
+  const shownGroups = useMemo(() => (shownKind ? groups.filter((group) => kindOf(group) === shownKind) : groups), [groups, shownKind]);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [hasLoadedSaved, setHasLoadedSaved] = useState(false);
@@ -61,7 +78,9 @@ export function ProviderSkillsSection({ userId }: { userId: string }) {
     return counts;
   }, [mainServices, subServicesByMain, selectedIds]);
 
-  const shownMains = mainServices.filter((main) => main.groupId === groupId);
+  // A category of the other kind can never be the open one (saved skills may point at one).
+  const openGroupId = shownGroups.some((group) => group.id === groupId) ? groupId : null;
+  const shownMains = mainServices.filter((main) => main.groupId === openGroupId);
   const shownSubs = shownMains.flatMap((main) => subServicesByMain.get(main.id) ?? []);
   const allShownSelected = shownSubs.length > 0 && shownSubs.every((service) => selectedIds.has(service.id));
 
@@ -97,17 +116,19 @@ export function ProviderSkillsSection({ userId }: { userId: string }) {
         {hasLoadedSaved && selectedIds.size === 0 && <span className="font-semibold text-[#b7791f]"> You have none ticked, so you get no new orders.</span>}
       </p>
 
-      <select value={groupId ?? ''} onChange={(event) => setGroupId(event.target.value || null)} className={`mt-[12px] ${selectClass}`} aria-label="Category">
+      <select value={openGroupId ?? ''} onChange={(event) => setGroupId(event.target.value || null)} className={`mt-[12px] ${selectClass}`} aria-label="Category">
         <option value="">{isLoading ? 'Loading categories...' : 'Choose a category'}</option>
-        {groups.map((group) => (
+        {shownGroups.map((group) => (
           <option key={group.id} value={group.id}>
             {group.nameBn ? `${group.nameBn} (${group.name})` : group.name}
+            {/* Digital categories sit in the same list: one word says which tab a category belongs to. */}
+            {group.kind === 'DIGITAL' ? ' · Digital' : ''}
             {countsByGroup.get(group.id) ? ` · ${countsByGroup.get(group.id)}` : ''}
           </option>
         ))}
       </select>
 
-      {groupId !== null && (
+      {openGroupId !== null && (
         <div className="mt-[12px] flex flex-col gap-[10px]">
           {shownMains.length === 0 && <p className="text-[14px] font-medium text-muted">No service in this category yet.</p>}
           {shownSubs.length > 0 && (

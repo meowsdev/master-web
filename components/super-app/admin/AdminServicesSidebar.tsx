@@ -20,6 +20,8 @@ import { CategoryChipMenu, CategoryMenuTarget } from './CategoryChipMenu';
 import { CategoryFormDialog } from './CategoryFormDialog';
 import { isPhoneScreen } from '@/lib/is-phone';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { ServiceKindTabs, kindOf } from '../ServiceKindTabs';
+import type { ServiceKind } from '@/types/catalog.types';
 
 const NO_CATEGORY = 'Category নেই';
 
@@ -29,6 +31,7 @@ function hiddenEntry(main: AdminMainEntry): Service {
   return {
     id: main.id,
     categoryId: main.id,
+    kind: main.kind ?? 'HOME',
     name: main.name,
     description: main.group ? 'Hidden' : NO_CATEGORY,
     isFixedPrice: false,
@@ -42,8 +45,8 @@ function hiddenEntry(main: AdminMainEntry): Service {
   };
 }
 
-/* The "Add" chip: opens the same box as Edit, for the new category's name and icon. */
-function AddCategoryChip() {
+/* The "Add" chip: opens the same box as Edit, for the new category's name and icon, in the open tab. */
+function AddCategoryChip({ kind }: { kind: ServiceKind }) {
   const [isOpen, setIsOpen] = useState(false);
   // The same chip as the filters beside it.
   const chipClass = filterChipClass(false);
@@ -53,7 +56,7 @@ function AddCategoryChip() {
       <button type="button" onClick={() => setIsOpen(true)} className={`${chipClass} cursor-pointer hover:bg-surface`}>
         Add
       </button>
-      {isOpen && <CategoryFormDialog onClose={() => setIsOpen(false)} />}
+      {isOpen && <CategoryFormDialog kind={kind} onClose={() => setIsOpen(false)} />}
     </>
   );
 }
@@ -80,6 +83,8 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
   const openMainService = useCatalogPanelStore((state) => state.openMainService);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
+  // The two kinds of service (docs/digital-service.md), the same tabs the customer sees.
+  const [serviceKind, setServiceKind] = useState<ServiceKind>('HOME');
   // Right-click on a category chip: Edit / Delete (not on "All" or "no category", which are not real categories).
   const [chipMenu, setChipMenu] = useState<CategoryMenuTarget | null>(null);
 
@@ -88,16 +93,32 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
     return [...publicEntries, ...mains.filter((main) => !shown.has(main.id)).map(hiddenEntry)];
   }, [publicEntries, mains]);
   const hasUngrouped = mains.some((main) => !main.group);
+  /*
+   * Home & Field keeps every chip it always had. Digital shows only the chips that hold a digital main service, so
+   * the new tab never offers an empty category.
+   */
   const categoryNames = canEdit
-    ? [...groups.map((group) => group.name), ...(hasUngrouped ? [NO_CATEGORY] : [])]
-    : [...new Set(publicEntries.map((entry) => entry.category?.name).filter((name): name is string => Boolean(name)))];
+    ? [
+        ...groups.filter((group) => kindOf(group) === serviceKind).map((group) => group.name),
+        // A main service in no category belongs to no tab's chips but Home & Field, where it always showed.
+        ...(hasUngrouped && serviceKind === 'HOME' ? [NO_CATEGORY] : []),
+      ]
+    : [
+        ...new Set(
+          publicEntries
+            .filter((entry) => kindOf(entry) === serviceKind)
+            .map((entry) => entry.category?.name)
+            .filter((name): name is string => Boolean(name)),
+        ),
+      ];
 
   const visibleEntries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return entries
+      .filter((entry) => kindOf(entry) === serviceKind)
       .filter((entry) => activeCategory === 'All' || entry.category?.name === activeCategory)
       .filter((entry) => !query || `${entry.name} ${entry.category?.name ?? ''}`.toLowerCase().includes(query));
-  }, [entries, searchQuery, activeCategory]);
+  }, [entries, searchQuery, activeCategory, serviceKind]);
 
   const select = (entry: Service) => {
     selectMainService(entry.id);
@@ -125,7 +146,8 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
         activeFilterChip={activeCategory}
         onSelectFilterChip={setActiveCategory}
         categoryNames={categoryNames}
-        chipsTrailing={canEdit ? <AddCategoryChip /> : undefined}
+        afterSearch={<ServiceKindTabs activeKind={serviceKind} onSelect={setServiceKind} />}
+        chipsTrailing={canEdit ? <AddCategoryChip kind={serviceKind} /> : undefined}
         onFilterChipContextMenu={
           canEdit
             ? (chip, event) => {

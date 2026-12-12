@@ -1,3 +1,4 @@
+import type { ServiceKind } from './catalog.types';
 import { Service } from './service.types';
 
 export enum OrderStatus {
@@ -198,6 +199,11 @@ export interface Order {
   id: string;
   /** Random 6-character code (A-Z, 0-9) the customer quotes, e.g. A94K2B. */
   referenceCode: string;
+  /**
+   * Copied from the service's category when the order was placed and never read again, so a running order keeps
+   * its own rules. Missing on older responses: treat that as 'HOME'.
+   */
+  serviceKind?: ServiceKind;
   completedAt?: string | null;
   /** When a provider first took the order; null while it is pending. */
   acceptedAt?: string | null;

@@ -5,14 +5,17 @@ import { create } from 'zustand';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Call02Icon, Camera01Icon, Delete02Icon, Home01Icon, IdentityCardIcon, Location01Icon, LockIcon, PlusSignIcon, UserIcon } from '@hugeicons/core-free-icons';
+import { Briefcase01Icon, Call02Icon, Camera01Icon, Delete02Icon, File01Icon, Home01Icon, IdentityCardIcon, Link01Icon, Location01Icon, LockIcon, PlusSignIcon, UserIcon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { ProviderAreasSection } from '@/components/modals/profile/ProviderAreasSection';
+import { ProviderSkillsSection } from '@/components/modals/profile/ProviderSkillsSection';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { useProviderAreas } from '@/hooks/useProviderAreas';
 import { useServiceAreaLabel } from '@/hooks/useServiceAreaLabel';
 import { EmergencyContact, KycGender, MyKyc, providerKycService } from '@/services/provider-kyc.service';
+import { serviceAssigneeService } from '@/services/service-assignee.service';
+import type { ServiceKind } from '@/types/catalog.types';
 import { KycImage } from './KycImage';
 import { KycStatusCard } from './KycStatusCard';
 import { ProviderTerms, providerTermsService } from '@/services/provider-terms.service';
@@ -28,8 +31,19 @@ const GENDERS: Array<{ value: KycGender; label: string }> = [
   { value: 'OTHER', label: 'অন্যান্য' },
 ];
 export const STEPS = ['ব্যক্তিগত তথ্য', 'NID ও ছবি', 'কাজের এলাকা', 'জরুরি যোগাযোগ'] as const;
+/**
+ * A digital provider works online, so step 3 asks what they are good at instead of where they go
+ * (docs/digital-service.md). Everything else is the same form.
+ */
+export const DIGITAL_STEPS = ['ব্যক্তিগত তথ্য', 'NID ও ছবি', 'দক্ষতা ও পরিচিতি', 'জরুরি যোগাযোগ'] as const;
+export const stepsFor = (kind?: ServiceKind): readonly string[] => (kind === 'DIGITAL' ? DIGITAL_STEPS : STEPS);
 
 const isBdMobile = (phone: string) => /^(?:\+?880|0)?1[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ''));
+/** Digital providers: every work link is optional, added one at a time, up to this many (owner, 2026-12-12). */
+export const MAX_LINKS = 6;
+const isWebLink = (value: string | undefined) => /^https?:\/\/\S+$/i.test((value ?? '').trim());
+/** The form always shows at least one empty box, so there is somewhere to type without pressing Add first. */
+const toLinkSlots = (links: string[] = []) => (links.length > 0 ? links.slice(0, MAX_LINKS) : ['']);
 const isNid = (nid: string) => /^(\d{10}|\d{13}|\d{17})$/.test(nid.replace(/\s/g, ''));
 /** "+8801712345678" → "01712345678", the way people type it. */
 export const localPhone = (phone: string | null) => (phone ? phone.replace(/^\+?880/, '0') : '');
@@ -57,6 +71,13 @@ export interface KycDraft {
   nidFrontKey: string;
   nidBackKey: string;
   selfieKey: string;
+  /** Digital providers only: what they are good at, how long, their work links and their CV. */
+  bio: string;
+  experienceYears: string;
+  /** Work links, all optional; the person adds a box at a time (portfolio, LinkedIn, GitHub...). */
+  links: string[];
+  cvLink: string;
+  cvFileKey: string;
   contacts: EmergencyContact[];
 }
 
@@ -80,6 +101,11 @@ function startingDraft(info: MyKyc): KycDraft {
     nidFrontKey: kyc?.nidFrontUrl ?? '',
     nidBackKey: kyc?.nidBackUrl ?? '',
     selfieKey: kyc?.selfieUrl ?? '',
+    bio: info.bio ?? '',
+    experienceYears: info.experienceYears ? String(info.experienceYears) : '',
+    links: toLinkSlots(info.portfolioLinks),
+    cvLink: info.cvLink ?? '',
+    cvFileKey: info.cvFileKey ?? '',
     contacts: kyc?.emergencyContacts.length ? kyc.emergencyContacts.map((contact) => ({ ...contact, phone: localPhone(contact.phone) })) : [EMPTY_CONTACT, EMPTY_CONTACT],
   };
 }
@@ -143,17 +169,28 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
   useEffect(() => {
     useKycDraftStore.getState().save(userId, draft);
   }, [userId, draft]);
-  const { data: areas } = useProviderAreas(userId);
+  // Which of the two kinds of provider this is: it decides step 3 and what has to be filled in there.
+  const kind: ServiceKind = info.kind ?? 'HOME';
+  const isDigital = kind === 'DIGITAL';
+  const steps = stepsFor(kind);
+  const { data: areas } = useProviderAreas(userId, { enabled: !isDigital });
   const hasServiceAreas = areas ? areas.length > 0 : info.hasServiceAreas;
+  // A digital provider ticks the services they can do, in place of the areas they travel to.
+  const { data: savedSkills } = useQuery({
+    queryKey: ['provider-my-skills', userId],
+    queryFn: serviceAssigneeService.getMySkills,
+    enabled: isDigital,
+  });
+  const hasSkills = (savedSkills?.length ?? 0) > 0;
   const [isReadingTerms, setIsReadingTerms] = useState(false);
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   // The terms in force, fetched when they are about to be read (an admin may have changed them).
   const termsQuery = useQuery({ queryKey: ['provider-terms-current'], queryFn: providerTermsService.current, enabled: isReadingTerms, staleTime: 0 });
 
   // What each step still needs; a step's Next opens only once its list is empty.
-  const missingByStep = kycMissingByStep(draft, hasServiceAreas);
+  const missingByStep = kycMissingByStep(draft, hasServiceAreas, kind, hasSkills);
   const missing = missingByStep[draft.step];
-  const isLast = draft.step === STEPS.length - 1;
+  const isLast = draft.step === steps.length - 1;
   // A step can be reopened from the bar once every step before it is complete.
   const canOpenStep = (index: number) => missingByStep.slice(0, index).every((items) => items.length === 0);
 
@@ -173,6 +210,16 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         nidBackKey: draft.nidBackKey,
         selfieKey: draft.selfieKey,
         ...(draft.tradeLicenseNo.trim() ? { tradeLicenseNo: draft.tradeLicenseNo.trim() } : {}),
+        // A digital provider's profile is filled from these instead of work areas.
+        ...(isDigital
+          ? {
+              bio: draft.bio.trim(),
+              experienceYears: Number(draft.experienceYears || 0),
+              portfolioLinks: draft.links.map((link) => link.trim()).filter(Boolean),
+              ...(draft.cvLink.trim() ? { cvLink: draft.cvLink.trim() } : {}),
+              ...(draft.cvFileKey ? { cvFileKey: draft.cvFileKey } : {}),
+            }
+          : {}),
         emergencyContacts: draft.contacts.map((contact) => ({ name: contact.name.trim(), relation: contact.relation, phone: contact.phone.trim() })),
         acceptTerms: true,
         termsVersion: String(termsQuery.data?.version ?? ''),
@@ -215,21 +262,27 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
 
   return (
     <>
-      <StepBar current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
+      <StepBar steps={steps} current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
       <h3 className="mt-[18px] text-[16px] font-semibold text-ink">
-        ধাপ {BN_DIGITS[draft.step]}: {STEPS[draft.step]}
+        ধাপ {BN_DIGITS[draft.step]}: {steps[draft.step]}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
       {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} />}
-      {draft.step === 2 && (
-        <>
-          <p className="mt-[4px] text-[12px] font-medium text-muted">যেসব উপজেলায় গিয়ে কাজ করতে পারবেন সেগুলো বেছে নিন। এই এলাকার অর্ডারই আপনার কাছে আসবে।</p>
-          <div className="mt-[8px]">
-            <ProviderAreasSection userId={userId} />
-          </div>
-        </>
-      )}
+      {draft.step === 2 &&
+        (isDigital ? (
+          <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} />
+        ) : (
+          <>
+            <p className="mt-[4px] text-[12px] font-medium text-muted">যেসব উপজেলায় গিয়ে কাজ করতে পারবেন সেগুলো বেছে নিন। এই এলাকার অর্ডারই আপনার কাছে আসবে।</p>
+            <div className="mt-[8px]">
+              <ProviderAreasSection userId={userId} />
+            </div>
+            {/* And what they can do, Home & Field categories only (owner, 2026-12-12). It saves on its own
+                button, like the areas above it. */}
+            <ProviderSkillsSection userId={userId} kind="HOME" />
+          </>
+        ))}
       {draft.step === 3 && <ContactsStep draft={draft} setDraft={setDraft} />}
 
       <div className="mt-[28px] flex items-center gap-[10px]">
@@ -313,10 +366,23 @@ export function ProviderTermsView({
 }
 
 /* 1 ─ 2 ─ 3 ─ 4: done steps show a tick and can be reopened; later steps stay shut until the ones before are complete. */
-export function StepBar({ current, isDone, canOpen, onOpen }: { current: number; isDone: (index: number) => boolean; canOpen: (index: number) => boolean; onOpen: (index: number) => void }) {
+export function StepBar({
+  current,
+  isDone,
+  canOpen,
+  onOpen,
+  steps = STEPS,
+}: {
+  current: number;
+  isDone: (index: number) => boolean;
+  canOpen: (index: number) => boolean;
+  onOpen: (index: number) => void;
+  /** The four labels to draw; a digital provider's third step is a different one (docs/digital-service.md). */
+  steps?: readonly string[];
+}) {
   return (
     <ol className="mt-[16px] flex items-start">
-      {STEPS.map((label, index) => {
+      {steps.map((label, index) => {
         const isCurrent = index === current;
         const done = isDone(index);
         const isOpenable = !isCurrent && canOpen(index);
@@ -336,7 +402,7 @@ export function StepBar({ current, isDone, canOpen, onOpen }: { current: number;
               >
                 {done ? '✓' : BN_DIGITS[index]}
               </button>
-              <span className={`h-[2px] flex-1 ${index === STEPS.length - 1 ? 'opacity-0' : index < current ? 'bg-primary' : 'bg-line'}`} />
+              <span className={`h-[2px] flex-1 ${index === steps.length - 1 ? 'opacity-0' : index < current ? 'bg-primary' : 'bg-line'}`} />
             </div>
             <span className={`mt-[6px] text-center text-[11px] font-semibold leading-[14px] ${isCurrent ? 'text-ink' : 'text-muted'}`}>{label}</span>
           </li>
@@ -350,7 +416,21 @@ export function StepBar({ current, isDone, canOpen, onOpen }: { current: number;
  * What each of the four parts still needs, in the words the form uses: personal details, NID and pictures, work
  * areas, family numbers. Shared by the provider's wizard and the admin's fill-in form, so both check the same.
  */
-export function kycMissingByStep(draft: KycDraft, hasServiceAreas: boolean): string[][] {
+export function kycMissingByStep(draft: KycDraft, hasServiceAreas: boolean, kind: ServiceKind = 'HOME', hasSkills = false): string[][] {
+  // A digital provider is asked what they are good at instead of where they work (docs/digital-service.md).
+  const thirdStep =
+    kind === 'DIGITAL'
+      ? [
+          // Saved with the picker's own button, like a Home & Field provider's areas.
+          !hasSkills && 'অন্তত একটি স্কিল (Save services চাপুন)',
+          draft.bio.trim().length < 20 && 'নিজের সম্পর্কে (অন্তত ২০ অক্ষর)',
+          !/^\d{1,2}$/.test(draft.experienceYears.trim()) && 'অভিজ্ঞতার বছর',
+          // Every link is optional; only what was typed has to be a real link.
+          draft.links.some((link) => link.trim() && !isWebLink(link)) && 'লিঙ্কগুলো http:// বা https:// দিয়ে শুরু হতে হবে',
+          !draft.cvLink.trim() && !draft.cvFileKey && 'CV লিঙ্ক বা CV ফাইল',
+          draft.cvLink.trim() && !isWebLink(draft.cvLink) && 'সঠিক CV লিঙ্ক',
+        ]
+      : [!hasServiceAreas && 'অন্তত একটি কাজের এলাকা'];
   return [
     [
       draft.fullName.trim().length < 2 && 'নাম',
@@ -362,7 +442,7 @@ export function kycMissingByStep(draft: KycDraft, hasServiceAreas: boolean): str
       draft.addressDetail.trim().length < 3 && 'বিস্তারিত ঠিকানা',
     ],
     [!isNid(draft.nidNumber) && 'NID নম্বর', !draft.nidFrontKey && 'NID সামনের ছবি', !draft.nidBackKey && 'NID পেছনের ছবি', !draft.selfieKey && 'নিজের ছবি'],
-    [!hasServiceAreas && 'অন্তত একটি কাজের এলাকা'],
+    thirdStep,
     [draft.contacts.some((contact) => contact.name.trim().length < 2 || !contact.relation || !isBdMobile(contact.phone)) && 'জরুরি যোগাযোগ'],
   ].map((items) => items.filter((item): item is string => Boolean(item)));
 }
@@ -384,6 +464,11 @@ export const emptyKycDraft = (loginNumber: string | null): KycDraft => ({
   nidFrontKey: '',
   nidBackKey: '',
   selfieKey: '',
+  bio: '',
+  experienceYears: '',
+  links: toLinkSlots(),
+  cvLink: '',
+  cvFileKey: '',
   contacts: [EMPTY_CONTACT, EMPTY_CONTACT],
 });
 
@@ -400,6 +485,147 @@ export type StepProps = {
 };
 /** Where a KYC picture is uploaded: the provider's own, or an admin's on their behalf. */
 export type KycUpload = (file: File) => Promise<{ key: string }>;
+
+/* Step 3, digital providers only: what they are good at and the proof of it, in place of the areas they travel to. */
+export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string; draft: KycDraft; setDraft: (change: Partial<KycDraft>) => void }) {
+  const [isUploadingCv, setIsUploadingCv] = useState(false);
+
+  const pickCv = async (file: File) => {
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('ফাইল 5MB-এর বেশি হতে পারবে না');
+      return;
+    }
+    setIsUploadingCv(true);
+    try {
+      const { key } = await providerKycService.uploadCv(file);
+      setDraft({ cvFileKey: key });
+    } catch (error) {
+      toast.error(apiError(error, 'CV আপলোড হয়নি, আবার চেষ্টা করুন'));
+    } finally {
+      setIsUploadingCv(false);
+    }
+  };
+
+  const setLink = (index: number, value: string) =>
+    setDraft({ links: draft.links.map((link, slot) => (slot === index ? value : link)) });
+  const addLink = () => setDraft({ links: [...draft.links, ''] });
+  // The last box is never taken away, so there is always somewhere to type.
+  const removeLink = (index: number) => setDraft({ links: draft.links.filter((_, slot) => slot !== index) });
+
+  return (
+    <>
+      <p className="mt-[4px] text-[12px] font-medium text-muted">
+        আপনি অনলাইনে কাজ ডেলিভারি করবেন, তাই কোনো কাজের এলাকা লাগবে না। নিজের কাজ, অভিজ্ঞতা, কাজের লিঙ্ক আর CV দিন; এডমিন এগুলো দেখে যাচাই করবে।
+      </p>
+
+      <label className="mt-[14px] block">
+        <span className="text-[13px] font-semibold text-ink">নিজের সম্পর্কে</span>
+        <textarea
+          value={draft.bio}
+          onChange={(event) => setDraft({ bio: event.target.value })}
+          rows={4}
+          maxLength={600}
+          placeholder="কী ধরনের কাজ করেন, কোন টুল বা স্কিলে দক্ষ, আগে কী কাজ করেছেন"
+          className="mt-[6px] w-full rounded-[10px] border border-line bg-white p-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary"
+        />
+      </label>
+      {/* The same picker as Edit Profile, showing digital categories only (owner, 2026-12-12). It saves on its
+          own button, like the work areas of a Home & Field provider. */}
+      <div className="mt-[4px]">
+        <ProviderSkillsSection userId={userId} kind="DIGITAL" />
+      </div>
+
+      <OrderField icon={Briefcase01Icon}>
+        <input
+          value={draft.experienceYears}
+          onChange={(event) => setDraft({ experienceYears: event.target.value.replace(/\D/g, '').slice(0, 2) })}
+          inputMode="numeric"
+          aria-label="অভিজ্ঞতার বছর"
+          placeholder="অভিজ্ঞতা কত বছরের"
+          className={fieldControlClass}
+        />
+      </OrderField>
+
+      {/* Every link is optional: a box at a time, added with the button (owner, 2026-12-12). */}
+      <p className="mt-[20px] text-[13px] font-semibold text-ink">কাজের লিঙ্ক (ঐচ্ছিক)</p>
+      <p className="mt-[2px] text-[12px] font-medium text-muted">পোর্টফোলিও, LinkedIn, Behance, GitHub — যা আছে দিন। লিঙ্ক https:// দিয়ে শুরু হতে হবে।</p>
+      {draft.links.map((link, index) => (
+        <div key={`link-${index}`} className="flex items-center gap-[8px]">
+          <div className="min-w-0 flex-1">
+            <OrderField icon={Link01Icon}>
+              <input
+                value={link}
+                onChange={(event) => setLink(index, event.target.value)}
+                maxLength={300}
+                inputMode="url"
+                aria-label={`লিঙ্ক ${index + 1}`}
+                placeholder="https://..."
+                className={fieldControlClass}
+              />
+            </OrderField>
+          </div>
+          {draft.links.length > 1 && (
+            <button
+              type="button"
+              onClick={() => removeLink(index)}
+              aria-label={`লিঙ্ক ${index + 1} সরান`}
+              className="mt-[10px] shrink-0 cursor-pointer rounded-full p-[6px] text-[#d64545] hover:bg-[#fdecec]"
+            >
+              <HugeiconsIcon icon={Delete02Icon} size={16} />
+            </button>
+          )}
+        </div>
+      ))}
+      {draft.links.length < MAX_LINKS && (
+        <button
+          type="button"
+          onClick={addLink}
+          className="mt-[10px] flex h-[40px] w-fit cursor-pointer items-center gap-[6px] rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface"
+        >
+          <HugeiconsIcon icon={PlusSignIcon} size={16} />
+          লিঙ্ক যোগ করুন
+        </button>
+      )}
+
+      <p className="mt-[20px] text-[13px] font-semibold text-ink">CV</p>
+      <p className="mt-[2px] text-[12px] font-medium text-muted">CV-র লিঙ্ক দিন, অথবা ফাইল আপলোড করুন (PDF বা ছবি, সর্বোচ্চ 5MB)। যেকোনো একটি হলেই হবে।</p>
+      <OrderField icon={Link01Icon}>
+        <input
+          value={draft.cvLink}
+          onChange={(event) => setDraft({ cvLink: event.target.value })}
+          maxLength={300}
+          inputMode="url"
+          aria-label="CV লিঙ্ক"
+          placeholder="CV লিঙ্ক (Google Drive, Dropbox ইত্যাদি)"
+          className={fieldControlClass}
+        />
+      </OrderField>
+      <label className="mt-[10px] flex h-[44px] w-full cursor-pointer items-center gap-[8px] rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink hover:bg-surface">
+        <HugeiconsIcon icon={File01Icon} size={18} className="shrink-0" />
+        <span className="min-w-0 truncate">
+          {isUploadingCv ? 'আপলোড হচ্ছে...' : draft.cvFileKey ? 'CV ফাইল আপলোড হয়েছে — বদলাতে চাপ দিন' : 'CV ফাইল আপলোড করুন'}
+        </span>
+        <input
+          type="file"
+          accept="application/pdf,image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) void pickCv(file);
+          }}
+        />
+      </label>
+      {draft.cvFileKey && (
+        <button type="button" onClick={() => setDraft({ cvFileKey: '' })} className="mt-[6px] cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline">
+          আপলোড করা CV সরান
+        </button>
+      )}
+
+      <p className="mt-[16px] text-[12px] font-medium text-muted">কোন কোন সার্ভিসের কাজ নেবেন সেটা অ্যাপ্রুভের পরে প্রোফাইলের “Services I offer” থেকে বেছে নেবেন।</p>
+    </>
+  );
+}
 
 /* Step 1: who they are, and the address written on their NID. */
 export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLocked = false }: StepProps) {

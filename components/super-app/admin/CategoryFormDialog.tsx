@@ -6,6 +6,7 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
 import { adminService } from '@/services/admin.service';
 import { AdminGroup, catalogAdminService } from '@/services/catalog-admin.service';
+import type { ServiceKind } from '@/types/catalog.types';
 import { useAction } from './panels/ServiceContentEditor';
 
 const inputClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white px-[12px] text-[15px] font-medium text-ink outline-none focus:border-primary';
@@ -17,11 +18,17 @@ const inputClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white p
  */
 export function CategoryFormDialog({
   group,
+  kind,
   onClose,
   onSaved,
 }: {
   /** The category being edited; leave out to add a new one. */
   group?: AdminGroup;
+  /**
+   * The tab the admin had open (docs/digital-service.md): a new category joins that tab, and so does every main
+   * service made inside it. Left out, or editing, the category keeps the tab it already has.
+   */
+  kind?: ServiceKind;
   onClose: () => void;
   onSaved?: (name: string) => void;
 }) {
@@ -38,7 +45,7 @@ export function CategoryFormDialog({
         ...(nameBn.trim() ? { nameBn: nameBn.trim() } : {}),
         ...(iconUrl ? { iconUrl } : {}),
       };
-      return group ? catalogAdminService.updateGroup(group.id, body) : catalogAdminService.createGroup(body);
+      return group ? catalogAdminService.updateGroup(group.id, body) : catalogAdminService.createGroup({ ...body, ...(kind ? { kind } : {}) });
     },
     isEdit ? 'Category updated' : 'Category added',
   );

@@ -5,10 +5,12 @@ import { toast } from 'sonner';
 import { providerAreasService, ProviderServiceArea } from '@/services/provider-areas.service';
 
 /* Query keys carry the user id (AGENTS.md §7) so one account never reads another's areas. */
-export function useProviderAreas(userId: string) {
+export function useProviderAreas(userId: string, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['provider-areas', userId],
     queryFn: providerAreasService.getMyAreas,
+    // A digital provider has no work areas, so their form does not ask for them (docs/digital-service.md).
+    enabled,
   });
 }
 

@@ -6,7 +6,7 @@ import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Alert02Icon, Calendar03Icon, Store01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus } from '@/types/order.types';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
-import { buildOrderTabLabel, formatScheduleDate, formatMessageTime } from './order-labels';
+import { buildOrderTabLabel, formatScheduleLine, formatMessageTime } from './order-labels';
 
 const STATUS_TEXT: Partial<Record<OrderStatus, string>> = {
   [OrderStatus.ACCEPTED]: 'Active',
@@ -83,7 +83,7 @@ export function AssignmentCard({ order }: { order: Order }) {
             )}
             {detail && (
               <Line icon={Calendar03Icon}>
-                {formatScheduleDate(detail.scheduledDate)} | {detail.timeSlot}
+                {formatScheduleLine(detail)}
               </Line>
             )}
           </ul>

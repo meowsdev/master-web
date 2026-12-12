@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/axios';
 import { shrinkImageFile } from '@/lib/image-compress';
+import { ServiceKind } from '@/types/catalog.types';
 
 export type KycStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type KycGender = 'MALE' | 'FEMALE' | 'OTHER';
@@ -44,6 +45,18 @@ export interface MyKyc {
   /** Until when an unverified provider from before KYC still gets orders; null when there is none. */
   graceUntil: string | null;
   hasServiceAreas: boolean;
+  /**
+   * Which kind of provider this is (docs/digital-service.md): HOME goes to the customer's address, DIGITAL works
+   * online. Missing (an older backend): HOME. The verification form follows it.
+   */
+  kind?: ServiceKind;
+  /** Digital providers: what they are good at, asked instead of work areas. */
+  bio?: string | null;
+  experienceYears?: number | null;
+  /** Their work links, the portfolio first, then LinkedIn and the rest; and their CV as a link or a file. */
+  portfolioLinks?: string[];
+  cvLink?: string | null;
+  cvFileKey?: string | null;
   accountName: string | null;
   /** The login number, to start the form's phone field with. */
   accountPhone: string | null;
@@ -67,6 +80,12 @@ export interface SubmitKycRequest {
   nidBackKey: string;
   selfieKey: string;
   tradeLicenseNo?: string;
+  /** Digital providers only: bio, years of experience, work links and the CV. */
+  bio?: string;
+  experienceYears?: number;
+  portfolioLinks?: string[];
+  cvLink?: string;
+  cvFileKey?: string;
   emergencyContacts: EmergencyContact[];
   /** The provider terms were read and accepted just before sending; the server keeps when and which version. */
   acceptTerms: true;
@@ -84,8 +103,18 @@ export type AdminVerifyKycRequest = Omit<SubmitKycRequest, 'acceptTerms' | 'term
 export const providerKycService = {
   getMine: async () => (await apiClient.get<MyKyc>('/provider-kyc/me')).data,
 
-  /** A customer starts becoming a provider on the same number; then the KYC can be filled in. Safe to repeat. */
-  apply: async () => (await apiClient.post<MyKyc>('/provider-kyc/apply')).data,
+  /**
+   * A customer starts becoming a provider on the same number; then the KYC can be filled in. Safe to repeat.
+   * `kind` is the sort of work they signed up for (docs/digital-service.md); left out, Home & Field as before.
+   */
+  apply: async (kind?: ServiceKind) => (await apiClient.post<MyKyc>('/provider-kyc/apply', kind ? { kind } : {})).data,
+
+  /** A digital provider's CV (PDF or a picture of it): sent as it is, never shrunk, and kept private like the rest. */
+  uploadCv: async (file: File) => {
+    const body = new FormData();
+    body.append('file', file);
+    return (await apiClient.post<{ key: string }>('/provider-kyc/me/documents', body, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
+  },
 
   /** One private picture; the returned key goes into the form. */
   uploadDocument: async (file: File) => {

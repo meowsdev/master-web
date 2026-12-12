@@ -1,8 +1,8 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { SchedulePickerDialog } from '@/components/modals/place-order/SchedulePickerDialog';
-import { orderPlacementService } from '@/services/order-placement.service';
+import { useBookingTimeSlots } from '@/hooks/useBookingTimeSlots';
+import { useMainServiceKind } from '@/hooks/useMainServiceKind';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useScheduleStore } from '@/store/useScheduleStore';
 
@@ -16,13 +16,16 @@ export function ScheduleDialogHost() {
   const stopPicking = useScheduleStore((state) => state.stopPicking);
   const setSchedule = useScheduleStore((state) => state.setSchedule);
   const openCheckout = useCatalogPanelStore((state) => state.openCheckout);
-  // Same cache as the Place Order form: the time windows customers may pick.
-  const { data: catalog } = useQuery({ queryKey: ['order-catalog'], queryFn: orderPlacementService.getCatalog, staleTime: 60_000, enabled: Boolean(pickingFor) });
+  // Digital service asks for a delivery deadline instead of a visit window (docs/digital-service.md).
+  const kind = useMainServiceKind(pickingFor);
+  // The windows this person books in: two hours for a customer, hour by hour for the office and partners.
+  const timeSlots = useBookingTimeSlots();
 
   if (!pickingFor) return null;
   return (
     <SchedulePickerDialog
-      timeSlots={catalog?.timeSlots ?? []}
+      mode={kind === 'DIGITAL' ? 'deadline' : 'slot'}
+      timeSlots={timeSlots}
       initialDate={current?.date ?? ''}
       initialTimeSlot={current?.timeSlot ?? ''}
       onClose={stopPicking}

@@ -1,3 +1,4 @@
+import type { ServiceKind } from '@/types/catalog.types';
 import { apiClient } from '@/lib/axios';
 import { shrinkImageFile } from '@/lib/image-compress';
 import { PriceUnit } from '@/types/service.types';
@@ -52,7 +53,7 @@ export const adminService = {
     return (await apiClient.post<{ url: string }>('/uploads/service-pictures', form, { headers: { 'Content-Type': 'multipart/form-data' } })).data.url;
   },
 
-  createCategory: async (dto: { name: string; description?: string; iconUrl?: string; groupId?: string }) => (await apiClient.post<{ id: string; name: string }>('/category/create', dto)).data,
+  createCategory: async (dto: { name: string; description?: string; iconUrl?: string; groupId?: string; kind?: ServiceKind }) => (await apiClient.post<{ id: string; name: string }>('/category/create', dto)).data,
   /** A main service's name, the line under it, and its picture (an uploaded image link). */
   updateCategory: async (id: string, dto: { name?: string; description?: string; iconUrl?: string }) => (await apiClient.patch(`/category/${id}`, dto)).data,
 

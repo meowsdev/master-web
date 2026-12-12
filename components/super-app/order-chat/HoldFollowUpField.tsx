@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Calendar03Icon } from '@hugeicons/core-free-icons';
 import { SchedulePickerDialog } from '@/components/modals/place-order/SchedulePickerDialog';
-import { orderPlacementService } from '@/services/order-placement.service';
+import { useBookingTimeSlots } from '@/hooks/useBookingTimeSlots';
 
 export type HoldFollowUp = { date: string; slot: string } | null;
 
@@ -18,7 +17,8 @@ const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString
  * it too and steps in if it is missed. The customer never sees it.
  */
 export function HoldFollowUpField({ value, onChange }: { value: HoldFollowUp; onChange: (value: HoldFollowUp) => void }) {
-  const { data: catalog } = useQuery({ queryKey: ['order-catalog'], queryFn: orderPlacementService.getCatalog, staleTime: 60_000 });
+  // The office and partners pick the follow-up hour by hour (owner, 2026-12-12).
+  const timeSlots = useBookingTimeSlots();
   const [isPicking, setIsPicking] = useState(false);
 
   return (
@@ -35,7 +35,7 @@ export function HoldFollowUpField({ value, onChange }: { value: HoldFollowUp; on
       </button>
       {isPicking && (
         <SchedulePickerDialog
-          timeSlots={catalog?.timeSlots ?? []}
+          timeSlots={timeSlots}
           initialDate={value?.date ?? ''}
           initialTimeSlot={value?.slot ?? ''}
           onClose={() => setIsPicking(false)}

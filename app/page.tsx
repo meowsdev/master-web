@@ -112,6 +112,8 @@ export default function SuperAppPage() {
     setActiveFilterChip,
     filteredServices,
     categoryNames,
+    serviceKind,
+    setServiceKind,
     conversationByServiceId,
   } = useServicesFilter({ runningServiceIds, serviceLastActivity });
 
@@ -352,6 +354,8 @@ export default function SuperAppPage() {
         runningServiceIds={runningServiceIds}
         filteredServices={filteredServices}
         categoryNames={categoryNames}
+        serviceKind={serviceKind}
+        setServiceKind={setServiceKind}
         allDbServicesCount={dbServices.length}
         isServicesLoading={isServicesLoading}
         activeServiceId={activeServiceId}
@@ -402,7 +406,7 @@ export default function SuperAppPage() {
         onSelectOrderTab={selectOrderTab}
         onSwitchAccount={switchAccount.start}
         switchOptions={switchAccount.options}
-        onChooseSwitch={(option) => void switchAccount.choose(option.role)}
+        onChooseSwitch={(option) => void switchAccount.choose(option)}
         handleLogout={handleLogout}
         isDarkMode={isDarkMode}
         user={user}
@@ -469,7 +473,7 @@ export default function SuperAppPage() {
           onConfirm={switchAccount.confirm}
           onCancel={switchAccount.cancel}
           options={switchAccount.options ?? []}
-          onChoose={(option) => void switchAccount.choose(option.role)}
+          onChoose={(option) => void switchAccount.choose(option)}
           isTechnician={Boolean(user && (user.role === UserRole.TECHNICIAN || user.availableRoles?.includes(UserRole.TECHNICIAN)))}
         />
       )}

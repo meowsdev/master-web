@@ -11,6 +11,8 @@ export interface CatalogGroup {
   slug: string;
   iconUrl?: string | null;
   mainServiceCount: number;
+  /** Which of the two tabs the chip belongs to. Missing (an older backend): HOME. */
+  kind?: ServiceKind;
 }
 
 export interface RatingBrief {
@@ -18,9 +20,17 @@ export interface RatingBrief {
   count: number;
 }
 
+/**
+ * The two kinds of service (docs/digital-service.md). HOME: the provider comes to the customer's address on a day
+ * and a slot. DIGITAL: everything happens online. Everything made before the two kinds existed is HOME.
+ */
+export type ServiceKind = 'HOME' | 'DIGITAL';
+
 export interface CatalogMainService {
   id: string;
   name: string;
+  /** Which of the two tabs it belongs to. Missing (an older backend): HOME. */
+  kind?: ServiceKind;
   slug: string;
   description?: string | null;
   shortDescription?: string | null;

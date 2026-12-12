@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { SchedulePickerDialog, shortSlotLabel } from '@/components/modals/place-order/SchedulePickerDialog';
-import { orderPlacementService } from '@/services/order-placement.service';
+import { useBookingTimeSlots } from '@/hooks/useBookingTimeSlots';
 import { isUnassignedHold } from '@/lib/follow-up';
 import { Order } from '@/types/order.types';
 import { useAssignableProviders, useAssignOrder, useReassignOrder } from '@/hooks/useAssignOrder';
@@ -77,7 +77,8 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
   const queryClient = useQueryClient();
   const order = queryClient.getQueryData<Order[]>(['admin-orders', adminId])?.find((row) => row.id === orderId);
   const needsVisit = !isReassign && Boolean(order && isUnassignedHold(order));
-  const { data: catalog } = useQuery({ queryKey: ['order-catalog'], queryFn: orderPlacementService.getCatalog, staleTime: 60_000, enabled: needsVisit });
+  // Staff only, so the hour windows (owner, 2026-12-12).
+  const timeSlots = useBookingTimeSlots();
   const [visit, setVisit] = useState<{ scheduledDate: string; timeSlot: string } | null>(null);
   const [isPickingVisit, setIsPickingVisit] = useState(false);
   const visitSlot = visit ? shortSlotLabel(visit.timeSlot) : null;
@@ -125,7 +126,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
             </button>
             {isPickingVisit && (
               <SchedulePickerDialog
-                timeSlots={catalog?.timeSlots ?? []}
+                timeSlots={timeSlots}
                 initialDate={visit?.scheduledDate ?? ''}
                 initialTimeSlot={visit?.timeSlot ?? ''}
                 onClose={() => setIsPickingVisit(false)}

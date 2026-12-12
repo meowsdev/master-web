@@ -34,6 +34,7 @@ import { withDaySeparators } from './DaySeparator';
 import { ChatHistoryScroll } from './ChatHistoryScroll';
 import { OrderChatComposer } from './OrderChatComposer';
 import { ReviewCard } from './ReviewCard';
+import { OrderDeliveryCard } from './OrderDeliveryCard';
 import { OrderDetailCard } from './OrderDetailCard';
 import { OrderCompletionCheckBanner, OrderHoldBanner } from './OrderHoldBar';
 import { useStatusHistoryItems } from './OrderStatusHistory';
@@ -121,6 +122,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="CUSTOMER" /> },
       // 7-day warranty: send it back for revision, or see the one that is running.
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
+      // Digital order: the finished work's link, which the customer can open only once they have paid.
+      { key: 'delivery', at: Number.MAX_SAFE_INTEGER, node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
   );

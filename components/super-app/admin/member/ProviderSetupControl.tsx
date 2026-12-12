@@ -50,8 +50,9 @@ export function ProviderSetupControl({ adminId, member }: { adminId: string; mem
         hint={provider.isAutoVerified ? 'চালু · KYC ছাড়াই ভেরিফাইড হিসেবে অর্ডার পাবে।' : 'বন্ধ · KYC ভেরিফাই হলে তবেই অর্ডার পাবে।'}
       />
       <ProfileEditor adminId={adminId} member={member} companyName={provider.companyName} />
-      <AreasEditor key={provider.areas.map((area) => area.upazilaId).join(',')} adminId={adminId} memberId={member.id} saved={provider.areas} />
-      <SkillsEditor key={(provider.skillIds ?? []).join(',')} adminId={adminId} memberId={member.id} savedIds={provider.skillIds ?? []} />
+      {/* Each key is named, so an empty list (no areas, no skills) does not give both editors the same empty key. */}
+      <AreasEditor key={`areas:${provider.areas.map((area) => area.upazilaId).join(',')}`} adminId={adminId} memberId={member.id} saved={provider.areas} />
+      <SkillsEditor key={`skills:${(provider.skillIds ?? []).join(',')}`} adminId={adminId} memberId={member.id} savedIds={provider.skillIds ?? []} />
     </Section>
   );
 }

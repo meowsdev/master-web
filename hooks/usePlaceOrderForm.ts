@@ -16,6 +16,8 @@ interface UsePlaceOrderFormArgs {
   placeOrder?: (request: PlaceOrderRequest) => Promise<{ order: Order }>;
   /** Where the customer ordered last time (saved on their profile); the form starts filled in with it. */
   savedPlace?: SavedOrderPlace | null;
+  /** 'deadline' is digital service only (docs/digital-service.md): a delivery date, no visit window. */
+  scheduleMode?: 'slot' | 'deadline';
 }
 
 export interface SavedOrderPlace {
@@ -25,7 +27,8 @@ export interface SavedOrderPlace {
 }
 
 /** Form state for the Place Order panel. Prices come from the backend; nothing is calculated here. */
-export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = orderPlacementService.placeOrder, savedPlace = null }: UsePlaceOrderFormArgs) {
+export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = orderPlacementService.placeOrder, savedPlace = null, scheduleMode = 'slot' }: UsePlaceOrderFormArgs) {
+  const isDeadline = scheduleMode === 'deadline';
   // null = the customer has not chosen yet, so the opening service (if any) applies.
   const [categoryChoice, setCategoryChoice] = useState<string | null>(null);
   const [subServiceChoice, setSubServiceChoice] = useState<string | null>(null);
@@ -98,7 +101,7 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
     });
 
   const isReady = Boolean(
-    subService && districtId && upazilaId && addressDetail.trim() && scheduledDate && timeSlot,
+    subService && districtId && upazilaId && addressDetail.trim() && scheduledDate && (isDeadline || timeSlot),
   );
 
   // Names what is still missing, so a greyed-out Confirm button always explains itself.
@@ -107,8 +110,8 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
     !districtId && 'জেলা',
     !upazilaId && 'উপজেলা',
     !addressDetail.trim() && 'ঠিকানা',
-    !scheduledDate && 'তারিখ',
-    !timeSlot && 'টাইম',
+    !scheduledDate && (isDeadline ? 'ডেডলাইন' : 'তারিখ'),
+    !isDeadline && !timeSlot && 'টাইম',
   ].filter((field): field is string => Boolean(field));
 
   const submit = async () => {
@@ -145,7 +148,7 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
     answers, setAnswer,
     locations, districtId, selectDistrict, upazilaId, setUpazilaId,
     addressDetail, setAddressDetail,
-    scheduledDate, setScheduledDate, timeSlot, setTimeSlot,
+    scheduledDate, setScheduledDate, timeSlot, setTimeSlot, scheduleMode,
     quote, isReady, missingFields, isSubmitting, submit,
   };
 }

@@ -218,7 +218,8 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           ) : (
             <>
               <Fact label="Date">{formatScheduleDate(detail.scheduledDate)}</Fact>
-              <Fact label="Time">{detail.timeSlot}</Fact>
+              {/* A digital order has no visit window (docs/digital-service.md): its date is the deadline. */}
+              <Fact label="Time">{detail.timeSlot || 'ডেলিভারি ডেডলাইন'}</Fact>
             </>
           )}
         </Section>

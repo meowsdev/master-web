@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Calendar03Icon, CheckmarkCircle02Icon, Clock01Icon, Home01Icon, Location01Icon } from '@hugeicons/core-free-icons';
 import { usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
+import { useBookingTimeSlots } from '@/hooks/useBookingTimeSlots';
 import { OrderField, OrderSelect, fieldControlClass } from './OrderField';
 import { SchedulePickerDialog, shortSlotLabel } from './SchedulePickerDialog';
 import { FormPart } from './FormPart';
@@ -22,7 +23,14 @@ export type ScheduleFormState = Pick<
   | 'setScheduledDate'
   | 'timeSlot'
   | 'setTimeSlot'
-> & { catalog?: { timeSlots: string[] } };
+> & {
+  catalog?: { timeSlots: string[] };
+  /**
+   * 'deadline' (digital service only, docs/digital-service.md): the date is the last day the work may be delivered
+   * on and no time window is asked. Anything else, and left out, is the visit day and window as always.
+   */
+  scheduleMode?: 'slot' | 'deadline';
+};
 type FormState = ScheduleFormState;
 
 /*
@@ -31,8 +39,9 @@ type FormState = ScheduleFormState;
  */
 export function ScheduleSection({ state, when }: { state: FormState; when?: { title: string; hint: string } | null }) {
   const { locations } = state;
+  const isDeadline = state.scheduleMode === 'deadline';
   const isAddressDone = Boolean(state.districtId && state.upazilaId && state.addressDetail.trim());
-  const isTimeDone = Boolean(state.scheduledDate && state.timeSlot);
+  const isTimeDone = Boolean(state.scheduledDate && (isDeadline || state.timeSlot));
 
   return (
     <>
@@ -71,7 +80,12 @@ export function ScheduleSection({ state, when }: { state: FormState; when?: { ti
     </FormPart>
 
     {when !== null && (
-      <FormPart step={3} title={when?.title ?? 'সময়'} hint={when?.hint ?? 'কবে, কয়টার সময় আসবে'} isDone={isTimeDone}>
+      <FormPart
+        step={3}
+        title={when?.title ?? (isDeadline ? 'ডেডলাইন' : 'সময়')}
+        hint={when?.hint ?? (isDeadline ? 'কত দিনের মধ্যে কাজ শেষ হবে' : 'কবে, কয়টার সময় আসবে')}
+        isDone={isTimeDone}
+      >
         <ScheduleButton state={state} />
       </FormPart>
     )}
@@ -89,8 +103,11 @@ const formatScheduleDay = (iso: string) =>
  */
 function ScheduleButton({ state }: { state: FormState }) {
   const [isOpen, setIsOpen] = useState(false);
-  const isScheduled = Boolean(state.scheduledDate && state.timeSlot);
-  const slot = isScheduled ? shortSlotLabel(state.timeSlot) : null;
+  // A customer books in two-hour windows, the office and partners hour by hour (owner, 2026-12-12).
+  const timeSlots = useBookingTimeSlots();
+  const isDeadline = state.scheduleMode === 'deadline';
+  const isScheduled = Boolean(state.scheduledDate && (isDeadline || state.timeSlot));
+  const slot = isScheduled && !isDeadline ? shortSlotLabel(state.timeSlot) : null;
 
   return (
     <>
@@ -102,9 +119,10 @@ function ScheduleButton({ state }: { state: FormState }) {
         }`}
       >
         <HugeiconsIcon icon={isScheduled ? Clock01Icon : Calendar03Icon} size={20} />
-        {isScheduled && slot ? (
+        {isScheduled ? (
           <span className="truncate">
-            {formatScheduleDay(state.scheduledDate)} · {slot.range} {slot.period}
+            {formatScheduleDay(state.scheduledDate)}
+            {slot ? ` · ${slot.range} ${slot.period}` : ' পর্যন্ত'}
             <span className="ml-[8px] text-[12px] font-medium text-muted underline">পরিবর্তন</span>
           </span>
         ) : (
@@ -114,7 +132,8 @@ function ScheduleButton({ state }: { state: FormState }) {
 
       {isOpen && (
         <SchedulePickerDialog
-          timeSlots={state.catalog?.timeSlots ?? []}
+          mode={isDeadline ? 'deadline' : 'slot'}
+          timeSlots={timeSlots}
           initialDate={state.scheduledDate}
           initialTimeSlot={state.timeSlot}
           onClose={() => setIsOpen(false)}

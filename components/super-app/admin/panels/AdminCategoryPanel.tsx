@@ -124,9 +124,14 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
         <OrderField icon={Layers01Icon}>
           <select value={groupId} onChange={(event) => setGroupId(event.target.value)} className={`${fieldControlClass} cursor-pointer appearance-none`}>
             <option value="">Category (top bar)</option>
+            {/*
+              * The category decides which of the two tabs the main service lands in (docs/digital-service.md), so the
+              * tab is never picked by hand; a digital category says so here.
+              */}
             {groups.map((group) => (
               <option key={group.id} value={group.id}>
                 {group.name}
+                {group.kind === 'DIGITAL' ? ' · Digital' : ''}
               </option>
             ))}
           </select>

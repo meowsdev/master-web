@@ -12,7 +12,11 @@ import { OrderPlaceFields } from '@/services/catalog.service';
  * Where and when, for the cart checkout and the Custom request: district, upazila, address, date and time slot.
  * Starts filled in with the place of the customer's last order (kept on the profile), like the Place Order form.
  */
-export function useOrderPlaceFields(initialSchedule?: { date: string; timeSlot: string }, { forSomeoneElse = false }: { forSomeoneElse?: boolean } = {}) {
+export function useOrderPlaceFields(
+  initialSchedule?: { date: string; timeSlot: string },
+  // scheduleMode 'deadline' is digital service only (docs/digital-service.md): a delivery date, no visit window.
+  { forSomeoneElse = false, scheduleMode = 'slot' }: { forSomeoneElse?: boolean; scheduleMode?: 'slot' | 'deadline' } = {},
+) {
   // Staff ordering for a customer start empty: their own saved place is not the customer's.
   const user = useAuthStore((state) => (forSomeoneElse ? null : state.user));
   const hasSavedArea = Boolean(user?.districtId && user?.upazilaId);
@@ -45,14 +49,15 @@ export function useOrderPlaceFields(initialSchedule?: { date: string; timeSlot: 
     timeSlot,
     setTimeSlot,
     catalog: catalog ? { timeSlots: catalog.timeSlots } : undefined,
+    scheduleMode,
   };
 
   const missingFields = [
     !districtId && 'জেলা',
     !upazilaId && 'উপজেলা',
     !addressDetail.trim() && 'ঠিকানা',
-    !scheduledDate && 'তারিখ',
-    !timeSlot && 'টাইম',
+    !scheduledDate && (scheduleMode === 'deadline' ? 'ডেডলাইন' : 'তারিখ'),
+    scheduleMode !== 'deadline' && !timeSlot && 'টাইম',
   ].filter((field): field is string => Boolean(field));
 
   const values: OrderPlaceFields | null =

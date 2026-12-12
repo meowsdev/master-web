@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ScheduleSection } from '@/components/modals/place-order/ScheduleSection';
 import { orderErrorMessage, useOrderPlaceFields } from '@/hooks/useOrderPlaceFields';
+import { useMainServiceKind } from '@/hooks/useMainServiceKind';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { catalogService } from '@/services/catalog.service';
 import { authService } from '@/services/auth.service';
@@ -57,9 +58,11 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
   const staffMissing = isForCustomer
     ? [...customerMissing(customer, { isNameOptional: true }), ...(priceText !== '' && price === null ? ['দাম'] : []), ...(workTime.isOutOfRange ? ['কাজের সময়'] : [])]
     : [];
-  const place = useOrderPlaceFields(undefined, { forSomeoneElse: isForCustomer });
   // Category, main service and the problem in words: the same part as the staff's Custom order.
   const problem = useCustomProblem(mainServiceId);
+  // A digital main service is delivered online: one deadline date, no visit window (docs/digital-service.md).
+  const kind = useMainServiceKind(problem.chosenMainServiceId || mainServiceId);
+  const place = useOrderPlaceFields(undefined, { forSomeoneElse: isForCustomer, scheduleMode: kind === 'DIGITAL' ? 'deadline' : 'slot' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isProblemDone = problem.isDone;
   const missing = [...staffMissing, ...problem.missing, ...place.missingFields];

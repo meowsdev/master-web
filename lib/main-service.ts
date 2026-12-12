@@ -13,6 +13,8 @@ export function mainServiceToEntry(main: CatalogMainService): Service {
   return {
     id: main.id,
     categoryId: main.id,
+    // The tab it belongs to; an older backend does not send it, and everything there is Home & Field.
+    kind: main.kind ?? 'HOME',
     name: main.name,
     description: main.shortDescription || main.description || null,
     imageUrl: main.imageUrl ?? null,

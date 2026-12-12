@@ -45,6 +45,8 @@ interface CustomerSidebarTopProps {
   onFilterChipContextMenu?: (chip: FilterChip, event: MouseEvent) => void;
   /** Under the header, above the search: e.g. the providers tab's "চ্যাট | লেভেল" switch. */
   topSlot?: ReactNode;
+  /** Between the search and the chips: the services list's "Home & Field | Digital" tabs (docs/digital-service.md). */
+  afterSearch?: ReactNode;
   /** A list that is already one filter (e.g. waiting providers) shows no chips. */
   hideChips?: boolean;
   /** Logged out: the full logo's click (home + Company Info). */
@@ -80,6 +82,7 @@ export function CustomerSidebarTop({
   chipsTrailing,
   onFilterChipContextMenu,
   topSlot,
+  afterSearch,
   hideChips = false,
   searchToolbar,
 }: CustomerSidebarTopProps) {
@@ -241,6 +244,8 @@ export function CustomerSidebarTop({
         />
       </label>
       )}
+
+      {afterSearch}
 
       {/* Many categories overflow the row: wheel, drag and the arrows all scroll it sideways. */}
       {hideChips ? <div className="h-[2px]" /> : <ChipRow

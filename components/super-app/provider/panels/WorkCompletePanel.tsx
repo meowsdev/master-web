@@ -11,6 +11,7 @@ import { useOrderRevision } from '@/hooks/useOrderRevision';
 import { openRevision } from '@/lib/revision';
 import { CostsAnswer, CostsQuestion, EMPTY_COSTS, costRowsFromQuote, costsPayload, isCostsReady } from '@/components/super-app/order-chat/CloseQuestions';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
+import { isDigitalOrder } from '@/hooks/useOrderDelivery';
 import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
@@ -203,7 +204,11 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
  */
 function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const [paymentMode, setPaymentMode] = useState<CompletionPaymentMode>(canPayOnline(order) ? 'ONLINE' : 'CASH');
+  // Digital work: the whole payment is online and the finished work is handed over as a link (owner, 2026-12-12).
+  const isDigital = isDigitalOrder(order);
+  const [paymentMode, setPaymentMode] = useState<CompletionPaymentMode>(isDigital || canPayOnline(order) ? 'ONLINE' : 'CASH');
+  const [deliveryLink, setDeliveryLink] = useState('');
+  const [deliveryNote, setDeliveryNote] = useState('');
   const orderBill = Number(order.totalPrice);
   const advancePaid = Number(order.advancePaid ?? 0);
   const [billText, setBillText] = useState(String(Math.round(orderBill)));
@@ -223,8 +228,12 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
   const isBillReady = !isCash || (billText !== '' && bill >= advancePaid);
   const costsLimit = isCash ? bill : orderBill;
   const isNoteReady = note.trim().length >= 3;
-  const isCostsOver = costs.hasCosts === true && sumAmountRows(costs.rows) > costsLimit;
-  const isReady = isNoteReady && isBillReady && isCostsReady(costs) && !isCostsOver;
+  const isCostsOver = !isDigital && costs.hasCosts === true && sumAmountRows(costs.rows) > costsLimit;
+  // A digital order cannot be finished without its link; the backend refuses it too.
+  const isLinkReady = !isDigital || /^https?:\/\/\S+$/i.test(deliveryLink.trim());
+  // Digital work has no parts to buy, so it is never asked for costs (owner, 2026-12-12).
+  const isCostsAnswered = isDigital || isCostsReady(costs);
+  const isReady = isNoteReady && isBillReady && isCostsAnswered && !isCostsOver && isLinkReady;
 
   const submit = async () => {
     if (!isReady) return;
@@ -235,7 +244,15 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
     }
     setIsSubmitting(true);
     try {
-      await orderCompletionService.complete(order.id, paymentMode, reportedTip || undefined, costsPayload(costs), note.trim(), isCash ? bill : undefined);
+      await orderCompletionService.complete(
+        order.id,
+        paymentMode,
+        reportedTip || undefined,
+        isDigital ? undefined : costsPayload(costs),
+        note.trim(),
+        isCash ? bill : undefined,
+        isDigital ? { link: deliveryLink.trim(), ...(deliveryNote.trim() ? { note: deliveryNote.trim() } : {}) } : undefined,
+      );
       toast.success(isCash ? 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে। অনুমোদন হলে অর্ডার সম্পন্ন হবে।' : 'কাস্টমারের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।');
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['provider-assigned-orders'] }),
@@ -257,8 +274,36 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
     <SidePanelShell title="কাজ শেষ করুন" onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">মোট বিল: {formatTaka(order.totalPrice)} • বাকি: {formatTaka(order.dueAmount)}</p>
 
-      <p className="mt-[20px] text-[15px] font-semibold text-ink">কাস্টমার কীভাবে পেমেন্ট করবে?</p>
-      <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
+      {isDigital ? (
+        <>
+          <p className="mt-[20px] text-[15px] font-semibold text-ink">কাজের ফাইল / ড্রাইভ লিঙ্ক</p>
+          <input
+            value={deliveryLink}
+            onChange={(event) => setDeliveryLink(event.target.value.slice(0, 500))}
+            placeholder="https://drive.google.com/..."
+            aria-label="কাজের লিঙ্ক"
+            className="mt-[10px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+          />
+          <input
+            value={deliveryNote}
+            onChange={(event) => setDeliveryNote(event.target.value.slice(0, 500))}
+            placeholder="কী দিলেন? (ঐচ্ছিক)"
+            aria-label="ডেলিভারির নোট"
+            className="mt-[8px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+          />
+          <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+            কাস্টমার লিঙ্কটি এসেছে দেখতে পাবেন, কিন্তু পেমেন্ট সম্পূর্ণ না করা পর্যন্ত খুলতে পারবেন না।
+          </p>
+          <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
+            ডিজিটাল সার্ভিসের পেমেন্ট সম্পূর্ণ অনলাইনে হয়। কাস্টমার &ldquo;Accept &amp; Pay&rdquo; করলে অর্ডার সম্পন্ন হবে এবং লিঙ্কটি খুলে যাবে।
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="mt-[20px] text-[15px] font-semibold text-ink">কাস্টমার কীভাবে পেমেন্ট করবে?</p>
+          <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
+        </>
+      )}
 
       {isCash && (
         <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
@@ -321,10 +366,14 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
         </p>
       )}
 
-      <div className="mt-[16px]">
-        <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
-      </div>
-      <p className="mt-[8px] text-[12px] font-medium text-muted">খরচ শুধু এখনই লেখা যাবে। পরে কিছু যোগ করতে হলে Admin-এর সাথে যোগাযোগ করুন।</p>
+      {!isDigital && (
+        <>
+          <div className="mt-[16px]">
+            <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
+          </div>
+          <p className="mt-[8px] text-[12px] font-medium text-muted">খরচ শুধু এখনই লেখা যাবে। পরে কিছু যোগ করতে হলে Admin-এর সাথে যোগাযোগ করুন।</p>
+        </>
+      )}
       {isCash && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
           সঠিক তথ্য দিন। Admin কাস্টমারের সাথে কথা বলে বিল, টিপস আর খরচ মিলিয়ে দেখবেন; ভুল তথ্য দিলে সতর্ক করা হবে।
@@ -338,7 +387,7 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          বাকি আছে: {[!isBillReady && 'বিল', !isNoteReady && 'কী কাজ করা হয়েছে', !isCostsReady(costs) && 'বাড়তি খরচ'].filter(Boolean).join(', ') || 'খরচ বিলের বেশি'}
+          বাকি আছে: {[!isBillReady && 'বিল', !isLinkReady && 'কাজের লিঙ্ক', !isNoteReady && 'কী কাজ করা হয়েছে', !isCostsAnswered && 'বাড়তি খরচ'].filter(Boolean).join(', ') || 'খরচ বিলের বেশি'}
         </p>
       )}
     </SidePanelShell>

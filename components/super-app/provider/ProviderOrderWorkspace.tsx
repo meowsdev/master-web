@@ -21,6 +21,7 @@ import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
 import { CustomerAvatar } from './CustomerAvatar';
 import { CustomerRatingCard } from './CustomerRatingCard';
 import { ProviderOrderComposer, workCompleteState } from './ProviderOrderComposer';
+import { OrderDeliveryCard } from '../order-chat/OrderDeliveryCard';
 import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
 import { useScheduleChangeItems } from '../order-chat/ScheduleChangeCard';
@@ -114,6 +115,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
       // After the job: parts / costs for the admin to review (commission is then taken on total - costs).
       { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer={viewer} /> },
+      // Digital order: the finished work's link, which the customer can open only once they have paid.
+      { key: 'delivery', at: Number.MAX_SAFE_INTEGER, node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
   );

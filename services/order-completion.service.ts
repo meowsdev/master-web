@@ -16,13 +16,23 @@ export const orderCompletionService = {
    * Provider / technician: the work is done. Cash goes to an admin for review with the bill (`billAmount`), tip and
    * costs, and the order completes once approved; online waits for the customer's Accept & Pay.
    */
-  complete: async (orderId: string, paymentMode: CompletionPaymentMode, tipAmount?: number, expenses?: Array<{ label: string; amount: number }>, note?: string, billAmount?: number) => {
+  complete: async (
+    orderId: string,
+    paymentMode: CompletionPaymentMode,
+    tipAmount?: number,
+    expenses?: Array<{ label: string; amount: number }>,
+    note?: string,
+    billAmount?: number,
+    /** Digital orders only, and required for them: the finished work's drive / document link. */
+    delivery?: { link: string; note?: string },
+  ) => {
     const response = await apiClient.post(`/orders/${orderId}/complete`, {
       paymentMode,
       tipAmount,
       ...(expenses ? { expenses } : {}),
       ...(note ? { note } : {}),
       ...(billAmount !== undefined ? { billAmount } : {}),
+      ...(delivery?.link ? { deliveryLink: delivery.link, ...(delivery.note ? { deliveryNote: delivery.note } : {}) } : {}),
     });
     return response.data;
   },

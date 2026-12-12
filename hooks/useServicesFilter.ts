@@ -12,6 +12,8 @@ import { Service } from '@/types/service.types';
 import { Order } from '@/types/order.types';
 import { ChatSession } from '@/types/chat.types';
 import { FilterChip, CustomFilterList } from '@/types/super-app.types';
+import { ServiceKind } from '@/types/catalog.types';
+import { kindOf } from '@/components/super-app/ServiceKindTabs';
 
 const STORAGE_KEY_CUSTOM_FILTERS = 'superapp_custom_filters_v1';
 const STORAGE_KEY_SAVED_SERVICES = 'superapp_saved_services_v1';
@@ -34,6 +36,8 @@ export function useServicesFilter({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [activeFilterChip, setActiveFilterChip] = useState<FilterChip>('All');
+  // Which of the two service kinds the list shows (docs/digital-service.md). HOME is what the app always showed.
+  const [serviceKind, setServiceKind] = useState<ServiceKind>('HOME');
   const [customFilters, setCustomFilters] = useState<CustomFilterList[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -164,7 +168,8 @@ export function useServicesFilter({
 
   // Filtered services based on search query, standard chips, and custom filter lists
   const filteredServices = useMemo(() => {
-    let list = dbServices;
+    // The tab comes first: everything below narrows the chosen kind's list only.
+    let list = dbServices.filter((service) => kindOf(service) === serviceKind);
 
     // Search query filter (Name, Description)
     if (searchQuery.trim()) {
@@ -249,14 +254,24 @@ export function useServicesFilter({
     serviceLastActivity,
     customerOrders,
     conversationByServiceId,
+    serviceKind,
   ]);
 
-  // Top-bar category chips in the admin's order; a chip filters the list by its entries' category name.
-  const categoryNames = useMemo(() => groups.map((group) => group.name), [groups]);
+  /*
+   * Top-bar category chips in the admin's order; a chip filters the list by its entries' category name. A chip
+   * belongs to one of the two tabs (docs/digital-service.md) and shows only there. Every chip made before digital
+   * service is HOME, so Home & Field lists exactly the chips it always listed.
+   */
+  const categoryNames = useMemo(
+    () => groups.filter((group) => kindOf(group) === serviceKind).map((group) => group.name),
+    [groups, serviceKind],
+  );
 
   return {
     dbServices,
     categoryNames,
+    serviceKind,
+    setServiceKind,
     isServicesLoading,
     searchQuery,
     setSearchQuery,
