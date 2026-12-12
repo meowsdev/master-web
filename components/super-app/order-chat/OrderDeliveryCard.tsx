@@ -6,14 +6,57 @@ import { Link01Icon, LockIcon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { Order, OrderStatus } from '@/types/order.types';
+import { BkashManualPay } from '../payment/BkashManualPay';
 import { chatActionClass } from './chat-action';
 
 const formatTime = (isoDate: string) =>
   new Date(isoDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
 
-/** The work can be handed over while the order runs, and again after it closed (a corrected file). */
-const isDeliverable = (order: Order) =>
-  order.orderStatus === OrderStatus.IN_PROGRESS || order.orderStatus === OrderStatus.COMPLETED;
+/*
+ * The work can be handed over once the job is really running, and again after it closed (a corrected file).
+ * One card at a time (owner, 2026-12-12): while the price is still being agreed, only the price card is there;
+ * the delivery card follows when the price is settled and the work has started.
+ */
+export const isDeliverable = (order: Order) =>
+  !order.isPricePending && (order.orderStatus === OrderStatus.IN_PROGRESS || order.orderStatus === OrderStatus.COMPLETED);
+
+/*
+ * The locked card's "Accept & Pay" (owner, 2026-12-12): the customer pays the whole due right here and the links
+ * open. The money is a bKash send money as everywhere else (docs/manual-bkash-payment.md), so the office approves
+ * it first; the card polls while it is locked and unlocks itself the moment the due is cleared.
+ * The order waits for its completion payment -> that payment; otherwise the due is cleared as an advance.
+ */
+function PayToUnlock({ order, dueAmount }: { order: Order; dueAmount: number }) {
+  const [isPaying, setIsPaying] = useState(false);
+  const payment = order.paymentAndTip;
+  const isAwaitingCompletion =
+    order.orderStatus === OrderStatus.IN_PROGRESS && payment?.paymentMode === 'ONLINE' && payment?.confirmationStatus === 'PENDING';
+  const due = dueAmount > 0 ? dueAmount : Number(order.dueAmount);
+  if (!(due > 0)) return null;
+
+  if (isPaying) {
+    return (
+      <div className="mt-[12px]">
+        <BkashManualPay
+          purpose={isAwaitingCompletion ? 'ORDER_COMPLETION' : 'ORDER_ADVANCE'}
+          orderId={order.id}
+          amount={due}
+          submitLabel={`${formatTaka(due)} পাঠিয়েছি`}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setIsPaying(true)}
+      className="btn-solid-ink mt-[12px] w-full cursor-pointer rounded-[10px] bg-ink px-[18px] py-[10px] text-[15px] font-semibold text-white"
+    >
+      {`Accept & Pay- ${formatTaka(due)}`}
+    </button>
+  );
+}
 
 /** The form the provider / technician / staff sends a link with. */
 function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; note?: string }) => void; isSending: boolean }) {
@@ -118,9 +161,13 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
       )}
 
       {isLocked && items.length > 0 && (
-        <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-          বাকি {formatTaka(dueAmount)} পেমেন্ট সম্পন্ন করলে লিঙ্কটি খুলে যাবে।
-        </p>
+        <>
+          <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
+            বাকি {formatTaka(dueAmount)} পেমেন্ট সম্পন্ন করলে লিঙ্কটি খুলে যাবে এবং অর্ডারটি কমপ্লিট হয়ে যাবে।
+          </p>
+          {/* Only the customer is ever locked out, so this button is theirs alone. */}
+          <PayToUnlock order={order} dueAmount={dueAmount} />
+        </>
       )}
 
       {canSend && <SendLinkForm onSend={(body) => add.mutate(body)} isSending={add.isPending} />}

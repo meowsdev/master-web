@@ -9,10 +9,16 @@ import { Order } from '@/types/order.types';
 /** A digital order; everything else is Home & Field, finished on site with no link to hand over. */
 export const isDigitalOrder = (order: Pick<Order, 'serviceKind'>) => order.serviceKind === 'DIGITAL';
 
+/** Every list that shows an order's status, so they all follow when a delivery sets the order waiting to be paid. */
+const ORDER_LIST_KEYS = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer', 'my-orders'];
+
 /**
- * One digital order's delivered links (owner, 2026-12-12). The backend hides the link itself from the customer
- * until the order is paid, so the card here only shows what it is given. Loaded for digital orders only.
+ * Where the delivery card sits: at its newest link. Before the first link it has no moment of its own, so it
+ * follows the price card instead of sinking to the bottom under every new message (owner, 2026-12-12).
  */
+export const deliveryCardAt = (at: number, priceAt: number) =>
+  at < Number.MAX_SAFE_INTEGER ? at : Math.min(priceAt + 2000, Number.MAX_SAFE_INTEGER);
+
 export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userId: string | undefined) {
   const queryClient = useQueryClient();
   const isEnabled = Boolean(userId) && isDigitalOrder(order);
@@ -33,14 +39,26 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
     onSuccess: () => {
       toast.success('কাজের লিঙ্ক পাঠানো হয়েছে');
       void queryClient.invalidateQueries({ queryKey });
+      /*
+       * Sending the work asks the customer to pay (the order starts waiting for an online payment), so the order
+       * itself and every list that shows its status are read again.
+       */
+      void queryClient.invalidateQueries({ queryKey: ['order', order.id] });
+      ORDER_LIST_KEYS.forEach((key) => void queryClient.invalidateQueries({ queryKey: [key] }));
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'লিঙ্ক পাঠানো যায়নি')),
   });
 
+  const items = data?.items ?? [];
   return {
     isDigital: isDigitalOrder(order),
+    /**
+     * Where the card sits in the chat: the moment the work was handed over. Nothing sent yet, and it is an open
+     * action, so it waits at the bottom like the price card.
+     */
+    at: items.length > 0 ? new Date(items[0].createdAt).getTime() : Number.MAX_SAFE_INTEGER,
     isLoading: isEnabled && isLoading,
-    items: data?.items ?? [],
+    items,
     isLocked: data?.isLocked ?? false,
     dueAmount: data?.dueAmount ?? 0,
     canAdd: data?.canAdd ?? false,

@@ -10,7 +10,7 @@ import { Order, OrderStatus } from '@/types/order.types';
  * Nothing for an order not taken yet, on hold (its clock is stopped), finished or cancelled, or without timing.
  */
 
-export type CountdownKind = 'TO_SLOT' | 'TO_ARRIVE' | 'ARRIVAL_LATE' | 'TO_FINISH' | 'WORK_LATE';
+export type CountdownKind = 'TO_SLOT' | 'TO_ARRIVE' | 'ARRIVAL_LATE' | 'TO_FINISH' | 'WORK_LATE' | 'TO_DEADLINE' | 'DELIVERY_LATE';
 
 export interface OrderCountdown {
   kind: CountdownKind;
@@ -32,24 +32,56 @@ const LABEL: Record<CountdownKind, string> = {
   ARRIVAL_LATE: 'আসতে লেট',
   TO_FINISH: 'কাজ শেষ করতে বাকি',
   WORK_LATE: 'কাজে লেট',
+  TO_DEADLINE: 'ডেলিভারির বাকি',
+  DELIVERY_LATE: 'ডেলিভারিতে লেট',
 };
+
+/** A digital order's deadline turns amber inside its last day. */
+const DEADLINE_SOON_MS = 24 * 60 * 60 * 1000;
+
+/*
+ * A digital order has no visit and no work hours: it has a delivery deadline, the day the customer chose, and it
+ * runs out at the end of that day, 11:59:59 PM Bangladesh time (owner, 2026-12-12). The clock starts the moment the
+ * order is placed and keeps counting up once the day has passed, until the work is delivered.
+ */
+export function digitalDeadlineAt(order: Order): number | null {
+  if (order.serviceKind !== 'DIGITAL') return null;
+  const scheduledDate = order.bookingDetail?.scheduledDate;
+  if (!scheduledDate) return null;
+  const endOfDay = Date.parse(`${scheduledDate.slice(0, 10)}T23:59:59+06:00`);
+  return Number.isNaN(endOfDay) ? null : endOfDay;
+}
+
+/** A digital order counts down from the moment it is placed; it stops when it is finished, cancelled or on hold. */
+const isDigitalCounting = (order: Order) =>
+  order.orderStatus !== OrderStatus.COMPLETED && order.orderStatus !== OrderStatus.CANCELLED && !order.isOnHold;
 
 const isRunning = (order: Order) => order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
 
 /** Whether the order has a countdown at all (cheap: no clock needed). */
-export const hasCountdown = (order: Order) => Boolean(order.timing) && order.timing?.phase !== 'DONE' && isRunning(order) && !order.isOnHold;
+export const hasCountdown = (order: Order) =>
+  digitalDeadlineAt(order) !== null
+    ? isDigitalCounting(order)
+    : Boolean(order.timing) && order.timing?.phase !== 'DONE' && isRunning(order) && !order.isOnHold;
 
 export function orderCountdown(order: Order, now: number): OrderCountdown | null {
   const timing = order.timing;
-  if (!timing || !hasCountdown(order)) return null;
+  if (!hasCountdown(order)) return null;
 
   const make = (kind: CountdownKind, ms: number, isSoon = false): OrderCountdown => ({
     kind,
     label: LABEL[kind],
     ms: Math.max(0, ms),
-    isLate: kind === 'ARRIVAL_LATE' || kind === 'WORK_LATE',
+    isLate: kind === 'ARRIVAL_LATE' || kind === 'WORK_LATE' || kind === 'DELIVERY_LATE',
     isSoon,
   });
+
+  // A digital order: one clock, to the end of the deadline day, then counting up as late.
+  const deadline = digitalDeadlineAt(order);
+  if (deadline !== null) {
+    return now < deadline ? make('TO_DEADLINE', deadline - now, deadline - now <= DEADLINE_SOON_MS) : make('DELIVERY_LATE', now - deadline);
+  }
+  if (!timing) return null;
 
   if (!timing.arrivedAt) {
     const slotStart = new Date(timing.slotStart).getTime();

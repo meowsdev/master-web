@@ -27,7 +27,8 @@ import { QuoteCard } from './QuoteCard';
 import { OrderTimingCard } from './OrderTimingCard';
 import { useScheduleChangeItems } from './ScheduleChangeCard';
 import { ScheduleChangeDialog } from './ScheduleChangeDialog';
-import { canChangeSchedule } from '@/lib/schedule-change';
+import { canChangeSchedule, scheduleChangeLabel } from '@/lib/schedule-change';
+import { deliveryCardAt, useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { MessageBubble } from './MessageBubble';
 import { withDaySeparators } from './DaySeparator';
@@ -71,6 +72,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const cardAt = useOrderCardTimes(order, userId);
   // "শিডিউল চেঞ্জ" in the + menu: the customer asks for another day / hour; the provider approves it.
   const schedule = useOrderScheduleChange(order, userId);
+  // A digital order's delivered links: the card sits at the moment the work was handed over.
+  const delivery = useOrderDelivery(order, userId);
   // Each schedule change sits in the chat at its own moment, among the messages.
   const scheduleItems = useScheduleChangeItems(order, userId);
   const [isChangingSchedule, setIsChangingSchedule] = useState(false);
@@ -123,7 +126,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       // 7-day warranty: send it back for revision, or see the one that is running.
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
       // Digital order: the finished work's link, which the customer can open only once they have paid.
-      { key: 'delivery', at: Number.MAX_SAFE_INTEGER, node: <OrderDeliveryCard order={order} userId={userId} /> },
+      { key: 'delivery', at: deliveryCardAt(delivery.at, cardAt.quote), node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
   );
@@ -167,7 +170,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         disabledHint={order.orderStatus === OrderStatus.PENDING ? 'প্রোভাইডার অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
         plusMenu={[
           ...(canChangeSchedule(order)
-            ? [{ id: 'schedule', label: 'শিডিউল চেঞ্জ', icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }]
+            ? [{ id: 'schedule', label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }]
             : []),
           { id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate },
         ]}

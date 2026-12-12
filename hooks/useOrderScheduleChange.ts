@@ -46,7 +46,8 @@ export function useOrderScheduleChange(order: Pick<Order, 'id' | 'orderStatus'>,
   };
 
   const request = useMutation({
-    mutationFn: (body: { scheduledDate: string; timeSlot: string; reason?: string }) => orderScheduleService.request(order.id, body),
+    mutationFn: (body: { scheduledDate: string; timeSlot?: string; reason?: string }) =>
+      orderScheduleService.request(order.id, { ...body, ...(body.timeSlot ? {} : { timeSlot: undefined }) }),
     onSuccess: (change) => {
       toast.success(change.state === 'APPROVED' ? 'নতুন শিডিউল চালু হয়েছে' : 'শিডিউল বদলের অনুরোধ পাঠানো হয়েছে');
       refresh();

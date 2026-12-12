@@ -37,7 +37,16 @@ type FormState = ScheduleFormState;
  * Two parts of the form: where (district, upazila, address), then when (date and time slot, via "Tap to Schedule").
  * `when` renames the second part (an Unassigned order's follow-up time instead of the visit) or, as null, leaves it out.
  */
-export function ScheduleSection({ state, when }: { state: FormState; when?: { title: string; hint: string } | null }) {
+export function ScheduleSection({
+  state,
+  when,
+  withPlace = true,
+}: {
+  state: FormState;
+  when?: { title: string; hint: string } | null;
+  /** A digital order is delivered online: it has no district, upazila or address at all (owner, 2026-12-12). */
+  withPlace?: boolean;
+}) {
   const { locations } = state;
   const isDeadline = state.scheduleMode === 'deadline';
   const isAddressDone = Boolean(state.districtId && state.upazilaId && state.addressDetail.trim());
@@ -45,6 +54,7 @@ export function ScheduleSection({ state, when }: { state: FormState; when?: { ti
 
   return (
     <>
+    {withPlace && (
     <FormPart step={2} title="ঠিকানা" hint="কোথায় আসবে" isDone={isAddressDone}>
       <OrderSelect
         icon={CheckmarkCircle02Icon}
@@ -78,10 +88,11 @@ export function ScheduleSection({ state, when }: { state: FormState; when?: { ti
       </OrderField>
 
     </FormPart>
+    )}
 
     {when !== null && (
       <FormPart
-        step={3}
+        step={withPlace ? 3 : 2}
         title={when?.title ?? (isDeadline ? 'ডেডলাইন' : 'সময়')}
         hint={when?.hint ?? (isDeadline ? 'কত দিনের মধ্যে কাজ শেষ হবে' : 'কবে, কয়টার সময় আসবে')}
         isDone={isTimeDone}
@@ -126,7 +137,7 @@ function ScheduleButton({ state }: { state: FormState }) {
             <span className="ml-[8px] text-[12px] font-medium text-muted underline">পরিবর্তন</span>
           </span>
         ) : (
-          'Tap to Schedule'
+          isDeadline ? 'Tap to Deadline' : 'Tap to Schedule'
         )}
       </button>
 

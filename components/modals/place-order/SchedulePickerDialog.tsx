@@ -7,6 +7,11 @@ import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core
 
 /** How many days the strip offers, starting today. The backend accepts up to 30 days ahead. */
 const DAYS_SHOWN = 14;
+/**
+ * A digital order picks a delivery deadline, not a visit, and that is often weeks away (owner, 2026-12-12), so the
+ * strip runs 90 days. The backend accepts a deadline up to a year ahead.
+ */
+const DEADLINE_DAYS_SHOWN = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface ScheduleDay {
@@ -18,8 +23,8 @@ interface ScheduleDay {
   isToday: boolean;
 }
 
-function upcomingDays(now = new Date()): ScheduleDay[] {
-  return Array.from({ length: DAYS_SHOWN }, (_, index) => {
+function upcomingDays(now = new Date(), count = DAYS_SHOWN): ScheduleDay[] {
+  return Array.from({ length: count }, (_, index) => {
     const date = new Date(now.getTime() + index * DAY_MS);
     return {
       iso: date.toLocaleDateString('en-CA'),
@@ -82,7 +87,7 @@ interface SchedulePickerDialogProps {
  */
 export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, mode = 'slot', onConfirm, onClose }: SchedulePickerDialogProps) {
   const isDeadline = mode === 'deadline';
-  const [days] = useState(() => upcomingDays());
+  const [days] = useState(() => upcomingDays(new Date(), isDeadline ? DEADLINE_DAYS_SHOWN : DAYS_SHOWN));
   const [date, setDate] = useState(() => (days.some((day) => day.iso === initialDate) ? initialDate : ''));
   const [timeSlot, setTimeSlot] = useState(() => (date && !isSlotPast(initialTimeSlot, date) ? initialTimeSlot : ''));
   const stripRef = useRef<HTMLDivElement>(null);

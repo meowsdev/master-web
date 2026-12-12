@@ -52,17 +52,22 @@ export function useOrderPlaceFields(
     scheduleMode,
   };
 
+  // A digital order is delivered online: no place is asked for, and none is sent (owner, 2026-12-12).
+  const isDeadline = scheduleMode === 'deadline';
+
   const missingFields = [
-    !districtId && 'জেলা',
-    !upazilaId && 'উপজেলা',
-    !addressDetail.trim() && 'ঠিকানা',
-    !scheduledDate && (scheduleMode === 'deadline' ? 'ডেডলাইন' : 'তারিখ'),
-    scheduleMode !== 'deadline' && !timeSlot && 'টাইম',
+    !isDeadline && !districtId && 'জেলা',
+    !isDeadline && !upazilaId && 'উপজেলা',
+    !isDeadline && !addressDetail.trim() && 'ঠিকানা',
+    !scheduledDate && (isDeadline ? 'ডেডলাইন' : 'তারিখ'),
+    !isDeadline && !timeSlot && 'টাইম',
   ].filter((field): field is string => Boolean(field));
 
   const values: OrderPlaceFields | null =
-    missingFields.length === 0 && districtId && upazilaId
-      ? { districtId, upazilaId, addressDetail: addressDetail.trim(), scheduledDate, timeSlot }
+    missingFields.length === 0 && (isDeadline || (districtId && upazilaId))
+      ? isDeadline
+        ? { scheduledDate, timeSlot: '' }
+        : { districtId: districtId!, upazilaId: upazilaId!, addressDetail: addressDetail.trim(), scheduledDate, timeSlot }
       : null;
 
   return { state, missingFields, values };

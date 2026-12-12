@@ -77,6 +77,11 @@ interface OrderStatusBoxProps {
    */
   onRequestRevision?: () => void;
   /**
+   * Digital work that has been delivered but not accepted yet: "রিভিশনে পাঠান" without waiting for the order to
+   * be completed (owner, 2026-12-12). The backend checks the same thing.
+   */
+  canAskRevisionNow?: boolean;
+  /**
    * The customer of this order: they may ask to cancel it, from the moment it is placed until it is finished
    * (owner, 2026-12-10). Staff approve; nothing changes until they do.
    */
@@ -92,7 +97,7 @@ interface OrderStatusBoxProps {
  * The customer's own Cancel is a request too (owner, 2026-12-10): staff approve it before the order is cancelled.
  * The form (why, did the customer pay, parts costs) opens in the right-hand panel (StatusChangePanel), not here.
  */
-export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision, isCustomer = false }: OrderStatusBoxProps) {
+export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision, canAskRevisionNow = false, isCustomer = false }: OrderStatusBoxProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -161,10 +166,10 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
 
   // Completed and still under warranty: Revision, for whoever may ask for it.
   const warrantyDaysLeft = revisionDaysLeft(order);
-  if (onRequestRevision && warrantyDaysLeft !== null) {
+  if (onRequestRevision && (warrantyDaysLeft !== null || canAskRevisionNow)) {
     options.push({
       key: 'revision',
-      label: `রিভিশনে পাঠান (আর ${warrantyDaysLeft.toLocaleString('bn-BD-u-nu-latn')} দিন বাকি)`,
+      label: warrantyDaysLeft !== null ? `রিভিশনে পাঠান (আর ${warrantyDaysLeft.toLocaleString('bn-BD-u-nu-latn')} দিন বাকি)` : 'রিভিশনে পাঠান',
       dot: ORDER_STATUS_BOX_LABEL.REVISION.dot,
       change: 'revision',
     });

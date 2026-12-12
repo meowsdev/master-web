@@ -55,7 +55,13 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
   // the card sits at that moment — right under the arrival, never above it (owner, 2026-12-10). Before the arrival
   // there is nothing to price and the card is not shown at all (QuoteCard).
   // Two steps past the arrival, so it reads: "পৌঁছেছেন, কাজ শুরু" → সময়সূচি → দাম.
-  const quote = quotes.length > 0 ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt])) : after(latest(order.timing?.arrivedAt), 2);
+  /*
+   * An order with no visit (a digital one) has no arrival at all: pricing opens the moment a provider accepts it,
+   * so the card sits at that moment and stays there. Without this it had no time of its own and was pushed to the
+   * bottom again by every new message (owner, 2026-12-12).
+   */
+  const pricingOpenedAt = order.timing ? latest(order.timing.arrivedAt) : latest(order.acceptedAt, order.createdAt);
+  const quote = quotes.length > 0 ? latest(...quotes.flatMap((item) => [item.createdAt, item.respondedAt])) : after(pricingOpenedAt, 2);
   const timing = after(
     latest(
       order.acceptedAt,

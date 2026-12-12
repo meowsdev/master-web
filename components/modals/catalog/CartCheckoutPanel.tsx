@@ -158,7 +158,8 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
             />
           </FormPart>
 
-          <ScheduleSection state={place.state} />
+          {/* A digital order is delivered online: no district, upazila or address, only the deadline. */}
+          <ScheduleSection state={place.state} withPlace={kind !== 'DIGITAL'} />
 
           {quote && <OrderQuoteSummary quote={quote} />}
           {quoteError && <p className="mt-[12px] text-[13px] font-medium text-[#d64545]">{orderErrorMessage(quoteError, 'দাম হিসাব করা যায়নি')}</p>}

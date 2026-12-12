@@ -15,13 +15,22 @@ import { usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
 import { CustomerLookup, OrderBooker, orderPlacementService } from '@/services/order-placement.service';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { Order } from '@/types/order.types';
-import { UserIcon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { FormPart } from '@/components/modals/place-order/FormPart';
 import { CustomPriceField, CustomServiceForm, EMPTY_CUSTOM_SERVICE, WorkTimeField, parseCustomOrderPrice, parseWorkTime } from './CustomServiceSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from '@/components/modals/catalog/CustomProblemSection';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems } from '../../order-chat/QuoteItemsEditor';
+
+/** "কত দিনের মধ্যে" → the delivery deadline as a date, read in the office's own day, never a day in the past. */
+export function deadlineFromDays(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + Math.max(1, days));
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 /**
  * Existing: a service from the catalog, priced by the backend. Custom: a service typed by hand, with its price.
@@ -137,6 +146,18 @@ export function AdminCreateOrderPanel({
   const isCustom = isPlainCustom || isQuotation;
   const [quoteRows, setQuoteRows] = useState<QuoteItemRow[]>([EMPTY_QUOTE_ROW]);
   const [quoteNote, setQuoteNote] = useState('');
+  /*
+   * A digital quotation is written out, not priced line by line (owner, 2026-12-12): the work in words (it is the
+   * order's description), one total, and a deadline in days. It has no place and no visit window either.
+   */
+  const isDigital = isCustom && problem.serviceKind === 'DIGITAL';
+  const isDigitalQuote = isQuotation && isDigital;
+  const [digitalTotalText, setDigitalTotalText] = useState('');
+  const [digitalDaysText, setDigitalDaysText] = useState('');
+  const digitalTotal = Number(digitalTotalText);
+  const digitalDays = Number(digitalDaysText);
+  const isDigitalTotalOk = digitalTotalText !== '' && digitalTotal >= 1;
+  const isDigitalDaysOk = digitalDaysText !== '' && digitalDays >= 1 && digitalDays <= 365;
   const quoteProblem = isQuotation ? quoteRowsProblem(quoteRows) : null;
   // How long the work should take, in hours (optional); sent in minutes.
   const [workHours, setWorkHours] = useState('');
@@ -153,7 +174,19 @@ export function AdminCreateOrderPanel({
   const customPrice = parseCustomOrderPrice(custom.price);
   // Custom: the price is optional (left empty, the provider sends it after the visit); a typed one must be valid.
   const badWorkTime = workTime.isOutOfRange ? ['কাজের সময়'] : [];
-  const formMissing = isPlainCustom
+  // A digital order is checked first: it has no place, no visit window and no work hours (owner, 2026-12-12).
+  const formMissing = isDigitalQuote
+    ? [...problem.missing, ...(isDigitalTotalOk ? [] : ['মোট দাম']), ...(isDigitalDaysOk ? [] : ['কত দিনে'])]
+    : isDigital
+    ? [
+        ...problem.missing,
+        ...(custom.price !== '' && customPrice === null ? ['দাম'] : []),
+        ...reasonMissing,
+        // Unassigned keeps its follow-up day and time; every other digital order has a deadline date.
+        ...(state.scheduledDate ? [] : [isHold ? 'ফলো-আপের তারিখ' : 'ডেডলাইন']),
+        ...(isHold && !state.timeSlot ? ['ফলো-আপের টাইম'] : []),
+      ]
+    : isPlainCustom
     ? [...problem.missing, ...(custom.price !== '' && customPrice === null ? ['দাম'] : []), ...badWorkTime, ...reasonMissing, ...placeAndTimeMissing]
     : isQuotation
     ? [...problem.missing, ...(quoteProblem ? ['Quotation-এর লাইন'] : []), ...badWorkTime, ...placeAndTimeMissing]
@@ -163,7 +196,9 @@ export function AdminCreateOrderPanel({
   const missing = [...(isPhoneValid ? [] : ['কাস্টমারের নম্বর']), ...formMissing];
 
   const submitCustom = async () => {
-    if (!canSubmit || !state.districtId || !state.upazilaId) return;
+    if (!canSubmit) return;
+    // A digital order has no place at all; every other one still needs one.
+    if (!isDigital && (!state.districtId || !state.upazilaId)) return;
     if (!isQuotation && !isPlainCustom && customPrice === null) return;
     setIsPlacingCustom(true);
     try {
@@ -174,6 +209,8 @@ export function AdminCreateOrderPanel({
         mainServiceName: (problem.chosenMain?.name ?? '').trim().slice(0, 100),
         subServiceName: 'Custom',
         description: problem.description.trim(),
+        // A digital order's kind comes from its main service, so it is always sent.
+        ...(isDigital ? { categoryId: problem.chosenMainServiceId } : {}),
         // Unassigned: that main service's custom request (its chat tab), kept with nobody asked.
         ...(isHold
           ? {
@@ -185,16 +222,42 @@ export function AdminCreateOrderPanel({
               followUpSlot: state.timeSlot,
             }
           : {}),
-        districtId: state.districtId,
-        upazilaId: state.upazilaId,
-        addressDetail: state.addressDetail.trim(),
+        // A digital order is delivered online: no district, no upazila, no address (owner, 2026-12-12).
+        ...(isDigital
+          ? {}
+          : {
+              districtId: state.districtId as number,
+              upazilaId: state.upazilaId as number,
+              addressDetail: state.addressDetail.trim(),
+            }),
         // An Unassigned order has no visit yet: its day is chosen when it is sent to a provider.
-        ...(isHold ? {} : { scheduledDate: state.scheduledDate, timeSlot: state.timeSlot }),
-        ...(workTime.minutes !== null ? { durationMin: workTime.minutes } : {}),
+        ...(isHold
+          ? {}
+          : isDigitalQuote
+          ? { scheduledDate: deadlineFromDays(digitalDays) }
+          : { scheduledDate: state.scheduledDate, timeSlot: state.timeSlot }),
+        ...(workTime.minutes !== null && !isDigitalQuote ? { durationMin: workTime.minutes } : {}),
       };
       const { order } = isQuotation
-        ? await orderPlacementService.placeQuotationOrder({ ...fields, items: toQuoteItems(quoteRows), ...(quoteNote.trim() ? { note: quoteNote.trim() } : {}) }, booker)
-        : await orderPlacementService.placeCustomOrderForCustomer({ ...fields, ...(customPrice !== null ? { price: customPrice } : {}) }, booker);
+        ? await orderPlacementService.placeQuotationOrder(
+            isDigitalQuote
+              ? {
+                  ...fields,
+                  // The chosen main service decides that the order is digital; its chat tab too.
+                  categoryId: problem.chosenMainServiceId,
+                  // One line: the work is described in words, not priced item by item.
+                  items: [{ label: 'ডিজিটাল কাজ', amount: digitalTotal }],
+                }
+              : { ...fields, items: toQuoteItems(quoteRows), ...(quoteNote.trim() ? { note: quoteNote.trim() } : {}) },
+            booker,
+          )
+        : await orderPlacementService.placeCustomOrderForCustomer(
+            {
+              ...fields,
+              ...(customPrice !== null ? { price: customPrice } : {}),
+            },
+            booker,
+          );
       handlePlaced(order);
     } catch (error) {
       if (!showAreaNotCovered(error)) toast.error(apiErrorMessage(error));
@@ -260,7 +323,7 @@ export function AdminCreateOrderPanel({
         {isCustom ? (
           <>
             {/* The same card as a Custom order (owner, 2026-12-10): category, service, and the details in one box. */}
-            <CustomProblemSection problem={problem} />
+            <CustomProblemSection problem={problem} hideDescription={isDigitalQuote} />
             {/* Below the service: the price, if it is known. Empty = the provider sends it after the visit. */}
             {isPlainCustom && (
             <FormPart step={2} title="দাম" hint="ঐচ্ছিক" isDone={customPrice !== null}>
@@ -270,7 +333,8 @@ export function AdminCreateOrderPanel({
                   দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে প্রোভাইডার চ্যাটে দাম পাঠাবেন, কাস্টমার Accept করলে সেটাই দাম।
                 </p>
               )}
-              <WorkTimeField value={workHours} onChange={setWorkHours} />
+              {/* Digital work is delivered by a deadline, not by hours on site (owner, 2026-12-12). */}
+              {!isDigital && <WorkTimeField value={workHours} onChange={setWorkHours} />}
             </FormPart>
             )}
             {isHold && (
@@ -294,7 +358,43 @@ export function AdminCreateOrderPanel({
         ) : (
           <ProblemSection state={state} />
         )}
-        {isQuotation && (
+        {isDigitalQuote && (
+          <FormPart step={2} title="Quotation" hint="কী কী কাজ হবে" isDone={isDigitalTotalOk && isDigitalDaysOk}>
+            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: কী কী কাজ হবে</h3>
+            <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">
+              পয়েন্ট আকারে লিখুন কী কী থাকবে (যেমন: লগইন পেজ, শপিং কার্ট, অ্যাডমিন প্যানেল)। আলাদা দাম নয় — নিচে মোট দাম দিন।
+            </p>
+            <textarea
+              value={problem.description}
+              onChange={(event) => problem.setDescription(event.target.value)}
+              maxLength={1000}
+              rows={10}
+              placeholder={'যেমন:\n- ই-কমার্স ওয়েবসাইট\n- লগইন ও রেজিস্ট্রেশন পেজ\n- শপিং কার্ট ও চেকআউট\n- অ্যাডমিন প্যানেল'}
+              className="w-full resize-y rounded-[8px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
+            />
+            <div className="mt-[14px]">
+              <CustomPriceField value={digitalTotalText} onChange={setDigitalTotalText} />
+            </div>
+            <OrderField icon={Calendar03Icon}>
+              <input
+                inputMode="numeric"
+                value={digitalDaysText}
+                onChange={(event) => setDigitalDaysText(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3))}
+                placeholder="কত দিনের মধ্যে কাজ শেষ হবে (যেমন 60)"
+                aria-label="কত দিনে"
+                className={fieldControlClass}
+              />
+            </OrderField>
+            {isDigitalDaysOk && (
+              <p className="mt-[6px] text-[12px] font-medium text-muted">ডেলিভারি ডেডলাইন: {deadlineFromDays(digitalDays)}</p>
+            )}
+            <div className="mt-[16px] flex justify-between rounded-[12px] border border-line bg-surface p-[14px] text-[15px] font-semibold text-ink">
+              <span>Total</span>
+              <span>{formatTaka(isDigitalTotalOk ? digitalTotal : 0)}</span>
+            </div>
+          </FormPart>
+        )}
+        {isQuotation && !isDigitalQuote && (
           <FormPart step={2} title="Quotation" hint="কী কী লাগবে" isDone={quoteProblem === null}>
             <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: কী কী লাগবে</h3>
             <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">প্রতিটি পার্টস, যন্ত্রপাতি বা কাজ, কত আর কী দরে।</p>
@@ -310,7 +410,15 @@ export function AdminCreateOrderPanel({
             <WorkTimeField value={workHours} onChange={setWorkHours} />
           </FormPart>
         )}
-        <ScheduleSection state={state} when={isHold ? { title: 'ফলো-আপ', hint: 'কবে কাস্টমারের সাথে কথা বলবেন' } : undefined} />
+        {/* A digital quotation has no place and no visit window: the deadline in days is asked above instead. A
+            digital order keeps Tap to Deadline, but has no address either. */}
+        {!isDigitalQuote && (
+          <ScheduleSection
+            state={state}
+            withPlace={!isDigital}
+            when={isHold ? { title: 'ফলো-আপ', hint: 'কবে কাস্টমারের সাথে কথা বলবেন' } : undefined}
+          />
+        )}
 
         {isQuotation
           ? null

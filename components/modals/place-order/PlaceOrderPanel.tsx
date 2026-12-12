@@ -49,7 +49,8 @@ export function PlaceOrderPanel({ initialServiceId, onClose, onPlaced }: PlaceOr
       <div className="pb-[24px]">
         <ServiceAvatar category={state.category} subService={state.subService} />
         <ProblemSection state={state} />
-        <ScheduleSection state={state} />
+        {/* A digital main service is delivered online: no place, and Tap to Deadline instead of Tap to Schedule. */}
+        <ScheduleSection state={state} withPlace={state.scheduleMode !== 'deadline'} />
 
         {state.quote && <OrderQuoteSummary quote={state.quote} />}
 

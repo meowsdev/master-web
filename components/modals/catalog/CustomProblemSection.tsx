@@ -74,7 +74,18 @@ export function CustomProblemPicture({ problem }: { problem: CustomProblem }) {
  * Categories as a scrolling row of chips with their icons (one is always chosen), the main services of that category
  * in a dropdown (no prices), then the problem in words. `children` go at the end of the card (staff add the price).
  */
-export function CustomProblemSection({ problem, isDone = problem.isDone, children }: { problem: CustomProblem; isDone?: boolean; children?: ReactNode }) {
+export function CustomProblemSection({
+  problem,
+  isDone = problem.isDone,
+  hideDescription = false,
+  children,
+}: {
+  problem: CustomProblem;
+  isDone?: boolean;
+  /** A digital quotation writes the work out in its own box, so this card leaves the description out. */
+  hideDescription?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <FormPart step={1} title="সমস্যা" hint="কী হয়েছে" isDone={isDone}>
       {/* The kind first, exactly as in the services list: it decides which categories the chips below show. */}
@@ -104,14 +115,16 @@ export function CustomProblemSection({ problem, isDone = problem.isDone, childre
         options={problem.mainOptions.map((main) => ({ value: main.id, label: main.name }))}
         onChange={(value) => problem.setChosenMainServiceId(value ? String(value) : '')}
       />
-      <textarea
-        value={problem.description}
-        onChange={(event) => problem.setDescription(event.target.value)}
-        maxLength={1000}
-        rows={4}
-        placeholder="সমস্যাটা বিস্তারিত লিখুন (যেমন: এসি চালু হয় কিন্তু ঠান্ডা হয় না, আউটডোর থেকে শব্দ হয়)"
-        className="mt-[14px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
-      />
+      {!hideDescription && (
+        <textarea
+          value={problem.description}
+          onChange={(event) => problem.setDescription(event.target.value)}
+          maxLength={1000}
+          rows={4}
+          placeholder="সমস্যাটা বিস্তারিত লিখুন (যেমন: এসি চালু হয় কিন্তু ঠান্ডা হয় না, আউটডোর থেকে শব্দ হয়)"
+          className="mt-[14px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+        />
+      )}
       {children}
     </FormPart>
   );

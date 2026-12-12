@@ -27,6 +27,7 @@ import { OrderTimingCard } from '../order-chat/OrderTimingCard';
 import { useScheduleChangeItems } from '../order-chat/ScheduleChangeCard';
 import { ScheduleChangeDialog } from '../order-chat/ScheduleChangeDialog';
 import { canChangeSchedule } from '@/lib/schedule-change';
+import { deliveryCardAt, useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { ProviderOrderPanels } from './ProviderOrderPanels';
@@ -76,6 +77,8 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
   // "শিডিউল চেঞ্জ" in the + menu: the new day / hour waits for the customer's approval.
   const schedule = useOrderScheduleChange(order, userId);
+  // A digital order's delivered links: the card sits at the moment the work was handed over.
+  const delivery = useOrderDelivery(order, userId);
   const scheduleItems = useScheduleChangeItems(order, userId);
   const [isChangingSchedule, setIsChangingSchedule] = useState(false);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
@@ -116,7 +119,7 @@ export function ProviderOrderWorkspace({ order, userId, onBack, onUpdateStatus, 
       // After the job: parts / costs for the admin to review (commission is then taken on total - costs).
       { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer={viewer} /> },
       // Digital order: the finished work's link, which the customer can open only once they have paid.
-      { key: 'delivery', at: Number.MAX_SAFE_INTEGER, node: <OrderDeliveryCard order={order} userId={userId} /> },
+      { key: 'delivery', at: deliveryCardAt(delivery.at, cardAt.quote), node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
   );

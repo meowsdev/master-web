@@ -2,6 +2,7 @@
 
 import { SchedulePickerDialog } from '@/components/modals/place-order/SchedulePickerDialog';
 import { useScheduleHourSlots } from '@/hooks/useOrderScheduleChange';
+import { isDeadlineOrder } from '@/lib/schedule-change';
 import { Order } from '@/types/order.types';
 
 /*
@@ -19,14 +20,17 @@ export function ScheduleChangeDialog({
   onConfirm: (date: string, timeSlot: string) => void;
   onClose: () => void;
 }) {
-  const hourSlots = useScheduleHourSlots();
-  if (hourSlots.length === 0) return null;
+  // A digital order moves its delivery deadline: one date, no hour windows, so none are fetched for it either.
+  const isDeadline = isDeadlineOrder(order);
+  const hourSlots = useScheduleHourSlots(!isDeadline);
+  if (!isDeadline && hourSlots.length === 0) return null;
   // The order was booked with a two-hour window, so only an hour it already matches shows as picked: otherwise the
   // day opens as the order's and the hour is chosen afresh.
   const currentSlot = order.bookingDetail?.timeSlot ?? '';
   return (
     <SchedulePickerDialog
       timeSlots={hourSlots}
+      mode={isDeadline ? 'deadline' : 'slot'}
       initialDate={order.bookingDetail?.scheduledDate?.slice(0, 10) ?? ''}
       initialTimeSlot={hourSlots.includes(currentSlot) ? currentSlot : ''}
       onConfirm={(date, timeSlot) => {

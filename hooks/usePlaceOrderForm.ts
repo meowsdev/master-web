@@ -27,8 +27,7 @@ export interface SavedOrderPlace {
 }
 
 /** Form state for the Place Order panel. Prices come from the backend; nothing is calculated here. */
-export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = orderPlacementService.placeOrder, savedPlace = null, scheduleMode = 'slot' }: UsePlaceOrderFormArgs) {
-  const isDeadline = scheduleMode === 'deadline';
+export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = orderPlacementService.placeOrder, savedPlace = null, scheduleMode }: UsePlaceOrderFormArgs) {
   // null = the customer has not chosen yet, so the opening service (if any) applies.
   const [categoryChoice, setCategoryChoice] = useState<string | null>(null);
   const [subServiceChoice, setSubServiceChoice] = useState<string | null>(null);
@@ -59,6 +58,12 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
   )?.id;
   const categoryId = categoryChoice ?? openingCategoryId ?? null;
   const category = catalog?.categories.find((item) => item.id === categoryId);
+  /*
+   * A digital main service is delivered online (docs/digital-service.md): its date is a deadline, it has no visit
+   * window and no place. The caller may force the mode (the staff forms do); otherwise the chosen service decides.
+   */
+  const mode: 'slot' | 'deadline' = scheduleMode ?? (category?.kind === 'DIGITAL' ? 'deadline' : 'slot');
+  const isDeadline = mode === 'deadline';
   // The opening sub-service only applies while the customer stays in its main service.
   const subServiceId = subServiceChoice ?? (categoryChoice === null ? initialServiceId : null);
   const subService = category?.services.find((item) => item.id === subServiceId);
@@ -101,21 +106,23 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
     });
 
   const isReady = Boolean(
-    subService && districtId && upazilaId && addressDetail.trim() && scheduledDate && (isDeadline || timeSlot),
+    subService && scheduledDate && (isDeadline || (districtId && upazilaId && addressDetail.trim() && timeSlot)),
   );
 
   // Names what is still missing, so a greyed-out Confirm button always explains itself.
   const missingFields = [
     !subService && 'সমস্যা',
-    !districtId && 'জেলা',
-    !upazilaId && 'উপজেলা',
-    !addressDetail.trim() && 'ঠিকানা',
+    !isDeadline && !districtId && 'জেলা',
+    !isDeadline && !upazilaId && 'উপজেলা',
+    !isDeadline && !addressDetail.trim() && 'ঠিকানা',
     !scheduledDate && (isDeadline ? 'ডেডলাইন' : 'তারিখ'),
     !isDeadline && !timeSlot && 'টাইম',
   ].filter((field): field is string => Boolean(field));
 
   const submit = async () => {
-    if (!isReady || !subService || !districtId || !upazilaId) return;
+    if (!isReady || !subService) return;
+    // A digital order has no place at all; every other one must have one.
+    if (!isDeadline && (!districtId || !upazilaId)) return;
     setIsSubmitting(true);
     try {
       const request: PlaceOrderRequest = {
@@ -123,11 +130,10 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
         quantity: effectiveQuantity,
         answers: answerList,
         description: description.trim() || undefined,
-        districtId,
-        upazilaId,
-        addressDetail: addressDetail.trim(),
+        ...(isDeadline
+          ? {}
+          : { districtId: districtId!, upazilaId: upazilaId!, addressDetail: addressDetail.trim(), timeSlot }),
         scheduledDate,
-        timeSlot,
       };
       const { order } = await placeOrder(request);
       onPlaced(order);
@@ -148,7 +154,7 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
     answers, setAnswer,
     locations, districtId, selectDistrict, upazilaId, setUpazilaId,
     addressDetail, setAddressDetail,
-    scheduledDate, setScheduledDate, timeSlot, setTimeSlot, scheduleMode,
+    scheduledDate, setScheduledDate, timeSlot, setTimeSlot, scheduleMode: mode,
     quote, isReady, missingFields, isSubmitting, submit,
   };
 }

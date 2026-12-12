@@ -23,17 +23,25 @@ const ROLE_LABEL: Record<string, string> = {
 const dayText = (iso: string) =>
   new Date(`${iso}T00:00:00.000Z`).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-const scheduleText = (date: string, slot: string) => `${dayText(date)}, ${slot}`;
+const scheduleText = (date: string, slot: string) => (slot ? `${dayText(date)}, ${slot}` : dayText(date));
 
 /** Hours and minutes until the three hours are over, so the one who must answer sees the clock. */
-function autoApproveText(autoApproveAt: string | null) {
+function autoApproveText(autoApproveAt: string | null, isDeadline: boolean) {
   if (!autoApproveAt) return null;
   const minutes = Math.round((new Date(autoApproveAt).getTime() - Date.now()) / 60_000);
+  const what = isDeadline ? 'নতুন ডেডলাইনটিই' : 'নতুন সময়টিই';
   if (minutes <= 0) return 'যেকোনো সময় নিজে থেকেই চালু হয়ে যাবে';
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  const left = hours > 0 ? `${hours} ঘণ্টা${rest > 0 ? ` ${rest} মিনিট` : ''}` : `${rest} মিনিট`;
-  return `${left} পরে উত্তর না এলে নতুন সময়টিই চালু হয়ে যাবে`;
+  // A digital deadline waits three days, so it is counted in days first.
+  const days = Math.floor(hours / 24);
+  const left =
+    days > 0
+      ? `${days} দিন${hours % 24 > 0 ? ` ${hours % 24} ঘণ্টা` : ''}`
+      : hours > 0
+        ? `${hours} ঘণ্টা${rest > 0 ? ` ${rest} মিনিট` : ''}`
+        : `${rest} মিনিট`;
+  return `${left} পরে উত্তর না এলে ${what} চালু হয়ে যাবে`;
 }
 
 /*
@@ -70,6 +78,8 @@ function ScheduleChangeRow({
   onAnswer: (approve: boolean) => void;
 }) {
   const who = change.isMine ? 'আপনি' : (change.requestedByName || ROLE_LABEL[change.requestedByRole] || 'একজন');
+  // No hour window on either side: this is a digital order's delivery deadline, not a visit.
+  const isDeadline = !change.fromSlot && !change.toSlot;
   const isWaiting = change.state === 'PENDING';
   const badge = isWaiting ? (
     <span className={`${badgeClass} bg-surface text-muted`}>উত্তরের অপেক্ষায়</span>
@@ -82,17 +92,17 @@ function ScheduleChangeRow({
   return (
     <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
       <div className="mb-[8px] flex items-center justify-between gap-[8px]">
-        <p className="text-[15px] font-semibold text-ink">শিডিউল বদল</p>
+        <p className="text-[15px] font-semibold text-ink">{isDeadline ? 'ডেডলাইন বদল' : 'শিডিউল বদল'}</p>
         {badge}
       </div>
 
       <div className="flex flex-col gap-[4px] text-[13px] text-ink">
         <p>
-          <span className="text-muted">আগের সময়: </span>
+          <span className="text-muted">{isDeadline ? 'আগের ডেডলাইন: ' : 'আগের সময়: '}</span>
           {scheduleText(change.fromDate, change.fromSlot)}
         </p>
         <p>
-          <span className="text-muted">নতুন সময়: </span>
+          <span className="text-muted">{isDeadline ? 'নতুন ডেডলাইন: ' : 'নতুন সময়: '}</span>
           <span className="font-semibold">{scheduleText(change.toDate, change.toSlot)}</span>
         </p>
         <p className="text-muted">{who} পরিবর্তন {isWaiting ? 'চেয়েছেন' : 'করেছেন'}</p>
@@ -107,8 +117,10 @@ function ScheduleChangeRow({
 
       {isWaiting && (
         <>
-          {autoApproveText(change.autoApproveAt) && (
-            <p className="mt-[10px] rounded-[8px] bg-surface px-[10px] py-[8px] text-[12px] font-medium text-muted">{autoApproveText(change.autoApproveAt)}</p>
+          {autoApproveText(change.autoApproveAt, isDeadline) && (
+            <p className="mt-[10px] rounded-[8px] bg-surface px-[10px] py-[8px] text-[12px] font-medium text-muted">
+              {autoApproveText(change.autoApproveAt, isDeadline)}
+            </p>
           )}
           {change.canAnswer && (
             <div className="mt-[12px] grid grid-cols-2 gap-[8px]">

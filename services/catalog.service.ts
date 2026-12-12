@@ -18,9 +18,10 @@ export interface CartItemRequest {
 
 /** Where and when the work is done: shared by a cart order and a custom order. */
 export interface OrderPlaceFields {
-  districtId: number;
-  upazilaId: number;
-  addressDetail: string;
+  /** Home & Field only: a digital order is delivered online and has no place (owner, 2026-12-12). */
+  districtId?: number;
+  upazilaId?: number;
+  addressDetail?: string;
   scheduledDate: string;
   timeSlot: string;
   imageUrls?: string[];
@@ -71,7 +72,8 @@ export const catalogService = {
 
   getQuotes: async (orderId: string) => (await apiClient.get<OrderQuote[]>(`/orders/${orderId}/quotes`)).data,
 
-  sendQuote: async (orderId: string, body: { items: OrderQuoteItem[]; note?: string }) =>
+  /** `deadline` (YYYY-MM-DD) is digital orders only: the new delivery deadline sent with the price. */
+  sendQuote: async (orderId: string, body: { items: OrderQuoteItem[]; note?: string; deadline?: string }) =>
     (await apiClient.post<OrderQuote>(`/orders/${orderId}/quotes`, body)).data,
 
   acceptQuote: async (quoteId: string) => (await apiClient.patch<OrderQuote>(`/orders/quotes/${quoteId}/accept`)).data,

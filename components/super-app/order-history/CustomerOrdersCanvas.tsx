@@ -6,6 +6,8 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { ConversationHeader } from '../ConversationHeader';
 import { OrderChatPanel } from '../order-chat/OrderChatPanel';
 import { OrderStatusBox } from '../order-chat/OrderStatusBox';
+import { useOrderDelivery } from '@/hooks/useOrderDelivery';
+import { canAskRevisionBeforeAccepting } from '@/lib/revision';
 import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { buildOrderTabLabel } from '../order-chat/order-labels';
 import { OrderAvatar } from './OrderAvatar';
@@ -25,6 +27,8 @@ export function CustomerOrdersCanvas({ userId, onBackMobile, onOpenOrdersDrawer 
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
   const openPanel = useOrderPanelStore((state) => state.open);
   const order = orders.find((item) => item.id === openOrderId);
+  // Digital work that has arrived: the customer may send it back before accepting it (and paying for it).
+  const delivery = useOrderDelivery(order ?? { id: '', serviceKind: undefined }, order ? userId : undefined);
 
   if (!order) {
     return (
@@ -52,7 +56,13 @@ export function CustomerOrdersCanvas({ userId, onBackMobile, onOpenOrdersDrawer 
           <span className="flex min-w-0 items-center gap-[12px]">
             {/* Who is coming: the technician (the partner when there is none); tapping the photo opens their profile. */}
             <OrderPeopleStack order={order} />
-            <OrderStatusBox order={order} isCustomer onRequestRevision={() => openPanel(order.id, 'revision')} />
+            <OrderStatusBox
+              order={order}
+              isCustomer
+              onRequestRevision={() => openPanel(order.id, 'revision')}
+              // Digital work delivered but not accepted yet: it can go back for a revision before any payment.
+              canAskRevisionNow={canAskRevisionBeforeAccepting(order, delivery.items.length > 0)}
+            />
           </span>
         }
       />

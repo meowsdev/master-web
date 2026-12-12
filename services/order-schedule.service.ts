@@ -8,7 +8,8 @@ export const orderScheduleService = {
 
   list: async (orderId: string) => (await apiClient.get<OrderScheduleChange[]>(`/orders/${orderId}/schedule-changes`)).data,
 
-  request: async (orderId: string, body: { scheduledDate: string; timeSlot: string; reason?: string }) =>
+  /** `timeSlot` is left out on a digital order: only its delivery deadline day moves. */
+  request: async (orderId: string, body: { scheduledDate: string; timeSlot?: string; reason?: string }) =>
     (await apiClient.post<OrderScheduleChange>(`/orders/${orderId}/schedule-changes`, body)).data,
 
   respond: async (changeId: string, body: { approve: boolean; note?: string }) =>

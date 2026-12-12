@@ -25,9 +25,10 @@ export interface AdminCustomOrderRequest {
   price?: number;
   /** Optional: how long the work should take, in minutes. */
   durationMin?: number;
-  districtId: number;
-  upazilaId: number;
-  addressDetail: string;
+  /** Home & Field only: a digital order is delivered online and has no place at all (owner, 2026-12-12). */
+  districtId?: number;
+  upazilaId?: number;
+  addressDetail?: string;
   scheduledDate?: string;
   timeSlot?: string;
 }
@@ -79,7 +80,10 @@ export const orderPlacementService = {
    * customer accepts the price in the order chat. A provider's is theirs and running at once; an admin's is offered to
    * providers. Same fields as a custom order, with `items` (and a note) instead of `price`.
    */
-  placeQuotationOrder: async (body: Omit<AdminCustomOrderRequest, 'price'> & { items: OrderQuoteItem[]; note?: string }, by: OrderBooker = 'admin') => {
+  placeQuotationOrder: async (
+    body: Omit<AdminCustomOrderRequest, 'price'> & { items: OrderQuoteItem[]; note?: string },
+    by: OrderBooker = 'admin',
+  ) => {
     const response = await apiClient.post<{ order: Order; quote: PriceQuote }>(`/order-placement/${by}/quotation`, body);
     return response.data;
   },

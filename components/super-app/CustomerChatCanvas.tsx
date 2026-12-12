@@ -5,6 +5,9 @@ import { Clock } from 'lucide-react';
 import { Service } from '@/types/service.types';
 import { OrderCardData } from '@/types/super-app.types';
 import { ChatHeader } from './ChatHeader';
+import { isDigitalOrder, useOrderDelivery } from '@/hooks/useOrderDelivery';
+import { canAskRevisionBeforeAccepting } from '@/lib/revision';
+import { OrderCountdown } from './order-chat/OrderCountdown';
 import { OrderTabsBar, SERVICES_TAB } from './order-chat/OrderTabsBar';
 import { ServicesTab } from './catalog/ServicesTab';
 import { OrderChatPanel } from './order-chat/OrderChatPanel';
@@ -62,6 +65,9 @@ export function CustomerChatCanvas({
   const pickedOrder = orderTabs.find((order) => order.id === selectedOrderId);
   const selectedOrder = selectedOrderId === SERVICES_TAB ? undefined : (pickedOrder ?? orderTabs[orderTabs.length - 1]);
   const selectedTab = selectedOrder?.id ?? SERVICES_TAB;
+  // Digital work that has arrived: the customer may send it back before accepting it (and paying for it).
+  const delivery = useOrderDelivery(selectedOrder ?? { id: '', serviceKind: undefined }, selectedOrder ? userId : undefined);
+  const hasDelivery = delivery.items.length > 0;
   return (
     <>
       <ChatHeader
@@ -78,7 +84,15 @@ export function CustomerChatCanvas({
             <span className="flex min-w-0 items-center gap-[12px]">
               {/* Who is coming on the open order tab; tapping the photo opens their profile. */}
               <OrderPeopleStack order={selectedOrder} />
-              <OrderStatusBox order={selectedOrder} isCustomer onRequestRevision={() => openPanel(selectedOrder.id, 'revision')} />
+              {/* A digital order's delivery deadline, ticking; Home & Field keeps its header as it was. */}
+              {isDigitalOrder(selectedOrder) && <OrderCountdown order={selectedOrder} variant="header" />}
+              <OrderStatusBox
+                order={selectedOrder}
+                isCustomer
+                onRequestRevision={() => openPanel(selectedOrder.id, 'revision')}
+                // Digital work that arrived but has not been accepted (paid) yet can be sent back right away.
+                canAskRevisionNow={canAskRevisionBeforeAccepting(selectedOrder, hasDelivery)}
+              />
             </span>
           ) : undefined
         }

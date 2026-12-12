@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ScheduleSection } from '@/components/modals/place-order/ScheduleSection';
 import { orderErrorMessage, useOrderPlaceFields } from '@/hooks/useOrderPlaceFields';
-import { useMainServiceKind } from '@/hooks/useMainServiceKind';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { catalogService } from '@/services/catalog.service';
 import { authService } from '@/services/auth.service';
@@ -60,8 +59,12 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
     : [];
   // Category, main service and the problem in words: the same part as the staff's Custom order.
   const problem = useCustomProblem(mainServiceId);
-  // A digital main service is delivered online: one deadline date, no visit window (docs/digital-service.md).
-  const kind = useMainServiceKind(problem.chosenMainServiceId || mainServiceId);
+  /*
+   * A digital main service is delivered online: one deadline date, no visit window and no place at all
+   * (docs/digital-service.md). The kind is the one the tabs at the top of the form show, so the form follows the
+   * choice at once; a chat opened from a digital service starts on that tab.
+   */
+  const kind = problem.serviceKind;
   const place = useOrderPlaceFields(undefined, { forSomeoneElse: isForCustomer, scheduleMode: kind === 'DIGITAL' ? 'deadline' : 'slot' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isProblemDone = problem.isDone;
@@ -125,7 +128,8 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
           </FormPart>
         )}
 
-        <ScheduleSection state={place.state} />
+        {/* A digital service is delivered online: no district, upazila or address, only the deadline. */}
+        <ScheduleSection state={place.state} withPlace={kind !== 'DIGITAL'} />
 
         {cannotOrder ? (
           <p className="mt-[28px] text-center text-[13px] font-medium text-muted">আপনার পদে অর্ডার তৈরির অনুমতি নেই। স্টাফ নিজের নামে অর্ডার দিতে পারেন না।</p>

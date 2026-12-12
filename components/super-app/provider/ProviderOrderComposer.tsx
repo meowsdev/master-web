@@ -3,8 +3,9 @@
 import { useCall } from '@/hooks/useCall';
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Calendar03Icon, Invoice01Icon, Invoice03Icon, Location01Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, Invoice01Icon, Invoice03Icon, Link01Icon, Location01Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { isRunningHold } from '@/lib/follow-up';
+import { scheduleChangeLabel } from '@/lib/schedule-change';
 import { FollowUpPicker } from '../admin/FollowUpPicker';
 import { awaitsArrival, mustArriveBeforePricing } from '@/lib/order-countdown';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -14,6 +15,8 @@ import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { RecordedVoice } from '@/hooks/useVoiceRecorder';
 import { OrderPanelKind } from '@/store/useOrderPanelStore';
 import { isQuotationOrder } from './panels/SendQuotePanel';
+import { isDigitalOrder } from '@/hooks/useOrderDelivery';
+import { isDeliverable } from '../order-chat/OrderDeliveryCard';
 
 interface ProviderOrderComposerProps {
   order: Order;
@@ -108,8 +111,13 @@ export function ProviderOrderComposer({ order, draft, onDraftChange, onSubmit, c
     ...(isPricePending
       ? [{ id: 'quote' as const, label: priceLabel, icon: Invoice01Icon, isEnabled: isRunning && !mustArriveFirst }]
       : []),
+    // A digital order's finished work: in the + menu as well, so it is there when the chat card has scrolled away
+    // (owner, 2026-12-12). The card and this panel are the same delivery.
+    ...(isDigitalOrder(order) && isDeliverable(order)
+      ? [{ id: 'delivery' as const, label: 'কাজের লিঙ্ক পাঠান', icon: Link01Icon, isEnabled: true }]
+      : []),
     // The visit day / hour: the customer approves the new time (3 hours unanswered and it stands).
-    ...(schedule?.canChange ? [{ id: 'schedule' as const, label: 'শিডিউল চেঞ্জ', icon: Calendar03Icon, isEnabled: !schedule.isWaiting }] : []),
+    ...(schedule?.canChange ? [{ id: 'schedule' as const, label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.isWaiting }] : []),
     // On hold: move the follow-up with the customer (owner, 2026-12-08); it is theirs to keep.
     ...(isRunningHold(order) ? [{ id: 'followUp' as const, label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true }] : []),
     ...(canAssignWorker ? [{ id: 'assign' as const, label: 'Assign Worker', icon: UserAdd01Icon, isEnabled: isRunning }] : []),

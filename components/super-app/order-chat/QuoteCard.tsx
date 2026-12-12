@@ -13,6 +13,7 @@ import { OrderQuote } from '@/types/catalog.types';
 import { isQuotationOrder } from '../provider/panels/SendQuotePanel';
 import { QUOTE_ITEM_TYPE_LABEL } from './QuoteItemsEditor';
 import { chatActionClass } from './chat-action';
+import { isDigitalOrder } from '@/hooks/useOrderDelivery';
 
 const STATUS_LABEL: Record<OrderQuote['status'], string> = {
   PENDING: 'আপনার উত্তরের অপেক্ষায়',
@@ -26,6 +27,10 @@ const QUOTATION_ACCEPT_HOURS = 72;
 
 /** Same as the backend: a price sent to a customer who has not verified their number is accepted after this. */
 const UNVERIFIED_AUTO_ACCEPT_MINUTES = 15;
+
+/** When the price was sent, like a message's time, so the card reads in the chat's order. */
+const formatSentAt = (iso: string) =>
+  new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
 
 const formatClock = (iso: string, addMinutes: number) =>
   new Date(new Date(iso).getTime() + addMinutes * 60 * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -49,6 +54,8 @@ const formatDeadline = (iso: string) =>
 export function QuoteCard({ order, userId, viewer }: { order: Order; userId: string; viewer: 'CUSTOMER' | 'PROVIDER' | 'ADMIN' }) {
   const { quotes, accept, reject, isAnswering } = useOrderQuotes(order, userId);
   const isQuotation = isQuotationOrder(order);
+  // Digital work has no parts or line prices: the price is written out with a total and a deadline.
+  const isDigital = isDigitalOrder(order);
   if (!order.isPricePending && quotes.length === 0) return null;
   // The customer answers once a provider has taken the order (the chat opens then; questions come first).
   const isTaken = order.orderStatus === 'ACCEPTED' || order.orderStatus === 'IN_PROGRESS';
@@ -81,7 +88,11 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
       {isWorker && order.isPricePending && isTaken && !mustArriveFirst && quotes.every((quote) => quote.status !== 'PENDING') && (
         <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
           <p className="text-[15px] font-semibold text-ink">দাম</p>
-          <p className="mt-[4px] text-[13px] text-muted">কাজটা দেখে প্রতিটি লাইন ধরে দাম ঠিক করুন: পার্টস, মজুরি বা অন্য খরচ। কাস্টমার Accept করলে কাজ শুরু করুন।</p>
+          <p className="mt-[4px] text-[13px] text-muted">
+            {isDigital
+              ? 'কী কী কাজ করে দেবেন লিখে মোট দাম আর ডেলিভারি ডেডলাইন পাঠান। কাস্টমার Accept করলে কাজ শুরু করুন।'
+              : 'কাজটা দেখে প্রতিটি লাইন ধরে দাম ঠিক করুন: পার্টস, মজুরি বা অন্য খরচ। কাস্টমার Accept করলে কাজ শুরু করুন।'}
+          </p>
           <button type="button" onClick={openPriceEditor} className={priceButtonClass}>
             দাম ঠিক করুন
           </button>
@@ -117,7 +128,8 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
               <span>{formatTaka(quote.totalAmount)}</span>
             </div>
             {optionalTotal > 0 && <p className="text-right text-[12px] text-muted">প্রয়োজন হলে আরও {formatTaka(optionalTotal)}</p>}
-            {quote.note && <p className="mt-[8px] text-[13px] text-muted">“{quote.note}”</p>}
+            {quote.note && <p className="mt-[8px] whitespace-pre-line text-[13px] text-muted">“{quote.note}”</p>}
+            <time className="mt-[8px] block text-[12px] font-medium text-muted">{formatSentAt(quote.createdAt)}</time>
             {isQuotation && isOpen && !isTaken && (
               <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">
                 {viewer === 'CUSTOMER'

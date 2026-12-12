@@ -4,7 +4,7 @@ import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { useCall } from '@/hooks/useCall';
 import { Fragment, useState } from 'react';
-import { Calendar03Icon, Invoice02Icon, Invoice03Icon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, Invoice02Icon, Invoice03Icon, Link01Icon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
 import { isRunningHold, isUnassignedHold } from '@/lib/follow-up';
 import { OrderDeliveryCard } from '../order-chat/OrderDeliveryCard';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
@@ -46,9 +46,14 @@ import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
 import { useScheduleChangeItems } from '../order-chat/ScheduleChangeCard';
 import { ScheduleChangeDialog } from '../order-chat/ScheduleChangeDialog';
-import { canChangeSchedule } from '@/lib/schedule-change';
+import { canChangeSchedule, scheduleChangeLabel } from '@/lib/schedule-change';
+import { canAskRevisionBeforeAccepting } from '@/lib/revision';
+import { deliveryCardAt, isDigitalOrder, useOrderDelivery } from '@/hooks/useOrderDelivery';
+import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { SendQuotePanel, isQuotationOrder } from '../provider/panels/SendQuotePanel';
+import { SendDeliveryPanel } from '../provider/panels/SendDeliveryPanel';
+import { isDeliverable } from '../order-chat/OrderDeliveryCard';
 import { CustomerAvatar } from '../provider/CustomerAvatar';
 import { ProviderOrderInfoCard } from '../provider/ProviderOrderInfoCard';
 import { ProviderPaymentNote } from '../provider/ProviderPaymentNote';
@@ -95,6 +100,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
   // Staff's "শিডিউল চেঞ্জ": their change is the order's new visit time at once.
   const schedule = useOrderScheduleChange(order, userId);
+  // A digital order's delivered links: the card sits at the moment the work was handed over.
+  const delivery = useOrderDelivery(order, userId);
   const scheduleItems = useScheduleChangeItems(order, userId);
   // Each status change is its own bubble among the messages (owner, 2026-12-08).
   const statusHistory = useStatusHistoryItems(order.id, true);
@@ -134,7 +141,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       // The provider's job costs; an admin reviews and approves them.
       { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer="ADMIN" /> },
       // Digital order: the finished work's link, which the customer can open only once they have paid.
-      { key: 'delivery', at: Number.MAX_SAFE_INTEGER, node: <OrderDeliveryCard order={order} userId={userId} /> },
+      { key: 'delivery', at: deliveryCardAt(delivery.at, cardAt.quote), node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
   );
@@ -159,6 +166,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
           <span className="flex min-w-0 items-center gap-[16px]">
             {/* Who is on this order: the counselor by name and photo, the rest as small photos (each opens a profile). */}
             <OrderPeopleStack order={order} />
+            {/* A digital order's delivery deadline, to the second; how late once the day has passed. */}
+            {isDigitalOrder(order) && <OrderCountdown order={order} variant="header" />}
             {/* A held order's follow-up with the customer (Unassigned or a running hold), counting down on its day only. */}
             <FollowUpCountdown order={order} variant="header" />
             <OrderStatusBox
@@ -167,6 +176,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
               canHold={canHoldOrders}
               // Within the 7-day warranty, staff who may send it back for revision (admin) find it here too.
               onRequestRevision={canSendToRevision ? () => openPanel(order.id, 'revision') : undefined}
+              // Digital work delivered but not accepted yet: it can go back for a revision before any payment.
+              canAskRevisionNow={canSendToRevision && canAskRevisionBeforeAccepting(order, delivery.items.length > 0)}
             />
           </span>
         }
@@ -216,9 +227,11 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         plusMenu={[
           ...(canEditQuotation ? [{ id: 'quote', label: 'Quotation edit', icon: Invoice02Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'quote') }] : []),
           ...(canAssignOrders && isWaitingForProvider ? [{ id: 'assign', label: 'Send to a provider', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
+          // A digital order's delivery link: staff send it too, and the + keeps it reachable (owner, 2026-12-12).
+          ...(delivery.isDigital && delivery.canAdd && isDeliverable(order) ? [{ id: 'delivery', label: 'কাজের লিঙ্ক পাঠান', icon: Link01Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'delivery') }] : []),
           ...(canMoveFollowUp ? [{ id: 'follow-up', label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),
           // Staff change the visit day / hour straight away, and answer either side's request (owner, 2026-12-10).
-          ...(canChangeSchedule(order) ? [{ id: 'schedule', label: 'শিডিউল চেঞ্জ', icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }] : []),
+          ...(canChangeSchedule(order) ? [{ id: 'schedule', label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }] : []),
           ...(canAssignOrders && canReassign(order) ? [{ id: 'reassign', label: 'পার্টনার বদলান', icon: UserSwitchIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminReassign') }] : []),
           ...(canHandoverOrders && counselors.length > 0 ? [{ id: 'handover', label: 'কাউন্সেলর হ্যান্ডওভার', icon: UserArrowLeftRightIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'counselorHandover') }] : []),
           { id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate },
@@ -240,6 +253,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       {panelKind === 'statusChange' && panelOrderId === order.id && <StatusChangePanel order={order} onClose={closePanel} />}
       {panelKind === 'expenseClaim' && panelOrderId === order.id && <ExpenseClaimPanel order={order} userId={userId} viewer="ADMIN" onClose={closePanel} />}
       {panelKind === 'quote' && panelOrderId === order.id && canEditQuotation && <SendQuotePanel order={order} userId={userId} onClose={closePanel} />}
+      {panelKind === 'delivery' && panelOrderId === order.id && <SendDeliveryPanel order={order} userId={userId} onClose={closePanel} />}
     </>
   );
 }

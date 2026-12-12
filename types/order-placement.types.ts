@@ -1,3 +1,5 @@
+import type { ServiceKind } from './catalog.types';
+
 /**
  * Shapes of the Place Order catalog served by the backend. Hierarchy:
  * main service (category) -> sub-service ("problem") -> follow-up questions.
@@ -35,6 +37,8 @@ export interface OrderMainService {
   name: string;
   /** An emoji or an image URL. */
   iconUrl?: string | null;
+  /** Which of the two kinds it is; missing on an older backend, where everything is Home & Field. */
+  kind?: ServiceKind;
   services: OrderSubService[];
   questions: OrderFormQuestion[];
 }
@@ -59,12 +63,14 @@ export interface QuoteRequest {
 
 export interface PlaceOrderRequest extends QuoteRequest {
   description?: string;
-  districtId: number;
-  upazilaId: number;
-  addressDetail: string;
-  /** YYYY-MM-DD */
+  /** Home & Field only: a digital order is delivered online and has no place (owner, 2026-12-12). */
+  districtId?: number;
+  upazilaId?: number;
+  addressDetail?: string;
+  /** YYYY-MM-DD. For a digital order this is the delivery deadline. */
   scheduledDate: string;
-  timeSlot: string;
+  /** The visit window; a digital order has none. */
+  timeSlot?: string;
 }
 
 export interface PriceLine {
