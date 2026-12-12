@@ -7,7 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, Pdf01Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
-import { useSendSupportMessage, useSupportMessages } from '@/hooks/useSupportChat';
+import { useSendSupportMessage, useSupportMessages, useSupportReadState } from '@/hooks/useSupportChat';
 import { useSupportLock } from '@/hooks/useSupportLock';
 import { SendSupportMessageInput, SupportMessage } from '@/types/support-chat.types';
 import { chatService } from '@/services/chat.service';
@@ -19,6 +19,7 @@ import { ComposerPlusItem, OrderChatComposer } from '../order-chat/OrderChatComp
 import { VoiceMessagePlayer } from '../order-chat/VoiceMessagePlayer';
 import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
 import { daySeparatedNodes } from '../order-chat/DaySeparator';
+import { SupportMessageTicks } from './SupportMessageTicks';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { parseCallLog } from '@/lib/call/call-log';
@@ -66,7 +67,7 @@ const errorText = (error: unknown, fallback: string) => {
 const isUploadPath = (path: string | null | undefined, folder: string): path is string =>
   Boolean(path && path.startsWith(`/uploads/${folder}/`));
 
-function SupportBubble({ message, isMine, threadId, onCall }: { message: SupportMessage; isMine: boolean; threadId: string | null; onCall?: () => void }) {
+function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { message: SupportMessage; isMine: boolean; threadId: string | null; onCall?: () => void; otherReadAt: string | null }) {
   const { type = 'TEXT', fileUrl } = message;
   // A call's history line (saved by the server when the call ended). 1-to-1: my side made it when it is on my side;
   // answered means both sides were in it.
@@ -98,7 +99,11 @@ function SupportBubble({ message, isMine, threadId, onCall }: { message: Support
       ) : (
         message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>
       )}
-      <time className="mt-[2px] block text-right text-[11px] font-medium text-muted">{formatTime(message.createdAt)}</time>
+      <time className="mt-[2px] flex items-center justify-end gap-[4px] text-[11px] font-medium text-muted">
+        {formatTime(message.createdAt)}
+        {/* The ticks, as in an order chat: only on what I wrote, and only about the other side. */}
+        {isMine && <SupportMessageTicks messageAt={message.createdAt} otherReadAt={otherReadAt} isFromSupport={message.fromSupport} />}
+      </time>
     </div>
   );
 }
@@ -113,6 +118,8 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
   const callSupport = threadId && !isReadOnly ? onCallSupport ?? (() => void startCall({ scope: 'SUPPORT', scopeId: threadId })) : undefined;
   const [draft, setDraft] = useState('');
   const { messages, isLoading, older } = useSupportMessages(userId, threadId);
+  // How far the other side has read this thread: what the ticks on my own messages say.
+  const otherReadAt = useSupportReadState(userId, threadId);
   const sendMessage = useSendSupportMessage(userId, threadId);
   // Which file is being uploaded and sent, so the box shows a spinner on the right button.
   const [sendingFile, setSendingFile] = useState<'AUDIO' | 'IMAGE' | 'FILE' | null>(null);
@@ -224,7 +231,9 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
         {daySeparatedNodes(
           messages,
           (message) => message.createdAt,
-          (message) => <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} onCall={callSupport} />,
+          (message) => (
+            <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} onCall={callSupport} otherReadAt={otherReadAt} />
+          ),
         )}
         {footerCard}
       </ChatHistoryScroll>

@@ -68,6 +68,14 @@ export interface MySupportThread {
   lastMessage: { text: string; type?: SupportMessageType; createdAt: string } | null;
 }
 
+/**
+ * The chat ticks of a support thread: how far the **other** side has read it. A member only ever learns that
+ * "Support" has read, never which staff member.
+ */
+export interface SupportReadState {
+  otherReadAt: string | null;
+}
+
 /** Socket `supportNotification`: a new support message for me (staff: from a member; member: from Support). */
 export interface SupportNotification {
   threadId: string;

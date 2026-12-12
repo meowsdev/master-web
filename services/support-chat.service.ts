@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/axios';
-import { MySupportThread, SendSupportMessageInput, SupportDirectoryEntry, SupportLock, SupportMemberRole, SupportMessage, SupportUnread } from '@/types/support-chat.types';
+import { MySupportThread, SendSupportMessageInput, SupportDirectoryEntry, SupportLock, SupportMemberRole, SupportMessage, SupportReadState, SupportUnread } from '@/types/support-chat.types';
 
 /* Direct chat between platform staff and a provider/customer. The backend decides who may see which thread. */
 export const supportChatService = {
@@ -47,6 +47,10 @@ export const supportChatService = {
   releaseLock: async (threadId: string) => {
     await apiClient.delete(`/support-chat/threads/${threadId}/lock`);
   },
+
+  /** Chat ticks: how far the other side has read this thread. */
+  getReadState: async (threadId: string) =>
+    (await apiClient.get<SupportReadState>(`/support-chat/threads/${threadId}/read-state`)).data,
 
   markRead: async (threadId: string) => {
     await apiClient.post(`/support-chat/threads/${threadId}/read`);

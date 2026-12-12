@@ -88,6 +88,22 @@ export function useSupportMessages(userId: string, threadId: string | null) {
   };
 }
 
+/**
+ * Chat ticks (owner, 2026-12-12): how far the other side has read this thread, as an order chat's ticks work. One
+ * light read for the whole thread, kept fresh while it is open, so every message of mine can show one tick (sent) or
+ * two blue ticks (read) without a request of its own.
+ */
+export function useSupportReadState(userId: string, threadId: string | null) {
+  const { data } = useQuery({
+    queryKey: ['support-read-state', userId, threadId],
+    queryFn: () => supportChatService.getReadState(threadId!),
+    enabled: threadId !== null,
+    refetchInterval: OPEN_CHAT_POLL_MS,
+    staleTime: 2000,
+  });
+  return data?.otherReadAt ?? null;
+}
+
 export function useSendSupportMessage(userId: string, threadId: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
