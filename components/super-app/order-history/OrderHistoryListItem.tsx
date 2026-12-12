@@ -12,6 +12,7 @@ import { OrderAvatar } from './OrderAvatar';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
+import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
 import { heldStatusLabel, isOrderLate } from '../order-list-filters';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 import { useOrderUnreadCount } from '@/hooks/useChatUnread';
@@ -46,7 +47,13 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
   const status = heldStatusLabel(order)
     ?? (isOrderLate(order)
       ? { text: 'লেট', className: 'text-[#d64545]' }
-      : statusOverride ?? (hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : ORDER_STATUS_LABEL[order.orderStatus]));
+      : statusOverride
+        ?? (hasOpenRevision(order)
+          ? { text: 'Revision', className: 'text-[#b7791f]' }
+          // Digital work handed over, waiting for the customer to accept it (lib/digital-order.ts).
+          : isDeliveredAwaitingAccept(order)
+            ? { text: 'Delivered', className: 'text-brand-blue' }
+            : ORDER_STATUS_LABEL[order.orderStatus]));
   // Messages in this order's chat I have not read: a red-gradient count, like WhatsApp's green one.
   const unreadCount = useOrderUnreadCount(order.id);
   // A call runs in this order's chat right now (kept live by useCallSignals): the card says so instead of its status,

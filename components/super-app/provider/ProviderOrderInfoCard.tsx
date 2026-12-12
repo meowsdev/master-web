@@ -8,6 +8,7 @@ import { Order } from '@/types/order.types';
 import { formatMessageTime, formatScheduleDate } from '../order-chat/order-labels';
 import { OrderDetailLine } from '../order-chat/OrderDetailLine';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
+import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
 import { providerOrderTitle } from './provider-order-filters';
 import { heldStatusLabel } from '../order-list-filters';
 import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
@@ -49,7 +50,9 @@ export function ProviderOrderInfoCard({ order, actions, showParties = false }: P
   const detail = order.bookingDetail;
   const customer = order.customer?.user;
   // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
-  const status = heldStatusLabel(order) ?? ORDER_STATUS_LABEL[order.orderStatus];
+  const status =
+    heldStatusLabel(order) ??
+    (isDeliveredAwaitingAccept(order) ? { text: 'Delivered', className: 'text-brand-blue' } : ORDER_STATUS_LABEL[order.orderStatus]);
   // Staff's Unassigned order on hold: no provider and no visit day yet (chosen when it is sent on).
   const isUnassigned = isUnassignedHold(order);
   const [problemLine, ...surchargeLines] = detail?.priceBreakdown ?? [];

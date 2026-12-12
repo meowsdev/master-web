@@ -6,6 +6,7 @@ import { useServiceAreaLabel } from '@/hooks/useServiceAreaLabel';
 import { Order, OrderStatus, OrderUserProfile, ServiceRevision } from '@/types/order.types';
 import { Fact, Section } from '../admin/member/MemberParts';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
+import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
 import { heldStatusLabel } from '../order-list-filters';
 import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
 import { OrderCreatorTag } from '../order-history/OrderCreatorTag';
@@ -110,7 +111,9 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
   const creatorRole = order.createdByRole ?? 'CUSTOMER';
   const detail = order.bookingDetail;
   // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
-  const status = heldStatusLabel(order) ?? ORDER_STATUS_LABEL[order.orderStatus];
+  const status =
+    heldStatusLabel(order) ??
+    (isDeliveredAwaitingAccept(order) ? { text: 'Delivered', className: 'text-brand-blue' } : ORDER_STATUS_LABEL[order.orderStatus]);
   // Staff's Unassigned order on hold: no provider and no visit day yet, only its follow-up with the customer.
   const isUnassigned = isUnassignedHold(order);
   const areaLabel = useServiceAreaLabel(detail?.districtId, detail?.upazilaId);

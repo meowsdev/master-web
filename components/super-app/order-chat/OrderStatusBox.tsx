@@ -10,12 +10,13 @@ import { isHeld } from '../order-list-filters';
 import { isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 import { revisionDaysLeft } from '@/lib/revision';
+import { canHoldOrder, isDeliveredAwaitingAccept } from '@/lib/digital-order';
 
 /*
  * The six order states, as the status box and its history call them, with their dot colours. ACCEPTED (old orders)
  * reads as Active and DISPUTED (old orders) as Hold; neither is written any more.
  */
-export const ORDER_STATUS_BOX_LABEL: Record<OrderStatus | 'HOLD' | 'REVISION' | 'UNSERVED' | 'UNASSIGNED', { text: string; dot: string }> = {
+export const ORDER_STATUS_BOX_LABEL: Record<OrderStatus | 'HOLD' | 'REVISION' | 'UNSERVED' | 'UNASSIGNED' | 'DELIVERED', { text: string; dot: string }> = {
   [OrderStatus.PENDING]: { text: 'Pending', dot: 'bg-[#b7791f]' },
   [OrderStatus.ACCEPTED]: { text: 'Active', dot: 'bg-primary' },
   [OrderStatus.IN_PROGRESS]: { text: 'Active', dot: 'bg-primary' },
@@ -28,6 +29,8 @@ export const ORDER_STATUS_BOX_LABEL: Record<OrderStatus | 'HOLD' | 'REVISION' | 
   // Staff's order with no provider yet: it stays Unassigned until it is sent to one (owner, 2026-12-10).
   UNASSIGNED: { text: 'Unassigned', dot: 'bg-[#b7791f]' },
   REVISION: { text: 'Revision', dot: 'bg-[#b7791f]' },
+  // Digital work handed over and waiting for the customer to accept it (lib/digital-order.ts).
+  DELIVERED: { text: 'Delivered', dot: 'bg-brand-blue' },
 };
 
 /*
@@ -106,14 +109,28 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   const isOrderHeld = isHeld(order);
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   const isInRevision = hasOpenRevision(order);
-  const current = ORDER_STATUS_BOX_LABEL[isUnservedHold(order) ? 'UNSERVED' : isUnassignedHold(order) ? 'UNASSIGNED' : isOrderHeld ? 'HOLD' : isInRevision ? 'REVISION' : order.orderStatus];
+  const current =
+    ORDER_STATUS_BOX_LABEL[
+      isUnservedHold(order)
+        ? 'UNSERVED'
+        : isUnassignedHold(order)
+          ? 'UNASSIGNED'
+          : isOrderHeld
+            ? 'HOLD'
+            : isInRevision
+              ? 'REVISION'
+              : isDeliveredAwaitingAccept(order)
+                ? 'DELIVERED'
+                : order.orderStatus
+    ];
   const isPaid = order.paymentStatus !== PaymentStatus.UNPAID;
   // The order's provider / technician ask an admin to hold or cancel; staff with the right do it themselves.
   const asksAdmin = isWorker && !canHold && !canSetAnyStatus;
   const hasWaitingRequest = Boolean(order.statusRequests?.length);
 
   const options: StatusOption[] = [];
-  if (isRunning && (canHold || isWorker || canSetAnyStatus)) {
+  // Digital work with an agreed price is never paused: Complete or Cancel, nothing in between.
+  if (isRunning && (canHold || isWorker || canSetAnyStatus) && (isOrderHeld || canHoldOrder(order))) {
     options.push(
       isOrderHeld
         ? { key: 'resume', label: 'Resume (আবার চালু)', dot: ORDER_STATUS_BOX_LABEL[order.orderStatus].dot, change: { onHold: false } }
