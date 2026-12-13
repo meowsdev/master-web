@@ -97,14 +97,14 @@ const buttonClass = `mt-[12px] px-[16px] ${chatActionClass}`;
  */
 export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; userId: string; viewer: ExpenseClaimViewer }) {
   const { claims } = useExpenseClaims(order.id, userId);
-  const { canReviewExpenses } = useStaffPermissions();
+  const { canReviewExpenses, canAddCostsToClosedOrder } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
   const waitingFor = (status: ExpenseClaim['status']) => claims.some((claim) => claim.status === status);
-  // Costs are written in the Work Complete, Revision Done or Cancel form; this card follows them. A cost the
-  // partner forgot is added by an admin (approved at once), on a closed order with no claim still waiting.
+  // Costs are written in the Work Complete, Revision Done or Cancel form; this card follows them. A cost that
+  // was left out is added by an admin alone (approved at once), on a closed order with no claim still waiting.
   const isClosed = Boolean(order.completedAt) || (order.orderStatus === OrderStatus.CANCELLED && Number(order.cancelPaidAmount ?? 0) > 0);
   const isClaimOpen = claims.some((claim) => claim.status === 'PENDING' || claim.status === 'PARTNER_REVIEW' || claim.status === 'RETURNED_TO_SPECIALIST');
-  const canAdminAdd = viewer === 'ADMIN' && canReviewExpenses && isClosed && !isClaimOpen && !openRevision(order);
+  const canAdminAdd = viewer === 'ADMIN' && canAddCostsToClosedOrder && isClosed && !isClaimOpen && !openRevision(order);
   if (claims.length === 0 && !canAdminAdd) return null;
 
   return (

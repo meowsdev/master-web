@@ -27,6 +27,8 @@ import { OrderStatusRequestBar } from '../order-chat/OrderStatusRequestBar';
 import { StatusRequestReviewPanel } from '../order-chat/StatusRequestReviewPanel';
 import { StatusChangePanel } from '../order-chat/StatusChangePanel';
 import { ExpenseClaimPanel } from '../order-chat/ExpenseClaimPanel';
+import { WorkCompletePanel } from '../order-chat/WorkCompletePanel';
+import { workCompleteState } from '../partner/PartnerOrderComposer';
 import { ConversationHeader } from '../ConversationHeader';
 import { OrderReassignBar, canReassign } from './OrderReassignBar';
 import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
@@ -84,6 +86,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const [isMovingFollowUp, setIsMovingFollowUp] = useState(false);
   const [isChangingSchedule, setIsChangingSchedule] = useState(false);
   const { canAssignOrders, canSendToRevision, canHoldOrders, canChangeOrderStatus, canIssueQuotations, canHandoverOrders } = useStaffPermissions();
+  // The same label and the same "can it be done now" the partner's box uses, so both sides read alike.
+  const workComplete = workCompleteState(order);
   // Its follow-up may be moved: an Unassigned order by staff who assign, a running hold by staff who may hold.
   const canMoveFollowUp = (canAssignOrders && isUnassigned) || (canHoldOrders && isRunningHold(order));
   const { data: counselors = [] } = useOrderCounselors(userId);
@@ -176,6 +180,11 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
               canHold={canHoldOrders}
               // Within the 7-day warranty, staff who may send it back for revision (admin) find it here too.
               onRequestRevision={canSendToRevision ? () => openPanel(order.id, 'revision') : undefined}
+              // Staff complete the work with the same form the partner uses, so the costs are asked for here
+              // and never after the order has closed (owner, 2026-12-13).
+              onComplete={canChangeOrderStatus ? () => openPanel(order.id, 'complete') : undefined}
+              canComplete={workComplete.isEnabled}
+              completeLabel={workComplete.label}
               // Digital work delivered but not accepted yet: it can go back for a revision before any payment.
               canAskRevisionNow={canSendToRevision && canAskRevisionBeforeAccepting(order, delivery.items.length > 0)}
             />
@@ -252,6 +261,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       {panelKind === 'statusRequestReview' && panelOrderId === order.id && <StatusRequestReviewPanel order={order} onClose={closePanel} />}
       {panelKind === 'statusChange' && panelOrderId === order.id && <StatusChangePanel order={order} onClose={closePanel} />}
       {panelKind === 'expenseClaim' && panelOrderId === order.id && <ExpenseClaimPanel order={order} userId={userId} viewer="ADMIN" onClose={closePanel} />}
+      {panelKind === 'complete' && panelOrderId === order.id && canChangeOrderStatus && <WorkCompletePanel order={order} userId={userId} onClose={closePanel} isStaff />}
       {panelKind === 'quote' && panelOrderId === order.id && canEditQuotation && <SendQuotePanel order={order} userId={userId} onClose={closePanel} />}
       {panelKind === 'delivery' && panelOrderId === order.id && <SendDeliveryPanel order={order} userId={userId} onClose={closePanel} />}
     </>

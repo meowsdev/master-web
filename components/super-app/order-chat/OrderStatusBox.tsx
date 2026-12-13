@@ -149,6 +149,15 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   }
   if (canSetAnyStatus) {
     for (const status of adminMoves(order, isOrderHeld, isInRevision)) {
+      /*
+       * Staff finish the work through the Work Complete panel, exactly as the partner does (owner, 2026-12-13):
+       * the bill, the tip and the job's costs are asked for there. A bare "Complete" status change left nothing
+       * to put the costs in, so they had to be added to the order after it had already closed.
+       */
+      if (status === OrderStatus.COMPLETED && onComplete) {
+        options.push({ key: 'complete', label: completeLabel, dot: ORDER_STATUS_BOX_LABEL.COMPLETED.dot, change: 'complete', isEnabled: canComplete });
+        continue;
+      }
       let warning: string | undefined;
       if (status === OrderStatus.COMPLETED) warning = 'The partner’s commission is taken, but the client’s payment is not collected here. Nothing can be changed after Complete.';
       if (status === OrderStatus.CANCELLED) warning = 'After Cancel the order cannot move to any other status.';

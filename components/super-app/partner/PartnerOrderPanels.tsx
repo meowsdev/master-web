@@ -8,7 +8,7 @@ import { AssignWorkerPanel } from './panels/AssignWorkerPanel';
 import { ExtraChargePanel } from './panels/ExtraChargePanel';
 import { SendDeliveryPanel } from './panels/SendDeliveryPanel';
 import { SendQuotePanel } from './panels/SendQuotePanel';
-import { WorkCompletePanel } from './panels/WorkCompletePanel';
+import { WorkCompletePanel } from '../order-chat/WorkCompletePanel';
 import { ExpenseClaimPanel } from '../order-chat/ExpenseClaimPanel';
 import { ExpenseReviewPanel } from '../order-chat/ExpenseReviewPanel';
 import { StatusChangePanel } from '../order-chat/StatusChangePanel';

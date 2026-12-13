@@ -27,6 +27,12 @@ export interface StaffPermissions {
   canSendToRevision: boolean;
   /** Review a job's parts / costs, change the amounts and approve (backend: ADMIN). */
   canReviewExpenses: boolean;
+  /**
+   * Add a cost to an order that has already closed (backend: order-expense-claim addByAdmin, ADMIN only).
+   * Not a counselor's: they write the costs while completing the work, so nothing is left to add afterwards
+   * (owner, 2026-12-13).
+   */
+  canAddCostsToClosedOrder: boolean;
   /** Staff tab: add Manager / Support / HR / Counselor, change position, turn off (backend: ADMIN). */
   canManageStaff: boolean;
   /** A partner's own commission percent, on their details panel (backend: ADMIN). */
@@ -79,6 +85,7 @@ const NONE: StaffPermissions = {
   canAssignOrders: false,
   canSendToRevision: false,
   canReviewExpenses: false,
+  canAddCostsToClosedOrder: false,
   canManageStaff: false,
   canSetCommission: false,
   canManagePayouts: false,
@@ -112,6 +119,7 @@ const MANAGER: StaffPermissions = {
   canAssignOrders: true,
   canSendToRevision: false,
   canReviewExpenses: false,
+  canAddCostsToClosedOrder: false,
   canManageStaff: false,
   canSetCommission: false,
   canManagePayouts: false,
@@ -153,6 +161,7 @@ const COUNSELOR: StaffPermissions = {
   canAssignOrders: true,
   canSendToRevision: true,
   canReviewExpenses: true,
+  canAddCostsToClosedOrder: false,
   canManageDues: true,
   canViewLevels: true,
   canViewKyc: true,
@@ -165,7 +174,7 @@ const COUNSELOR: StaffPermissions = {
 };
 
 const PERMISSIONS_BY_ROLE: Record<string, StaffPermissions> = {
-  ADMIN: { ...MANAGER, canBanMembers: true, canManageSpecialists: true, canSendToRevision: true, canReviewExpenses: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true, canManageWelcomeBanner: true, canEditCompanyProfile: true, canSeePhoneNumbers: true, canHandoverOrders: true, canEditPartnerTerms: true },
+  ADMIN: { ...MANAGER, canBanMembers: true, canManageSpecialists: true, canSendToRevision: true, canReviewExpenses: true, canAddCostsToClosedOrder: true, canManageStaff: true, canSetCommission: true, canManagePayouts: true, canViewEarnings: true, canManageLevels: true, canReviewKyc: true, canModerateReviews: true, canChangeOrderStatus: true, canIssueQuotations: true, canSendBroadcasts: true, canManageWelcomeBanner: true, canEditCompanyProfile: true, canSeePhoneNumbers: true, canHandoverOrders: true, canEditPartnerTerms: true },
   MANAGER,
   // Support chat is open to support staff; member management is not (admin-members is ADMIN/MANAGER).
   SUPPORT: { ...NONE, canChatWithMembers: true },

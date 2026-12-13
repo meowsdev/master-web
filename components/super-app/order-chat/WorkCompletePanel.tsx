@@ -20,6 +20,10 @@ const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string 
   { mode: 'CASH', title: 'Cash / offline', hint: 'You have taken the cash. The order completes once an admin checks the figures with the client and approves it.' },
 ];
 
+/** Staff approve the figures themselves, so their cash completion closes the order on the spot. */
+const STAFF_CASH_HINT = 'The cash has been taken. The order completes at once; nobody else has to approve it.';
+
+
 /** The backend says no when the client never verified their number by OTP: they cannot pay in the app. */
 const canPayOnline = (order: Order) => order.canPayOnline !== false;
 
@@ -27,7 +31,7 @@ const canPayOnline = (order: Order) => order.canPayOnline !== false;
  * How the client pays. Online is greyed out (with the reason) for a client who has not verified their
  * number by OTP; the backend refuses it too.
  */
-function PaymentModePicker({ order, value, onChange }: { order: Order; value: CompletionPaymentMode; onChange: (mode: CompletionPaymentMode) => void }) {
+function PaymentModePicker({ order, value, onChange, isStaff = false }: { order: Order; value: CompletionPaymentMode; onChange: (mode: CompletionPaymentMode) => void; isStaff?: boolean }) {
   const isOnlineAllowed = canPayOnline(order);
   return (
     <>
@@ -45,7 +49,7 @@ function PaymentModePicker({ order, value, onChange }: { order: Order; value: Co
               className={`w-full cursor-pointer rounded-[12px] border p-[14px] text-left disabled:cursor-not-allowed disabled:opacity-50 ${value === option.mode ? 'border-primary bg-secondary' : 'border-line'}`}
             >
               <span className="block text-[14px] font-semibold text-ink">{option.title}</span>
-              <span className="mt-[2px] block text-[12px] font-medium text-muted">{option.hint}</span>
+              <span className="mt-[2px] block text-[12px] font-medium text-muted">{isStaff && option.mode === 'CASH' ? STAFF_CASH_HINT : option.hint}</span>
             </button>
           );
         })}
@@ -68,10 +72,10 @@ const apiErrorMessage = (error: unknown) => {
  * "Work done" as a right-hand panel: how the client pays and, for cash, whether they gave a tip.
  * All rules (status, who may complete, cash vs online) are enforced by the backend.
  */
-export function WorkCompletePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
+export function WorkCompletePanel({ order, userId, onClose, isStaff = false }: { order: Order; userId: string; onClose: () => void; isStaff?: boolean }) {
   // A revision was already paid for: finishing it only closes the order again.
   if (openRevision(order)) return <RevisionDonePanel order={order} onClose={onClose} />;
-  return <PaymentCompletePanel order={order} userId={userId} onClose={onClose} />;
+  return <PaymentCompletePanel order={order} userId={userId} onClose={onClose} isStaff={isStaff} />;
 }
 
 /**
@@ -203,7 +207,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
  * The first completion: how the client pays. Cash: the bill it was finished for (the order's bill, changeable),
  * the tip and the costs go to an admin, who checks them with the client; the order completes once approved.
  */
-function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
+function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { order: Order; userId: string; onClose: () => void; isStaff?: boolean }) {
   const queryClient = useQueryClient();
   // Digital work: the whole payment is online and the finished work is handed over as a link (owner, 2026-12-12).
   const isDigital = isDigitalOrder(order);
@@ -254,7 +258,13 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
         isCash ? bill : undefined,
         isDigital ? { link: deliveryLink.trim(), ...(deliveryNote.trim() ? { note: deliveryNote.trim() } : {}) } : undefined,
       );
-      toast.success(isCash ? 'Sent for an admin to approve. The order completes once it is approved.' : 'A payment request was sent to the client.');
+      toast.success(
+        !isCash
+          ? 'A payment request was sent to the client.'
+          : isStaff
+            ? 'The order is complete.'
+            : 'Sent for an admin to approve. The order completes once it is approved.',
+      );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] }),
         queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] }),
@@ -304,7 +314,7 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
       ) : (
         <>
           <p className="mt-[20px] text-[15px] font-semibold text-ink">How will the client pay?</p>
-          <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
+          <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} isStaff={isStaff} />
         </>
       )}
 
