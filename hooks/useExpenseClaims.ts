@@ -11,7 +11,7 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 };
 
 /**
- * An order's job-cost claims and what can be done with them: the provider / technician sends,
+ * An order's job-cost claims and what can be done with them: the partner / specialist sends,
  * an admin approves (with reviewed amounts) or rejects. Keys carry the user id (one login, one cache).
  */
 export function useExpenseClaims(orderId: string, userId: string) {
@@ -30,16 +30,16 @@ export function useExpenseClaims(orderId: string, userId: string) {
     refetchInterval: 10000,
   });
 
-  // The commission (and a cash provider's due) changes on approval, so the order lists and wallet refresh too.
+  // The commission (and a cash partner's due) changes on approval, so the order lists and wallet refresh too.
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: key });
-    void queryClient.invalidateQueries({ predicate: (query) => typeof query.queryKey[0] === 'string' && (query.queryKey[0].includes('order') || query.queryKey[0] === 'provider-wallet') });
+    void queryClient.invalidateQueries({ predicate: (query) => typeof query.queryKey[0] === 'string' && (query.queryKey[0].includes('order') || query.queryKey[0] === 'partner-wallet') });
   };
 
   const submit = useMutation({
     mutationFn: (items: ExpenseItem[]) => expenseClaimService.submit(orderId, items),
     onSuccess: (claim) => {
-      toast.success(claim.status === 'PROVIDER_REVIEW' ? 'খরচের হিসাব প্রোভাইডারের কাছে পাঠানো হয়েছে।' : 'খরচের হিসাব এডমিনের কাছে রিভিউয়ের জন্য পাঠানো হয়েছে।');
+      toast.success(claim.status === 'PARTNER_REVIEW' ? 'খরচের হিসাব পার্টনারের কাছে পাঠানো হয়েছে।' : 'খরচের হিসাব এডমিনের কাছে রিভিউয়ের জন্য পাঠানো হয়েছে।');
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'খরচ পাঠানো যায়নি।')),
@@ -48,14 +48,14 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const resubmit = useMutation({
     mutationFn: ({ claimId, items }: { claimId: string; items: ExpenseItem[] }) => expenseClaimService.resubmit(claimId, items),
     onSuccess: () => {
-      toast.success('ঠিক করা খরচ আবার প্রোভাইডারের কাছে পাঠানো হয়েছে।');
+      toast.success('ঠিক করা খরচ আবার পার্টনারের কাছে পাঠানো হয়েছে।');
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'খরচ পাঠানো যায়নি।')),
   });
 
-  const providerAccept = useMutation({
-    mutationFn: ({ claimId, items, note }: { claimId: string; items: ExpenseItem[]; note?: string }) => expenseClaimService.providerAccept(claimId, items, note),
+  const partnerAccept = useMutation({
+    mutationFn: ({ claimId, items, note }: { claimId: string; items: ExpenseItem[]; note?: string }) => expenseClaimService.partnerAccept(claimId, items, note),
     onSuccess: () => {
       toast.success('খরচ Accept করে এডমিনের কাছে পাঠানো হয়েছে।');
       refresh();
@@ -63,10 +63,10 @@ export function useExpenseClaims(orderId: string, userId: string) {
     onError: (error) => toast.error(apiErrorMessage(error, 'পাঠানো যায়নি।')),
   });
 
-  const providerReturn = useMutation({
-    mutationFn: ({ claimId, note }: { claimId: string; note?: string }) => expenseClaimService.providerReturn(claimId, note),
+  const partnerReturn = useMutation({
+    mutationFn: ({ claimId, note }: { claimId: string; note?: string }) => expenseClaimService.partnerReturn(claimId, note),
     onSuccess: () => {
-      toast.info('খরচের হিসাব টেকনিশিয়ানের কাছে ফেরত পাঠানো হয়েছে।');
+      toast.info('খরচের হিসাব স্পেশালিস্টের কাছে ফেরত পাঠানো হয়েছে।');
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'ফেরত পাঠানো যায়নি।')),
@@ -84,7 +84,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const reject = useMutation({
     mutationFn: ({ claimId, note, items }: { claimId: string; note?: string; items?: ExpenseItem[] }) => expenseClaimService.reject(claimId, note, items),
     onSuccess: () => {
-      toast.info('খরচের হিসাব প্রোভাইডারের কাছে ফেরত পাঠানো হয়েছে।');
+      toast.info('খরচের হিসাব পার্টনারের কাছে ফেরত পাঠানো হয়েছে।');
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'ফেরত পাঠানো যায়নি।')),
@@ -94,5 +94,5 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const canSubmit = status?.canSubmit ?? false;
   /** Costs approved by earlier claims (the job's, before a revision's extra work). */
   const approvedCosts = status?.approvedCosts ?? 0;
-  return { claims, canSubmit, approvedCosts, submit, resubmit, approve, reject, providerAccept, providerReturn };
+  return { claims, canSubmit, approvedCosts, submit, resubmit, approve, reject, partnerAccept, partnerReturn };
 }

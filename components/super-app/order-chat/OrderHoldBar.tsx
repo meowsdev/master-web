@@ -17,9 +17,9 @@ export function OrderHoldBanner({ order }: { order: Order }) {
     <div className="flex shrink-0 items-center gap-[6px] border-b border-line bg-[#fff4e5] px-[16px] py-[10px] text-[13px] font-medium text-[#b7791f]">
       <HugeiconsIcon icon={PauseCircleIcon} size={18} strokeWidth={1.8} className="shrink-0" />
       <span className="min-w-0 truncate">
-        <span className="font-semibold">{isUnservedHold(order) ? 'Unserved' : isUnassignedHold(order) ? 'Unassigned · প্রোভাইডার দেওয়া হয়নি' : 'Hold-এ আছে'}</span>
+        <span className="font-semibold">{isUnservedHold(order) ? 'Unserved' : isUnassignedHold(order) ? 'Unassigned · পার্টনার দেওয়া হয়নি' : 'Hold-এ আছে'}</span>
         {order.holdReason ? ` · ${order.holdReason}` : ''}
-        {/* The follow-up with the customer: staff and the provider / technician have it; the customer never does. */}
+        {/* The follow-up with the client: staff and the partner / specialist have it; the client never does. */}
         {isRunningHold(order) && order.followUpAt && <span className="font-semibold"> · ফলো-আপ: {formatFollowUpAt(order.followUpAt)}</span>}
       </span>
     </div>
@@ -27,7 +27,7 @@ export function OrderHoldBanner({ order }: { order: Order }) {
 }
 
 /*
- * The customer's screen while the provider's / technician's Work Complete waits for an admin: the work is done and
+ * The client's screen while the partner's / specialist's Work Complete waits for an admin: the work is done and
  * the bill is being checked. Rating and review open once it is approved.
  */
 export function OrderCompletionCheckBanner({ order }: { order: Order }) {

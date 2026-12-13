@@ -8,8 +8,8 @@ import { LoadingState } from '@/components/ui/BrandLoader';
 const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 
 /*
- * The Orders list's Unserved chip: orders nobody could take because no provider covers that area for that service.
- * A row names the service and the area; opening it shows the details and lets staff mark the customer as told.
+ * The Orders list's Unserved chip: orders nobody could take because no partner covers that area for that service.
+ * A row names the service and the area; opening it shows the details and lets staff mark the client as told.
  */
 export function UnservedRequestsList({ requests, isLoading, selectedId, onSelect }: { requests: UnservedOrderRequest[]; isLoading: boolean; selectedId: string | null; onSelect: (id: string) => void }) {
   if (isLoading) return <LoadingState />;
@@ -36,7 +36,7 @@ export function UnservedRequestsList({ requests, isLoading, selectedId, onSelect
               </div>
               <div className="flex items-center justify-between gap-[8px] text-[13px] font-medium text-muted">
                 <span className="truncate">
-                  {request.customer.name || 'Customer'} · {unservedPlace(request)}
+                  {request.client.name || 'Client'} · {unservedPlace(request)}
                 </span>
                 <span className="shrink-0">{formatDay(request.createdAt)}</span>
               </div>

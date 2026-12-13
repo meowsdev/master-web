@@ -56,20 +56,20 @@ export function MainServiceDetailsPanel({ mainServiceId, onClose }: { mainServic
   );
 }
 
-/** A main service as the panels show it: the customer read, or for staff the full catalog when it is unpublished. */
+/** A main service as the panels show it: the client read, or for staff the full catalog when it is unpublished. */
 export function useMainServiceView(mainServiceId: string) {
   const { canManageServices: canEdit } = useStaffPermissions();
-  const customerRead = useQuery({
+  const clientRead = useQuery({
     queryKey: ['catalog-main-service', mainServiceId],
     queryFn: () => catalogService.getMainService(mainServiceId),
     staleTime: 30_000,
     retry: canEdit ? false : 3,
   });
-  // An unpublished main service is not in the customer read; staff still see it, built from the full catalog.
+  // An unpublished main service is not in the client read; staff still see it, built from the full catalog.
   const { mains } = useAdminCatalog({ enabled: canEdit });
   const stored = mains.find((main) => main.id === mainServiceId);
   const data: CatalogMainServiceDetail | undefined =
-    customerRead.data ??
+    clientRead.data ??
     (canEdit && stored
       ? {
           id: stored.id,
@@ -87,8 +87,8 @@ export function useMainServiceView(mainServiceId: string) {
           faqs: stored.faqs,
         }
       : undefined);
-  const isLoading = (customerRead.isLoading || (canEdit && !stored && customerRead.isError)) && !data;
-  return { data, isLoading, isError: !isLoading && !data, refetch: customerRead.refetch };
+  const isLoading = (clientRead.isLoading || (canEdit && !stored && clientRead.isError)) && !data;
+  return { data, isLoading, isError: !isLoading && !data, refetch: clientRead.refetch };
 }
 
 /*
@@ -130,7 +130,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
   return (
     <div className="flex flex-col gap-[20px] pb-[16px]">
       <div>
-        {/* Who the service is: its category, picture, name and how customers rate it, with room to breathe. */}
+        {/* Who the service is: its category, picture, name and how clients rate it, with room to breathe. */}
         <div className={`rounded-[16px] border border-line bg-white ${embedded ? 'p-[14px]' : 'p-[16px]'}`}>
           {data.group && (
             <span className="inline-flex items-center rounded-full bg-secondary/60 px-[10px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.6px] text-ink">
@@ -340,7 +340,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
             </div>
             <p className="text-[12px] text-muted">Taken on {new Date(review.takenOn ?? review.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
             {review.comment && <p className="mt-[4px] text-[14px] text-ink">{review.comment}</p>}
-            {/* Admin: take it off the page (the provider's details panel can show it again). */}
+            {/* Admin: take it off the page (the partner's details panel can show it again). */}
             {canModerateReviews && (
               <button
                 type="button"

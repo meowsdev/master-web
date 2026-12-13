@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
-import { adminDueCashService, providerWalletService } from '@/services/provider-wallet.service';
+import { adminDueCashService, partnerWalletService } from '@/services/partner-wallet.service';
 import { adminPendingRequestsKey, adminRequestCountsKey } from './useAdminRequests';
 
 const apiMessage = (error: unknown, fallback: string) => {
@@ -12,29 +12,29 @@ const apiMessage = (error: unknown, fallback: string) => {
   return (Array.isArray(message) ? message[0] : message) || fallback;
 };
 
-/** Provider: the most they can pay in cash now, who it goes to, and cash waiting (owner, 2026-12-09). */
+/** Partner: the most they can pay in cash now, who it goes to, and cash waiting (owner, 2026-12-09). */
 export function useMyDueCash(userId: string | undefined, enabled: boolean) {
-  return useQuery({ queryKey: ['provider-due-cash', userId], queryFn: providerWalletService.getMyDueCash, enabled: Boolean(userId) && enabled });
+  return useQuery({ queryKey: ['partner-due-cash', userId], queryFn: partnerWalletService.getMyDueCash, enabled: Boolean(userId) && enabled });
 }
 
-/** Provider: their pay history (cash and online). */
+/** Partner: their pay history (cash and online). */
 export function useMyDuePayments(userId: string | undefined) {
-  return useQuery({ queryKey: ['provider-due-payments', userId], queryFn: providerWalletService.getMyDuePayments, enabled: Boolean(userId) });
+  return useQuery({ queryKey: ['partner-due-payments', userId], queryFn: partnerWalletService.getMyDuePayments, enabled: Boolean(userId) });
 }
 
-/** Staff: a provider's pay history, with "টাকা পেয়েছি" / "পাইনি" on the waiting cash ones they may answer. */
-export function useProviderDuePayments(staffId: string | undefined, providerUserId: string) {
-  return useQuery({ queryKey: ['provider-due-payments-staff', staffId, providerUserId], queryFn: () => adminDueCashService.listForProvider(providerUserId), enabled: Boolean(staffId) });
+/** Staff: a partner's pay history, with "টাকা পেয়েছি" / "পাইনি" on the waiting cash ones they may answer. */
+export function usePartnerDuePayments(staffId: string | undefined, partnerUserId: string) {
+  return useQuery({ queryKey: ['partner-due-payments-staff', staffId, partnerUserId], queryFn: () => adminDueCashService.listForPartner(partnerUserId), enabled: Boolean(staffId) });
 }
 
 export function usePayDueCash(userId: string | undefined, onDone?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (amount: number) => providerWalletService.payDueCash(amount),
+    mutationFn: (amount: number) => partnerWalletService.payDueCash(amount),
     onSuccess: (data) => {
-      queryClient.setQueryData(['provider-due-cash', userId], data);
-      void queryClient.invalidateQueries({ queryKey: ['provider-wallet', userId] });
-      void queryClient.invalidateQueries({ queryKey: ['provider-due-payments', userId] });
+      queryClient.setQueryData(['partner-due-cash', userId], data);
+      void queryClient.invalidateQueries({ queryKey: ['partner-wallet', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['partner-due-payments', userId] });
       toast.success('ক্যাশ জমার রিকোয়েস্ট কাউন্সিলরের কাছে গেছে। তিনি গ্রহণ করলে ডিউ কমবে।');
       onDone?.();
     },
@@ -57,8 +57,8 @@ export function useDecideDueCash(staffId: string | undefined, orderId: string | 
       void queryClient.invalidateQueries({ queryKey: ['admin-member', staffId] });
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
-      void queryClient.invalidateQueries({ queryKey: ['provider-due-payments-staff', staffId] });
-      toast.success(result.status === 'CONFIRMED' ? 'ক্যাশ গ্রহণ করা হয়েছে, প্রোভাইডারের ডিউ কমেছে' : 'রিকোয়েস্ট বাতিল করা হয়েছে');
+      void queryClient.invalidateQueries({ queryKey: ['partner-due-payments-staff', staffId] });
+      toast.success(result.status === 'CONFIRMED' ? 'ক্যাশ গ্রহণ করা হয়েছে, পার্টনারের ডিউ কমেছে' : 'রিকোয়েস্ট বাতিল করা হয়েছে');
     },
     onError: (error) => toast.error(apiMessage(error, 'সেভ করা যায়নি')),
   });
@@ -66,14 +66,14 @@ export function useDecideDueCash(staffId: string | undefined, orderId: string | 
 
 interface DueCashRequestAlert {
   id: string;
-  /** The provider's latest cash order, where it is recorded; null when they have none. */
+  /** The partner's latest cash order, where it is recorded; null when they have none. */
   orderId: string | null;
   referenceCode: string | null;
-  providerName: string | null;
+  partnerName: string | null;
   amount: number;
 }
 
-/** Staff: a provider says they paid cash for an order this person looks after: a popup that opens the order. */
+/** Staff: a partner says they paid cash for an order this person looks after: a popup that opens the order. */
 export function useDueCashRequestSocket(staffId: string | undefined, onOpen: (orderId: string | null) => void) {
   const queryClient = useQueryClient();
   const openRef = useRef(onOpen);
@@ -92,7 +92,7 @@ export function useDueCashRequestSocket(staffId: string | undefined, onOpen: (or
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       toast.warning('ক্যাশ জমার রিকোয়েস্ট', {
-        description: `${alert.providerName ?? 'প্রোভাইডার'}${alert.referenceCode ? ` · #${alert.referenceCode}` : ''} · ৳${alert.amount.toLocaleString('en-US')}`,
+        description: `${alert.partnerName ?? 'পার্টনার'}${alert.referenceCode ? ` · #${alert.referenceCode}` : ''} · ৳${alert.amount.toLocaleString('en-US')}`,
         duration: 15000,
         action: { label: 'দেখুন', onClick: () => openRef.current(orderId) },
       });
@@ -104,7 +104,7 @@ export function useDueCashRequestSocket(staffId: string | undefined, onOpen: (or
   }, [staffId, queryClient]);
 }
 
-/** Provider: their cash payment was accepted or rejected. */
+/** Partner: their cash payment was accepted or rejected. */
 export function useDueCashAnsweredSocket(userId: string | undefined) {
   const queryClient = useQueryClient();
   useEffect(() => {
@@ -112,9 +112,9 @@ export function useDueCashAnsweredSocket(userId: string | undefined) {
     const socket = getChatSocket();
     if (!socket) return;
     const handle = (event: { status: string; amount: number; referenceCode?: string }) => {
-      void queryClient.invalidateQueries({ queryKey: ['provider-wallet', userId] });
-      void queryClient.invalidateQueries({ queryKey: ['provider-due-cash', userId] });
-      void queryClient.invalidateQueries({ queryKey: ['provider-due-payments', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['partner-wallet', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['partner-due-cash', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['partner-due-payments', userId] });
       const amount = `৳${event.amount.toLocaleString('en-US')}`;
       if (event.status === 'CONFIRMED') toast.success(`ক্যাশ ${amount} গ্রহণ করা হয়েছে${event.referenceCode ? ` (#${event.referenceCode})` : ''}। ডিউ কমেছে।`);
       else toast.error(`ক্যাশ ${amount} এর রিকোয়েস্ট বাতিল হয়েছে${event.referenceCode ? ` (#${event.referenceCode})` : ''}।`);

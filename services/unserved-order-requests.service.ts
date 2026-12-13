@@ -2,11 +2,11 @@ import { apiClient } from '@/lib/axios';
 
 export type UnservedRequestStatus = 'OPEN' | 'NOTIFIED' | 'CLOSED';
 
-/** An order no provider could take: nobody covers that area for that service yet. Staff follow up with the customer. */
+/** An order no partner could take: nobody covers that area for that service yet. Staff follow up with the client. */
 export interface UnservedOrderRequest {
   id: string;
-  customerUserId: string;
-  customer: { name: string | null; mobileNumber: string | null };
+  clientUserId: string;
+  client: { name: string | null; mobileNumber: string | null };
   categoryId: string | null;
   serviceId: string | null;
   /** The service's photo, or its main service's icon (an emoji or a picture link); null or missing: none. */
@@ -22,7 +22,7 @@ export interface UnservedOrderRequest {
   description: string | null;
   lines: Array<{ label: string; amount: number; count?: number }>;
   totalAmount: number | null;
-  createdByRole: 'CUSTOMER' | 'ADMIN' | 'PROVIDER';
+  createdByRole: 'CLIENT' | 'ADMIN' | 'PARTNER';
   status: UnservedRequestStatus;
   adminNote: string | null;
   handledAt: string | null;

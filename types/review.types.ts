@@ -1,8 +1,8 @@
 /** One review as a profile lists it: who gave it, for which order, and what they said. */
 export interface ReceivedReview {
-  /** The review itself (customer reviews only; a provider's rating of a customer has none). */
+  /** The review itself (client reviews only; a partner's rating of a client has none). */
   reviewId?: string;
-  /** Whether customers see it; an admin can hide a customer review. */
+  /** Whether clients see it; an admin can hide a client review. */
   isPublic?: boolean;
   orderId: string;
   referenceCode: string;
@@ -12,13 +12,13 @@ export interface ReceivedReview {
   fromName: string | null;
 }
 
-/** GET /provider-review/me/received: the signed-in person's profile summary. */
+/** GET /partner-review/me/received: the signed-in person's profile summary. */
 export interface MyReviews {
   /** 0 before the first review. */
   rating: number;
   count: number;
   reviews: ReceivedReview[];
   completedOrders: number;
-  /** Customer: what they spent on completed orders. Provider and technician: income after the platform's commission. */
+  /** Client: what they spent on completed orders. Partner and specialist: income after the platform's commission. */
   totalAmount: number;
 }

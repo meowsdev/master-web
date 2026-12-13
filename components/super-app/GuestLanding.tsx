@@ -22,7 +22,7 @@ import { CompanySocialLinks } from './support/CompanySocialLinks';
  * The logged-out landing's story under the login banner (owner, 2026-12-08): a round arrow under the banner says there
  * is more below; each scroll brings the next page up from the bottom, sliding over the one before, in the middle (chat)
  * area. Every part of the company's info gets its own page, in the order people decide to trust a service: who we are
- * (logo, social, name, tagline, call / WhatsApp, and our numbers on the same page) → about us → why choose us → how it works → customer stories → app
+ * (logo, social, name, tagline, call / WhatsApp, and our numbers on the same page) → about us → why choose us → how it works → client stories → app
  * reviews → contact + get the app + call us (one last page). A part an admin has not filled is left out.
  */
 

@@ -7,7 +7,7 @@ import { useOrderRevision } from '@/hooks/useOrderRevision';
 import { REVISION_WINDOW_DAYS } from '@/lib/revision';
 import { Order } from '@/types/order.types';
 
-/* "Send for revision": what is wrong, in a right-hand panel. Used by the customer and by an admin. */
+/* "Send for revision": what is wrong, in a right-hand panel. Used by the client and by an admin. */
 export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose: () => void }) {
   const [issue, setIssue] = useState('');
   const { request } = useOrderRevision(order.id);
@@ -22,7 +22,7 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
         }}
       >
         <p className="text-[13px] font-medium leading-relaxed text-muted">
-          {REVISION_WINDOW_DAYS.toLocaleString('bn-BD-u-nu-latn')} দিনের সার্ভিস ওয়ারেন্টির মধ্যে অর্ডারটি আবার প্রোভাইডারের কাছে যাবে (রি-টাচ / রি-ওয়ার্ক)। এর জন্য নতুন কোনো চার্জ লাগবে না।
+          {REVISION_WINDOW_DAYS.toLocaleString('bn-BD-u-nu-latn')} দিনের সার্ভিস ওয়ারেন্টির মধ্যে অর্ডারটি আবার পার্টনারের কাছে যাবে (রি-টাচ / রি-ওয়ার্ক)। এর জন্য নতুন কোনো চার্জ লাগবে না।
         </p>
 
         <p className="mb-[6px] mt-[16px] text-[14px] font-semibold text-ink">কী সমস্যা হচ্ছে?</p>

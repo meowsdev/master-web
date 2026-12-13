@@ -145,7 +145,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
         ...profile,
         profilePhoto: photoUrl ?? undefined,
         // A role is only chosen when the account is first created.
-        ...(profileUser.name ? {} : { role: UserRole.CUSTOMER }),
+        ...(profileUser.name ? {} : { role: UserRole.CLIENT }),
       });
       setUser(updatedUser);
       toast.success('প্রোফাইল সংরক্ষণ হয়েছে!');
@@ -157,23 +157,23 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const handleTechnicianLogin = async (e: React.FormEvent) => {
+  const handleSpecialistLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsTechLoggingIn(true);
     try {
-      const res = await authService.technicianLogin({ phoneNumber: phone, password: techPassword });
+      const res = await authService.specialistLogin({ phoneNumber: phone, password: techPassword });
       setAuth(res.user, res.accessToken, res.refreshToken);
-      setRole(UserRole.TECHNICIAN);
-      toast.success(`Technician logged in: ${res.user.name || res.user.mobileNumber}`);
+      setRole(UserRole.SPECIALIST);
+      toast.success(`Specialist logged in: ${res.user.name || res.user.mobileNumber}`);
       finishAndRedirect();
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, 'Invalid technician credentials'));
+      toast.error(getApiErrorMessage(err, 'Invalid specialist credentials'));
     } finally {
       setIsTechLoggingIn(false);
     }
   };
 
-  const title = isProfileStep ? 'Edit Account' : isTechLogin ? 'Technician Login' : 'Login';
+  const title = isProfileStep ? 'Edit Account' : isTechLogin ? 'Specialist Login' : 'Login';
 
   return (
     // The profile step is optional: closing it keeps the phone-number login.
@@ -196,7 +196,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
           onSave={(profile) => void handleSave(profile)}
         />
       ) : isTechLogin ? (
-        <form onSubmit={handleTechnicianLogin} className="flex w-full flex-col items-center gap-[48px]">
+        <form onSubmit={handleSpecialistLogin} className="flex w-full flex-col items-center gap-[48px]">
           <PhoneNumberField value={phone} onChange={setPhone} />
           <div className="w-full space-y-[8px]">
             <AuthField
@@ -209,7 +209,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
             />
           </div>
           <AuthPrimaryButton disabled={isTechLoggingIn}>
-            {isTechLoggingIn ? 'Logging in...' : 'Login as Technician'}
+            {isTechLoggingIn ? 'Logging in...' : 'Login as Specialist'}
           </AuthPrimaryButton>
           <button type="button" onClick={() => setIsTechLogin(false)} className={authLinkClass}>
             ← Back to Phone OTP Login
@@ -219,7 +219,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
         <LoginOtpForm
           phone={phone}
           onPhoneChange={handlePhoneChange}
-          onTechnicianLogin={() => setIsTechLogin(true)}
+          onSpecialistLogin={() => setIsTechLogin(true)}
           otp={{
             value: otp,
             onChange: setOtp,

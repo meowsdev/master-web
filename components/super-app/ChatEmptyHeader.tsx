@@ -6,15 +6,15 @@ import { HeaderMenuItem } from './HeaderOptionsMenu';
 import { SwitchOption, switchOptionKey } from './switch-account/useSwitchAccount';
 
 interface ChatEmptyHeaderProps {
-  /** Customers and providers only; without it the button is not shown (technicians, staff). */
+  /** Clients and partners only; without it the button is not shown (specialists, staff). */
   onSwitchAccount?: () => void;
-  /** A technician's sides: the button opens a dropdown of these instead (Switch to Provider / Customer...). */
+  /** A specialist's sides: the button opens a dropdown of these instead (Switch to Partner / Client...). */
   switchOptions?: SwitchOption[] | null;
   onChooseSwitch?: (option: SwitchOption) => void;
   menuItems: HeaderMenuItem[];
 }
 
-/* Header while no service is open (Figma): an empty bar with Switch Account (a dropdown for technicians) and ⋮ on the right. */
+/* Header while no service is open (Figma): an empty bar with Switch Account (a dropdown for specialists) and ⋮ on the right. */
 export function ChatEmptyHeader({ onSwitchAccount, switchOptions, onChooseSwitch }: ChatEmptyHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   return (

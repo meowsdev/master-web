@@ -30,8 +30,8 @@ interface ServiceListItemProps {
 const isImageUrl = (value: string) => /^(https?:)?\/\/|^\//.test(value);
 
 /*
- * Customer chat-list row, built from the Figma design (92px tall, 56px avatar).
- * Subtitle rule: before any message exists it names the providers offering the
+ * Client chat-list row, built from the Figma design (92px tall, 56px avatar).
+ * Subtitle rule: before any message exists it names the partners offering the
  * service; once a conversation starts, the latest message takes its place.
  */
 export function ServiceListItem({
@@ -49,8 +49,8 @@ export function ServiceListItem({
 }: ServiceListItemProps) {
   // No picture uploaded: a skeleton, never a built-in emoji (owner's rule).
   const categoryIcon = service.category?.iconUrl || null;
-  const providerNames = service.providerSummary?.providerNames ?? [];
-  const averageRating = service.providerSummary?.averageRating ?? null;
+  const partnerNames = service.partnerSummary?.partnerNames ?? [];
+  const averageRating = service.partnerSummary?.averageRating ?? null;
   const completedCount = service.orderCount ?? 0;
   const startsFrom = Number(service.basePrice);
   const fallbackText = service.isMainService
@@ -114,7 +114,7 @@ export function ServiceListItem({
             isRunning={isRunning}
             runningOrderId={runningOrderId}
             lastMessage={lastMessage}
-            providerNames={providerNames}
+            partnerNames={partnerNames}
             fallbackText={fallbackText}
             runningCount={runningCount}
           />
@@ -145,7 +145,7 @@ interface PreviewLineProps {
   isRunning: boolean;
   runningOrderId?: string | null;
   lastMessage?: ChatMessage | null;
-  providerNames: string[];
+  partnerNames: string[];
   /** Shown when nothing else is: a main service's "Starts from" price or its short description. */
   fallbackText?: string | null;
   runningCount?: number;
@@ -157,7 +157,7 @@ function PreviewLine({
   isRunning,
   runningOrderId,
   lastMessage,
-  providerNames,
+  partnerNames,
   fallbackText,
   runningCount = 0,
 }: PreviewLineProps) {
@@ -205,7 +205,7 @@ function PreviewLine({
     <div className={`${baseClass} text-muted`}>
       <HugeiconsIcon icon={HeartHandshakeIcon} size={18} strokeWidth={1.7} className="shrink-0 text-muted" />
       <span className="truncate">
-        {providerNames.length > 0 ? providerNames.join(', ') : fallbackText || 'Providers coming soon'}
+        {partnerNames.length > 0 ? partnerNames.join(', ') : fallbackText || 'Partners coming soon'}
       </span>
     </div>
   );

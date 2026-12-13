@@ -10,8 +10,8 @@ import { User as UserType, UserRole } from '@/types/auth.types';
 import { AuthDrawerShell } from '@/components/modals/auth/AuthDrawerShell';
 import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileView';
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
-import { ProviderAreasSection } from '@/components/modals/profile/ProviderAreasSection';
-import { ProviderSkillsSection } from '@/components/modals/profile/ProviderSkillsSection';
+import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSection';
+import { PartnerSkillsSection } from '@/components/modals/profile/PartnerSkillsSection';
 
 interface ProfileEditorModalProps {
   isOpen: boolean;
@@ -197,11 +197,11 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
         onSave={(profile) => void handleSave(profile)}
       />
 
-      {/* A provider also says here what they offer and where. Both save on their own buttons. */}
-      {user.role === UserRole.PROVIDER && (
+      {/* A partner also says here what they offer and where. Both save on their own buttons. */}
+      {user.role === UserRole.PARTNER && (
         <>
-          <ProviderSkillsSection userId={user.id} />
-          <ProviderAreasSection userId={user.id} />
+          <PartnerSkillsSection userId={user.id} />
+          <PartnerAreasSection userId={user.id} />
         </>
       )}
     </AuthDrawerShell>

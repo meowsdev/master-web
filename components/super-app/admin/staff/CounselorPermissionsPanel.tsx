@@ -12,8 +12,8 @@ const GROUPS: Array<{ title: string; items: Array<{ key: CounselorPermissionKey;
   {
     title: 'অর্ডার',
     items: [
-      { key: 'canCreateOrders', label: 'নতুন অর্ডার তৈরি', hint: 'কাস্টমারের জন্য অর্ডার বানানো (+ বাটন)' },
-      { key: 'canAssignOrders', label: 'প্রোভাইডারকে অর্ডার দেওয়া ও বদলানো', hint: 'Send to a provider, দেরিতে পার্টনার বদল' },
+      { key: 'canCreateOrders', label: 'নতুন অর্ডার তৈরি', hint: 'ক্লায়েন্টের জন্য অর্ডার বানানো (+ বাটন)' },
+      { key: 'canAssignOrders', label: 'পার্টনারকে অর্ডার দেওয়া ও বদলানো', hint: 'Send to a partner, দেরিতে পার্টনার বদল' },
       { key: 'canHoldOrders', label: 'অর্ডার Hold / Resume', hint: 'কারণসহ অর্ডার থামানো, আবার চালু, লিগ্যাল' },
       { key: 'canChangeOrderStatus', label: 'অর্ডারের স্ট্যাটাস বদল', hint: 'যেকোনো স্ট্যাটাস সেট, Hold/Cancel অনুরোধের সিদ্ধান্ত' },
       { key: 'canSendToRevision', label: 'রিভিশনে পাঠানো', hint: 'কমপ্লিট অর্ডার ৭ দিনের মধ্যে ফেরত পাঠানো' },
@@ -23,32 +23,32 @@ const GROUPS: Array<{ title: string; items: Array<{ key: CounselorPermissionKey;
     ],
   },
   {
-    title: 'পার্টনার ও কাস্টমার',
+    title: 'পার্টনার ও ক্লায়েন্ট',
     items: [
-      { key: 'canChatWithMembers', label: 'সাপোর্ট চ্যাট ও কল', hint: 'Providers / Technicians / Customers ট্যাব, সাপোর্ট কল রিং হবে' },
+      { key: 'canChatWithMembers', label: 'সাপোর্ট চ্যাট ও কল', hint: 'Partners / Specialists / Clients ট্যাব, সাপোর্ট কল রিং হবে' },
       { key: 'canViewMemberDetails', label: 'মেম্বারের ডিটেইলস দেখা', hint: 'অর্ডার, রিভিউ, রিস্ট্রিক্ট' },
-      { key: 'canAddMembers', label: 'নতুন মেম্বার যোগ', hint: 'প্রোভাইডার, টেকনিশিয়ান, কাস্টমার যোগ' },
+      { key: 'canAddMembers', label: 'নতুন মেম্বার যোগ', hint: 'পার্টনার, স্পেশালিস্ট, ক্লায়েন্ট যোগ' },
       { key: 'canBanMembers', label: 'ব্যান / আনব্যান', hint: 'মেম্বার ব্লক ও ব্যান' },
-      { key: 'canManageTechnicians', label: 'টেকনিশিয়ান পরিচালনা', hint: 'টেকনিশিয়ান যোগ, অন্য প্রোভাইডারে সরানো, অর্ডারে বসানো' },
+      { key: 'canManageSpecialists', label: 'স্পেশালিস্ট পরিচালনা', hint: 'স্পেশালিস্ট যোগ, অন্য পার্টনারে সরানো, অর্ডারে বসানো' },
       { key: 'canSeePhoneNumbers', label: 'পুরো ফোন নম্বর দেখা', hint: 'বন্ধ থাকলে নম্বরের কিছু অংশ লুকানো থাকে' },
-      { key: 'canModerateReviews', label: 'রিভিউ লুকানো / দেখানো', hint: 'কাস্টমারের রিভিউ মডারেশন' },
+      { key: 'canModerateReviews', label: 'রিভিউ লুকানো / দেখানো', hint: 'ক্লায়েন্টের রিভিউ মডারেশন' },
     ],
   },
   {
     title: 'ভেরিফিকেশন ও লেভেল',
     items: [
       { key: 'canViewKyc', label: 'KYC দেখা', hint: 'NID ছবি, পরিবারের নম্বর' },
-      { key: 'canReviewKyc', label: 'KYC অ্যাপ্রুভ / রিজেক্ট', hint: 'প্রোভাইডার ভেরিফাই করা, শর্তাবলি' },
+      { key: 'canReviewKyc', label: 'KYC অ্যাপ্রুভ / রিজেক্ট', hint: 'পার্টনার ভেরিফাই করা, শর্তাবলি' },
       // Level switches hidden with the levels view (owner, 2026-12-07).
     ],
   },
   {
     title: 'টাকা',
     items: [
-      { key: 'canManagePayouts', label: 'উইথড্র পরিচালনা', hint: 'প্রোভাইডারের উইথড্র Paid / Reject' },
+      { key: 'canManagePayouts', label: 'উইথড্র পরিচালনা', hint: 'পার্টনারের উইথড্র Paid / Reject' },
       { key: 'canManageDues', label: 'ডিউ পরিচালনা', hint: 'কার কত বাকি, রিমাইন্ডার' },
       { key: 'canViewEarnings', label: 'আয় দেখা', hint: 'প্ল্যাটফর্মের কমিশন আয়' },
-      { key: 'canSetCommission', label: 'কমিশন সেট', hint: 'প্রোভাইডারের কমিশন, অটো-অ্যাপ্রুভ, প্ল্যাটফর্মের রেট' },
+      { key: 'canSetCommission', label: 'কমিশন সেট', hint: 'পার্টনারের কমিশন, অটো-অ্যাপ্রুভ, প্ল্যাটফর্মের রেট' },
     ],
   },
   {

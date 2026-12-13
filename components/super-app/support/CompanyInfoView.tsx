@@ -56,7 +56,7 @@ export function useCompanyReviews() {
 /*
  * The company's info as members (and visitors) see it in the Support drawer, top to bottom in the order people decide
  * to trust a service: who we are (with call / email at hand and one tab per information page: owner, 2026-12-08, a tab
- * opens the page in the middle chat area through onOpenPage) → our numbers → why choose us → how it works → customer
+ * opens the page in the middle chat area through onOpenPage) → our numbers → why choose us → how it works → client
  * stories → store reviews → about us → how to reach us → get the app → call us → the website's links and payment
  * methods. A section an admin has not filled is left out. The admin's Company Profile shows the very same view as its
  * preview (no onOpenPage: the tabs do not open there).

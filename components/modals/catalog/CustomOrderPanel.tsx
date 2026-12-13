@@ -18,7 +18,7 @@ import { Order } from '@/types/order.types';
 import { GuestOrderVerify } from './GuestOrderVerify';
 import { FormPart } from '@/components/modals/place-order/FormPart';
 import { CustomPriceField, WorkTimeField, parseCustomOrderPrice, parseWorkTime } from '@/components/super-app/admin/panels/CustomServiceSection';
-import { customerMissing, OrderCustomer, OrderForCustomerSection } from './OrderForCustomerSection';
+import { clientMissing, OrderClient, OrderForClientSection } from './OrderForClientSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from './CustomProblemSection';
 
 interface CustomOrderPanelProps {
@@ -29,12 +29,12 @@ interface CustomOrderPanelProps {
 }
 
 /*
- * The one form for every custom order a customer sends (the + buttons, Place Order, and the "লিস্টে নেই?" card):
+ * The one form for every custom order a client sends (the + buttons, Place Order, and the "লিস্টে নেই?" card):
  * categories as a scrolling row of chips with their icons (one is always chosen), the main services of that
  * category listed like the chat list (no prices), the problem in words, then where and when. The visit is free;
- * the provider sends a price after it, and the work goes ahead only if the customer accepts that price.
+ * the partner sends a price after it, and the work goes ahead only if the client accepts that price.
  * Office staff never own an order: those who may create orders first say whom it is for (phone and name) and it is
- * placed for that customer, as the same main service's custom request; other staff cannot place it at all.
+ * placed for that client, as the same main service's custom request; other staff cannot place it at all.
  */
 export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrderPanelProps) {
   const setUser = useAuthStore((state) => state.setUser);
@@ -43,19 +43,19 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
   const staffId = useAuthStore((state) => state.user?.id);
   const isStaff = useAuthStore((state) => isStaffRole(state.activeRole ?? state.user?.role ?? null));
   const { canCreateOrders } = useStaffPermissions();
-  const isForCustomer = isStaff && canCreateOrders;
+  const isForClient = isStaff && canCreateOrders;
   const cannotOrder = isStaff && !canCreateOrders;
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const queryClient = useQueryClient();
-  const [customer, setCustomer] = useState<OrderCustomer>({ phone: '', name: '', lookup: null });
-  // Staff only, like the New order form's Custom: a price agreed with the customer (empty = the provider sends it
+  const [client, setClient] = useState<OrderClient>({ phone: '', name: '', lookup: null });
+  // Staff only, like the New order form's Custom: a price agreed with the client (empty = the partner sends it
   // after the visit) and how long the work should take, in hours (empty = no time limit given).
   const [priceText, setPriceText] = useState('');
   const [workHours, setWorkHours] = useState('');
   const price = parseCustomOrderPrice(priceText);
   const workTime = parseWorkTime(workHours);
-  const staffMissing = isForCustomer
-    ? [...customerMissing(customer, { isNameOptional: true }), ...(priceText !== '' && price === null ? ['দাম'] : []), ...(workTime.isOutOfRange ? ['কাজের সময়'] : [])]
+  const staffMissing = isForClient
+    ? [...clientMissing(client, { isNameOptional: true }), ...(priceText !== '' && price === null ? ['দাম'] : []), ...(workTime.isOutOfRange ? ['কাজের সময়'] : [])]
     : [];
   // Category, main service and the problem in words: the same part as the staff's Custom order.
   const problem = useCustomProblem(mainServiceId);
@@ -65,22 +65,22 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
    * choice at once; a chat opened from a digital service starts on that tab.
    */
   const kind = problem.serviceKind;
-  const place = useOrderPlaceFields(undefined, { forSomeoneElse: isForCustomer, scheduleMode: kind === 'DIGITAL' ? 'deadline' : 'slot' });
+  const place = useOrderPlaceFields(undefined, { forSomeoneElse: isForClient, scheduleMode: kind === 'DIGITAL' ? 'deadline' : 'slot' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isProblemDone = problem.isDone;
   const missing = [...staffMissing, ...problem.missing, ...place.missingFields];
 
   const submit = async () => {
     if (!place.values || !isProblemDone || cannotOrder) return;
-    if (isForCustomer && missing.length > 0) return;
+    if (isForClient && missing.length > 0) return;
     setIsSubmitting(true);
     try {
-      if (isForCustomer) {
-        // The same main service's custom request as a customer's own, booked for the customer by phone.
-        const { order } = await orderPlacementService.placeCustomOrderForCustomer({
+      if (isForClient) {
+        // The same main service's custom request as a client's own, booked for the client by phone.
+        const { order } = await orderPlacementService.placeCustomOrderForClient({
           ...place.values,
-          customerPhone: customer.phone,
-          ...(customer.name.trim() ? { customerName: customer.name.trim() } : {}),
+          clientPhone: client.phone,
+          ...(client.name.trim() ? { clientName: client.name.trim() } : {}),
           ...(price !== null ? { price } : {}),
           ...(workTime.minutes !== null ? { durationMin: workTime.minutes } : {}),
           categoryId: problem.chosenMainServiceId,
@@ -93,7 +93,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
           void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });
           selectOrder(staffId, order.id);
         }
-        toast.success(`Order #${order.referenceCode} created for ${customer.name.trim() || customer.phone}`);
+        toast.success(`Order #${order.referenceCode} created for ${client.name.trim() || client.phone}`);
         onClose();
         return;
       }
@@ -112,16 +112,16 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
       <div className="pb-[24px]">
         <CustomProblemPicture problem={problem} />
 
-        {isForCustomer && <OrderForCustomerSection customer={customer} onChange={setCustomer} place={place.state} isNameOptional />}
+        {isForClient && <OrderForClientSection client={client} onChange={setClient} place={place.state} isNameOptional />}
 
         <CustomProblemSection problem={problem} />
 
-        {isForCustomer && (
+        {isForClient && (
           <FormPart step={1} title="দাম" hint="ঐচ্ছিক" isDone={price !== null}>
             <CustomPriceField value={priceText} onChange={setPriceText} isOptional />
             {priceText === '' && (
               <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-                দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে প্রোভাইডার চ্যাটে দাম পাঠাবেন, কাস্টমার Accept করলে সেটাই দাম।
+                দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে পার্টনার চ্যাটে দাম পাঠাবেন, ক্লায়েন্ট Accept করলে সেটাই দাম।
               </p>
             )}
             <WorkTimeField value={workHours} onChange={setWorkHours} />

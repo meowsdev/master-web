@@ -11,17 +11,17 @@ import { AdminAssignOrderPanel } from './panels/AdminAssignOrderPanel';
 import { AdminCreateOrderPanel } from './panels/AdminCreateOrderPanel';
 import { MemberDetailsPanel } from './member/MemberDetailsPanel';
 import { AdminServicePanel } from './panels/AdminServicePanel';
-import { ProvidersPanel } from './panels/ProvidersPanel';
+import { PartnersPanel } from './panels/PartnersPanel';
 import { AddStaffPanel, StaffDetailsPanel } from './staff/StaffPanels';
 import { WithdrawalPanel } from './withdrawals/WithdrawalPanel';
-import { LevelTargetsPanel, ProviderLevelPanel } from './levels/LevelPanels';
+import { LevelTargetsPanel, PartnerLevelPanel } from './levels/LevelPanels';
 import { DispatchRankingPanel } from './dispatch/DispatchRankingPanel';
 import { CompanyProfileEditor } from '@/components/modals/profile/CompanyProfileEditor';
 import { CompanySectionPanel, isCompanySectionKey } from './settings/CompanySectionPanel';
 import { SitePageEditorPanel } from './site-pages/SitePageEditorPanel';
 import { sitePageInfo } from './site-pages/site-page-list';
 import { CounselorHandoverPanel } from './staff/CounselorHandoverPanel';
-import { ProviderTermsEditorPanel } from './terms/ProviderTermsEditorPanel';
+import { PartnerTermsEditorPanel } from './terms/PartnerTermsEditorPanel';
 import { AdminKycFillPanel } from './member/AdminKycFillPanel';
 import { UnservedRequestPanel } from './unserved/UnservedRequestPanel';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
@@ -48,25 +48,25 @@ export function AdminPanels() {
   }
   // "সবাইকে মেসেজ" (target: the list it was opened from, the first audience).
   if (kind === 'adminBroadcast' && adminId && canSendBroadcasts) {
-    const initialRole = target === 'PROVIDER' || target === 'TECHNICIAN' || target === 'ALL' ? target : 'CUSTOMER';
+    const initialRole = target === 'PARTNER' || target === 'SPECIALIST' || target === 'ALL' ? target : 'CLIENT';
     return <BroadcastPanel adminId={adminId} initialRole={initialRole} onClose={close} />;
   }
   if (kind === 'adminWelcomeBanner' && canManageWelcomeBanner) return <WelcomeBannerPanel onClose={close} />;
   if (kind === 'adminCategory') return <AdminCategoryPanel onClose={close} />;
   if (kind === 'adminCatalog') return <AdminCatalogPanel onClose={close} />;
-  if (kind === 'adminProviders') return <ProvidersPanel onClose={close} />;
-  if (kind === 'adminAddMember' && adminId && (target === 'PROVIDER' || target === 'TECHNICIAN' || target === 'CUSTOMER')) {
+  if (kind === 'adminPartners') return <PartnersPanel onClose={close} />;
+  if (kind === 'adminAddMember' && adminId && (target === 'PARTNER' || target === 'SPECIALIST' || target === 'CLIENT')) {
     return <AdminAddMemberPanel key={target} adminId={adminId} role={target} onClose={close} />;
   }
   // One panel per order: another order gets a fresh list and mode.
   if (kind === 'adminAssign' && target && adminId) return <AdminAssignOrderPanel key={target} adminId={adminId} orderId={target} onClose={close} />;
-  // A running order whose provider has not arrived (usually late): to another provider, removing the old one.
+  // A running order whose partner has not arrived (usually late): to another partner, removing the old one.
   if (kind === 'adminReassign' && target && adminId) return <AdminAssignOrderPanel key={`re-${target}`} adminId={adminId} orderId={target} isReassign onClose={close} />;
   // Give an order to another counselor (admin, manager, a counselor with the switch on).
   if (kind === 'counselorHandover' && target && adminId && canHandoverOrders) return <CounselorHandoverPanel key={target} userId={adminId} orderId={target} onClose={close} />;
   if (kind === 'adminOrder' && adminId) return <AdminCreateOrderPanel key="order" adminId={adminId} onClose={close} />;
   // The + button's Quotation: the same form, in its Quotation mode.
-  // The + button's Hold order: the same form, kept on hold with no provider until staff send it to one.
+  // The + button's Hold order: the same form, kept on hold with no partner until staff send it to one.
   if (kind === 'holdOrder' && adminId) return <AdminCreateOrderPanel key="hold" adminId={adminId} initialKind="HOLD" onClose={close} />;
   if (kind === 'quotation' && adminId && canIssueQuotations) return <AdminCreateOrderPanel key="quotation" adminId={adminId} initialKind="QUOTATION" onClose={close} />;
   // One panel per member: a different person gets fresh state.
@@ -85,10 +85,10 @@ export function AdminPanels() {
     const page = sitePageInfo(target);
     if (page) return <SitePageEditorPanel key={page.key} pageKey={page.key} onClose={close} />;
   }
-  if (kind === 'adminProviderTerms' && adminId) return <ProviderTermsEditorPanel adminId={adminId} onClose={close} />;
-  // The admin fills in and verifies a provider's KYC (target holds the provider's user id).
+  if (kind === 'adminPartnerTerms' && adminId) return <PartnerTermsEditorPanel adminId={adminId} onClose={close} />;
+  // The admin fills in and verifies a partner's KYC (target holds the partner's user id).
   if (kind === 'adminKycFill' && target && adminId) return <AdminKycFillPanel key={target} adminId={adminId} memberId={target} onClose={() => open(target, 'adminMember')} />;
-  // One panel per provider: a different provider gets fresh state.
-  if (kind === 'adminProviderLevel' && target && adminId) return <ProviderLevelPanel key={target} adminId={adminId} providerUserId={target} onClose={close} />;
+  // One panel per partner: a different partner gets fresh state.
+  if (kind === 'adminPartnerLevel' && target && adminId) return <PartnerLevelPanel key={target} adminId={adminId} partnerUserId={target} onClose={close} />;
   return null;
 }

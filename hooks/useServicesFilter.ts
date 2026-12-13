@@ -71,8 +71,8 @@ export function useServicesFilter({
     staleTime: 60_000,
   });
 
-  // Fetch customer orders (shares cache with OrdersDrawer, scoped to authenticated user)
-  const { data: customerOrders = [] } = useQuery<Order[]>({
+  // Fetch client orders (shares cache with OrdersDrawer, scoped to authenticated user)
+  const { data: clientOrders = [] } = useQuery<Order[]>({
     queryKey: ['my-orders-drawer', user?.id],
     queryFn: () => ordersService.getOrders(),
     enabled: isAuthenticated && Boolean(user?.id),
@@ -183,7 +183,7 @@ export function useServicesFilter({
 
     // Filter by Active Chip
     if (activeFilterChip === 'Running') {
-      const dbRunningIds = customerOrders
+      const dbRunningIds = clientOrders
         .filter(
           (o) =>
             ['PENDING', 'ACCEPTED', 'ASSIGNED', 'IN_PROGRESS', 'CONFIRMED'].includes(o.orderStatus) ||
@@ -214,21 +214,21 @@ export function useServicesFilter({
       if (custom) {
         list = list.filter((s) => custom.serviceIds.includes(s.id));
       } else {
-        // Customer category chips (Appliances, Digital, ...) filter by category name
+        // Client category chips (Appliances, Digital, ...) filter by category name
         list = list.filter((s) => s.category?.name === activeFilterChip);
       }
     }
 
     // WhatsApp Standard: Sort conversations with Active Revisions first, then by latest chat activity
     list = [...list].sort((a, b) => {
-      const aRev = customerOrders.some(
+      const aRev = clientOrders.some(
         (o) =>
           orderMainServiceId(o) === a.id &&
           o.revisions?.some(
             (r) => r.revisionStatus === 'REQUESTED' || r.revisionStatus === 'ACCEPTED'
           )
       );
-      const bRev = customerOrders.some(
+      const bRev = clientOrders.some(
         (o) =>
           orderMainServiceId(o) === b.id &&
           o.revisions?.some(
@@ -252,7 +252,7 @@ export function useServicesFilter({
     customFilters,
     runningServiceIds,
     serviceLastActivity,
-    customerOrders,
+    clientOrders,
     conversationByServiceId,
     serviceKind,
   ]);

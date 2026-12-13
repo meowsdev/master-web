@@ -25,27 +25,27 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 
 /**
  * The messages of one order's tab, and sending into it, for either side of the chat.
- * The customer opens (or creates) their per-service conversation; the provider opens the same one
- * through their order, and the backend lets them in only for orders they handle (so does a technician put on
+ * The client opens (or creates) their per-service conversation; the partner opens the same one
+ * through their order, and the backend lets them in only for orders they handle (so does a specialist put on
  * the order). An admin opens the
  * existing one for any order.
  * Messages carry the order id, so they never mix with General Chat. Keys carry the user id (rule 7).
  */
-export function useOrderChat(order: Order, userId: string, viewer: 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ADMIN') {
+export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'ADMIN') {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState('');
   const serviceId = order.service?.id ?? order.serviceId;
 
   const { data: conversation } = useQuery({
-    // The customer's chat is found by the order's service, so the key is that service (always on the order). Keyed
+    // The client's chat is found by the order's service, so the key is that service (always on the order). Keyed
     // by `order.service?.categoryId` it was `undefined` whenever an order came without its service, and then every
     // such order reused the first one's chat: a custom or quotation order (hidden custom service) got another main
     // service's chat and its messages were refused ("Order not found in this conversation").
-    queryKey: ['order-conversation', userId, viewer === 'CUSTOMER' ? `service:${serviceId}` : order.id],
-    queryFn: () => (viewer === 'CUSTOMER' ? chatService.getOrCreateConversation({ serviceId }) : chatService.getOrderConversation(order.id)),
+    queryKey: ['order-conversation', userId, viewer === 'CLIENT' ? `service:${serviceId}` : order.id],
+    queryFn: () => (viewer === 'CLIENT' ? chatService.getOrCreateConversation({ serviceId }) : chatService.getOrderConversation(order.id)),
     staleTime: Infinity,
     // Staff open an existing chat only; an order nobody has accepted yet has none (404). Ask again quietly
-    // every 10 s instead of retrying the error, so the chat appears once the provider takes the order.
+    // every 10 s instead of retrying the error, so the chat appears once the partner takes the order.
     retry: false,
     refetchInterval: (query) => (query.state.data ? false : 10000),
   });

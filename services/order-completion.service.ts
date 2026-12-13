@@ -13,8 +13,8 @@ export interface FinishRevisionRequest {
 
 export const orderCompletionService = {
   /**
-   * Provider / technician: the work is done. Cash goes to an admin for review with the bill (`billAmount`), tip and
-   * costs, and the order completes once approved; online waits for the customer's Accept & Pay.
+   * Partner / specialist: the work is done. Cash goes to an admin for review with the bill (`billAmount`), tip and
+   * costs, and the order completes once approved; online waits for the client's Accept & Pay.
    */
   complete: async (
     orderId: string,
@@ -38,21 +38,21 @@ export const orderCompletionService = {
   },
 
   /**
-   * Provider: the revision (re-work) is done, with why it came back. Nothing due: the order closes again with
-   * no new payment. Extra charges added during the revision: `paymentMode` says how the customer pays them.
+   * Partner: the revision (re-work) is done, with why it came back. Nothing due: the order closes again with
+   * no new payment. Extra charges added during the revision: `paymentMode` says how the client pays them.
    */
   finishRevision: async (orderId: string, body: FinishRevisionRequest) => {
     const response = await apiClient.post(`/orders/${orderId}/finish-revision`, body);
     return response.data;
   },
 
-  /** Customer: pay part of the bill early. The backend checks the amount against what is due. */
+  /** Client: pay part of the bill early. The backend checks the amount against what is due. */
   payAdvance: async (orderId: string, amount: number, method: OnlinePaymentMethod) => {
     const response = await apiClient.post<{ advancePaid: number; dueAmount: number }>(`/orders/${orderId}/advance-payment`, { amount, method });
     return response.data;
   },
 
-  /** Customer: Accept & Pay. The backend charges the due amount plus tip. */
+  /** Client: Accept & Pay. The backend charges the due amount plus tip. */
   payOnline: async (orderId: string, method: OnlinePaymentMethod, tipAmount: number) => {
     const response = await apiClient.post(`/orders/${orderId}/pay-online`, { method, tipAmount });
     return response.data;

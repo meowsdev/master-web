@@ -8,7 +8,7 @@ interface PlaceOrderEmptyStateProps {
 }
 
 /*
- * What a signed-in customer sees before opening any chat: a blank canvas with one action. A white card fading to a
+ * What a signed-in client sees before opening any chat: a blank canvas with one action. A white card fading to a
  * faint mint, a white border, the outlined gradient + (`plus-outline`) and a quiet label, with room to breathe.
  */
 export function PlaceOrderEmptyState({ onPlaceOrder }: PlaceOrderEmptyStateProps) {

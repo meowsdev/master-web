@@ -33,12 +33,12 @@ export function useOrderTimeline(order: Order, messages: Message[], extraCharges
       entries.push({ key: `advance-${index}`, at: toTime(payment.createdAt), kind: 'advance', index });
     });
     if (order.paymentAndTip) {
-      // Latest change: a revision's extra charges reuse this card, and it must show where the customer is now.
+      // Latest change: a revision's extra charges reuse this card, and it must show where the client is now.
       const paymentAt = order.paymentAndTip.updatedAt ?? order.paymentAndTip.createdAt;
       entries.push({ key: 'completion', at: toTime(paymentAt), kind: 'completion' });
     }
-    if (order.isReviewPending || order.providerReview) {
-      // The review is the last thing asked of the customer, so it follows completion; once sent it stays as history.
+    if (order.isReviewPending || order.partnerReview) {
+      // The review is the last thing asked of the client, so it follows completion; once sent it stays as history.
       entries.push({ key: 'review', at: toTime(order.completedAt ?? order.updatedAt) + 1, kind: 'review' });
     }
     for (const message of messages) {

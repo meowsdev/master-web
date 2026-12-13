@@ -8,9 +8,9 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 
 const ROLE_LABEL: Record<ChatReadPerson['role'], string> = {
-  CUSTOMER: 'কাস্টমার',
-  PROVIDER: 'পার্টনার',
-  TECHNICIAN: 'টেকনিশিয়ান',
+  CLIENT: 'ক্লায়েন্ট',
+  PARTNER: 'পার্টনার',
+  SPECIALIST: 'স্পেশালিস্ট',
   COUNSELOR: 'কাউন্সেলর',
   ADMIN: 'অফিস',
 };

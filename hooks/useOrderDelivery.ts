@@ -10,7 +10,7 @@ import { Order } from '@/types/order.types';
 export const isDigitalOrder = (order: Pick<Order, 'serviceKind'>) => order.serviceKind === 'DIGITAL';
 
 /** Every list that shows an order's status, so they all follow when a delivery sets the order waiting to be paid. */
-const ORDER_LIST_KEYS = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer', 'my-orders'];
+const ORDER_LIST_KEYS = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer', 'my-orders'];
 
 /**
  * Where the delivery card sits: at its newest link. Before the first link it has no moment of its own, so it
@@ -40,7 +40,7 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
       toast.success('কাজের লিঙ্ক পাঠানো হয়েছে');
       void queryClient.invalidateQueries({ queryKey });
       /*
-       * Sending the work asks the customer to pay (the order starts waiting for an online payment), so the order
+       * Sending the work asks the client to pay (the order starts waiting for an online payment), so the order
        * itself and every list that shows its status are read again.
        */
       void queryClient.invalidateQueries({ queryKey: ['order', order.id] });

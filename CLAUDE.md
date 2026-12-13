@@ -58,10 +58,10 @@ Rules:
 - A disabled primary button uses `disabled:bg-primary-disabled`, not `disabled:opacity-50`.
 - Text on a primary or secondary fill is white or `text-ink`.
 - + buttons come in three looks:
-  - The + that creates an order from a sidebar header: `btn-warm`, 44px, no white border (pink → red). The customer's
-    "new order" +, the admin's order + (`StaffSidebarHeader` with `tone: 'warm'`) and the technician's + (sidebar
-    header, same place as the customer's; technicians have no + on the rail).
-  - Every chat message box's + (`OrderChatComposer`, the provider / technician + menu): `plus-outline` (white, a
+  - The + that creates an order from a sidebar header: `btn-warm`, 44px, no white border (pink → red). The client's
+    "new order" +, the admin's order + (`StaffSidebarHeader` with `tone: 'warm'`) and the specialist's + (sidebar
+    header, same place as the client's; specialists have no + on the rail).
+  - Every chat message box's + (`OrderChatComposer`, the partner / specialist + menu): `plus-outline` (white, a
     gradient ring, the + drawn in the gradient through `#supeer-gradient` in `app/layout.tsx`).
   - Every other + and the Join Now button: `btn-raised bg-primary` (soft shadow, primary gradient, no border, like the
     red +). Join Now is a normal 40px button (`h-[40px] px-[20px] text-[14px] font-semibold rounded-[10px]`).
@@ -115,12 +115,12 @@ shows while the rest still loads.
 - Every row of filters or tabs (sidebar filters, Overview · FAQ · How to Order · Review · Details, editor tabs) is
   `ChipRow` / `filterChipClass` (`components/super-app/ChipRow.tsx`). Do not style a new chip or tab by hand.
 - One exception, one level above the chips: a choice of **which list** at the top of a sidebar (the counselor's
-  "আমার অর্ডার | সব অর্ডার"; staff's one Support page "কাস্টমার | প্রোভাইডার | টেকনিশিয়ান",
+  "আমার অর্ডার | সব অর্ডার"; staff's one Support page "ক্লায়েন্ট | পার্টনার | স্পেশালিস্ট",
   `SupportHubTop`; owner, 2026-12-07) is `UnderlineTabs` (`components/super-app/UnderlineTabs.tsx`): full
   width, equal tabs, above the search, the chosen one with the brand gradient underline. The chips below still filter
   inside it.
 - Every chat's message box is `OrderChatComposer` (`components/super-app/order-chat/OrderChatComposer.tsx`) for every
   role: attach, text, voice, call / send, and a green +. Role-only buttons go in its `actions` slot; a role with its own
-  + menu (provider, technician) passes `hasOwnPlusMenu` so the default + is left out.
+  + menu (partner, specialist) passes `hasOwnPlusMenu` so the default + is left out.
 - Sidebar lists keep a 16px gutter on both sides (`px-[16px]` on the list, the search and the chips), so a selected
   row's background never touches the sidebar's edges.

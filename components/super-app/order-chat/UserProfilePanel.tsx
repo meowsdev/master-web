@@ -4,17 +4,17 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
-import { OfferedServicesView, ServiceAreasView } from '@/components/modals/profile/ProviderOfferingsView';
+import { OfferedServicesView, ServiceAreasView } from '@/components/modals/profile/PartnerOfferingsView';
 import { ReviewList } from '@/components/super-app/reviews/ReviewList';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { publicProfileService } from '@/services/public-profile.service';
-import { LevelPill } from '@/components/super-app/provider/earnings/LevelTab';
+import { LevelPill } from '@/components/super-app/partner/earnings/LevelTab';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const ROLE_LABELS: Record<string, string> = {
-  CUSTOMER: 'Customer',
-  PROVIDER: 'Provider',
-  TECHNICIAN: 'Technician',
+  CLIENT: 'Client',
+  PARTNER: 'Partner',
+  SPECIALIST: 'Specialist',
   ADMIN: 'Admin',
   MANAGER: 'Manager',
   SUPPORT: 'Support',
@@ -33,7 +33,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 /*
  * WhatsApp's contact info: tapping a sender's name in a chat opens who they are on the right: photo, name, role,
- * where they live, rating, completed orders, the services they offer and where (providers), and their reviews.
+ * where they live, rating, completed orders, the services they offer and where (partners), and their reviews.
  * The backend only answers for people who share an order with the viewer, and for staff.
  */
 export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: string; userId: string; onClose: () => void }) {
@@ -52,7 +52,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
     () => (data?.services ?? []).map((service) => ({ id: service.id, label: service.nameBn || service.name, mainServiceId: service.mainServiceId, mainServiceName: service.mainServiceName })),
     [data],
   );
-  const offersWork = data?.role === 'PROVIDER' || data?.role === 'TECHNICIAN';
+  const offersWork = data?.role === 'PARTNER' || data?.role === 'SPECIALIST';
 
   return (
     <SidePanelShell title="Profile" onClose={onClose}>
@@ -63,8 +63,8 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
           <div className="flex flex-col items-center gap-[8px] text-center">
             <ProfilePhoto photoUrl={data.profilePhoto} />
             <h3 className="text-[20px] font-semibold tracking-[-0.4px] text-ink">{data.name || 'Unnamed'}</h3>
-            {/* A provider shows their level ("টপ রেটেড প্রোভাইডার", "নতুন প্রোভাইডার"...), which already says "provider". */}
-            {data.role === 'PROVIDER' && data.level ? (
+            {/* A partner shows their level ("টপ রেটেড পার্টনার", "নতুন পার্টনার"...), which already says "partner". */}
+            {data.role === 'PARTNER' && data.level ? (
               <LevelPill level={data.level} />
             ) : (
               <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{ROLE_LABELS[data.role] ?? data.role}</span>
@@ -80,7 +80,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
           )}
 
           {offersWork && <OfferedServicesView title="Services" services={offered} isLoading={false} emptyText="No service added yet." />}
-          {data.role === 'PROVIDER' && <ServiceAreasView title="Service areas" areas={data.areas} isLoading={false} emptyText="No service area added yet." />}
+          {data.role === 'PARTNER' && <ServiceAreasView title="Service areas" areas={data.areas} isLoading={false} emptyText="No service area added yet." />}
 
           {data.stats && (
             <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">

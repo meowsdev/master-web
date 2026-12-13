@@ -31,7 +31,7 @@ export function OrderReviewModal({
       <div className="bg-white dark:bg-zinc-900 border border-line dark:border-zinc-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
         <h3 className="text-base font-bold text-ink dark:text-white flex items-center gap-2">
           <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-          Submit Provider Review
+          Submit Partner Review
         </h3>
 
         {/* Star Picker */}

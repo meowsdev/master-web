@@ -7,7 +7,7 @@ import { orderScheduleService } from '@/services/order-schedule.service';
 import { Order, OrderStatus } from '@/types/order.types';
 
 /** Every role's order list shows the visit time, so each refreshes once the schedule moves. */
-const ORDER_LIST_KEYS = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer', 'my-orders'];
+const ORDER_LIST_KEYS = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer', 'my-orders'];
 
 /** The hour windows the picker offers; loaded once and kept (they never change while the app is open). */
 export function useScheduleHourSlots(isEnabled = true) {

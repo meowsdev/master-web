@@ -11,7 +11,7 @@ import { BkashManualPay } from '../payment/BkashManualPay';
 const QUICK_AMOUNTS = [500, 1000, 2000];
 
 /*
- * Pay Now: the customer pays part of the bill early (before the work starts, or in the middle of it) with an
+ * Pay Now: the client pays part of the bill early (before the work starts, or in the middle of it) with an
  * amount of their own. The final payment is only what is left, because the due drops by this amount.
  * The money is sent to the company's bKash by hand (owner, 2026-12-11) and the due drops once the office checks it.
  * The backend checks the amount against the due; the limit here is only to save a pointless request.

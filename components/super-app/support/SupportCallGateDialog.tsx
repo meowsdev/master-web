@@ -29,7 +29,7 @@ export function runningOrdersChip(orders: Order[]): string {
 }
 
 /*
- * Before a customer, provider or technician calls Support while they have a running order: is it about the order?
+ * Before a client, partner or specialist calls Support while they have a running order: is it about the order?
  * Yes: the popup closes and their running orders open, to message or call inside the order. No: Support is called.
  * With no running order this never shows and the call goes straight through.
  */

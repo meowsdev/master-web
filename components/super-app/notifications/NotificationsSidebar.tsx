@@ -7,7 +7,7 @@ import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistory
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
 import { AppNotification } from '@/types/notification.types';
-import { CustomerSidebarTop } from '../CustomerSidebarTop';
+import { ClientSidebarTop } from '../ClientSidebarTop';
 import { SupportAvatar } from '../support/SupportAvatar';
 
 const ALL = 'All';
@@ -33,7 +33,7 @@ export function NotificationsSidebar({
   user: User;
   onOpened: () => void;
   onOpenAuth: () => void;
-  /** Customers keep their orders in their own tab: the row switches to it before opening the order. */
+  /** Clients keep their orders in their own tab: the row switches to it before opening the order. */
   onOpenOrderTab?: () => void;
   profileSlot?: React.ReactNode;
 }) {
@@ -72,7 +72,7 @@ export function NotificationsSidebar({
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}

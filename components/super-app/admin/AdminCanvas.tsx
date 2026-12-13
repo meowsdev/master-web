@@ -23,7 +23,7 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
   const order = orders.find((item) => item.id === openOrderId);
   const { canViewServices, canManageServices, canChatWithMembers } = useStaffPermissions();
-  // Services shows the catalog the way the customer sees it; Staff, Withdrawals, Earnings, Dues and Levels keep an empty canvas. Their panels open on the right.
+  // Services shows the catalog the way the client sees it; Staff, Withdrawals, Earnings, Dues and Levels keep an empty canvas. Their panels open on the right.
   const isCatalogTab = canViewServices && activeRailTab === 'SERVICES';
   const isServicesTab = isCatalogTab || activeRailTab === 'STAFF' || activeRailTab === 'WITHDRAWALS' || activeRailTab === 'EARNINGS' || activeRailTab === 'DUES' || activeRailTab === 'LEVELS' || activeRailTab === 'SETTINGS';
   const supportRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
@@ -48,8 +48,8 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
 }
 
 /*
- * Services tab: the customer's Services screen for the main service picked on the left, with the staff edit controls on.
- * Without service rights (counselors): exactly the customer's screen, whose cart books for a customer by phone.
+ * Services tab: the client's Services screen for the main service picked on the left, with the staff edit controls on.
+ * Without service rights (counselors): exactly the client's screen, whose cart books for a client by phone.
  */
 function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean; onBack: () => void; onSwitchAccount?: () => void }) {
   const mainServiceId = useAdminCatalogStore((state) => state.mainServiceId);
@@ -82,7 +82,7 @@ function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean;
 const isImageSource = (value: string) => /^(https?:)?\//.test(value);
 
 /*
- * The open main service, as a customer's or provider's chat shows it: picture, name and star rating. The name opens
+ * The open main service, as a client's or partner's chat shows it: picture, name and star rating. The name opens
  * its details on the right, where staff also edit it (name, description, icon, category, publish).
  */
 function MainServiceHeader({ mainServiceId, canEdit, onBack }: { mainServiceId: string; canEdit: boolean; onBack: () => void }) {

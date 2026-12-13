@@ -8,7 +8,7 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 };
 
 /**
- * Extra-charge requests of one order, plus the customer's approve/reject actions.
+ * Extra-charge requests of one order, plus the client's approve/reject actions.
  * Query keys carry the user id so one login never sees another's cache (rule 7).
  * Approving changes the order total on the backend, so the order lists are refetched.
  */

@@ -7,7 +7,7 @@ import { invoiceFromOrder, openInvoicePdf } from '@/lib/quotation-pdf';
 import { Order, OrderStatus } from '@/types/order.types';
 
 /**
- * The invoice of a completed order, for the + menu of every role (customer, provider, technician, staff). Nothing is
+ * The invoice of a completed order, for the + menu of every role (client, partner, specialist, staff). Nothing is
  * saved: each click builds it again from the order as it stands (accepted price, approved Extra Charges, payments),
  * so it can be printed by anyone, any number of times. The lists share their cache with the order's chat cards.
  */

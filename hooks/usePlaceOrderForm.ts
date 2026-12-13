@@ -12,9 +12,9 @@ import { useLocationOptions } from '@/hooks/useLocationOptions';
 interface UsePlaceOrderFormArgs {
   initialServiceId: string | null;
   onPlaced: (order: Order) => void;
-  /** Another way to place the order (the admin's, for a customer by phone). Defaults to the signed-in customer's. */
+  /** Another way to place the order (the admin's, for a client by phone). Defaults to the signed-in client's. */
   placeOrder?: (request: PlaceOrderRequest) => Promise<{ order: Order }>;
-  /** Where the customer ordered last time (saved on their profile); the form starts filled in with it. */
+  /** Where the client ordered last time (saved on their profile); the form starts filled in with it. */
   savedPlace?: SavedOrderPlace | null;
   /** 'deadline' is digital service only (docs/digital-service.md): a delivery date, no visit window. */
   scheduleMode?: 'slot' | 'deadline';
@@ -28,7 +28,7 @@ export interface SavedOrderPlace {
 
 /** Form state for the Place Order panel. Prices come from the backend; nothing is calculated here. */
 export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = orderPlacementService.placeOrder, savedPlace = null, scheduleMode }: UsePlaceOrderFormArgs) {
-  // null = the customer has not chosen yet, so the opening service (if any) applies.
+  // null = the client has not chosen yet, so the opening service (if any) applies.
   const [categoryChoice, setCategoryChoice] = useState<string | null>(null);
   const [subServiceChoice, setSubServiceChoice] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -64,7 +64,7 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
    */
   const mode: 'slot' | 'deadline' = scheduleMode ?? (category?.kind === 'DIGITAL' ? 'deadline' : 'slot');
   const isDeadline = mode === 'deadline';
-  // The opening sub-service only applies while the customer stays in its main service.
+  // The opening sub-service only applies while the client stays in its main service.
   const subServiceId = subServiceChoice ?? (categoryChoice === null ? initialServiceId : null);
   const subService = category?.services.find((item) => item.id === subServiceId);
   const effectiveQuantity = subService?.isCountable ? quantity : 1;

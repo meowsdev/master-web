@@ -65,7 +65,7 @@ function NewOrderContent() {
             Confirm Service Booking
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-1">
-            Review service specifications and connect with counselor for fast technician assignment
+            Review service specifications and connect with counselor for fast specialist assignment
           </p>
         </div>
 
@@ -85,7 +85,7 @@ function NewOrderContent() {
                   </h2>
                   <p className="text-xs text-muted mt-1 leading-relaxed">
                     {service?.description ||
-                      'Comprehensive diagnostic, skilled technician dispatch, and verified genuine parts replacement.'}
+                      'Comprehensive diagnostic, skilled specialist dispatch, and verified genuine parts replacement.'}
                   </p>
                 </div>
 

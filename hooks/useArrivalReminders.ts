@@ -8,7 +8,7 @@ import { formatDhakaTime, formatDuration } from '@/lib/duration';
 import { Order } from '@/types/order.types';
 
 interface ArrivalRemindersProps {
-  /** A provider or technician is signed in. */
+  /** A partner or specialist is signed in. */
   isEnabled: boolean;
   userId?: string | null;
   /** The app's sound (it already respects the Sound Notifications setting). */
@@ -37,9 +37,9 @@ function saveReminded(userId: string, keys: Set<string>) {
 }
 
 /**
- * "আর ২ ঘণ্টা বাকি": within the last 2 hours before a taken order's slot starts, the provider or technician gets a
+ * "আর ২ ঘণ্টা বাকি": within the last 2 hours before a taken order's slot starts, the partner or specialist gets a
  * toast and the sound, once per order and slot (a slot moved by an admin reminds again). Read from the order list
- * the app already keeps (`provider-assigned-orders`, shared by both roles), checked every 30 seconds while the app is
+ * the app already keeps (`partner-assigned-orders`, shared by both roles), checked every 30 seconds while the app is
  * open. There is no SMS or phone push yet, so a closed app is not reminded.
  */
 export function useArrivalReminders({ isEnabled, userId, playSound }: ArrivalRemindersProps) {
@@ -49,7 +49,7 @@ export function useArrivalReminders({ isEnabled, userId, playSound }: ArrivalRem
     if (!isEnabled || !userId || typeof window === 'undefined') return;
 
     const check = () => {
-      const orders = queryClient.getQueryData<Order[]>(['provider-assigned-orders', userId]) ?? [];
+      const orders = queryClient.getQueryData<Order[]>(['partner-assigned-orders', userId]) ?? [];
       const reminded = readReminded(userId);
       let changed = false;
       for (const order of orders) {
@@ -73,7 +73,7 @@ export function useArrivalReminders({ isEnabled, userId, playSound }: ArrivalRem
     const timer = setInterval(check, CHECK_EVERY_MS);
     // The list may arrive after the first check.
     const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
-      if (event.type === 'updated' && event.query.queryKey[0] === 'provider-assigned-orders' && event.query.queryKey[1] === userId && event.action.type === 'success') check();
+      if (event.type === 'updated' && event.query.queryKey[0] === 'partner-assigned-orders' && event.query.queryKey[1] === userId && event.action.type === 'success') check();
     });
     return () => {
       clearInterval(timer);

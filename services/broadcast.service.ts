@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/axios';
 
-export type BroadcastAudienceRole = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'COUNSELOR' | 'STAFF' | 'ALL' | 'EVERYONE';
+export type BroadcastAudienceRole = 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'COUNSELOR' | 'STAFF' | 'ALL' | 'EVERYONE';
 /** Where a broadcast lands: the person's Support chat, or their notification bell. */
 export type BroadcastChannel = 'MESSAGE' | 'NOTIFICATION';
 export type BroadcastVerification = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
@@ -28,7 +28,7 @@ export interface BroadcastPerson {
 
 export interface BroadcastPreview {
   count: number;
-  byRole: { CUSTOMER: number; PROVIDER: number; TECHNICIAN: number };
+  byRole: { CLIENT: number; PARTNER: number; SPECIALIST: number };
   sample: BroadcastPerson[];
 }
 
@@ -56,7 +56,7 @@ export interface Broadcast {
   createdBy?: { id: string; name: string | null };
 }
 
-/** Admin only: offers and notices to many customers, providers and technicians. */
+/** Admin only: offers and notices to many clients, partners and specialists. */
 export const broadcastService = {
   list: async () => (await apiClient.get<Broadcast[]>('/broadcasts')).data,
   candidates: async (role: BroadcastAudienceRole, verification: BroadcastVerification, search: string) =>

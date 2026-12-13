@@ -11,10 +11,10 @@ import { newOrderMenu } from '@/lib/new-order-menu';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { User } from '@/types/auth.types';
 import { Order } from '@/types/order.types';
-import { CustomerSidebarTop } from '../CustomerSidebarTop';
+import { ClientSidebarTop } from '../ClientSidebarTop';
 import { OrderHistoryListItem } from '../order-history/OrderHistoryListItem';
-import { CustomerAvatar } from '../provider/CustomerAvatar';
-import { hasOpenRevision, providerOrderTitle } from '../provider/provider-order-filters';
+import { ClientAvatar } from '../partner/ClientAvatar';
+import { hasOpenRevision, partnerOrderTitle } from '../partner/partner-order-filters';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { FOLLOW_UP_TODAY_FILTER, STAFF_ORDER_LIST_CHIPS, UNSERVED_CHIP, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
 import { followUpState } from '@/lib/follow-up';
@@ -37,8 +37,8 @@ export function useAdminOrders(userId: string | undefined) {
 }
 
 /*
- * The admin's landing list: the same search, status chips and rows as the provider's, but over every
- * order on the platform. The row names the order and the customer; the line under it names the provider.
+ * The admin's landing list: the same search, status chips and rows as the partner's, but over every
+ * order on the platform. The row names the order and the client; the line under it names the partner.
  */
 export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: User; onOrderOpened: () => void; onOpenAuth: () => void }) {
   const { data: allOrders = [], isLoading } = useAdminOrders(user.id);
@@ -66,7 +66,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const counselorName = useMemo(() => new Map(counselors.map((c) => [c.id, c.name ?? ''])), [counselors]);
   const { data: unserved = [], isLoading: isLoadingUnserved } = useUnservedRequests(user.id);
   const openUnservedCount = unserved.filter((request) => request.status === 'OPEN').length;
-  // Unserved: orders placed where no provider serves the area (Hold orders, see lib/follow-up.ts), and the open
+  // Unserved: orders placed where no partner serves the area (Hold orders, see lib/follow-up.ts), and the open
   // requests kept before they became orders.
   const chipCounts = useMemo(() => {
     const counts = countOrdersByChip(orders, true);
@@ -92,10 +92,10 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
       .filter((order) => matchesOrderListFilter(order, activeFilterChip, true))
       .filter((order) => {
         if (!query) return true;
-        const customer = order.customer?.user;
-        // A pending order has no provider yet, only a stand-in, so it is not searchable by one.
-        const provider = order.isAccepted ? order.provider?.user : undefined;
-        const haystack = `${order.referenceCode} ${customer?.name ?? ''} ${customer?.username ?? ''} ${provider?.name ?? ''} ${provider?.username ?? ''} ${order.isAccepted ? order.provider?.companyName ?? '' : ''} ${order.service?.name ?? ''} ${order.counselorId ? counselorName.get(order.counselorId) ?? '' : ''}`;
+        const client = order.client?.user;
+        // A pending order has no partner yet, only a stand-in, so it is not searchable by one.
+        const partner = order.isAccepted ? order.partner?.user : undefined;
+        const haystack = `${order.referenceCode} ${client?.name ?? ''} ${client?.username ?? ''} ${partner?.name ?? ''} ${partner?.username ?? ''} ${order.isAccepted ? order.partner?.companyName ?? '' : ''} ${order.service?.name ?? ''} ${order.counselorId ? counselorName.get(order.counselorId) ?? '' : ''}`;
         return haystack.toLowerCase().includes(query);
       })
       .sort(compareOrdersForChip(activeFilterChip, activityBumps));
@@ -104,7 +104,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const visibleUnserved = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return unserved;
-    return unserved.filter((request) => `${request.serviceName} ${request.customer.name ?? ''} ${request.customer.mobileNumber ?? ''} ${request.districtName ?? ''} ${request.upazilaName ?? ''}`.toLowerCase().includes(query));
+    return unserved.filter((request) => `${request.serviceName} ${request.client.name ?? ''} ${request.client.mobileNumber ?? ''} ${request.districtName ?? ''} ${request.upazilaName ?? ''}`.toLowerCase().includes(query));
   }, [unserved, searchQuery]);
 
   const header = <StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations, true), tone: 'warm' } : undefined} />;
@@ -114,7 +114,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}
@@ -157,12 +157,12 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
               selectOrder(user.id, selected.id);
               onOrderOpened();
             }}
-            title={providerOrderTitle(order)}
-            avatar={<CustomerAvatar order={order} />}
+            title={partnerOrderTitle(order)}
+            avatar={<ClientAvatar order={order} />}
             // Staff see the service and the order's counselor under the title.
             isStaffList
             staffCounselor={order.counselorId ? counselorById.get(order.counselorId) ?? null : null}
-            statusOverride={order.statusRequests?.length ? { text: 'অনুমোদন বাকি', className: 'text-[#b7791f]' } : order.needsAttention ? { text: 'Needs provider', className: 'text-[#d64545]' } : hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : order.hasPendingExpenseClaim ? { text: 'খরচ রিভিউ', className: 'text-[#b7791f]' } : undefined}
+            statusOverride={order.statusRequests?.length ? { text: 'অনুমোদন বাকি', className: 'text-[#b7791f]' } : order.needsAttention ? { text: 'Needs partner', className: 'text-[#d64545]' } : hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : order.hasPendingExpenseClaim ? { text: 'খরচ রিভিউ', className: 'text-[#b7791f]' } : undefined}
           />
         ))}
         {/* Unserved: the orders above, then the requests kept before such orders became Hold orders. */}

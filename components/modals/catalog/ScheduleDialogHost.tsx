@@ -18,7 +18,7 @@ export function ScheduleDialogHost() {
   const openCheckout = useCatalogPanelStore((state) => state.openCheckout);
   // Digital service asks for a delivery deadline instead of a visit window (docs/digital-service.md).
   const kind = useMainServiceKind(pickingFor);
-  // The windows this person books in: two hours for a customer, hour by hour for the office and partners.
+  // The windows this person books in: two hours for a client, hour by hour for the office and partners.
   const timeSlots = useBookingTimeSlots();
 
   if (!pickingFor) return null;

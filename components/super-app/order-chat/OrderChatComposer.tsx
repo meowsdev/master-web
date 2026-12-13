@@ -8,7 +8,7 @@ import { CHAT_IMAGE_TYPES } from '@/lib/image-compress';
 import { RecordedVoice, useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { formatVoiceTime } from '@/lib/voice-message';
 import { VoiceWaveform } from './VoiceWaveform';
-import { ComingSoonDialog } from '../provider/ComingSoonDialog';
+import { ComingSoonDialog } from '../partner/ComingSoonDialog';
 
 interface OrderChatComposerProps {
   draft: string;
@@ -19,12 +19,12 @@ interface OrderChatComposerProps {
   isDisabled?: boolean;
   /** Shown in the box while it is disabled, e.g. why the chat has not started yet. */
   disabledHint?: string;
-  /** Role-specific buttons after the box, e.g. the provider's + menu of job actions. */
+  /** Role-specific buttons after the box, e.g. the partner's + menu of job actions. */
   actions?: ReactNode;
-  /** `actions` already holds this role's own + menu (provider / technician), so the default + is left out. */
+  /** `actions` already holds this role's own + menu (partner / specialist), so the default + is left out. */
   hasOwnPlusMenu?: boolean;
   /**
-   * Entries for the default + (e.g. the customer's and staff's Invoice). Given: the + opens this menu and stays usable
+   * Entries for the default + (e.g. the client's and staff's Invoice). Given: the + opens this menu and stays usable
    * after the chat closes, so a completed order's invoice can still be printed. Left out: the + says "coming soon".
    */
   plusMenu?: ComposerPlusItem[];
@@ -67,7 +67,7 @@ export interface ComposerPlusItem {
 const iconButton = 'flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40';
 
 /*
- * The one message box of every chat, for every role (customer, provider, technician, staff, support): attach, type,
+ * The one message box of every chat, for every role (client, partner, specialist, staff, support): attach, type,
  * voice message, and on the right call (empty box) or send (something typed). Roles add their own buttons through
  * `actions`. Every chat ends with a green +: a role's own + menu, or else this one. Voice: tap the mic to record (the
  * box shows a red dot and the time), then the bin throws it away or send sends it, as in WhatsApp. Attach sends a

@@ -10,8 +10,8 @@ import { RailTab } from '@/types/super-app.types';
 import { useServicesFilter } from '@/hooks/useServicesFilter';
 import { useSuperAppAudio } from '@/hooks/useSuperAppAudio';
 import { useSuperAppChat } from '@/hooks/useSuperAppChat';
-import { useProviderOrders } from '@/hooks/useProviderOrders';
-import { useTechnicianJobAlerts } from '@/hooks/useTechnicianJobAlerts';
+import { usePartnerOrders } from '@/hooks/usePartnerOrders';
+import { useSpecialistJobAlerts } from '@/hooks/useSpecialistJobAlerts';
 import { useCounselorOrderAlerts } from '@/hooks/useCounselorOrderAlerts';
 import { useChatNotifications } from '@/hooks/useChatNotifications';
 import { useCallSignals } from '@/hooks/useCall';
@@ -20,7 +20,7 @@ import { ImageViewer } from '@/components/ui/ImageViewer';
 import { useArrivalReminders } from '@/hooks/useArrivalReminders';
 import { useSuperAppModals } from '@/hooks/useSuperAppModals';
 import { useGuestServicePreview } from '@/hooks/useGuestServicePreview';
-import { useCustomerOrderTabSelection } from '@/hooks/useCustomerOrderTabSelection';
+import { useClientOrderTabSelection } from '@/hooks/useClientOrderTabSelection';
 import { useSupportChatNavigation } from '@/hooks/useSupportChatNavigation';
 import { useServiceSelectionReadSync } from '@/hooks/useServiceSelectionReadSync';
 
@@ -42,8 +42,8 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useHomeViewStore } from '@/store/useHomeViewStore';
 import { UserProfilePanel } from '@/components/super-app/order-chat/UserProfilePanel';
 import { CompanyProfilePanel } from '@/components/super-app/support/CompanyProfilePanel';
-import { ProviderKycPanel } from '@/components/super-app/kyc/ProviderKycPanel';
-import { ProviderTermsGate } from '@/components/super-app/kyc/ProviderTermsGate';
+import { PartnerKycPanel } from '@/components/super-app/kyc/PartnerKycPanel';
+import { PartnerTermsGate } from '@/components/super-app/kyc/PartnerTermsGate';
 import { SwitchAccountDialog } from '@/components/super-app/switch-account/SwitchAccountDialog';
 import { AreaNotCoveredDialog } from '@/components/super-app/AreaNotCoveredDialog';
 import { useSwitchAccount } from '@/components/super-app/switch-account/useSwitchAccount';
@@ -56,13 +56,13 @@ const emptySubscribe = () => () => {};
 
 /*
  * The one WhatsApp-style app for every role: rail, list, canvas. What each part shows is decided by the role
- * (customer, provider, technician) or, for staff, by their permissions (lib/roles.ts).
+ * (client, partner, specialist) or, for staff, by their permissions (lib/roles.ts).
  */
 export default function SuperAppPage() {
   const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const { user, isAuthenticated, activeRole, setUser } = useAuthStore();
 
-  const isProvider = Boolean(isAuthenticated && (activeRole === 'PROVIDER' || user?.role === 'PROVIDER'));
+  const isPartner = Boolean(isAuthenticated && (activeRole === 'PARTNER' || user?.role === 'PARTNER'));
 
   // The app ships light-only for now; every component still receives the flag so a dark theme can return later.
   const isDarkMode = false;
@@ -118,25 +118,25 @@ export default function SuperAppPage() {
   } = useServicesFilter({ runningServiceIds, serviceLastActivity });
 
   const {
-    orders: providerOrders,
-    isLoading: isProviderOrdersLoading,
+    orders: partnerOrders,
+    isLoading: isPartnerOrdersLoading,
     activeOrderId,
     setActiveOrderId,
-    activeOrder: activeProviderOrder,
+    activeOrder: activePartnerOrder,
     handleUpdateStatus,
     isUpdatingStatus,
-  } = useProviderOrders({ isProvider, userId: user?.id, playSound });
+  } = usePartnerOrders({ isPartner, userId: user?.id, playSound });
 
   // Every role: a new message in any of their chats rings at once (socket), with unread badges and the tab count.
   useChatNotifications({ userId: isAuthenticated ? user?.id : null, playSound });
   // Calls (WebRTC): incoming calls ring here for every role, and the one call screen shows on top (docs/calls.md).
   useCallSignals(isAuthenticated ? user?.id : null);
-  // A technician hears at once when their provider gives them a job or takes one off them.
-  useTechnicianJobAlerts({ isTechnician: Boolean(isAuthenticated && activeRole === 'TECHNICIAN'), userId: user?.id, playSound });
+  // A specialist hears at once when their partner gives them a job or takes one off them.
+  useSpecialistJobAlerts({ isSpecialist: Boolean(isAuthenticated && activeRole === 'SPECIALIST'), userId: user?.id, playSound });
   // A counselor hears at once when an order is given or handed to them (popup + sound).
   useCounselorOrderAlerts({ isCounselor: Boolean(isAuthenticated && user?.role === 'COUNSELOR'), userId: user?.id, playSound });
-  // Provider or technician: "আর ২ ঘণ্টা বাকি" before a taken order's slot starts.
-  useArrivalReminders({ isEnabled: Boolean(isAuthenticated && (isProvider || activeRole === 'TECHNICIAN')), userId: user?.id, playSound });
+  // Partner or specialist: "আর ২ ঘণ্টা বাকি" before a taken order's slot starts.
+  useArrivalReminders({ isEnabled: Boolean(isAuthenticated && (isPartner || activeRole === 'SPECIALIST')), userId: user?.id, playSound });
 
   const activeService = useMemo(() => {
     if (!activeServiceId) return null;
@@ -203,7 +203,7 @@ export default function SuperAppPage() {
     modals.openPlaceOrder(activeService?.id ?? null);
   };
 
-  const { selectedOrderId, selectOrderTab, handleOrderPlaced } = useCustomerOrderTabSelection({
+  const { selectedOrderId, selectOrderTab, handleOrderPlaced } = useClientOrderTabSelection({
     userId: user?.id,
     activeService,
     dbServices,
@@ -223,8 +223,8 @@ export default function SuperAppPage() {
     if (!user) return;
     modals.closeSidePanels();
     useOrderListChipRequest.getState().request(chip);
-    // Customers keep their orders under the Orders icon; providers and technicians on the main list.
-    if (activeRole === UserRole.TECHNICIAN || isProvider) leaveSupportChat();
+    // Clients keep their orders under the Orders icon; partners and specialists on the main list.
+    if (activeRole === UserRole.SPECIALIST || isPartner) leaveSupportChat();
     else setActiveRailTab('ORDERS');
     setMobileView('LIST');
   };
@@ -237,7 +237,7 @@ export default function SuperAppPage() {
     setActiveRailTab('CHATS');
     setActiveServiceId(null);
     setActiveOrderId(null);
-    // Staff and technicians keep their open order, service and member chat in stores, not in this page.
+    // Staff and specialists keep their open order, service and member chat in stores, not in this page.
     if (user) useOrderHistoryStore.getState().select(user.id, null);
     useAdminCatalogStore.getState().selectMainService(null);
     useSupportChatStore.getState().reset();
@@ -268,7 +268,7 @@ export default function SuperAppPage() {
     setCompanyInfoRequest((count) => count + 1);
   };
 
-  // Switch Account: customer ⇄ provider on the same number, or "become a provider?" → KYC. After a switch the
+  // Switch Account: client ⇄ partner on the same number, or "become a partner?" → KYC. After a switch the
   // whole app is on the other side, so it starts again from home.
   const switchAccount = useSwitchAccount({
     user,
@@ -277,7 +277,7 @@ export default function SuperAppPage() {
       handleGoHome();
     },
   });
-  const kycPanelOpen = useOrderPanelStore((state) => state.kind === 'providerKyc');
+  const kycPanelOpen = useOrderPanelStore((state) => state.kind === 'partnerKyc');
   const profileUserId = useOrderPanelStore((state) => (state.kind === 'userProfile' ? state.orderId : null));
   // "কে কে দেখেছেন" for one of my chat messages (the message itself is in useMessageSeenStore).
   const isMessageSeenOpen = useOrderPanelStore((state) => state.kind === 'messageSeen');
@@ -291,13 +291,13 @@ export default function SuperAppPage() {
 
   const bgMain = isDarkMode ? 'bg-[#0b141a] text-muted' : 'bg-surface text-[#111b21]';
   // The + buttons and the Place Order card open the custom request form (the same one as the "লিস্টে নেই?" card);
-  // the customer picks the category and main service inside it. A visitor who is not signed in fills it too and
+  // the client picks the category and main service inside it. A visitor who is not signed in fills it too and
   // verifies their number by OTP at the end, which signs them in and places the order.
   const handleStartNewOrder = () => {
     setActiveRailTab('CHATS');
     useCatalogPanelStore.getState().openCustom(null);
   };
-  const runningBadgeCount = isProvider ? providerOrders.length : runningServiceIds.length;
+  const runningBadgeCount = isPartner ? partnerOrders.length : runningServiceIds.length;
   const openProfile = () => modals.setIsProfileEditorOpen(true);
 
   return (
@@ -335,11 +335,11 @@ export default function SuperAppPage() {
         onOpenAuth={modals.handleOpenAuth}
         onBrandClick={handleGoHome}
         isAuthenticated={isAuthenticated}
-        isProvider={isProvider}
+        isPartner={isPartner}
         user={user}
         activeRole={activeRole}
-        providerOrders={providerOrders}
-        isProviderOrdersLoading={isProviderOrdersLoading}
+        partnerOrders={partnerOrders}
+        isPartnerOrdersLoading={isPartnerOrdersLoading}
         activeOrderId={activeOrderId}
         setActiveOrderId={(id) => { if (id) leaveSupportChat(); setActiveOrderId(id); }}
         onOpenSupport={openSupportChat}
@@ -383,8 +383,8 @@ export default function SuperAppPage() {
         isSidePanelOpen={modals.isAnySidePanelOpen || previewService !== null}
         mobileView={mobileView}
         setMobileView={setMobileView}
-        isProvider={isProvider}
-        activeProviderOrder={activeProviderOrder}
+        isPartner={isPartner}
+        activePartnerOrder={activePartnerOrder}
         handleUpdateStatus={handleUpdateStatus}
         isUpdatingStatus={isUpdatingStatus}
         activeService={activeService}
@@ -457,15 +457,15 @@ export default function SuperAppPage() {
       {/* 5. The Services tab's right-hand panels (sub-service details, cart checkout, custom request) */}
       <CatalogPanels onOrderPlaced={handleOrderPlaced} />
 
-      {/* The verification (KYC): a provider's, or a customer's who chose to become one through Switch Account. */}
-      {kycPanelOpen && user && <ProviderKycPanel userId={user.id} onClose={() => useOrderPanelStore.getState().close()} />}
+      {/* The verification (KYC): a partner's, or a client's who chose to become one through Switch Account. */}
+      {kycPanelOpen && user && <PartnerKycPanel userId={user.id} onClose={() => useOrderPanelStore.getState().close()} />}
       {/* Company Info: one drawer for the Support chat and the rail's logo icon (every role). */}
       <CompanyProfilePanel />
       {/* A chat member's profile, opened by tapping their name on a message (WhatsApp's contact info). */}
       {profileUserId && user && <UserProfilePanel key={profileUserId} viewerId={user.id} userId={profileUserId} onClose={() => useOrderPanelStore.getState().close()} />}
       {isMessageSeenOpen && <MessageSeenPanel onClose={() => useOrderPanelStore.getState().close()} />}
-      {/* A verified provider accepts newly published provider terms once, before carrying on. */}
-      {user && activeRole === 'PROVIDER' && <ProviderTermsGate userId={user.id} />}
+      {/* A verified partner accepts newly published partner terms once, before carrying on. */}
+      {user && activeRole === 'PARTNER' && <PartnerTermsGate userId={user.id} />}
       {switchAccount.prompt && (
         <SwitchAccountDialog
           prompt={switchAccount.prompt}
@@ -474,11 +474,11 @@ export default function SuperAppPage() {
           onCancel={switchAccount.cancel}
           options={switchAccount.options ?? []}
           onChoose={(option) => void switchAccount.choose(option)}
-          isTechnician={Boolean(user && (user.role === UserRole.TECHNICIAN || user.availableRoles?.includes(UserRole.TECHNICIAN)))}
+          isSpecialist={Boolean(user && (user.role === UserRole.SPECIALIST || user.availableRoles?.includes(UserRole.SPECIALIST)))}
         />
       )}
 
-      {/* An order no provider could take: the area is not covered yet, the request was kept. */}
+      {/* An order no partner could take: the area is not covered yet, the request was kept. */}
       <AreaNotCoveredDialog />
 
       {!isAuthenticated && (

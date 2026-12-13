@@ -35,8 +35,8 @@ function Ticking({ order, variant }: { order: Order; variant: 'header' | 'row' }
 }
 
 /*
- * A held order's follow-up with the customer (lib/follow-up.ts): staff's Unassigned order, or a running hold (staff
- * and its provider / technician; the customer never has the time). Shown from the start of its day (Dhaka), counting
+ * A held order's follow-up with the client (lib/follow-up.ts): staff's Unassigned order, or a running hold (staff
+ * and its partner / specialist; the client never has the time). Shown from the start of its day (Dhaka), counting
  * down to the second; after its time, how long it is overdue, and "মিস" once a running hold's slot is over.
  */
 export function FollowUpCountdown({ order, variant }: { order: Order; variant: 'header' | 'row' }) {

@@ -7,11 +7,11 @@ import { orderTimingService } from '@/services/order-timing.service';
 import { Order, OrderStatus, TimeExtensionKind } from '@/types/order.types';
 
 /** Every role's order list: each shows the order's timing, so each refreshes after a change. */
-const ORDER_LIST_KEYS = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer'];
+const ORDER_LIST_KEYS = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer'];
 
 /**
  * An order's on-time actions and its requests for more time. While the order runs the requests are checked every
- * 30 seconds, so the customer sees a new request (and the provider the answer) without a reload.
+ * 30 seconds, so the client sees a new request (and the partner the answer) without a reload.
  */
 export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing'>, userId: string | undefined) {
   const queryClient = useQueryClient();
@@ -42,7 +42,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const requestExtension = useMutation({
     mutationFn: (body: { kind: TimeExtensionKind; minutes: number; reason: string }) => orderTimingService.requestExtension(order.id, body),
     onSuccess: () => {
-      toast.success('কাস্টমারের কাছে অনুরোধ পাঠানো হয়েছে');
+      toast.success('ক্লায়েন্টের কাছে অনুরোধ পাঠানো হয়েছে');
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not send the request')),

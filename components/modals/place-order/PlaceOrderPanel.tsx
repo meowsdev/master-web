@@ -11,7 +11,7 @@ import { ScheduleSection } from './ScheduleSection';
 import { OrderQuoteSummary } from './OrderQuoteSummary';
 
 interface PlaceOrderPanelProps {
-  /** The sub-service whose chat is open, if any; otherwise the customer picks from the start. */
+  /** The sub-service whose chat is open, if any; otherwise the client picks from the start. */
   initialServiceId: string | null;
   onClose: () => void;
   onPlaced: (order: Order) => void;

@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/axios';
 import { ReceivedReview } from '@/types/review.types';
-import type { ProviderLevel } from '@/types/provider-earnings.types';
+import type { PartnerLevel } from '@/types/partner-earnings.types';
 
 /** GET /public-profile/:userId: what a chat shows about one of its people (never phone, address or money). */
 export interface PublicProfile {
@@ -14,8 +14,8 @@ export interface PublicProfile {
   stats: { rating: number; count: number; completedOrders: number; reviews: ReceivedReview[] } | null;
   services: { id: string; name: string; nameBn: string | null; mainServiceId: string; mainServiceName: string }[];
   areas: { districtId: number; upazilaId: number }[];
-  /** A provider's level; null (or left out by an older backend) for everyone else. */
-  level?: ProviderLevel | null;
+  /** A partner's level; null (or left out by an older backend) for everyone else. */
+  level?: PartnerLevel | null;
 }
 
 export const publicProfileService = {

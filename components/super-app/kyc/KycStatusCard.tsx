@@ -1,10 +1,10 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Alert02Icon, CheckmarkBadge01Icon, Clock01Icon } from '@hugeicons/core-free-icons';
-import { MyKyc } from '@/services/provider-kyc.service';
+import { MyKyc } from '@/services/partner-kyc.service';
 
 export const formatKycDate = (iso: string) => new Date(iso).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long' });
 
-/** Where the provider's verification stands, and what it means for getting orders. */
+/** Where the partner's verification stands, and what it means for getting orders. */
 export function kycStatusView(info: Pick<MyKyc, 'kyc' | 'canReceiveOrders' | 'graceUntil'>) {
   const status = info.kyc?.status;
   const grace = info.graceUntil && info.canReceiveOrders ? ` ${formatKycDate(info.graceUntil)} পর্যন্ত অর্ডার পাবেন।` : '';

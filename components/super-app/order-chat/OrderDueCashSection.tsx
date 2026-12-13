@@ -14,7 +14,7 @@ const formatWhen = (iso: string) =>
   new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /*
- * Staff, in an order's details (owner, 2026-12-09): cash the provider paid for this order's due. A waiting one has
+ * Staff, in an order's details (owner, 2026-12-09): cash the partner paid for this order's due. A waiting one has
  * "টাকা পেয়েছি" / "পাইনি" for the order's counselor (or an admin); an accepted one says who took it and when.
  * Nothing shows for an order with none.
  */
@@ -25,7 +25,7 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
   if (payments.length === 0) return null;
 
   return (
-    <Section title="ক্যাশ জমা (প্রোভাইডারের ডিউ)">
+    <Section title="ক্যাশ জমা (পার্টনারের ডিউ)">
       <ul className="flex flex-col gap-[8px]">
         {payments.map((payment) => (
           <li key={payment.id} className="rounded-[10px] border border-line bg-white p-[10px]">
@@ -33,7 +33,7 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
               <span className="text-[15px] font-semibold text-ink">{formatTaka(payment.amount)}</span>
               <span className={`text-[12px] font-semibold ${STATUS_CLASS[payment.status]}`}>{STATUS_TEXT[payment.status]}</span>
             </div>
-            <p className="mt-[2px] text-[12px] font-medium text-muted">প্রোভাইডার দিয়েছেন: {formatWhen(payment.createdAt)}</p>
+            <p className="mt-[2px] text-[12px] font-medium text-muted">পার্টনার দিয়েছেন: {formatWhen(payment.createdAt)}</p>
             {payment.status === 'PENDING' && (
               <p className="text-[12px] font-medium text-muted">যাবে: {payment.receiver ? `${ROLE_TEXT[payment.receiver.role] ?? ''} ${payment.receiver.name ?? ''}`.trim() : 'অ্যাডমিন'}</p>
             )}

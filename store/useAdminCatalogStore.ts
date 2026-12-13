@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-/** The main service the admin's Services tab shows in the middle, like the customer's open chat. Holds an id only. */
+/** The main service the admin's Services tab shows in the middle, like the client's open chat. Holds an id only. */
 interface AdminCatalogState {
   mainServiceId: string | null;
   selectMainService: (id: string | null) => void;

@@ -1,9 +1,9 @@
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
-import { hasOpenRevision } from './provider/provider-order-filters';
+import { hasOpenRevision } from './partner/partner-order-filters';
 import { followUpState, isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
 
 /*
- * The order list's filter chips: the same for every role (customer, provider, technician, admin and other staff),
+ * The order list's filter chips: the same for every role (client, partner, specialist, admin and other staff),
  * each with its count. "All" is added by the shared sidebar top. Every order falls in exactly one status chip, so
  * their counts add up to All; the time chips after them are extra views.
  */
@@ -18,13 +18,13 @@ export const ORDER_TIME_CHIPS = ['আজ', 'সামনে', 'লেট'] as co
 export const ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, ...ORDER_TIME_CHIPS] as const;
 
 /*
- * Staff's lists add Unassigned after Hold (owner, 2026-12-08): their Unassigned orders on hold (no provider, waiting
- * for a follow-up with the customer) move there out of Hold, so the status counts still add up to All. A cancelled
- * Unassigned order is in Cancel like any other. The customer still sees theirs under Hold.
+ * Staff's lists add Unassigned after Hold (owner, 2026-12-08): their Unassigned orders on hold (no partner, waiting
+ * for a follow-up with the client) move there out of Hold, so the status counts still add up to All. A cancelled
+ * Unassigned order is in Cancel like any other. The client still sees theirs under Hold.
  */
 export const UNASSIGNED_CHIP = 'Unassigned';
 
-/** Orders placed where no provider serves the area: their own chip after Hold, for every role that has them. */
+/** Orders placed where no partner serves the area: their own chip after Hold, for every role that has them. */
 export const UNSERVED_CHIP = 'Unserved';
 
 /**
@@ -35,7 +35,7 @@ export const FOLLOW_UP_TODAY_FILTER = 'আজকের ফলো-আপ';
 
 /**
  * The status word a held order shows instead of its Pending / running status: Unserved, Unassigned (staff's order
- * with no provider yet: it reads Unassigned everywhere, never Hold — owner, 2026-12-10), or Hold. Null otherwise.
+ * with no partner yet: it reads Unassigned everywhere, never Hold — owner, 2026-12-10), or Hold. Null otherwise.
  */
 export const heldStatusLabel = (order: Order): { text: string; className: string } | null =>
   isUnservedHold(order)
@@ -50,8 +50,8 @@ export const heldStatusLabel = (order: Order): { text: string; className: string
  * to act, and at the end of the row they sat off-screen behind the chip row's arrows.
  */
 export const STAFF_ORDER_LIST_CHIPS = [UNASSIGNED_CHIP, ...ORDER_STATUS_CHIPS, ...ORDER_TIME_CHIPS] as const;
-/** The customer's chips: the shared ones plus Unserved after Hold. */
-export const CUSTOMER_ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, UNSERVED_CHIP, ...ORDER_TIME_CHIPS] as const;
+/** The client's chips: the shared ones plus Unserved after Hold. */
+export const CLIENT_ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, UNSERVED_CHIP, ...ORDER_TIME_CHIPS] as const;
 
 /** Today's calendar date in Dhaka, as YYYY-MM-DD. */
 const dhakaToday = () => new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -94,16 +94,16 @@ export function compareOrdersForChip(chip: string, bumps: Record<string, string>
   return (a: Order, b: Order) => lastActivityTime(b, bumps) - lastActivityTime(a, bumps) || b.createdAt.localeCompare(a.createdAt);
 }
 
-/** Active: a provider has the order (ACCEPTED is how old orders said it). */
+/** Active: a partner has the order (ACCEPTED is how old orders said it). */
 const ACTIVE_STATUSES: OrderStatus[] = [OrderStatus.ACCEPTED, OrderStatus.IN_PROGRESS];
 const ACTIVE = ACTIVE_STATUSES;
 
 /**
  * Complete means the money is settled (owner, 2026-12-13).
  *
- * An order can carry the Complete status while the customer still owes for it: an admin's status box moves the
+ * An order can carry the Complete status while the client still owes for it: an admin's status box moves the
  * status without taking any payment. Until that money is paid the order is not finished, so it keeps showing as
- * Active for everyone — the customer, the counselor, the office and the provider alike, so no two people see a
+ * Active for everyone — the client, the counselor, the office and the partner alike, so no two people see a
  * different answer. The backend now refuses to complete an order with money due, so this covers the ones already
  * in that state.
  */
@@ -117,16 +117,16 @@ export const isAwaitingPayment = (order: Order) =>
 /**
  * The status an order reads as, everywhere its status is shown (owner, 2026-12-13).
  *
- * Complete with money still owed is not finished, so it reads Active — the same word for the customer, the
- * provider, the technician, the counselor and the office, on the list row, the status chip and the details
+ * Complete with money still owed is not finished, so it reads Active — the same word for the client, the
+ * partner, the specialist, the counselor and the office, on the list row, the status chip and the details
  * panel. Every other order reads its own status.
  */
 export const effectiveOrderStatus = (order: Order): OrderStatus =>
   isAwaitingPayment(order) ? OrderStatus.IN_PROGRESS : order.orderStatus;
 
 /**
- * Paused by its technician, provider or an admin while it runs, or staff's Hold order (pending, no provider yet, offered
- * to nobody until staff send it to a provider).
+ * Paused by its specialist, partner or an admin while it runs, or staff's Hold order (pending, no partner yet, offered
+ * to nobody until staff send it to a partner).
  */
 export const isOrderOnHold = (order: Order) =>
   Boolean(order.isOnHold) && (order.orderStatus === OrderStatus.PENDING || order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS);

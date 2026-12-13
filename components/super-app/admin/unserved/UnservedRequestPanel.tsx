@@ -10,7 +10,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { UNSERVED_REQUESTS_QUERY_KEY, UnservedRequestStatus, unservedOrderRequestsService } from '@/services/unserved-order-requests.service';
 import { UNSERVED_STATUS_LABEL, unservedPlace, useUnservedRequests } from './useUnservedRequests';
 
-const CREATOR_LABEL = { CUSTOMER: 'Customer নিজে', ADMIN: 'Staff', PROVIDER: 'Provider' } as const;
+const CREATOR_LABEL = { CLIENT: 'Client নিজে', ADMIN: 'Staff', PARTNER: 'Partner' } as const;
 
 const errorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -30,8 +30,8 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 const buttonClass = 'h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50';
 
 /*
- * One order nobody could take (no provider covers that area for that service). Staff see what was asked for, call
- * the customer once the area is covered, and mark it: told (NOTIFIED), done with (CLOSED), or open again.
+ * One order nobody could take (no partner covers that area for that service). Staff see what was asked for, call
+ * the client once the area is covered, and mark it: told (NOTIFIED), done with (CLOSED), or open again.
  */
 export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId: string; requestId: string; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -63,19 +63,19 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
   return (
     <SidePanelShell title="Unserved order" onClose={onClose}>
       <p className="rounded-[12px] bg-surface p-[12px] text-[13px] font-medium text-muted">
-        এই এলাকায় এই সার্ভিসের কোনো প্রোভাইডার ছিল না, তাই অর্ডার তৈরি হয়নি। এলাকা কভার হলে কাস্টমারকে জানিয়ে &quot;জানানো হয়েছে&quot; দিন।
+        এই এলাকায় এই সার্ভিসের কোনো পার্টনার ছিল না, তাই অর্ডার তৈরি হয়নি। এলাকা কভার হলে ক্লায়েন্টকে জানিয়ে &quot;জানানো হয়েছে&quot; দিন।
       </p>
 
       <div className="mt-[12px] divide-y divide-line">
         <Row label="Status" value={UNSERVED_STATUS_LABEL[request.status].text} />
         <Row label="Service" value={request.serviceName} />
-        <Row label="Customer" value={request.customer.name || 'Customer'} />
+        <Row label="Client" value={request.client.name || 'Client'} />
         <Row
           label="Phone"
           value={
             <span className="inline-flex items-center gap-[2px]">
-              {request.customer.mobileNumber}
-              <PhoneCopyButton number={request.customer.mobileNumber} />
+              {request.client.mobileNumber}
+              <PhoneCopyButton number={request.client.mobileNumber} />
             </span>
           }
         />

@@ -40,7 +40,7 @@ const LABEL: Record<CountdownKind, string> = {
 const DEADLINE_SOON_MS = 24 * 60 * 60 * 1000;
 
 /*
- * A digital order has no visit and no work hours: it has a delivery deadline, the day the customer chose, and it
+ * A digital order has no visit and no work hours: it has a delivery deadline, the day the client chose, and it
  * runs out at the end of that day, 11:59:59 PM Bangladesh time (owner, 2026-12-12). The clock starts the moment the
  * order is placed and keeps counting up once the day has passed, until the work is delivered.
  */
@@ -102,7 +102,7 @@ const EARLY_ARRIVAL_MS = 12 * 60 * 60 * 1000;
 export const arrivalOpensAt = (slotStart: string) => new Date(new Date(slotStart).getTime() - EARLY_ARRIVAL_MS).toISOString();
 
 /**
- * The provider must press "পৌঁছেছি" before sending a price: a timed order (it has timing) not arrived at yet.
+ * The partner must press "পৌঁছেছি" before sending a price: a timed order (it has timing) not arrived at yet.
  * Same rule as the backend (mustArriveBeforePricing); orders without timing are not held.
  */
 export const mustArriveBeforePricing = (order: Order) => Boolean(order.timing) && !order.timing?.arrivedAt;

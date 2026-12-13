@@ -4,39 +4,39 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Briefcase01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { SwitchOption, SwitchPrompt, switchOptionKey } from './useSwitchAccount';
 
-const TEXT: Record<Exclude<SwitchPrompt, 'CHOOSE'>, { title: string; body: string; yes: string; no: string; isProvider: boolean }> = {
-  BECOME_PROVIDER: {
-    title: 'আপনি কি প্রোভাইডার হতে চান?',
-    body: 'একই নম্বরে প্রোভাইডার হিসেবে কাজ করতে পারবেন। প্রথমে পরিচয় যাচাই (KYC) করতে হবে; এডমিন অনুমোদন দিলে Switch Account দিয়ে প্রোভাইডার অ্যাকাউন্টে যেতে পারবেন। আপনার কাস্টমার অ্যাকাউন্ট যেমন আছে তেমনই থাকবে।',
-    yes: 'হ্যাঁ, প্রোভাইডার হতে চাই',
+const TEXT: Record<Exclude<SwitchPrompt, 'CHOOSE'>, { title: string; body: string; yes: string; no: string; isPartner: boolean }> = {
+  BECOME_PARTNER: {
+    title: 'আপনি কি পার্টনার হতে চান?',
+    body: 'একই নম্বরে পার্টনার হিসেবে কাজ করতে পারবেন। প্রথমে পরিচয় যাচাই (KYC) করতে হবে; এডমিন অনুমোদন দিলে Switch Account দিয়ে পার্টনার অ্যাকাউন্টে যেতে পারবেন। আপনার ক্লায়েন্ট অ্যাকাউন্ট যেমন আছে তেমনই থাকবে।',
+    yes: 'হ্যাঁ, পার্টনার হতে চাই',
     no: 'না',
-    isProvider: true,
+    isPartner: true,
   },
-  TO_PROVIDER: {
-    title: 'প্রোভাইডার অ্যাকাউন্টে যাবেন?',
-    body: 'আপনার প্রোভাইডারের অর্ডার, কাজ আর আয় দেখাবে। যেকোনো সময় আবার কাস্টমারে ফিরতে পারবেন।',
-    yes: 'প্রোভাইডারে যান',
+  TO_PARTNER: {
+    title: 'পার্টনার অ্যাকাউন্টে যাবেন?',
+    body: 'আপনার পার্টনারের অর্ডার, কাজ আর আয় দেখাবে। যেকোনো সময় আবার ক্লায়েন্টে ফিরতে পারবেন।',
+    yes: 'পার্টনারে যান',
     no: 'থাক',
-    isProvider: true,
+    isPartner: true,
   },
-  TO_TECHNICIAN: {
-    title: 'টেকনিশিয়ান অ্যাকাউন্টে যাবেন?',
-    body: 'আপনার প্রোভাইডারের দেওয়া কাজগুলো দেখাবে। যেকোনো সময় আবার Switch Account দিয়ে অন্য অ্যাকাউন্টে যেতে পারবেন।',
-    yes: 'টেকনিশিয়ানে যান',
+  TO_SPECIALIST: {
+    title: 'স্পেশালিস্ট অ্যাকাউন্টে যাবেন?',
+    body: 'আপনার পার্টনারের দেওয়া কাজগুলো দেখাবে। যেকোনো সময় আবার Switch Account দিয়ে অন্য অ্যাকাউন্টে যেতে পারবেন।',
+    yes: 'স্পেশালিস্টে যান',
     no: 'থাক',
-    isProvider: false,
+    isPartner: false,
   },
-  TO_CUSTOMER: {
-    title: 'কাস্টমার অ্যাকাউন্টে যাবেন?',
-    body: 'কাস্টমার হিসেবে সার্ভিস অর্ডার করতে পারবেন। কাস্টমারে থাকার সময় নতুন কাজের অফার আসবে না; চলমান কাজ দেখতে Switch Account দিয়ে আবার আগের অ্যাকাউন্টে ফিরুন।',
-    yes: 'কাস্টমারে যান',
+  TO_CLIENT: {
+    title: 'ক্লায়েন্ট অ্যাকাউন্টে যাবেন?',
+    body: 'ক্লায়েন্ট হিসেবে সার্ভিস অর্ডার করতে পারবেন। ক্লায়েন্টে থাকার সময় নতুন কাজের অফার আসবে না; চলমান কাজ দেখতে Switch Account দিয়ে আবার আগের অ্যাকাউন্টে ফিরুন।',
+    yes: 'ক্লায়েন্টে যান',
     no: 'থাক',
-    isProvider: false,
+    isPartner: false,
   },
 };
 
-/** A technician who becomes a provider leaves their provider's team: said before they confirm. */
-const TECHNICIAN_TO_PROVIDER = 'প্রোভাইডার হলে আপনি আর আগের প্রোভাইডারের টেকনিশিয়ান থাকবেন না, টেকনিশিয়ান অ্যাকাউন্টে আর ফেরা যাবে না। কাস্টমার অ্যাকাউন্ট থাকবে।';
+/** A specialist who becomes a partner leaves their partner's team: said before they confirm. */
+const SPECIALIST_TO_PARTNER = 'পার্টনার হলে আপনি আর আগের পার্টনারের স্পেশালিস্ট থাকবেন না, স্পেশালিস্ট অ্যাকাউন্টে আর ফেরা যাবে না। ক্লায়েন্ট অ্যাকাউন্ট থাকবে।';
 
 /* The one question Switch Account asks; nothing changes unless the person says yes. CHOOSE lists the sides. */
 export function SwitchAccountDialog({
@@ -46,7 +46,7 @@ export function SwitchAccountDialog({
   onCancel,
   options = [],
   onChoose,
-  isTechnician = false,
+  isSpecialist = false,
 }: {
   prompt: SwitchPrompt;
   isBusy: boolean;
@@ -54,8 +54,8 @@ export function SwitchAccountDialog({
   onCancel: () => void;
   options?: SwitchOption[];
   onChoose?: (option: SwitchOption) => void;
-  /** Still has a technician side: switching to provider ends it, and the dialog says so. */
-  isTechnician?: boolean;
+  /** Still has a specialist side: switching to partner ends it, and the dialog says so. */
+  isSpecialist?: boolean;
 }) {
   if (prompt === 'CHOOSE') {
     return (
@@ -74,12 +74,12 @@ export function SwitchAccountDialog({
     );
   }
   const base = TEXT[prompt];
-  const text = prompt === 'TO_PROVIDER' && isTechnician ? { ...base, body: `${base.body} ${TECHNICIAN_TO_PROVIDER}` } : base;
+  const text = prompt === 'TO_PARTNER' && isSpecialist ? { ...base, body: `${base.body} ${SPECIALIST_TO_PARTNER}` } : base;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-[16px]" onClick={isBusy ? undefined : onCancel}>
       <div role="dialog" aria-modal="true" aria-label={text.title} className="w-full max-w-[380px] rounded-[16px] bg-white p-[20px] text-ink shadow-xl" onClick={(event) => event.stopPropagation()}>
         <span className="flex size-[44px] items-center justify-center rounded-full bg-secondary text-primary">
-          <HugeiconsIcon icon={text.isProvider ? Briefcase01Icon : prompt === 'TO_TECHNICIAN' ? Wrench01Icon : UserIcon} size={22} />
+          <HugeiconsIcon icon={text.isPartner ? Briefcase01Icon : prompt === 'TO_SPECIALIST' ? Wrench01Icon : UserIcon} size={22} />
         </span>
         <h3 className="mt-[12px] text-[17px] font-semibold">{text.title}</h3>
         <p className="mt-[6px] text-[13px] font-medium leading-relaxed text-muted">{text.body}</p>

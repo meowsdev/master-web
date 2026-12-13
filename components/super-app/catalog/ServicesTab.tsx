@@ -32,7 +32,7 @@ interface ServicesTabProps {
   canEdit?: boolean;
 }
 
-/** One package card, whether it came from the customer read or the staff catalog. */
+/** One package card, whether it came from the client read or the staff catalog. */
 interface PackageCard {
   id: string;
   name: string;
@@ -41,7 +41,7 @@ interface PackageCard {
   startsFrom: number;
   discount: number | null;
   isPublished: boolean;
-  /** Published options only: what a customer can add. */
+  /** Published options only: what a client can add. */
   variants: CatalogVariant[];
 }
 
@@ -49,7 +49,7 @@ const isImageSource = (value?: string | null) => Boolean(value && /^(https?:)?\/
 /** "৳299.63": the cards show plain digits, as in the design. */
 export const plainTaka = (amount: number) => `৳${Number(amount.toFixed(2))}`;
 
-const fromCustomerCard = (service: CatalogSubServiceCard): PackageCard => ({
+const fromClientCard = (service: CatalogSubServiceCard): PackageCard => ({
   id: service.id,
   name: service.name,
   nameBn: service.nameBn,
@@ -83,7 +83,7 @@ function fromStaffCatalog(sub: AdminSubService): PackageCard {
  * publish / unpublish, edit, delete and add.
  */
 export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, canEdit = false }: ServicesTabProps) {
-  const customerRead = useQuery({
+  const clientRead = useQuery({
     queryKey: ['catalog-main-service', mainServiceId],
     queryFn: () => catalogService.getMainService(mainServiceId),
     staleTime: 30_000,
@@ -129,10 +129,10 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
     onError: (error) => toast.error(orderErrorMessage(error, 'Custom কার্ড সেভ হয়নি')),
   });
 
-  const isLoading = canEdit ? staffRead.isLoading : customerRead.isLoading;
-  const isError = canEdit ? !staffRead.isLoading && !staffMain : customerRead.isError || (!customerRead.isLoading && !customerRead.data);
-  const fallbackIcon = canEdit ? staffMain?.iconUrl : customerRead.data?.iconUrl;
-  const packages: PackageCard[] = canEdit ? (staffMain?.services ?? []).map(fromStaffCatalog) : (customerRead.data?.services ?? []).map(fromCustomerCard);
+  const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
+  const isError = canEdit ? !staffRead.isLoading && !staffMain : clientRead.isError || (!clientRead.isLoading && !clientRead.data);
+  const fallbackIcon = canEdit ? staffMain?.iconUrl : clientRead.data?.iconUrl;
+  const packages: PackageCard[] = canEdit ? (staffMain?.services ?? []).map(fromStaffCatalog) : (clientRead.data?.services ?? []).map(fromClientCard);
   // Two columns, filled left, right, left...; one column on small screens.
   const columns = [packages.filter((_, index) => index % 2 === 0), packages.filter((_, index) => index % 2 === 1)];
 
@@ -200,8 +200,8 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       Add New Package
     </button>
   );
-  // After the packages, the Custom order card: customers open the Custom request; staff can reword its two lines.
-  // Customers open the Custom request from it; admins (staff view) edit it for every main service at once.
+  // After the packages, the Custom order card: clients open the Custom request; staff can reword its two lines.
+  // Clients open the Custom request from it; admins (staff view) edit it for every main service at once.
   // Until the company profile (the card's design) has loaded, a skeleton, never the built-in look first.
   const customDesign = showcaseOf(company?.showcase).customCard;
   const customCard = (!canEdit || isAdmin) && (!company ? <div className="h-[134px] w-full animate-pulse rounded-[4px] bg-line" /> : (
@@ -223,7 +223,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
         ) : isError ? (
           <div className="py-[60px] text-center">
             <p className="text-[14px] font-medium text-muted">সার্ভিসগুলো লোড হয়নি।</p>
-            <button type="button" onClick={() => customerRead.refetch()} className="mt-[8px] cursor-pointer text-[14px] font-semibold text-primary underline">
+            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer text-[14px] font-semibold text-primary underline">
               আবার চেষ্টা করুন
             </button>
           </div>
@@ -231,7 +231,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
           <>
             {canEdit && staffMain && !staffMain.isActive && (
               <p className="mb-[16px] rounded-[8px] bg-amber-50 px-[12px] py-[8px] text-[13px] font-medium text-amber-800">
-                এই main service unpublished, তাই customer এর কিছুই দেখতে পায় না।
+                এই main service unpublished, তাই client এর কিছুই দেখতে পায় না।
               </p>
             )}
             {/* Phones: one column. */}
@@ -376,9 +376,9 @@ const DEFAULT_CUSTOM_TITLE = 'লিস্টে নেই? Custom অর্ড�
 
 /*
  * After the packages: for a problem the list does not have. Laid out exactly like a package card (two lines beside the
- * 64px picture, then the 44px Tap to Schedule bar), so the two sit level in the list. Customers: the whole card opens
+ * 64px picture, then the 44px Tap to Schedule bar), so the two sit level in the list. Clients: the whole card opens
  * the Custom request. Staff with service rights: a pencil rewords the two lines for this main service; left blank, the
- * standard lines show. The standard lines match the backend: the visit is free, the provider sends a price after it,
+ * standard lines show. The standard lines match the backend: the visit is free, the partner sends a price after it,
  * and rejecting that price cancels the order with nothing to pay. Wording an admin writes must stay just as true.
  */
 function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }: {
@@ -396,7 +396,7 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
   if (isEditing && onSave) {
     return <CustomCardEditor title={title ?? ''} subtitle={subtitle ?? ''} color={color ?? ''} iconUrl={iconUrl ?? null} onSave={onSave} onClose={() => setIsEditing(false)} />;
   }
-  // Staff open the editor from the card; customers open the Custom request.
+  // Staff open the editor from the card; clients open the Custom request.
   const open = onSave ? () => setIsEditing(true) : onSelect;
   // Any colour an admin picks stays readable: dark backgrounds get white text.
   const textTone = isDarkBackground(color) ? 'text-white' : 'text-ink';

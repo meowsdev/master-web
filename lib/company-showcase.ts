@@ -54,7 +54,7 @@ export interface CompanyShowcase {
   app: { title: string; text: string; playStoreUrl: string | null; appStoreUrl: string | null };
   /**
    * The Support chat's own face for a member (owner, 2026-12-12): the picture, the headline and the sub-head a
-   * customer, provider or technician sees. Empty = the company profile's logo, name and tagline, as before.
+   * client, partner or specialist sees. Empty = the company profile's logo, name and tagline, as before.
    */
   support: { name: string; tagline: string; logoUrl: string | null };
   hotline: { text: string; phone: string | null };

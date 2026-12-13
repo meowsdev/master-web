@@ -9,21 +9,21 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { OrderSelect } from '@/components/modals/place-order/OrderField';
 import { useAdminMember } from '@/hooks/useAdminMember';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
-import { KycGender, MemberKyc, providerKycService } from '@/services/provider-kyc.service';
+import { KycGender, MemberKyc, partnerKycService } from '@/services/partner-kyc.service';
 import {
   BN_DIGITS,
   ContactsStep,
   DocumentsStep,
   KycDraft,
   PersonalStep,
-  ProviderTermsView,
+  PartnerTermsView,
   STEPS,
   StepBar,
   emptyKycDraft,
   kycMissingByStep,
   localPhone,
-} from '../../kyc/ProviderKycPanel';
-import { providerTermsService } from '@/services/provider-terms.service';
+} from '../../kyc/PartnerKycPanel';
+import { partnerTermsService } from '@/services/partner-terms.service';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 type Area = { districtId: number; upazilaId: number; name?: string | null };
@@ -33,7 +33,7 @@ const apiError = (error: unknown, fallback: string) => {
   return (Array.isArray(message) ? message[0] : message) || fallback;
 };
 
-/** The form started from what the provider already sent (if anything), else empty with their login number. */
+/** The form started from what the partner already sent (if anything), else empty with their login number. */
 function draftFrom(info: MemberKyc): KycDraft {
   const kyc = info.kyc;
   const empty = emptyKycDraft(info.mobileNumber);
@@ -58,14 +58,14 @@ function draftFrom(info: MemberKyc): KycDraft {
 }
 
 /*
- * Admin: fill in a provider's whole KYC and verify it at once, e.g. to get them working before they have opened the
- * app. The same fields and checks as the provider's own form, the pictures uploaded on their behalf (they are the
- * provider's files), and the areas they work in. Saved as approved; the provider reads and accepts the provider terms
+ * Admin: fill in a partner's whole KYC and verify it at once, e.g. to get them working before they have opened the
+ * app. The same fields and checks as the partner's own form, the pictures uploaded on their behalf (they are the
+ * partner's files), and the areas they work in. Saved as approved; the partner reads and accepts the partner terms
  * themselves on their first visit.
  */
 export function AdminKycFillPanel({ adminId, memberId, onClose }: { adminId: string; memberId: string; onClose: () => void }) {
   const { data: member } = useAdminMember(adminId, memberId);
-  const { data: info, isLoading, isError } = useQuery({ queryKey: ['admin-member-kyc', adminId, memberId], queryFn: () => providerKycService.getForMember(memberId) });
+  const { data: info, isLoading, isError } = useQuery({ queryKey: ['admin-member-kyc', adminId, memberId], queryFn: () => partnerKycService.getForMember(memberId) });
 
   return (
     <SidePanelShell title="KYC পূরণ করে ভেরিফাই" onClose={onClose}>
@@ -76,7 +76,7 @@ export function AdminKycFillPanel({ adminId, memberId, onClose }: { adminId: str
           adminId={adminId}
           memberId={memberId}
           info={info}
-          initialAreas={(member.provider?.areas ?? []).map(({ districtId, upazilaId, name }) => ({ districtId, upazilaId, name }))}
+          initialAreas={(member.partner?.areas ?? []).map(({ districtId, upazilaId, name }) => ({ districtId, upazilaId, name }))}
           onDone={onClose}
         />
       )}
@@ -92,9 +92,9 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
   const [isReadingTerms, setIsReadingTerms] = useState(false);
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   // The terms in force, fetched when they are about to be read (an admin may have changed them).
-  const termsQuery = useQuery({ queryKey: ['provider-terms-current'], queryFn: providerTermsService.current, enabled: isReadingTerms, staleTime: 0 });
+  const termsQuery = useQuery({ queryKey: ['partner-terms-current'], queryFn: partnerTermsService.current, enabled: isReadingTerms, staleTime: 0 });
 
-  // The same four steps, with the same per-step checks, as the provider's own form.
+  // The same four steps, with the same per-step checks, as the partner's own form.
   const missingByStep = kycMissingByStep(draft, areas.length > 0);
   const missing = missingByStep[draft.step];
   const isLast = draft.step === STEPS.length - 1;
@@ -102,7 +102,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
 
   const verify = useMutation({
     mutationFn: () =>
-      providerKycService.verifyForMember(memberId, {
+      partnerKycService.verifyForMember(memberId, {
         fullName: draft.fullName.trim(),
         fatherName: draft.fatherName.trim(),
         motherName: draft.motherName.trim(),
@@ -118,12 +118,12 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         ...(draft.tradeLicenseNo.trim() ? { tradeLicenseNo: draft.tradeLicenseNo.trim() } : {}),
         emergencyContacts: draft.contacts.map((contact) => ({ name: contact.name.trim(), relation: contact.relation, phone: contact.phone.trim() })),
         serviceAreas: areas.map(({ districtId, upazilaId }) => ({ districtId, upazilaId })),
-        // Accepted here, on the provider's behalf, exactly as the provider accepts before their own send.
+        // Accepted here, on the partner's behalf, exactly as the partner accepts before their own send.
         acceptTerms: true,
         termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
-      toast.success('KYC পূরণ ও ভেরিফাই হয়েছে। প্রোভাইডার এখন অর্ডার পাবে।');
+      toast.success('KYC পূরণ ও ভেরিফাই হয়েছে। পার্টনার এখন অর্ডার পাবে।');
       void queryClient.invalidateQueries({ queryKey: ['admin-member-kyc', adminId, memberId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
       onDone();
@@ -140,10 +140,10 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
     },
   });
 
-  /* After step 4: the provider terms, read with the provider and accepted on their behalf, then Save & verify. */
+  /* After step 4: the partner terms, read with the partner and accepted on their behalf, then Save & verify. */
   if (isReadingTerms)
     return (
-      <ProviderTermsView
+      <PartnerTermsView
         terms={termsQuery.data ?? null}
         isLoadingTerms={termsQuery.isLoading}
         hasAccepted={hasAcceptedTerms}
@@ -152,15 +152,15 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         onBack={() => setIsReadingTerms(false)}
         onConfirm={() => verify.mutate()}
         confirmLabel="সেভ ও ভেরিফাই করুন"
-        intro="প্রোভাইডারকে নিচের শর্তগুলো পড়ে শোনান। তিনি রাজি হলে টিক দিয়ে সেভ করুন।"
-        acceptLabel="প্রোভাইডার উপরের সব শর্ত পড়েছেন / শুনেছেন, বুঝেছেন এবং মেনে নিয়েছেন। তার কাজ ও আচরণের সম্পূর্ণ দায়ভার তার নিজের।"
+        intro="পার্টনারকে নিচের শর্তগুলো পড়ে শোনান। তিনি রাজি হলে টিক দিয়ে সেভ করুন।"
+        acceptLabel="পার্টনার উপরের সব শর্ত পড়েছেন / শুনেছেন, বুঝেছেন এবং মেনে নিয়েছেন। তার কাজ ও আচরণের সম্পূর্ণ দায়ভার তার নিজের।"
       />
     );
 
   return (
     <div className="pb-[24px]">
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
-        প্রোভাইডার নিজে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। শেষে শর্তাবলি পড়ে মেনে নিলে সাথে সাথে ভেরিফাইড হবে এবং অর্ডার পাবে।
+        পার্টনার নিজে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। শেষে শর্তাবলি পড়ে মেনে নিলে সাথে সাথে ভেরিফাইড হবে এবং অর্ডার পাবে।
       </p>
 
       <StepBar current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
@@ -169,7 +169,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         ধাপ {BN_DIGITS[draft.step]}: {STEPS[draft.step]}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
-      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} upload={(file) => providerKycService.uploadForMember(memberId, file)} />}
+      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} upload={(file) => partnerKycService.uploadForMember(memberId, file)} />}
       {draft.step === 2 && (
         <>
           <p className="mt-[4px] text-[12px] font-medium text-muted">যেসব উপজেলায় গিয়ে কাজ করবেন সেগুলো বেছে নিন। এই এলাকার অর্ডারই তার কাছে যাবে।</p>
@@ -203,7 +203,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
   );
 }
 
-/* The provider's work areas: pick a district, tick its upazilas; each chosen one shows as a removable chip. */
+/* The partner's work areas: pick a district, tick its upazilas; each chosen one shows as a removable chip. */
 export function AreaPicker({ areas, onChange }: { areas: Area[]; onChange: (areas: Area[]) => void }) {
   const [districtId, setDistrictId] = useState<number | null>(null);
   const { districts, upazilas } = useLocationOptions(districtId);

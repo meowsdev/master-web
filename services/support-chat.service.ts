@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/axios';
 import { MySupportThread, SendSupportMessageInput, SupportDirectoryEntry, SupportLock, SupportMemberRole, SupportMessage, SupportReadState, SupportUnread } from '@/types/support-chat.types';
 
-/* Direct chat between platform staff and a provider/customer. The backend decides who may see which thread. */
+/* Direct chat between platform staff and a partner/client. The backend decides who may see which thread. */
 export const supportChatService = {
   getDirectory: async (role: SupportMemberRole, search: string) => {
     const response = await apiClient.get<SupportDirectoryEntry[]>('/support-chat/directory', {

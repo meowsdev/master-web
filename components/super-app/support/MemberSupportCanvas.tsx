@@ -25,7 +25,7 @@ const memberOrdersQuery = (userId: string | null) => ({
 });
 
 /*
- * A provider's, technician's or customer's "Support" chat with the platform's staff. The thread is created the first
+ * A partner's, specialist's or client's "Support" chat with the platform's staff. The thread is created the first
  * time they open it. Like a service's details, the company's profile opens in the right-hand drawer: on its own when
  * Support is opened (wide screens), and whenever the chat header is pressed. The header shows the company's logo,
  * name and tagline once an admin has set them (until then, or if they cannot be loaded, the plain "Support" header).

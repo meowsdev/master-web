@@ -4,7 +4,7 @@ const formatDate = (isoDate: string) => new Date(isoDate).toLocaleDateString('en
 
 /**
  * Reviews on a profile, newest first: stars, the order, the date, what was written and who wrote it.
- * With `onToggleVisibility` (an admin), each customer review shows whether customers see it and a button to hide or
+ * With `onToggleVisibility` (an admin), each client review shows whether clients see it and a button to hide or
  * show it; a hidden one is marked.
  */
 export function ReviewList({
@@ -36,7 +36,7 @@ export function ReviewList({
             {review.fromName && <p className="mt-[2px] text-[12px] font-medium text-muted">— {review.fromName}</p>}
             {onToggleVisibility && review.reviewId && (
               <div className="mt-[8px] flex items-center justify-between gap-[8px] border-t border-line pt-[8px]">
-                <span className={`text-[12px] font-semibold ${isHidden ? 'text-[#b7791f]' : 'text-primary'}`}>{isHidden ? 'লুকানো: কাস্টমার দেখে না' : 'পাবলিক'}</span>
+                <span className={`text-[12px] font-semibold ${isHidden ? 'text-[#b7791f]' : 'text-primary'}`}>{isHidden ? 'লুকানো: ক্লায়েন্ট দেখে না' : 'পাবলিক'}</span>
                 <button
                   type="button"
                   disabled={busyReviewId === review.reviewId}

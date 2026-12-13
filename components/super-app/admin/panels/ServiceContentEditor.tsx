@@ -14,7 +14,7 @@ export const smallButton = 'cursor-pointer rounded-[8px] px-[12px] py-[7px] text
 const primaryButton = `${smallButton} self-start bg-primary text-white hover:bg-primary/90`;
 export const lines = (text: string) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
-/** Every catalog read the customer app caches; refreshed after each admin change so edits show at once. */
+/** Every catalog read the client app caches; refreshed after each admin change so edits show at once. */
 function useRefreshCatalog() {
   const queryClient = useQueryClient();
   return () => {
@@ -38,7 +38,7 @@ export function useAction<T>(action: (input: T) => Promise<unknown>, success?: s
 
 type TabId = 'overview' | 'faq' | 'how-to-order' | 'details';
 
-// Same order and names as the tab row the customer sees.
+// Same order and names as the tab row the client sees.
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'overview', label: 'Overview' },
   { id: 'faq', label: 'FAQ' },
@@ -54,7 +54,7 @@ interface ServiceContentEditorProps {
   faqs: AdminFaq[];
 }
 
-/* The four customer tabs of a service, each edited and saved on its own. */
+/* The four client tabs of a service, each edited and saved on its own. */
 export function ServiceContentEditor({ kind, id, initial, faqs }: ServiceContentEditorProps) {
   const [tab, setTab] = useState<TabId>('overview');
   return (

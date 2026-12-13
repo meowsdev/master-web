@@ -22,7 +22,7 @@ import { CartLine } from '@/types/catalog.types';
 import { useScheduleStore } from '@/store/useScheduleStore';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
-import { customerMissing, OrderCustomer, OrderForCustomerSection } from './OrderForCustomerSection';
+import { clientMissing, OrderClient, OrderForClientSection } from './OrderForClientSection';
 import { Order } from '@/types/order.types';
 import { GuestOrderVerify } from './GuestOrderVerify';
 
@@ -38,9 +38,9 @@ const NO_LINES: CartLine[] = [];
 const MAX_QUANTITY = { FIXED: 1, PER_UNIT: 10, PER_SQFT: 10_000 } as const;
 
 /*
- * Right-hand checkout of one main service's cart: the options (quantity / remove), what to tell the provider,
+ * Right-hand checkout of one main service's cart: the options (quantity / remove), what to tell the partner,
  * where and when, and the price the backend works out. One cart = one order = one new tab in the chat.
- * Staff who may create orders first say whom it is for (phone and name); it is then placed for that customer.
+ * Staff who may create orders first say whom it is for (phone and name); it is then placed for that client.
  */
 export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartCheckoutPanelProps) {
   const lines = useCartStore((state) => state.carts[mainServiceId]) ?? NO_LINES;
@@ -51,18 +51,18 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   const staffId = useAuthStore((state) => state.user?.id);
   // Not signed in: the form ends with the mobile number and its OTP instead of Confirm (see GuestOrderVerify).
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const { canCreateOrders: isForCustomer } = useStaffPermissions();
+  const { canCreateOrders: isForClient } = useStaffPermissions();
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const queryClient = useQueryClient();
-  const [customer, setCustomer] = useState<OrderCustomer>({ phone: '', name: '', lookup: null });
+  const [client, setClient] = useState<OrderClient>({ phone: '', name: '', lookup: null });
   // A digital order is delivered online: one deadline date, no visit window (docs/digital-service.md).
   const kind = useMainServiceKind(mainServiceId);
   // The day and time picked with Tap to Schedule come in already filled.
   const place = useOrderPlaceFields(useScheduleStore.getState().schedules[mainServiceId], {
-    forSomeoneElse: isForCustomer,
+    forSomeoneElse: isForClient,
     scheduleMode: kind === 'DIGITAL' ? 'deadline' : 'slot',
   });
-  const missing = [...(isForCustomer ? customerMissing(customer) : []), ...place.missingFields];
+  const missing = [...(isForClient ? clientMissing(client) : []), ...place.missingFields];
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -80,15 +80,15 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
     setIsSubmitting(true);
     try {
       const cart = { ...place.values, categoryId: mainServiceId, items, description: description.trim() || undefined };
-      if (isForCustomer) {
-        const { order } = await catalogService.placeCartForCustomer({ ...cart, customerPhone: customer.phone, customerName: customer.name.trim() });
+      if (isForClient) {
+        const { order } = await catalogService.placeCartForClient({ ...cart, clientPhone: client.phone, clientName: client.name.trim() });
         clear(mainServiceId);
         // Like the staff New order form: the order opens in the staff order list.
         if (staffId) {
           void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });
           selectOrder(staffId, order.id);
         }
-        toast.success(`Order #${order.referenceCode} created for ${customer.name.trim()}`);
+        toast.success(`Order #${order.referenceCode} created for ${client.name.trim()}`);
         onClose();
         return;
       }
@@ -110,7 +110,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
         <p className="py-[40px] text-center text-[14px] text-muted">কার্ট খালি। সার্ভিস কার্ড থেকে অপশন Add করুন।</p>
       ) : (
         <div className="pb-[24px]">
-          {isForCustomer && <OrderForCustomerSection customer={customer} onChange={setCustomer} place={place.state} />}
+          {isForClient && <OrderForClientSection client={client} onChange={setClient} place={place.state} />}
           <FormPart step={1} title="সার্ভিস" hint={`${lines.length}টি আইটেম`} isDone>
             <ul className="mt-[8px] flex flex-col divide-y divide-line rounded-[12px] border border-line">
               {lines.map((line) => {
@@ -153,7 +153,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               onChange={(event) => setDescription(event.target.value)}
               maxLength={1000}
               rows={3}
-              placeholder="প্রোভাইডারকে কিছু জানাতে চাইলে লিখুন (ঐচ্ছিক)"
+              placeholder="পার্টনারকে কিছু জানাতে চাইলে লিখুন (ঐচ্ছিক)"
               className={`${fieldControlClass} mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px]`}
             />
           </FormPart>

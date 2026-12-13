@@ -41,10 +41,10 @@ export interface ChatMessage {
 
 // Navigation Rail tab identifiers
 /**
- * SUPPORT: a provider's or customer's chat with the platform staff.
- * SUPPORT_PROVIDERS / SUPPORT_TECHNICIANS / SUPPORT_CUSTOMERS: staff's three direct-chat lists.
+ * SUPPORT: a partner's or client's chat with the platform staff.
+ * SUPPORT_PARTNERS / SUPPORT_SPECIALISTS / SUPPORT_CLIENTS: staff's three direct-chat lists.
  */
-export type RailTab = 'CHATS' | 'ORDERS' | 'SERVICES' | 'SUPPORT' | 'SUPPORT_PROVIDERS' | 'SUPPORT_TECHNICIANS' | 'SUPPORT_CUSTOMERS' | 'STAFF' | 'WITHDRAWALS' | 'EARNINGS' | 'DUES' | 'LEVELS' | 'APPROVALS' | 'SETTINGS' | 'NOTIFICATIONS';
+export type RailTab = 'CHATS' | 'ORDERS' | 'SERVICES' | 'SUPPORT' | 'SUPPORT_PARTNERS' | 'SUPPORT_SPECIALISTS' | 'SUPPORT_CLIENTS' | 'STAFF' | 'WITHDRAWALS' | 'EARNINGS' | 'DUES' | 'LEVELS' | 'APPROVALS' | 'SETTINGS' | 'NOTIFICATIONS';
 
 /** What the rail marks as selected: a tab, or the right-hand panel that is currently open. */
 export type RailSelection = RailTab | 'ACCOUNT';

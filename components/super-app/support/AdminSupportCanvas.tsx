@@ -22,7 +22,7 @@ interface AdminSupportCanvasProps {
   onSwitchAccount?: () => void;
 }
 
-/* Staff's main area on the Providers / Customers chat tabs: the chosen person's thread, or an empty canvas. */
+/* Staff's main area on the Partners / Clients chat tabs: the chosen person's thread, or an empty canvas. */
 export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: AdminSupportCanvasProps) {
   const selected = useSupportChatStore((state) => state.selected);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -38,11 +38,11 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
     enabled: member !== null,
   });
 
-  // A provider who owes the platform: "Due রিমাইন্ডার" in the message box's + (owner, 2026-12-07), for staff with dues
+  // A partner who owes the platform: "Due রিমাইন্ডার" in the message box's + (owner, 2026-12-07), for staff with dues
   // access. It goes to their Support chat with the amount and pops up in their app, as from the dues list.
-  const { data: dues } = useAdminDues(userId, role === 'PROVIDER' && canManageDues);
+  const { data: dues } = useAdminDues(userId, role === 'PARTNER' && canManageDues);
   const remind = useDueReminder(userId);
-  const dueRow = member ? dues?.providers.find((row) => row.userId === member.id) : undefined;
+  const dueRow = member ? dues?.partners.find((row) => row.userId === member.id) : undefined;
   const plusMenu = dueRow
     ? [
         {
@@ -50,7 +50,7 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
           label: `Due রিমাইন্ডার (${formatTaka(dueRow.dueAmount)})`,
           icon: Notification03Icon,
           isEnabled: !remind.isPending,
-          onSelect: () => remind.mutate({ providerIds: [dueRow.providerId] }),
+          onSelect: () => remind.mutate({ partnerIds: [dueRow.partnerId] }),
         },
       ]
     : undefined;
@@ -81,8 +81,8 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
       onBack={onBack}
       onOpenProfile={canViewMemberDetails ? () => openPanel(member.id, 'adminMember') : undefined}
       emptyHint="No messages yet. Say hello!"
-      // A provider's sent verification, reviewed right in the chat (the details panel has the same).
-      footerCard={role === 'PROVIDER' && canViewKyc ? <KycRequestChatCard staffId={userId} memberId={member.id} canReview={canReviewKyc} /> : undefined}
+      // A partner's sent verification, reviewed right in the chat (the details panel has the same).
+      footerCard={role === 'PARTNER' && canViewKyc ? <KycRequestChatCard staffId={userId} memberId={member.id} canReview={canReviewKyc} /> : undefined}
     />
   );
 }

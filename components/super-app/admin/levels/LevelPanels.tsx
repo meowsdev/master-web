@@ -2,15 +2,15 @@
 
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
-import { useAdminProviderLevel, useLevelTargets, useSetLevelTargets, useSetProviderLevel } from '@/hooks/useProviderLevelAdmin';
+import { useAdminPartnerLevel, useLevelTargets, useSetLevelTargets, useSetPartnerLevel } from '@/hooks/usePartnerLevelAdmin';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
-import { LEVEL_REVIEW_WINDOW_DAYS } from '../../provider/earnings/earnings-format';
-import { LevelTargetCards, LevelView } from '../../provider/earnings/LevelTab';
+import { LEVEL_REVIEW_WINDOW_DAYS } from '../../partner/earnings/earnings-format';
+import { LevelTargetCards, LevelView } from '../../partner/earnings/LevelTab';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const secondaryButton = 'h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface';
 
-/* The global level targets: one table for every provider, in the Level page's cards. Only an admin edits. */
+/* The global level targets: one table for every partner, in the Level page's cards. Only an admin edits. */
 export function LevelTargetsPanel({ adminId, onClose }: { adminId: string; onClose: () => void }) {
   const { canManageLevels } = useStaffPermissions();
   const { data: table, isLoading, isError } = useLevelTargets(adminId);
@@ -19,7 +19,7 @@ export function LevelTargetsPanel({ adminId, onClose }: { adminId: string; onClo
   return (
     <SidePanelShell title="লেভেলের টার্গেট" onClose={onClose}>
       <p className="mb-[14px] text-[13px] font-medium leading-relaxed text-muted">
-        এই টার্গেট সব প্রোভাইডারের জন্য। কোনো লেভেলে যেতে ছয়টা শর্তই পূরণ করতে হয়। বদলালে পরবর্তী মূল্যায়নে (বা &quot;এখনই হিসাব করুন&quot; চাপলে) নতুন টার্গেট দিয়ে সবার লেভেল হিসাব হবে।
+        এই টার্গেট সব পার্টনারের জন্য। কোনো লেভেলে যেতে ছয়টা শর্তই পূরণ করতে হয়। বদলালে পরবর্তী মূল্যায়নে (বা &quot;এখনই হিসাব করুন&quot; চাপলে) নতুন টার্গেট দিয়ে সবার লেভেল হিসাব হবে।
       </p>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">টার্গেট লোড করা যায়নি।</p>}
@@ -36,15 +36,15 @@ export function LevelTargetsPanel({ adminId, onClose }: { adminId: string; onClo
   );
 }
 
-/* One provider's Level page from the Levels tab: the page they see, with "Edit level" for an admin. */
-export function ProviderLevelPanel({ adminId, providerUserId, onClose }: { adminId: string; providerUserId: string; onClose: () => void }) {
+/* One partner's Level page from the Levels tab: the page they see, with "Edit level" for an admin. */
+export function PartnerLevelPanel({ adminId, partnerUserId, onClose }: { adminId: string; partnerUserId: string; onClose: () => void }) {
   const { canManageLevels, canViewMemberDetails } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { data, isLoading, isError } = useAdminProviderLevel(adminId, providerUserId, true);
-  const setLevel = useSetProviderLevel(adminId, providerUserId);
+  const { data, isLoading, isError } = useAdminPartnerLevel(adminId, partnerUserId, true);
+  const setLevel = useSetPartnerLevel(adminId, partnerUserId);
 
   return (
-    <SidePanelShell title="প্রোভাইডারের লেভেল" onClose={onClose}>
+    <SidePanelShell title="পার্টনারের লেভেল" onClose={onClose}>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">লেভেল লোড করা যায়নি।</p>}
       {data && (
@@ -54,8 +54,8 @@ export function ProviderLevelPanel({ adminId, providerUserId, onClose }: { admin
         />
       )}
       {canViewMemberDetails && (
-        <button type="button" onClick={() => openPanel(providerUserId, 'adminMember')} className={`${secondaryButton} mb-[16px] w-full`}>
-          প্রোভাইডারের সব তথ্য দেখুন
+        <button type="button" onClick={() => openPanel(partnerUserId, 'adminMember')} className={`${secondaryButton} mb-[16px] w-full`}>
+          পার্টনারের সব তথ্য দেখুন
         </button>
       )}
     </SidePanelShell>

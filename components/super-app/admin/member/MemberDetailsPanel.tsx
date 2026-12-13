@@ -3,43 +3,43 @@ import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
 import { useState } from 'react';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
-import { AdminAddProviderPanel } from '../panels/AdminAddProviderPanel';
+import { AdminAddPartnerPanel } from '../panels/AdminAddPartnerPanel';
 import { useAdminMember, useModerateMember } from '@/hooks/useAdminMember';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
-import { CustomerSections } from './CustomerSections';
+import { ClientSections } from './ClientSections';
 import { Fact, Section, StatusBadges, formatDate } from './MemberParts';
 import { MemberActions } from './MemberActions';
-import { ProviderCommissionControl } from './ProviderCommissionControl';
-import { ProviderAutoApproveControl } from './ProviderAutoApproveControl';
-import { ProviderSetupControl } from './ProviderSetupControl';
-import { ProviderSections } from './ProviderSections';
-import { ProviderPunctualitySection } from './ProviderPunctualitySection';
-import { ProviderKycSection } from './ProviderKycSection';
+import { PartnerCommissionControl } from './PartnerCommissionControl';
+import { PartnerAutoApproveControl } from './PartnerAutoApproveControl';
+import { PartnerSetupControl } from './PartnerSetupControl';
+import { PartnerSections } from './PartnerSections';
+import { PartnerPunctualitySection } from './PartnerPunctualitySection';
+import { PartnerKycSection } from './PartnerKycSection';
 import { ModeratedReviewList } from './ModeratedReviewList';
-import { TechnicianProviderControl } from './TechnicianProviderControl';
+import { SpecialistPartnerControl } from './SpecialistPartnerControl';
 
-const ROLE_LABEL = { PROVIDER: 'Provider', TECHNICIAN: 'Technician', CUSTOMER: 'Customer' } as const;
+const ROLE_LABEL = { PARTNER: 'Partner', SPECIALIST: 'Specialist', CLIENT: 'Client' } as const;
 
 /*
- * Right-hand "details" panel of a provider, technician or customer, opened from the name in a support
+ * Right-hand "details" panel of a partner, specialist or client, opened from the name in a support
  * chat. Everything shown comes from the backend; the action buttons only ask it to act.
  */
 export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: string; memberId: string; onClose: () => void }) {
   const { data: member, isLoading, isError } = useAdminMember(adminId, memberId);
   const moderate = useModerateMember(adminId, memberId);
-  const { canBanMembers, canManageTechnicians, canSetCommission, canViewKyc, canReviewKyc } = useStaffPermissions();
-  // "Switch to Provider" on a technician: the provider form, filled in for them (owner, 2026-12-10).
-  const [isMakingProvider, setIsMakingProvider] = useState(false);
-  // Only someone with a technician side and no provider side yet; the office fills their provider form in.
-  const canMakeProvider = Boolean(member?.technician) && !member?.provider && canReviewKyc;
+  const { canBanMembers, canManageSpecialists, canSetCommission, canViewKyc, canReviewKyc } = useStaffPermissions();
+  // "Switch to Partner" on a specialist: the partner form, filled in for them (owner, 2026-12-10).
+  const [isMakingPartner, setIsMakingPartner] = useState(false);
+  // Only someone with a specialist side and no partner side yet; the office fills their partner form in.
+  const canMakePartner = Boolean(member?.specialist) && !member?.partner && canReviewKyc;
 
-  if (isMakingProvider && member)
+  if (isMakingPartner && member)
     return (
-      <AdminAddProviderPanel
+      <AdminAddPartnerPanel
         adminId={adminId}
-        title="Switch to Provider"
+        title="Switch to Partner"
         existing={{
           userId: member.id,
           mobileNumber: member.mobileNumber,
@@ -48,7 +48,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           upazilaId: member.upazilaId,
           addressDetail: member.addresses.find((address) => address.isDefault)?.addressText ?? member.addresses[0]?.addressText ?? '',
         }}
-        onClose={() => setIsMakingProvider(false)}
+        onClose={() => setIsMakingPartner(false)}
       />
     );
 
@@ -64,21 +64,21 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
               <p className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">{member.name || 'No name yet'}</p>
               {member.username && <p className="truncate text-[13px] font-medium text-muted">@{member.username}</p>}
               <StatusBadges status={member.status} isRestricted={member.isRestricted} />
-              {member.provider?.isCompanyEmployee && <PermanentTag />}
-              {member.provider?.providerStatus && member.provider.providerStatus !== 'ACTIVE' && (
+              {member.partner?.isCompanyEmployee && <PermanentTag />}
+              {member.partner?.partnerStatus && member.partner.partnerStatus !== 'ACTIVE' && (
                 <span className="w-fit rounded-full bg-[#fde8e8] px-[8px] py-[2px] text-[12px] font-semibold text-[#d64545]">
-                  {member.provider.providerStatus === 'BANNED' ? 'Provider banned' : 'Provider blocked'}
+                  {member.partner.partnerStatus === 'BANNED' ? 'Partner banned' : 'Partner blocked'}
                 </span>
               )}
             </div>
-            {/* Right of the name: the provider form, prefilled with what is already known about them. */}
-            {canMakeProvider && (
+            {/* Right of the name: the partner form, prefilled with what is already known about them. */}
+            {canMakePartner && (
               <button
                 type="button"
-                onClick={() => setIsMakingProvider(true)}
+                onClick={() => setIsMakingPartner(true)}
                 className="h-[36px] shrink-0 cursor-pointer self-start rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink hover:bg-surface"
               >
-                Switch to Provider
+                Switch to Partner
               </button>
             )}
           </div>
@@ -94,36 +94,36 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
             <Fact label="Number verified">{member.isVerified ? 'Yes' : 'No'}</Fact>
           </Section>
 
-          {member.provider && (
-            <ProviderCommissionControl
+          {member.partner && (
+            <PartnerCommissionControl
               adminId={adminId}
               memberId={member.id}
-              commissionRate={member.provider.commissionRate}
-              commissionIsCustom={member.provider.commissionIsCustom}
-              globalCommissionRate={member.provider.globalCommissionRate}
-              ownOrderChargeRate={member.provider.ownOrderChargeRate}
-              globalOwnOrderChargeRate={member.provider.globalOwnOrderChargeRate}
+              commissionRate={member.partner.commissionRate}
+              commissionIsCustom={member.partner.commissionIsCustom}
+              globalCommissionRate={member.partner.globalCommissionRate}
+              ownOrderChargeRate={member.partner.ownOrderChargeRate}
+              globalOwnOrderChargeRate={member.partner.globalOwnOrderChargeRate}
               canChange={canSetCommission}
             />
           )}
-          {member.provider && (
-            <ProviderAutoApproveControl adminId={adminId} memberId={member.id} isOn={Boolean(member.provider.autoApproveRequests)} canChange={canSetCommission} />
+          {member.partner && (
+            <PartnerAutoApproveControl adminId={adminId} memberId={member.id} isOn={Boolean(member.partner.autoApproveRequests)} canChange={canSetCommission} />
           )}
-          {/* Admin only: Permanent, auto-verified, profile, areas, skills (docs/permanent-providers.md). */}
-          {member.provider && canSetCommission && <ProviderSetupControl adminId={adminId} member={member} />}
-          {/* The provider's level section is hidden (owner, 2026-12-07): levels work on the server as saved. */}
-          {member.provider && canViewKyc && <ProviderKycSection adminId={adminId} memberId={member.id} canReview={canReviewKyc} />}
-          {member.provider && <ProviderPunctualitySection adminId={adminId} providerUserId={member.id} />}
-          {member.provider && <ProviderSections provider={member.provider} adminId={adminId} providerUserId={member.id} />}
-          {member.technician && <TechnicianProviderControl adminId={adminId} technician={member.technician} canChange={canManageTechnicians} />}
-          {member.technician && (
-            <Section title={`Customer reviews · ${member.technician.reviews.length}`}>
-              <ModeratedReviewList reviews={member.technician.reviews} />
+          {/* Admin only: Permanent, auto-verified, profile, areas, skills (docs/permanent-partners.md). */}
+          {member.partner && canSetCommission && <PartnerSetupControl adminId={adminId} member={member} />}
+          {/* The partner's level section is hidden (owner, 2026-12-07): levels work on the server as saved. */}
+          {member.partner && canViewKyc && <PartnerKycSection adminId={adminId} memberId={member.id} canReview={canReviewKyc} />}
+          {member.partner && <PartnerPunctualitySection adminId={adminId} partnerUserId={member.id} />}
+          {member.partner && <PartnerSections partner={member.partner} adminId={adminId} partnerUserId={member.id} />}
+          {member.specialist && <SpecialistPartnerControl adminId={adminId} specialist={member.specialist} canChange={canManageSpecialists} />}
+          {member.specialist && (
+            <Section title={`Client reviews · ${member.specialist.reviews.length}`}>
+              <ModeratedReviewList reviews={member.specialist.reviews} />
             </Section>
           )}
-          {member.customer && <CustomerSections customer={member.customer} />}
+          {member.client && <ClientSections client={member.client} />}
 
-          <MemberActions member={member} providerStatus={member.provider?.providerStatus} canBan={canBanMembers} isBusy={moderate.isPending} onAct={(action, reason) => moderate.mutate({ action, reason })} />
+          <MemberActions member={member} partnerStatus={member.partner?.partnerStatus} canBan={canBanMembers} isBusy={moderate.isPending} onAct={(action, reason) => moderate.mutate({ action, reason })} />
 
           {member.moderationLog.length > 0 && (
             <Section title="History">

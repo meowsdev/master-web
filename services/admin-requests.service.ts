@@ -19,7 +19,7 @@ export type PendingRequestType = 'COMPLETED' | 'HOLD' | 'CANCELLED' | 'EXPENSE' 
 export interface PendingRequest {
   id: string;
   type: PendingRequestType;
-  /** Null only for a cash due payment from a provider with no cash order yet. */
+  /** Null only for a cash due payment from a partner with no cash order yet. */
   orderId: string | null;
   referenceCode: string | null;
   serviceName: string | null;
@@ -28,8 +28,8 @@ export interface PendingRequest {
   reason: string;
   amount: number | null;
   createdAt: string;
-  /** DUE_CASH: the provider who paid. */
-  providerUserId?: string;
+  /** DUE_CASH: the partner who paid. */
+  partnerUserId?: string;
   /** MANUAL_PAYMENT: who sent the money, and the proof to check against the bKash account. */
   payerUserId?: string;
   senderNumber?: string;

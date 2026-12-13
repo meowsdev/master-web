@@ -32,7 +32,7 @@ const isImageSource = (value?: string | null) => Boolean(value && /^(https?:)?\/
 const plainTaka = (amount: number) => `৳${Number(amount.toFixed(2)).toLocaleString('en-US')}`;
 const unitLabel = (unit: PriceUnit) => (unit === 'PER_SQFT' ? '/ sqft' : unit === 'PER_UNIT' ? '/ per' : '');
 
-/** What the panel shows of a package: from the customer read, or (for staff) the full catalog with unpublished options. */
+/** What the panel shows of a package: from the client read, or (for staff) the full catalog with unpublished options. */
 interface PackageView {
   id: string;
   name: string;
@@ -51,7 +51,7 @@ type OptionView = CatalogVariant & { isActive?: boolean };
  */
 export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }: SubServiceDetailsPanelProps) {
   const { canManageServices: canEdit } = useStaffPermissions();
-  const customerRead = useQuery({
+  const clientRead = useQuery({
     queryKey: ['catalog-sub-service', subServiceId],
     queryFn: () => catalogService.getSubService(subServiceId),
     staleTime: 30_000,
@@ -70,8 +70,8 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
         packageDetails: staffSub.details,
         variants: staffSub.variants,
       }
-    : customerRead.data && { ...customerRead.data, name: customerRead.data.nameBn || customerRead.data.name };
-  const isLoading = canEdit ? staffRead.isLoading : customerRead.isLoading;
+    : clientRead.data && { ...clientRead.data, name: clientRead.data.nameBn || clientRead.data.name };
+  const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
   const optionCount = view?.variants.filter((variant) => variant.id && variant.isActive !== false).length ?? 0;
 
   return (
@@ -90,7 +90,7 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
         <div className="py-[40px] text-center">
           <p className="text-[14px] text-muted">এই সার্ভিসটা এখন পাওয়া যাচ্ছে না।</p>
           {!canEdit && (
-            <button type="button" onClick={() => customerRead.refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">আবার চেষ্টা করুন</button>
+            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">আবার চেষ্টা করুন</button>
           )}
         </div>
       ) : (
@@ -113,7 +113,7 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
   const [isAdding, setIsAdding] = useState(false);
   const remove = useAction((id: string) => catalogAdminService.deleteVariant(id), 'Option deleted');
   const publish = useAction(({ id, isActive }: { id: string; isActive: boolean }) => catalogAdminService.updateVariant(id, { isActive }), 'Saved');
-  // An older package without options shows its base price to customers; staff add real options instead.
+  // An older package without options shows its base price to clients; staff add real options instead.
   const variants = view.variants.filter((variant) => variant.id || !canEdit);
   // A package keeps at least one option: the last one can be unpublished, not deleted.
   const isLastOption = variants.length <= 1;
@@ -161,7 +161,7 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
   );
 }
 
-/* The package's own notes or disclaimer, under its options. Staff edit it in place; customers see it only when set. */
+/* The package's own notes or disclaimer, under its options. Staff edit it in place; clients see it only when set. */
 function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }) {
   const [isEditing, setIsEditing] = useState(false);
   const notes = view.packageDetails?.trim();

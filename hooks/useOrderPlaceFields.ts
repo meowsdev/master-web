@@ -10,20 +10,20 @@ import { OrderPlaceFields } from '@/services/catalog.service';
 
 /**
  * Where and when, for the cart checkout and the Custom request: district, upazila, address, date and time slot.
- * Starts filled in with the place of the customer's last order (kept on the profile), like the Place Order form.
+ * Starts filled in with the place of the client's last order (kept on the profile), like the Place Order form.
  */
 export function useOrderPlaceFields(
   initialSchedule?: { date: string; timeSlot: string },
   // scheduleMode 'deadline' is digital service only (docs/digital-service.md): a delivery date, no visit window.
   { forSomeoneElse = false, scheduleMode = 'slot' }: { forSomeoneElse?: boolean; scheduleMode?: 'slot' | 'deadline' } = {},
 ) {
-  // Staff ordering for a customer start empty: their own saved place is not the customer's.
+  // Staff ordering for a client start empty: their own saved place is not the client's.
   const user = useAuthStore((state) => (forSomeoneElse ? null : state.user));
   const hasSavedArea = Boolean(user?.districtId && user?.upazilaId);
   const [districtId, setDistrictId] = useState<number | null>(hasSavedArea ? user!.districtId! : null);
   const [upazilaId, setUpazilaId] = useState<number | null>(hasSavedArea ? user!.upazilaId! : null);
   const [addressDetail, setAddressDetail] = useState(user?.addresses?.find((address) => address.isDefault)?.addressText ?? '');
-  // Filled in when the customer already picked a time with Tap to Schedule.
+  // Filled in when the client already picked a time with Tap to Schedule.
   const [scheduledDate, setScheduledDate] = useState(initialSchedule?.date ?? '');
   const [timeSlot, setTimeSlot] = useState(initialSchedule?.timeSlot ?? '');
   const locations = useLocationOptions(districtId);

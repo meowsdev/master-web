@@ -41,7 +41,7 @@ export function StaffSidebarHeader({
     onClick: () => void;
     /** A choice instead of one action, e.g. New order or Quotation. */
     menu?: PlusMenuItem[];
-    /** warm: the + that creates an order, in the customer's new-order look (pink → red, no border). */
+    /** warm: the + that creates an order, in the client's new-order look (pink → red, no border). */
     tone?: 'primary' | 'warm';
   };
 }) {

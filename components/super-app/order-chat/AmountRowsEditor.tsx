@@ -10,8 +10,8 @@ export interface AmountRow {
   label: string;
   amount: string;
   /**
-   * Only on a line that came from the price the customer accepted: what they were charged for it. Shown under the
-   * line so the provider knows which one it is while typing what they actually paid. Never sent anywhere.
+   * Only on a line that came from the price the client accepted: what they were charged for it. Shown under the
+   * line so the partner knows which one it is while typing what they actually paid. Never sent anywhere.
    */
   soldFor?: number;
 }
@@ -61,7 +61,7 @@ export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, m
             </button>
           )}
         </OrderField>
-        {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">কাস্টমারের কাছে নেওয়া হয়েছে {formatTaka(row.soldFor)}</p>}
+        {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">ক্লায়েন্টের কাছে নেওয়া হয়েছে {formatTaka(row.soldFor)}</p>}
         </div>
       ))}
 

@@ -51,12 +51,12 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
    */
   const after = (at: number, steps = 1) => (at > 0 ? at + steps * 1000 : 0);
 
-  // A price exists: the card sits at the moment it was sent. None yet: pricing opens when the provider arrives, so
+  // A price exists: the card sits at the moment it was sent. None yet: pricing opens when the partner arrives, so
   // the card sits at that moment — right under the arrival, never above it (owner, 2026-12-10). Before the arrival
   // there is nothing to price and the card is not shown at all (QuoteCard).
   // Two steps past the arrival, so it reads: "পৌঁছেছেন, কাজ শুরু" → সময়সূচি → দাম.
   /*
-   * An order with no visit (a digital one) has no arrival at all: pricing opens the moment a provider accepts it,
+   * An order with no visit (a digital one) has no arrival at all: pricing opens the moment a partner accepts it,
    * so the card sits at that moment and stays there. Without this it had no time of its own and was pushed to the
    * bottom again by every new message (owner, 2026-12-12).
    */
@@ -76,7 +76,7 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
   return {
     quote: orNow(quote),
     timing: orNow(timing),
-    rating: orNow(latest(order.customerRating?.createdAt ?? order.completedAt)),
+    rating: orNow(latest(order.clientRating?.createdAt ?? order.completedAt)),
     revision: orNow(latest(running?.updatedAt, running?.createdAt)),
     expenses: orNow(expenseClaims.length > 0 ? latest(...expenseClaims.flatMap((claim) => [claim.createdAt, claim.reviewedAt])) : latest(order.completedAt)),
     statusHistory: orNow(latest(...statusLog.map((entry) => entry.createdAt), ...rejectedRequests.map((request) => request.decidedAt ?? request.createdAt))),

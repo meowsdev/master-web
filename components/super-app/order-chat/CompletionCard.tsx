@@ -23,7 +23,7 @@ function Line({ icon, children }: { icon: IconSvgElement; children: React.ReactN
 }
 
 /*
- * "Service completed" card, shown once the provider finishes.
+ * "Service completed" card, shown once the partner finishes.
  * - Cash: nothing to do, the order is already completed (disabled "Accepted & Completed").
  * - Online, unpaid: tip chips, then Accept & Pay -> the bKash send money card (owner, 2026-12-11): send the money
  *   to the company's bKash number and give the TrxID and screenshot. The office checks it and the order completes.
@@ -45,17 +45,17 @@ export function CompletionCard({ order }: { order: Order }) {
   const payableAmount = Number(order.dueAmount) + tipAmount;
   /*
    * The bill is already settled and no tip was added, so there is nothing to send: a bKash send money is at
-   * least ৳1. The button confirms instead of opening a form the customer could never finish.
+   * least ৳1. The button confirms instead of opening a form the client could never finish.
    */
   const hasNothingToPay = payableAmount <= 0;
-  // Early payments are already off the due; the card shows them so the customer sees why the amount is smaller.
+  // Early payments are already off the due; the card shows them so the client sees why the amount is smaller.
   const advanceTotal = (order.advancePayments ?? []).reduce((sum, advance) => sum + Number(advance.amount), 0);
 
-  // Settled (cash or online): the same bill / tip / total card the provider sees.
-  if (!isAwaitingPayment) return <PaymentSummaryCard order={order} viewer="CUSTOMER" />;
+  // Settled (cash or online): the same bill / tip / total card the partner sees.
+  if (!isAwaitingPayment) return <PaymentSummaryCard order={order} viewer="CLIENT" />;
 
   return (
-    // Unpaid: a card asking the customer to act.
+    // Unpaid: a card asking the client to act.
     <article className="w-full max-w-[460px] self-center rounded-[16px] bg-gradient-to-b from-white to-secondary p-[16px] text-ink shadow-sm">
       <h3 className="text-[14px] font-semibold">সার্ভিস সফলভাবে সম্পন্ন হয়েছে!</h3>
 
@@ -65,7 +65,7 @@ export function CompletionCard({ order }: { order: Order }) {
         <Line icon={CreditCardIcon}>পেমেন্ট পদ্ধতি: অনলাইন</Line>
         <li className="flex flex-wrap items-center gap-[8px] text-[14px] font-semibold">
           <HugeiconsIcon icon={UserIcon} size={18} className="shrink-0" />
-          <span>টেকনিশিয়ানকে টিপস দিন:</span>
+          <span>স্পেশালিস্টকে টিপস দিন:</span>
           {TIP_PRESETS.map((preset) => (
             <button
               key={preset}

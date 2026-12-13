@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/axios';
 
-/** One handover of the finished digital work. `link` is null while the customer still owes money. */
+/** One handover of the finished digital work. `link` is null while the client still owes money. */
 export interface OrderDeliveryItem {
   id: string;
   note?: string | null;
@@ -10,7 +10,7 @@ export interface OrderDeliveryItem {
 }
 
 export interface OrderDeliveryList {
-  /** True only for the customer of an unpaid order: the links are hidden until the payment is complete. */
+  /** True only for the client of an unpaid order: the links are hidden until the payment is complete. */
   isLocked: boolean;
   dueAmount: number;
   canAdd: boolean;

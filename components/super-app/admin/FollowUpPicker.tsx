@@ -14,11 +14,11 @@ import { Order } from '@/types/order.types';
 const dhakaDay = (iso: string) => new Date(new Date(iso).getTime() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 /** Every role's order list: each refetches, so its row and the "আজ Nটা ফলো-আপ" count follow at once. */
-const KEYS_TO_REFRESH = ['admin-orders', 'provider-assigned-orders', 'my-orders-drawer'];
+const KEYS_TO_REFRESH = ['admin-orders', 'partner-assigned-orders', 'my-orders-drawer'];
 
 /*
- * Moves a held order's follow-up with the customer (the same day / time picker as Tap to Schedule): staff on an
- * Unassigned order, or staff and the order's provider / technician on a running hold (owner, 2026-12-08).
+ * Moves a held order's follow-up with the client (the same day / time picker as Tap to Schedule): staff on an
+ * Unassigned order, or staff and the order's partner / specialist on a running hold (owner, 2026-12-08).
  */
 export function FollowUpPicker({ order, onClose }: { order: Order; onClose: () => void }) {
   const queryClient = useQueryClient();

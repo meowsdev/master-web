@@ -8,7 +8,7 @@ import { useStatusChangeStore } from '@/store/useStatusChangeStore';
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { isHeld, isAwaitingPayment } from '../order-list-filters';
 import { isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
-import { hasOpenRevision } from '../provider/provider-order-filters';
+import { hasOpenRevision } from '../partner/partner-order-filters';
 import { revisionDaysLeft } from '@/lib/revision';
 import { canHoldOrder, isDeliveredAwaitingAccept } from '@/lib/digital-order';
 
@@ -24,26 +24,26 @@ export const ORDER_STATUS_BOX_LABEL: Record<OrderStatus | 'HOLD' | 'REVISION' | 
   [OrderStatus.CANCELLED]: { text: 'Cancel', dot: 'bg-[#d64545]' },
   [OrderStatus.DISPUTED]: { text: 'Hold', dot: 'bg-[#b7791f]' },
   HOLD: { text: 'Hold', dot: 'bg-[#b7791f]' },
-  // Placed where no provider serves the area (lib/follow-up.ts): every role sees Unserved.
+  // Placed where no partner serves the area (lib/follow-up.ts): every role sees Unserved.
   UNSERVED: { text: 'Unserved', dot: 'bg-[#b7791f]' },
-  // Staff's order with no provider yet: it stays Unassigned until it is sent to one (owner, 2026-12-10).
+  // Staff's order with no partner yet: it stays Unassigned until it is sent to one (owner, 2026-12-10).
   UNASSIGNED: { text: 'Unassigned', dot: 'bg-[#b7791f]' },
   REVISION: { text: 'Revision', dot: 'bg-[#b7791f]' },
-  // Digital work handed over and waiting for the customer to accept it (lib/digital-order.ts).
+  // Digital work handed over and waiting for the client to accept it (lib/digital-order.ts).
   DELIVERED: { text: 'Delivered', dot: 'bg-brand-blue' },
 };
 
 /*
  * Where an admin can move the order from the box. Orders only go forward (the backend's order-transitions.ts says the
  * same): nothing goes back to Pending, Cancel and Complete are final, a held order is resumed before it is completed,
- * and a revision is neither cancelled nor completed here (the provider finishes it with Revision Done). A pending
- * order becomes Active only when a provider takes it (Accept, or staff sending it to one), never from the box.
+ * and a revision is neither cancelled nor completed here (the partner finishes it with Revision Done). A pending
+ * order becomes Active only when a partner takes it (Accept, or staff sending it to one), never from the box.
  */
 function adminMoves(order: Order, isOrderHeld: boolean, isInRevision: boolean): OrderStatus[] {
   if (order.orderStatus === OrderStatus.PENDING) return [OrderStatus.CANCELLED];
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   if (!isRunning || isInRevision) return [];
-  // A custom order whose price the customer has not accepted has nothing to bill: it cannot be completed.
+  // A custom order whose price the client has not accepted has nothing to bill: it cannot be completed.
   if (isOrderHeld || order.isPricePending) return [OrderStatus.CANCELLED];
   return [OrderStatus.COMPLETED, OrderStatus.CANCELLED];
 }
@@ -58,7 +58,7 @@ interface StatusOption {
   isEnabled?: boolean;
   /** Shown before confirming: what this change cannot undo. */
   warning?: string;
-  /** A provider's / technician's hold or cancel: it is sent to an admin, nothing changes until approved. */
+  /** A partner's / specialist's hold or cancel: it is sent to an admin, nothing changes until approved. */
   needsApproval?: boolean;
 }
 
@@ -66,7 +66,7 @@ interface OrderStatusBoxProps {
   order: Order;
   /** Admin (canChangeOrderStatus): any status at any time. */
   canSetAnyStatus?: boolean;
-  /** The order's provider or technician: hold / resume, cancel, and complete through Work Complete. */
+  /** The order's partner or specialist: hold / resume, cancel, and complete through Work Complete. */
   isWorker?: boolean;
   /** Admins and managers (canHoldOrders): hold / resume. */
   canHold?: boolean;
@@ -75,8 +75,8 @@ interface OrderStatusBoxProps {
   canComplete?: boolean;
   completeLabel?: string;
   /**
-   * The customer, or an admin who may: send a completed order back for revision while the 7-day warranty runs
-   * (opens the revision form). For the customer this is the box's only entry, so it is clickable only then.
+   * The client, or an admin who may: send a completed order back for revision while the 7-day warranty runs
+   * (opens the revision form). For the client this is the box's only entry, so it is clickable only then.
    */
   onRequestRevision?: () => void;
   /**
@@ -85,22 +85,22 @@ interface OrderStatusBoxProps {
    */
   canAskRevisionNow?: boolean;
   /**
-   * The customer of this order: they may ask to cancel it, from the moment it is placed until it is finished
+   * The client of this order: they may ask to cancel it, from the moment it is placed until it is finished
    * (owner, 2026-12-10). Staff approve; nothing changes until they do.
    */
-  isCustomer?: boolean;
+  isClient?: boolean;
 }
 
 /*
  * The box in an order's header (where the ⋮ menu was), the same on every role's order screen. It always shows the
- * running status, or Hold. Who may change it opens a list: an admin every status, the order's provider and technician
+ * running status, or Hold. Who may change it opens a list: an admin every status, the order's partner and specialist
  * Hold / Resume, Cancel and Complete (which opens Work Complete, so the payment is taken as before), managers Hold /
  * Resume. Every change asks why, and the reason is saved in the order's status history. Everyone else only sees it.
- * A provider's or technician's Hold and Cancel are requests: they wait for an admin (one at a time), Resume is at once.
- * The customer's own Cancel is a request too (owner, 2026-12-10): staff approve it before the order is cancelled.
- * The form (why, did the customer pay, parts costs) opens in the right-hand panel (StatusChangePanel), not here.
+ * A partner's or specialist's Hold and Cancel are requests: they wait for an admin (one at a time), Resume is at once.
+ * The client's own Cancel is a request too (owner, 2026-12-10): staff approve it before the order is cancelled.
+ * The form (why, did the client pay, parts costs) opens in the right-hand panel (StatusChangePanel), not here.
  */
-export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision, canAskRevisionNow = false, isCustomer = false }: OrderStatusBoxProps) {
+export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision, canAskRevisionNow = false, isClient = false }: OrderStatusBoxProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -127,7 +127,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
                   : order.orderStatus
     ];
   const isPaid = order.paymentStatus !== PaymentStatus.UNPAID;
-  // The order's provider / technician ask an admin to hold or cancel; staff with the right do it themselves.
+  // The order's partner / specialist ask an admin to hold or cancel; staff with the right do it themselves.
   const asksAdmin = isWorker && !canHold && !canSetAnyStatus;
   const hasWaitingRequest = Boolean(order.statusRequests?.length);
 
@@ -150,9 +150,9 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (canSetAnyStatus) {
     for (const status of adminMoves(order, isOrderHeld, isInRevision)) {
       let warning: string | undefined;
-      if (status === OrderStatus.COMPLETED) warning = 'Provider-এর commission কাটা হবে, কিন্তু customer-এর payment এখানে নেওয়া হবে না। Complete-এর পর আর বদলানো যাবে না।';
+      if (status === OrderStatus.COMPLETED) warning = 'Partner-এর commission কাটা হবে, কিন্তু client-এর payment এখানে নেওয়া হবে না। Complete-এর পর আর বদলানো যাবে না।';
       if (status === OrderStatus.CANCELLED) warning = 'Cancel-এর পর order আর কোনো status-এ যাবে না।';
-      if (status === OrderStatus.CANCELLED && isPaid) warning = 'Customer টাকা দিয়েছেন; cancel করলে refund নিজে থেকে হবে না।';
+      if (status === OrderStatus.CANCELLED && isPaid) warning = 'Client টাকা দিয়েছেন; cancel করলে refund নিজে থেকে হবে না।';
       options.push({ key: status, label: ORDER_STATUS_BOX_LABEL[status].text, dot: ORDER_STATUS_BOX_LABEL[status].dot, change: { status }, warning });
     }
   } else if (isWorker && isRunning) {
@@ -169,12 +169,12 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   }
 
   /*
-   * The customer's own cancel request (owner, 2026-12-10): while the order is still open — placed and waiting for a
-   * provider, or running — and not in a revision. One at a time, like the worker's.
+   * The client's own cancel request (owner, 2026-12-10): while the order is still open — placed and waiting for a
+   * partner, or running — and not in a revision. One at a time, like the worker's.
    */
-  if (isCustomer && !canSetAnyStatus && !isInRevision && (isRunning || order.orderStatus === OrderStatus.PENDING)) {
+  if (isClient && !canSetAnyStatus && !isInRevision && (isRunning || order.orderStatus === OrderStatus.PENDING)) {
     options.push({
-      key: 'customer-cancel',
+      key: 'client-cancel',
       label: 'অর্ডার বাতিলের অনুরোধ',
       dot: ORDER_STATUS_BOX_LABEL.CANCELLED.dot,
       change: { status: OrderStatus.CANCELLED },
@@ -248,13 +248,13 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
                     }
                     // The form opens on the right, where there is room for the reason, the payment and the costs.
                     close();
-                    const isCustomerRequest = option.key === 'customer-cancel';
+                    const isClientRequest = option.key === 'client-cancel';
                     chooseChange({
                       change: option.change,
-                      label: isCustomerRequest ? option.label : `${current.text} → ${option.label}`,
+                      label: isClientRequest ? option.label : `${current.text} → ${option.label}`,
                       warning: option.warning,
                       needsApproval: Boolean(option.needsApproval),
-                      isCustomerRequest,
+                      isClientRequest,
                     });
                     openPanel(order.id, 'statusChange');
                   }}

@@ -7,28 +7,28 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 
 const ROLE_LABEL: Record<OrderPersonRole, string> = {
-  CUSTOMER: 'কাস্টমার',
-  PROVIDER: 'পার্টনার',
-  TECHNICIAN: 'টেকনিশিয়ান',
+  CLIENT: 'ক্লায়েন্ট',
+  PARTNER: 'পার্টনার',
+  SPECIALIST: 'স্পেশালিস্ট',
   COUNSELOR: 'কাউন্সেলর',
   ADMIN: 'অফিস',
 };
 
 /**
  * Who each role sees on the avatar row, first one by name and photo, the rest as small photos (owner, 2026-12-10):
- * the counselor sees the partner (the technician, office and customer as photos), the partner sees the technician,
- * the technician sees the customer, the customer sees the technician (the partner when no technician is assigned)
+ * the counselor sees the partner (the specialist, office and client as photos), the partner sees the specialist,
+ * the specialist sees the client, the client sees the specialist (the partner when no specialist is assigned)
  * and the other one's photo beside it, and an admin sees the counselor. A counselor looking at another counselor's order (the "সব অর্ডার" list) sees that counselor
- * first, so a customer or partner arriving in Support can be handed over to the right person.
+ * first, so a client or partner arriving in Support can be handed over to the right person.
  */
-function stackOrder(viewerRole: string, isOtherCounselorsOrder: boolean, hasTechnician: boolean): OrderPersonRole[] {
-  // The customer sees both photos, partner and technician; the name is whoever is doing the work (owner, 2026-12-10).
-  if (viewerRole === 'CUSTOMER') return hasTechnician ? ['TECHNICIAN', 'PROVIDER'] : ['PROVIDER'];
-  if (viewerRole === 'PROVIDER') return hasTechnician ? ['TECHNICIAN', 'COUNSELOR', 'CUSTOMER'] : ['CUSTOMER', 'COUNSELOR'];
-  if (viewerRole === 'TECHNICIAN') return ['CUSTOMER', 'PROVIDER', 'COUNSELOR'];
-  if (viewerRole === 'COUNSELOR' && !isOtherCounselorsOrder) return ['PROVIDER', 'TECHNICIAN', 'ADMIN', 'CUSTOMER'];
+function stackOrder(viewerRole: string, isOtherCounselorsOrder: boolean, hasSpecialist: boolean): OrderPersonRole[] {
+  // The client sees both photos, partner and specialist; the name is whoever is doing the work (owner, 2026-12-10).
+  if (viewerRole === 'CLIENT') return hasSpecialist ? ['SPECIALIST', 'PARTNER'] : ['PARTNER'];
+  if (viewerRole === 'PARTNER') return hasSpecialist ? ['SPECIALIST', 'COUNSELOR', 'CLIENT'] : ['CLIENT', 'COUNSELOR'];
+  if (viewerRole === 'SPECIALIST') return ['CLIENT', 'PARTNER', 'COUNSELOR'];
+  if (viewerRole === 'COUNSELOR' && !isOtherCounselorsOrder) return ['PARTNER', 'SPECIALIST', 'ADMIN', 'CLIENT'];
   // Admins, other office staff, and a counselor on someone else's order: the counselor first.
-  return ['COUNSELOR', 'PROVIDER', 'TECHNICIAN', 'CUSTOMER'];
+  return ['COUNSELOR', 'PARTNER', 'SPECIALIST', 'CLIENT'];
 }
 
 /** The people to show, in the order this viewer sees them; the first one is the named one. */
@@ -36,8 +36,8 @@ export function orderPeopleFor(order: Order, viewerRole: string, viewerId: strin
   const people = order.people ?? [];
   if (people.length === 0) return [];
   const isOtherCounselorsOrder = Boolean(order.counselorId && order.counselorId !== viewerId);
-  const hasTechnician = people.some((person) => person.role === 'TECHNICIAN');
-  return stackOrder(viewerRole, isOtherCounselorsOrder, hasTechnician)
+  const hasSpecialist = people.some((person) => person.role === 'SPECIALIST');
+  return stackOrder(viewerRole, isOtherCounselorsOrder, hasSpecialist)
     .map((role) => people.find((person) => person.role === role && person.userId !== viewerId))
     .filter((person): person is OrderPerson => Boolean(person));
 }
@@ -92,7 +92,7 @@ interface OrderPeopleStackProps {
  */
 export function OrderPeopleStack({ order, variant = 'header' }: OrderPeopleStackProps) {
   const openPanel = useOrderPanelStore((state) => state.open);
-  // The role being used right now (Switch Account changes it), so a technician who switched sees the customer's row.
+  // The role being used right now (Switch Account changes it), so a specialist who switched sees the client's row.
   const viewerId = useAuthStore((state) => state.user?.id);
   const viewerRole = useAuthStore((state) => state.activeRole ?? state.user?.role);
   const people = orderPeopleFor(order, viewerRole ?? '', viewerId ?? '');

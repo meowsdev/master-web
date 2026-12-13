@@ -5,8 +5,8 @@ import { UnderlineTabs } from './UnderlineTabs';
 
 /*
  * The two kinds of service (owner, 2026-12-12; docs/digital-service.md), between the search box and the category
- * chips of the services list. "Home & Field Service" is everything the app has always sold: a provider goes to the
- * customer's address. "Digital Service" is delivered online. The same tabs for the customer, the counselor and the
+ * chips of the services list. "Home & Field Service" is everything the app has always sold: a partner goes to the
+ * client's address. "Digital Service" is delivered online. The same tabs for the client, the counselor and the
  * admin: the app is one layout.
  *
  * It is one level above the chips, so it is UnderlineTabs (master-web/CLAUDE.md), not a ChipRow.

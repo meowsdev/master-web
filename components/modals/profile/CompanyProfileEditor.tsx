@@ -51,7 +51,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 /*
  * The admin's company profile, in the same drawer as their own profile (switched by the building icon beside the
- * logo). Like My Profile it opens read-only: exactly what customers, technicians and providers see in their Support
+ * logo). Like My Profile it opens read-only: exactly what clients, specialists and partners see in their Support
  * drawer (info and store reviews). The pencil switches to editing: name and tagline save with Save; the logo
  * saves the moment it is chosen; store reviews are added, edited and removed one by one.
  */
@@ -96,7 +96,7 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
       {data && mode === 'view' && (
         <div className="flex w-full flex-col gap-[16px]">
           <p className="rounded-[10px] bg-secondary/40 px-[12px] py-[8px] text-center text-[13px] font-medium text-ink">
-            Customers, technicians and providers see this at the top of their Support chat.
+            Clients, specialists and partners see this at the top of their Support chat.
           </p>
           {/* Only what this editor changes (owner, 2026-12-07): the logo above, the name and the tagline, as members
               see them. The other parts have their own rows in Settings. */}

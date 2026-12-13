@@ -9,7 +9,7 @@ export const OpenProfileProvider = OpenProfileContext.Provider;
 
 /**
  * Makes a sidebar header's photo or name open the profile panel, like the rail's profile icon.
- * Outside the provider it renders the children unchanged, so a header never breaks without it.
+ * Outside the partner it renders the children unchanged, so a header never breaks without it.
  */
 export function ProfileTrigger({ children, className = '' }: { children: ReactNode; className?: string }) {
   const openProfile = useContext(OpenProfileContext);

@@ -31,7 +31,7 @@ export function useSessionSync() {
         .getMe()
         .then((freshUser) => {
           // Keep the active role the user picked; only refresh profile data. When that role is no longer theirs
-          // (staff closed their provider side and moved them to the customer side: owner, 2026-12-09), follow the
+          // (staff closed their partner side and moved them to the client side: owner, 2026-12-09), follow the
           // server's role instead, so the app does not stay on a side every request now refuses.
           const { activeRole } = useAuthStore.getState();
           const stillTheirs = !activeRole || activeRole === freshUser.role || (freshUser.availableRoles ?? []).includes(activeRole);

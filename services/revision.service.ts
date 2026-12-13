@@ -12,9 +12,9 @@ export const revisionService = {
     return response.data;
   },
 
-  postFeedback: async (id: string, continueWithProvider: boolean) => {
+  postFeedback: async (id: string, continueWithPartner: boolean) => {
     const response = await apiClient.post(`/service-revision/${id}/feedback`, {
-      continueWithProvider,
+      continueWithPartner,
     });
     return response.data;
   },

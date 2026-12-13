@@ -3,19 +3,19 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { adminEarningsService } from '@/services/provider-wallet.service';
+import { adminEarningsService } from '@/services/partner-wallet.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
-import { AdminEarningsReport } from '@/types/provider-earnings.types';
+import { AdminEarningsReport } from '@/types/partner-earnings.types';
 import { ChipRow } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { SidebarHeaderBar } from '../../SidebarHeaderBar';
-import { ProviderOrderChargeCard } from './ProviderOrderChargeCard';
+import { PartnerOrderChargeCard } from './PartnerOrderChargeCard';
 import { BkashNumberCard } from './BkashNumberCard';
 import { PlatformCommissionCard } from './PlatformCommissionCard';
-import { StatTile } from '../../provider/earnings/StatTile';
-import { bnMonth, bnNumber } from '../../provider/earnings/earnings-format';
+import { StatTile } from '../../partner/earnings/StatTile';
+import { bnMonth, bnNumber } from '../../partner/earnings/earnings-format';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 type Tab = 'SUMMARY' | 'MONTHLY' | 'PARTNERS';
@@ -92,11 +92,11 @@ function Summary({ report }: { report: AdminEarningsReport }) {
         কমিশন ধরা হয় সম্পন্ন অর্ডার থেকে, অনুমোদিত পার্টস / খরচ বাদ দিয়ে, প্রতিটা অর্ডারের পার্টনার রেটে। রিভিশনের বাড়তি বিলের কমিশনও এতে আছে।
       </p>
 
-      {/* Both global rates in one place; a provider's own rates are set on their details. */}
+      {/* Both global rates in one place; a partner's own rates are set on their details. */}
       <p className={sectionTitleClass}>গ্লোবাল কমিশন</p>
       <div className="flex flex-col gap-[10px]">
         <PlatformCommissionCard />
-        <ProviderOrderChargeCard />
+        <PartnerOrderChargeCard />
         <BkashNumberCard />
       </div>
     </>
@@ -129,7 +129,7 @@ function Partners({ report, onPartnerOpened }: { report: AdminEarningsReport; on
     <div className="mt-[4px] flex flex-col">
       {report.partners.map((partner) => (
         <button
-          key={partner.providerId}
+          key={partner.partnerId}
           type="button"
           onClick={() => {
             // The partner's details: their commission percent is changed there.

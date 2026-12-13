@@ -9,15 +9,15 @@ import { UserRole } from '@/types/auth.types';
 /**
  * The windows a booking picker offers for a Home & Field order (owner, 2026-12-12).
  *
- * A customer keeps the two-hour windows they always had. The office (admin, counselor, manager, support, HR) and
- * partners (provider, technician) book hour by hour, 8 AM to 8 PM, the same hours the schedule change uses, so
- * they can give a customer an exact time. The backend accepts both (ACCEPTED_SLOTS), so nothing else changes.
+ * A client keeps the two-hour windows they always had. The office (admin, counselor, manager, support, HR) and
+ * partners (partner, specialist) book hour by hour, 8 AM to 8 PM, the same hours the schedule change uses, so
+ * they can give a client an exact time. The backend accepts both (ACCEPTED_SLOTS), so nothing else changes.
  *
  * A digital order has no window at all; its picker asks for a deadline instead (docs/digital-service.md).
  */
 export function useBookingTimeSlots(): string[] {
   const role = useAuthStore((state) => state.user?.role);
-  const booksByHour = Boolean(role && role !== UserRole.CUSTOMER);
+  const booksByHour = Boolean(role && role !== UserRole.CLIENT);
   const hourSlots = useScheduleHourSlots(booksByHour);
   const { data: catalog } = useQuery({
     queryKey: ['order-catalog'],

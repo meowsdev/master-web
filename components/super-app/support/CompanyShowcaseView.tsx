@@ -31,7 +31,7 @@ export function SectionHeading({ eyebrow, title }: { eyebrow: string; title?: st
 }
 
 /*
- * The big numbers: providers, orders served, 5-star ratings... Two side by side; an odd one out at the end takes the
+ * The big numbers: partners, orders served, 5-star ratings... Two side by side; an odd one out at the end takes the
  * full width (3 = 2 + 1 wide, 5 = 2 + 2 + 1 wide). White cards with a 1px brand gradient frame (owner, 2026-12-08: borders are always 1px).
  */
 export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
@@ -161,7 +161,7 @@ export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase
   );
 }
 
-/** One customer story: their words, who they are, and their video if there is one. */
+/** One client story: their words, who they are, and their video if there is one. */
 function StoryCard({ story }: { story: ShowcaseStory }) {
   return (
     <figure className="flex flex-col gap-[12px] rounded-[14px] border-l-[3px] border-primary bg-surface p-[14px]">
@@ -182,7 +182,7 @@ function StoryCard({ story }: { story: ShowcaseStory }) {
 const arrowClass =
   'flex size-[32px] cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40';
 
-/** Customer stories, one at a time with arrows and dots, so a long list never makes the drawer endless. */
+/** Client stories, one at a time with arrows and dots, so a long list never makes the drawer endless. */
 export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories'] }) {
   const [index, setIndex] = useState(0);
   if (stories.items.length === 0) return null;

@@ -5,8 +5,8 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useAdminWithdrawals } from '@/hooks/useWithdrawals';
 import { Fact, Section, formatDate } from '../member/MemberParts';
-import { PAYOUT_METHOD_LABEL, WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL } from '../../provider/earnings/withdrawal-labels';
-import { providerDisplayName } from './WithdrawalsSidebar';
+import { PAYOUT_METHOD_LABEL, WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL } from '../../partner/earnings/withdrawal-labels';
+import { partnerDisplayName } from './WithdrawalsSidebar';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const inputClass = 'h-[40px] w-full rounded-[8px] border border-line bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
@@ -15,7 +15,7 @@ const dangerButton = 'h-[40px] cursor-pointer rounded-[10px] border border-[#d64
 
 /*
  * One withdrawal request. The admin sends the money by bKash / Nagad / bank outside the app, then marks it paid
- * with that transaction id; or rejects it with a reason, and the amount goes back to the provider's balance.
+ * with that transaction id; or rejects it with a reason, and the amount goes back to the partner's balance.
  */
 export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: string; withdrawalId: string; onClose: () => void }) {
   const { list, markPaid, reject } = useAdminWithdrawals(adminId);
@@ -40,7 +40,7 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
     <SidePanelShell title="উইথড্র রিকোয়েস্ট" onClose={onClose}>
       <div className="mb-[16px] flex items-center justify-between gap-[12px] rounded-[14px] bg-secondary p-[16px]">
         <span className="flex flex-col">
-          <span className="text-[13px] font-semibold text-ink">{providerDisplayName(item.provider)}</span>
+          <span className="text-[13px] font-semibold text-ink">{partnerDisplayName(item.partner)}</span>
           <span className="text-[26px] font-semibold tracking-[-0.5px] text-ink">{formatTaka(item.amount)}</span>
         </span>
         <span className={`rounded-full px-[10px] py-[2px] text-[12px] font-semibold ${WITHDRAWAL_STATUS_CLASS[item.status]}`}>{WITHDRAWAL_STATUS_LABEL[item.status]}</span>
@@ -57,8 +57,8 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
       </Section>
 
       <Section title="পার্টনার">
-        {item.provider && <Fact label="ফোন">{item.provider.user.mobileNumber}</Fact>}
-        {item.provider && <Fact label="বর্তমান ব্যালেন্স">{formatTaka(item.provider.walletBalance)}</Fact>}
+        {item.partner && <Fact label="ফোন">{item.partner.user.mobileNumber}</Fact>}
+        {item.partner && <Fact label="বর্তমান ব্যালেন্স">{formatTaka(item.partner.walletBalance)}</Fact>}
         <Fact label="রিকোয়েস্টের সময়">{formatDate(item.createdAt)}</Fact>
         {item.reviewedAt && <Fact label="উত্তরের সময়">{formatDate(item.reviewedAt)}</Fact>}
         {item.transactionRef && <Fact label="ট্রানজেকশন আইডি">{item.transactionRef}</Fact>}

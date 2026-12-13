@@ -23,9 +23,9 @@ const nameColor = (senderId: string) => {
 };
 
 const ROLE_LABELS: Record<string, string> = {
-  CUSTOMER: 'Customer',
-  PROVIDER: 'Provider',
-  TECHNICIAN: 'Technician',
+  CLIENT: 'Client',
+  PARTNER: 'Partner',
+  SPECIALIST: 'Specialist',
   ADMIN: 'Admin',
   MANAGER: 'Manager',
   SUPPORT: 'Support',

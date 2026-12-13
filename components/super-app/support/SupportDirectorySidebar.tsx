@@ -3,21 +3,21 @@
 import { ReactNode, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSupportDirectory } from '@/hooks/useSupportChat';
-import { providerKycService } from '@/services/provider-kyc.service';
+import { partnerKycService } from '@/services/partner-kyc.service';
 import { DuesListBody, useAdminDues } from '../admin/dues/DuesSidebar';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { useLevelProviders } from '@/hooks/useProviderLevelAdmin';
+import { useLevelPartners } from '@/hooks/usePartnerLevelAdmin';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { User } from '@/types/auth.types';
 import { SupportMemberRole, SupportMessageType } from '@/types/support-chat.types';
-import { CustomerSidebarTop } from '../CustomerSidebarTop';
+import { ClientSidebarTop } from '../ClientSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { PermanentTag } from '../PermanentTag';
 import { SupportAvatar } from './SupportAvatar';
-import { bnNumber } from '../provider/earnings/earnings-format';
-import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PROVIDER_STATUS_FILTERS } from './member-status';
+import { bnNumber } from '../partner/earnings/earnings-format';
+import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PARTNER_STATUS_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
@@ -48,68 +48,68 @@ const waitedLabel = (submittedAt: string | null | undefined) => {
 };
 
 const LABELS: Record<SupportMemberRole, { plural: string; placeholder: string }> = {
-  PROVIDER: { plural: 'providers', placeholder: 'Search providers...' },
-  TECHNICIAN: { plural: 'technicians', placeholder: 'Search technicians...' },
-  CUSTOMER: { plural: 'customers', placeholder: 'Search customers...' },
+  PARTNER: { plural: 'partners', placeholder: 'Search partners...' },
+  SPECIALIST: { plural: 'specialists', placeholder: 'Search specialists...' },
+  CLIENT: { plural: 'clients', placeholder: 'Search clients...' },
 };
 
-const ROLE_LABELS: Record<string, string> = { PROVIDER: 'Provider', TECHNICIAN: 'Technician', CUSTOMER: 'Customer' };
+const ROLE_LABELS: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist', CLIENT: 'Client' };
 
-/* Staff's left list: every provider or customer, people you already talk to first, with an unread badge. */
+/* Staff's left list: every partner or client, people you already talk to first, with an unread badge. */
 export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth, topSlot, searchQuery: sharedSearch, onSearchChange, onSwitchRole }: SupportDirectorySidebarProps) {
   const [ownSearch, setOwnSearch] = useState('');
   const searchQuery = sharedSearch ?? ownSearch;
   const setSearchQuery = onSearchChange ?? setOwnSearch;
   const [activeFilterChip, setActiveFilterChip] = useState('All');
   /*
-   * Place filter (owner, 2026-12-07): বিভাগ → জেলা → উপজেলা beside the search icon. Providers by their work areas,
-   * customers and technicians by where they live. Works together with the chips and the search.
+   * Place filter (owner, 2026-12-07): বিভাগ → জেলা → উপজেলা beside the search icon. Partners by their work areas,
+   * clients and specialists by where they live. Works together with the chips and the search.
    */
   const [location, setLocation] = useState(EMPTY_LOCATION_FILTER);
   const districts = useDistricts();
   // A phone number is searched as its digits, so spaces, dashes or +88 still find the saved number.
   const { data: serverMembers = [], isLoading } = useSupportDirectory(user.id, role, phoneSearchTerm(searchQuery) ?? searchQuery);
-  // Only this list's own people: providers (and customers who asked to become one) in the providers list, and so on.
+  // Only this list's own people: partners (and clients who asked to become one) in the partners list, and so on.
   // An older server's search could return anyone with the number; they belong to another tab.
-  const members = serverMembers.filter((member) => (role === 'PROVIDER' ? member.role === 'PROVIDER' || member.kycStatus === 'REQUEST' : member.role === role));
+  const members = serverMembers.filter((member) => (role === 'PARTNER' ? member.role === 'PARTNER' || member.kycStatus === 'REQUEST' : member.role === role));
   usePhoneTabJump({ userId: user.id, role, searchQuery, currentCount: members.length, isCurrentLoading: isLoading, onJump: onSwitchRole });
   const selected = useSupportChatStore((state) => state.selected);
   const select = useSupportChatStore((state) => state.select);
   const labels = LABELS[role];
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { canAddMembers, canManageTechnicians, canViewMemberDetails, canViewKyc, canManageDues, canViewLevels } = useStaffPermissions();
+  const { canAddMembers, canManageSpecialists, canViewMemberDetails, canViewKyc, canManageDues, canViewLevels } = useStaffPermissions();
   /*
-   * Providers' level chips (owner, 2026-12-07): নিউ সেলার, লেভেল ১, লেভেল ২, টপ রেটেড, each with how many are in it, for
+   * Partners' level chips (owner, 2026-12-07): নিউ সেলার, লেভেল ১, লেভেল ২, টপ রেটেড, each with how many are in it, for
    * staff who may see levels. The levels come from the server as saved (they are not edited from the app).
    */
-  const hasLevelChips = role === 'PROVIDER' && canViewLevels;
-  const { data: levelRows } = useLevelProviders(user.id, hasLevelChips);
+  const hasLevelChips = role === 'PARTNER' && canViewLevels;
+  const { data: levelRows } = useLevelPartners(user.id, hasLevelChips);
   const levelByUserId = new Map((levelRows ?? []).map((row) => [row.userId, row.level]));
   const activeLevel = hasLevelChips ? LEVEL_KEYS.find((level) => LEVEL_FILTERS[level] === activeFilterChip) : undefined;
   /*
-   * Providers' last chips (owner, 2026-12-07: the rail's Dues tab moved here), for staff with dues access:
-   * - "অর্ডার বন্ধ": providers whose wallet went below zero, so the system stopped sending them new orders (not the
+   * Partners' last chips (owner, 2026-12-07: the rail's Dues tab moved here), for staff with dues access:
+   * - "অর্ডার বন্ধ": partners whose wallet went below zero, so the system stopped sending them new orders (not the
    *   same as "Blocked", which is an account an admin blocked).
    * - "Due": everyone who owes the platform, largest first, the total and a reminder to all on top. Each card shows the
-   *   amount; a card opens that provider's chat (and details), where the + sends a due reminder.
+   *   amount; a card opens that partner's chat (and details), where the + sends a due reminder.
    */
-  const hasDueChip = role === 'PROVIDER' && canManageDues;
+  const hasDueChip = role === 'PARTNER' && canManageDues;
   const isDueView = hasDueChip && activeFilterChip === DUE_FILTER;
   const isOrderBlockedView = hasDueChip && activeFilterChip === ORDER_BLOCKED_FILTER;
   const { data: dues } = useAdminDues(user.id, hasDueChip);
-  const dueByUserId = new Map((dues?.providers ?? []).map((row) => [row.userId, row]));
-  const blockedCount = (dues?.providers ?? []).filter((row) => row.isBlocked).length;
+  const dueByUserId = new Map((dues?.partners ?? []).map((row) => [row.userId, row]));
+  const blockedCount = (dues?.partners ?? []).filter((row) => row.isBlocked).length;
   /*
-   * Providers' "Verification request" chip is where waiting applications are handled (owner, 2026-12-07: the separate
+   * Partners' "Verification request" chip is where waiting applications are handled (owner, 2026-12-07: the separate
    * "অপেক্ষমান" view was merged into it): oldest first, how long each has waited, a short how-to, and a row opens the
    * documents on the right to Approve / Reject.
    */
-  const isRequestsView = role === 'PROVIDER' && activeFilterChip === KYC_REQUEST_FILTER;
+  const isRequestsView = role === 'PARTNER' && activeFilterChip === KYC_REQUEST_FILTER;
   // The server's count: the same query (and number) as the rail's badge. The loaded list's own count until it comes.
   const { data: serverRequestCount } = useQuery({
     queryKey: ['kyc-request-count', user.id],
-    queryFn: providerKycService.countRequests,
-    enabled: role === 'PROVIDER' && canViewKyc,
+    queryFn: partnerKycService.countRequests,
+    enabled: role === 'PARTNER' && canViewKyc,
     refetchInterval: 30000,
   });
   const visibleMembers = members
@@ -132,18 +132,18 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
           : 0,
     );
   const filterNames =
-    role === 'PROVIDER'
-      ? [...PROVIDER_STATUS_FILTERS, ...(hasLevelChips ? LEVEL_KEYS.map((level) => LEVEL_FILTERS[level]) : []), ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])]
+    role === 'PARTNER'
+      ? [...PARTNER_STATUS_FILTERS, ...(hasLevelChips ? LEVEL_KEYS.map((level) => LEVEL_FILTERS[level]) : []), ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])]
       : MEMBER_STATUS_FILTERS;
-  // How many providers each level chip holds (once the levels have loaded).
+  // How many partners each level chip holds (once the levels have loaded).
   const levelCounts: Record<string, number> = {};
   if (hasLevelChips && levelRows) for (const level of LEVEL_KEYS) levelCounts[LEVEL_FILTERS[level]] = levelRows.filter((row) => row.level === level).length;
-  const requestCount = role === 'PROVIDER' ? serverRequestCount ?? members.filter((member) => member.kycStatus === 'REQUEST').length : 0;
+  const requestCount = role === 'PARTNER' ? serverRequestCount ?? members.filter((member) => member.kycStatus === 'REQUEST').length : 0;
   const isFiltered = searchQuery.trim() !== '' || activeFilterChip !== 'All' || isLocationFilterSet(location);
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}
@@ -154,23 +154,23 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
         categoryNames={[...filterNames]}
-        chipCounts={role === 'PROVIDER' ? { [KYC_REQUEST_FILTER]: requestCount, ...levelCounts, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : undefined}
+        chipCounts={role === 'PARTNER' ? { [KYC_REQUEST_FILTER]: requestCount, ...levelCounts, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : undefined}
         isSearchCollapsed={false}
         searchPlaceholder={labels.placeholder}
         searchToolbar={<SupportLocationFilter value={location} onChange={setLocation} />}
         topSlot={topSlot}
         profileSlot={
-          // Adds one person of this kind. Only an admin may add a technician.
-          <StaffSidebarHeader user={user} action={(role === 'TECHNICIAN' ? canManageTechnicians : canAddMembers) ? { label: `Add ${role.toLowerCase()}`, onClick: () => openPanel(role, 'adminAddMember') } : undefined} />
+          // Adds one person of this kind. Only an admin may add a specialist.
+          <StaffSidebarHeader user={user} action={(role === 'SPECIALIST' ? canManageSpecialists : canAddMembers) ? { label: `Add ${role.toLowerCase()}`, onClick: () => openPanel(role, 'adminAddMember') } : undefined} />
         }
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {/* Due: the total owed and a reminder to everyone listed, above the providers' own cards. */}
+        {/* Due: the total owed and a reminder to everyone listed, above the partners' own cards. */}
         {isDueView && <DuesListBody userId={user.id} searchQuery={searchQuery} summaryOnly />}
         {!isLoading && isRequestsView && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[12px] font-medium leading-[1.45] text-muted">
-            যারা প্রোভাইডার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি প্রোভাইডার হয়ে যাবেন।
+            যারা পার্টনার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি পার্টনার হয়ে যাবেন।
           </p>
         )}
         {!isLoading && !isRequestsView && !isDueView && (
@@ -193,9 +193,9 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               key={member.id}
               type="button"
               onClick={() => {
-                select({ id: member.id, role, name: displayName, roleLabel: ROLE_LABELS[member.role] ?? 'Customer', photo: member.profilePhoto });
+                select({ id: member.id, role, name: displayName, roleLabel: ROLE_LABELS[member.role] ?? 'Client', photo: member.profilePhoto });
                 // A waiting request: its documents (and Approve / Reject) open on the right.
-                // A provider who owes: their details (wallet, orders) too.
+                // A partner who owes: their details (wallet, orders) too.
                 if ((isRequestsView || due) && canViewMemberDetails) openPanel(member.id, 'adminMember');
                 onMemberOpened();
               }}

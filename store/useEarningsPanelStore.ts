@@ -3,7 +3,7 @@ import { create } from 'zustand';
 export type EarningsPanelTab = 'EARNINGS' | 'LEVEL';
 
 /*
- * The provider's "আয় ও লেভেল" panel (owner, 2026-12-09): opened from its rail icon, and from Pay Now in the profile
+ * The partner's "আয় ও লেভেল" panel (owner, 2026-12-09): opened from its rail icon, and from Pay Now in the profile
  * header (and the due reminder), which brings it up on "আয়", where the due is paid and money is withdrawn.
  */
 interface EarningsPanelState {

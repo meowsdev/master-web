@@ -16,45 +16,45 @@ export interface QuotationMemo {
   code: string;
   issuedAt: string;
   serviceName: string | null;
-  customerName: string | null;
-  customerAddress: string | null;
-  providerName: string | null;
-  /** The header, as on the invoice: the provider's phone and photo, the customer's phone. Optional: older callers. */
-  providerPhone?: string | null;
-  providerPhoto?: string | null;
-  customerPhone?: string | null;
-  /** PENDING (waiting for the customer), ACCEPTED or REJECTED: the stamp. */
+  clientName: string | null;
+  clientAddress: string | null;
+  partnerName: string | null;
+  /** The header, as on the invoice: the partner's phone and photo, the client's phone. Optional: older callers. */
+  partnerPhone?: string | null;
+  partnerPhoto?: string | null;
+  clientPhone?: string | null;
+  /** PENDING (waiting for the client), ACCEPTED or REJECTED: the stamp. */
   status?: string;
   items: OrderQuoteItem[];
   totalAmount: number;
   optionalAmount: number;
   note: string | null;
-  /** The provider's side signs by sending it; the customer's by accepting it. */
-  providerApproval: QuotationApproval | null;
-  customerApproval: QuotationApproval | null;
+  /** The partner's side signs by sending it; the client's by accepting it. */
+  partnerApproval: QuotationApproval | null;
+  clientApproval: QuotationApproval | null;
 }
 
 /** An order's sent price as a memo. `version` is its place among the prices sent (1 = the first). */
 export function memoFromOrderQuote(order: Order, quote: OrderQuote, version: number): QuotationMemo {
   const optionalAmount = quote.items.filter((item) => item.isOptional).reduce((sum, item) => sum + Number(item.amount), 0);
-  const providerName = order.provider?.companyName || order.provider?.user?.name || null;
+  const partnerName = order.partner?.companyName || order.partner?.user?.name || null;
   return {
     code: `#${order.referenceCode}${version > 1 ? ` · v${version}` : ''}`,
     issuedAt: quote.createdAt,
     serviceName: order.bookingDetail?.subServiceName || order.service?.name || null,
-    customerName: order.customer?.user?.name ?? null,
-    customerAddress: order.bookingDetail?.addressDetail ?? null,
-    providerName,
-    providerPhone: userPhone(order.provider?.user),
-    providerPhoto: order.provider?.user?.profilePhoto ?? null,
-    customerPhone: userPhone(order.customer?.user),
+    clientName: order.client?.user?.name ?? null,
+    clientAddress: order.bookingDetail?.addressDetail ?? null,
+    partnerName,
+    partnerPhone: userPhone(order.partner?.user),
+    partnerPhoto: order.partner?.user?.profilePhoto ?? null,
+    clientPhone: userPhone(order.client?.user),
     status: quote.status,
     items: quote.items,
     totalAmount: Number(quote.totalAmount),
     optionalAmount,
     note: quote.note ?? null,
-    providerApproval: { name: providerName, at: quote.createdAt },
-    customerApproval: quote.status === 'ACCEPTED' && quote.respondedAt ? { name: order.customer?.user?.name ?? null, at: quote.respondedAt } : null,
+    partnerApproval: { name: partnerName, at: quote.createdAt },
+    clientApproval: quote.status === 'ACCEPTED' && quote.respondedAt ? { name: order.client?.user?.name ?? null, at: quote.respondedAt } : null,
   };
 }
 
@@ -136,9 +136,9 @@ const MEMO_PRINT_SCRIPT = `  <script>
   </script>`;
 
 /*
- * The quotation is the invoice's page with a quotation's content: the same header (the provider's photo and details,
+ * The quotation is the invoice's page with a quotation's content: the same header (the partner's photo and details,
  * "Quotation" and the order on the right), the same facts row, people, one table, sums and the "Powered by" signature.
- * Only the items change. Instead of PAID the stamp says where the price stands: ESTIMATE while the customer has not
+ * Only the items change. Instead of PAID the stamp says where the price stands: ESTIMATE while the client has not
  * answered, ACCEPTED (green) or DECLINED (red).
  */
 const QUOTE_STAMP: Record<string, { text: string; className: string }> = {
@@ -152,8 +152,8 @@ export function quotationMemoHtml(quotation: QuotationMemo): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   // The brand's full logo (heart + "SupeerApp", a static SVG: sharp at any print size), never the Company Profile logo.
   const fullLogo = `${origin}/brand/full-logo.svg`;
-  const photo = safeImageUrl(quotation.providerPhoto);
-  const providerName = quotation.providerName || 'Service provider';
+  const photo = safeImageUrl(quotation.partnerPhoto);
+  const partnerName = quotation.partnerName || 'Service partner';
   const needed = quotation.items.filter((item) => !item.isOptional);
   const optional = quotation.items.filter((item) => item.isOptional);
   const stamp = QUOTE_STAMP[quotation.status ?? ''] ?? { text: 'ESTIMATE', className: 'estimate' };
@@ -174,14 +174,14 @@ export function quotationMemoHtml(quotation: QuotationMemo): string {
       .join('');
 
   const statusLines = [
-    quotation.providerApproval ? `${escapeHtml(providerName)} পাঠিয়েছেন · ${escapeHtml(formatDate(quotation.providerApproval.at))}` : '',
-    quotation.customerApproval
-      ? `${escapeHtml(quotation.customerApproval.name || 'কাস্টমার')} অনুমোদন করেছেন · ${escapeHtml(formatDate(quotation.customerApproval.at))}`
+    quotation.partnerApproval ? `${escapeHtml(partnerName)} পাঠিয়েছেন · ${escapeHtml(formatDate(quotation.partnerApproval.at))}` : '',
+    quotation.clientApproval
+      ? `${escapeHtml(quotation.clientApproval.name || 'ক্লায়েন্ট')} অনুমোদন করেছেন · ${escapeHtml(formatDate(quotation.clientApproval.at))}`
       : quotation.status === 'REJECTED'
-        ? 'কাস্টমার এই দাম নেননি'
+        ? 'ক্লায়েন্ট এই দাম নেননি'
         : quotation.status === 'REPLACED'
           ? 'এর জায়গায় নতুন দাম পাঠানো হয়েছে'
-          : 'কাস্টমারের অনুমোদনের অপেক্ষায়',
+          : 'ক্লায়েন্টের অনুমোদনের অপেক্ষায়',
   ].filter(Boolean);
 
   const fact = (label: string, value: string) => `<div><div class="label">${escapeHtml(label)}</div><div class="fact-value">${escapeHtml(value)}</div></div>`;
@@ -201,11 +201,11 @@ ${MEMO_FONT}
   <div class="page inv">
     <header class="inv-top">
       <div class="seller">
-        ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(providerName.charAt(0).toUpperCase())}</div>`}
+        ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(partnerName.charAt(0).toUpperCase())}</div>`}
         <div>
-          <div class="seller-name">${escapeHtml(providerName)}</div>
-          <div>Service provider</div>
-          ${quotation.providerPhone ? `<div>${escapeHtml(quotation.providerPhone)}</div>` : ''}
+          <div class="seller-name">${escapeHtml(partnerName)}</div>
+          <div>Service partner</div>
+          ${quotation.partnerPhone ? `<div>${escapeHtml(quotation.partnerPhone)}</div>` : ''}
         </div>
       </div>
       <div class="inv-title-box">
@@ -224,9 +224,9 @@ ${MEMO_FONT}
     <section class="parties">
       <div>
         <div class="label">Quoted for</div>
-        <div class="party-name">${escapeHtml(quotation.customerName || 'Customer')}</div>
-        ${quotation.customerPhone ? `<div class="party-line">${escapeHtml(quotation.customerPhone)}</div>` : ''}
-        ${quotation.customerAddress ? `<div class="party-line">${escapeHtml(quotation.customerAddress)}</div>` : ''}
+        <div class="party-name">${escapeHtml(quotation.clientName || 'Client')}</div>
+        ${quotation.clientPhone ? `<div class="party-line">${escapeHtml(quotation.clientPhone)}</div>` : ''}
+        ${quotation.clientAddress ? `<div class="party-line">${escapeHtml(quotation.clientAddress)}</div>` : ''}
       </div>
       <div>
         <div class="label">Service</div>
@@ -257,7 +257,7 @@ ${MEMO_FONT}
     <footer class="inv-foot">
       <div>
         <div class="thanks">আমাদের সেবা বেছে নেওয়ার জন্য ধন্যবাদ।</div>
-        <div class="fine">This quotation is an estimate from the service provider above. The final bill may differ if the work changes. ${BRAND_NAME} is the platform that connected the customer and the provider.</div>
+        <div class="fine">This quotation is an estimate from the service partner above. The final bill may differ if the work changes. ${BRAND_NAME} is the platform that connected the client and the partner.</div>
       </div>
       <div class="signature">
         <div class="powered">Powered by:</div>
@@ -293,7 +293,7 @@ function openMemoTab(html: string): boolean {
 /* ------------------------------------------------------------------------------------------------------------------
  * Invoice: the same memo page, for a completed order. Built from what is already on the order (its people, the
  * accepted price or the booked lines, every approved Extra Charge, the payments), so nothing new is typed or saved:
- * anyone on the order can print it again at any time. The provider is the seller and leads the page; the platform
+ * anyone on the order can print it again at any time. The partner is the seller and leads the page; the platform
  * only connected the two sides, so it signs in the bottom corner ("Powered by SupeerApp" over the full logo).
  * ---------------------------------------------------------------------------------------------------------------- */
 
@@ -316,9 +316,9 @@ export interface InvoiceMemo {
   generatedAt: string;
   completedAt: string | null;
   serviceName: string | null;
-  provider: { name: string; phone: string | null; photo: string | null };
-  technicianName: string | null;
-  customer: { name: string; phone: string | null; address: string | null };
+  partner: { name: string; phone: string | null; photo: string | null };
+  specialistName: string | null;
+  client: { name: string; phone: string | null; address: string | null };
   /** The main job: the accepted quotation's lines, or the lines booked with the order. */
   baseLines: InvoiceLine[];
   baseTotal: number;
@@ -400,15 +400,15 @@ export function invoiceFromOrder(order: Order, quotes: OrderQuote[], extraCharge
     generatedAt: new Date().toISOString(),
     completedAt: order.completedAt ?? null,
     serviceName,
-    provider: {
-      name: order.provider?.companyName || order.provider?.user?.name || order.provider?.user?.username || 'Service provider',
-      phone: userPhone(order.provider?.user),
-      photo: order.provider?.user?.profilePhoto ?? null,
+    partner: {
+      name: order.partner?.companyName || order.partner?.user?.name || order.partner?.user?.username || 'Service partner',
+      phone: userPhone(order.partner?.user),
+      photo: order.partner?.user?.profilePhoto ?? null,
     },
-    technicianName: order.technician?.user?.name || order.technician?.user?.username || null,
-    customer: {
-      name: order.customer?.user?.name || order.customer?.user?.username || 'Customer',
-      phone: userPhone(order.customer?.user),
+    specialistName: order.specialist?.user?.name || order.specialist?.user?.username || null,
+    client: {
+      name: order.client?.user?.name || order.client?.user?.username || 'Client',
+      phone: userPhone(order.client?.user),
       address: order.bookingDetail?.addressDetail ?? null,
     },
     baseLines,
@@ -490,7 +490,7 @@ export function invoiceMemoHtml(invoice: InvoiceMemo): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   // The brand's full logo (heart + "SupeerApp", a static SVG: sharp at any print size), never the Company Profile logo.
   const fullLogo = `${origin}/brand/full-logo.svg`;
-  const photo = safeImageUrl(invoice.provider.photo);
+  const photo = safeImageUrl(invoice.partner.photo);
 
   const rows = (lines: InvoiceLine[], startAt: number) =>
     lines
@@ -539,11 +539,11 @@ ${MEMO_FONT}
   <div class="page inv">
     <header class="inv-top">
       <div class="seller">
-        ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(invoice.provider.name.charAt(0).toUpperCase())}</div>`}
+        ${photo ? `<img class="seller-photo" src="${escapeHtml(photo)}" alt="" />` : `<div class="seller-initial">${escapeHtml(invoice.partner.name.charAt(0).toUpperCase())}</div>`}
         <div>
-          <div class="seller-name">${escapeHtml(invoice.provider.name)}</div>
-          <div>Service provider</div>
-          ${invoice.provider.phone ? `<div>${escapeHtml(invoice.provider.phone)}</div>` : ''}
+          <div class="seller-name">${escapeHtml(invoice.partner.name)}</div>
+          <div>Service partner</div>
+          ${invoice.partner.phone ? `<div>${escapeHtml(invoice.partner.phone)}</div>` : ''}
         </div>
       </div>
       <div class="inv-title-box">
@@ -562,14 +562,14 @@ ${MEMO_FONT}
     <section class="parties">
       <div>
         <div class="label">Billed to</div>
-        <div class="party-name">${escapeHtml(invoice.customer.name)}</div>
-        ${invoice.customer.phone ? `<div class="party-line">${escapeHtml(invoice.customer.phone)}</div>` : ''}
-        ${invoice.customer.address ? `<div class="party-line">${escapeHtml(invoice.customer.address)}</div>` : ''}
+        <div class="party-name">${escapeHtml(invoice.client.name)}</div>
+        ${invoice.client.phone ? `<div class="party-line">${escapeHtml(invoice.client.phone)}</div>` : ''}
+        ${invoice.client.address ? `<div class="party-line">${escapeHtml(invoice.client.address)}</div>` : ''}
       </div>
       <div>
         <div class="label">Service</div>
         <div class="party-name">${escapeHtml(invoice.serviceName || 'Service')}</div>
-        ${invoice.technicianName ? `<div class="party-line">Technician: ${escapeHtml(invoice.technicianName)}</div>` : ''}
+        ${invoice.specialistName ? `<div class="party-line">Specialist: ${escapeHtml(invoice.specialistName)}</div>` : ''}
       </div>
     </section>
 
@@ -598,7 +598,7 @@ ${MEMO_FONT}
     <footer class="inv-foot">
       <div>
         <div class="thanks">সেবা নেওয়ার জন্য ধন্যবাদ।</div>
-        <div class="fine">This invoice is issued by the service provider above. ${BRAND_NAME} is the platform that connected the customer and the provider.</div>
+        <div class="fine">This invoice is issued by the service partner above. ${BRAND_NAME} is the platform that connected the client and the partner.</div>
       </div>
       <div class="signature">
         <div class="powered">Powered by:</div>

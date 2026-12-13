@@ -8,7 +8,7 @@ interface LoginOtpFormProps {
   phone: string;
   onPhoneChange: (value: string) => void;
   otp: OtpControls;
-  onTechnicianLogin: () => void;
+  onSpecialistLogin: () => void;
 }
 
 /*

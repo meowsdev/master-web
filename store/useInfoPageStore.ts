@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import type { SitePageKey } from '@/services/site-pages.service';
 
-/** A page Company Info can open: a Settings information page, or the provider terms. */
-export type CompanyPageKey = SitePageKey | 'PROVIDER_TERMS';
+/** A page Company Info can open: a Settings information page, or the partner terms. */
+export type CompanyPageKey = SitePageKey | 'PARTNER_TERMS';
 
 /*
  * Which information page is open in the middle (chat) area (owner, 2026-12-08): a tab in the Support drawer's Company

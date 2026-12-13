@@ -1,10 +1,10 @@
 import { Order, OrderCreator } from '@/types/order.types';
 
-const CREATOR_LABEL: Record<OrderCreator, string> = { CUSTOMER: 'Customer', PROVIDER: 'Provider', ADMIN: 'Admin' };
+const CREATOR_LABEL: Record<OrderCreator, string> = { CLIENT: 'Client', PARTNER: 'Partner', ADMIN: 'Admin' };
 
-/** "Provider: Rahim" or just "Customer". Old orders carry no creator and count as the customer's. */
+/** "Partner: Rahim" or just "Client". Old orders carry no creator and count as the client's. */
 export function orderCreatorLabel(order: Pick<Order, 'createdByRole' | 'createdBy'>, withName = true): string {
-  const label = CREATOR_LABEL[order.createdByRole ?? 'CUSTOMER'];
+  const label = CREATOR_LABEL[order.createdByRole ?? 'CLIENT'];
   const name = order.createdBy?.name?.trim();
   return withName && name ? `${label}: ${name}` : label;
 }

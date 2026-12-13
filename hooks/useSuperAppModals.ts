@@ -9,7 +9,7 @@ export function useSuperAppModals() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
 
-  // Place Order panel: the service it opens on (null = customer picks one inside the panel)
+  // Place Order panel: the service it opens on (null = client picks one inside the panel)
   const [isPlaceOrderOpen, setIsPlaceOrderOpen] = useState(false);
   const [placeOrderServiceId, setPlaceOrderServiceId] = useState<string | null>(null);
 
@@ -28,13 +28,13 @@ export function useSuperAppModals() {
 
   // AGENTS.md §9: only one right-hand panel is open at a time. Opening any of them
   // closes the others, otherwise two panels would pile up on the same spot.
-  const providerPanelKind = useOrderPanelStore((state) => state.kind);
-  const closeProviderPanel = useOrderPanelStore((state) => state.close);
+  const partnerPanelKind = useOrderPanelStore((state) => state.kind);
+  const closePartnerPanel = useOrderPanelStore((state) => state.close);
   // The Services tab's panels (sub-service details, checkout, custom request) join the same rule.
   const catalogPanelKind = useCatalogPanelStore((state) => state.kind);
   const closeCatalogPanel = useCatalogPanelStore((state) => state.close);
 
-  const closePanelsExceptProvider = useCallback(() => {
+  const closePanelsExceptPartner = useCallback(() => {
     setIsAuthModalOpen(false);
     setIsOrdersDrawerOpen(false);
     setIsProfileEditorOpen(false);
@@ -43,31 +43,31 @@ export function useSuperAppModals() {
   }, []);
 
   const closeSidePanels = useCallback(() => {
-    closePanelsExceptProvider();
-    closeProviderPanel();
+    closePanelsExceptPartner();
+    closePartnerPanel();
     closeCatalogPanel();
-  }, [closePanelsExceptProvider, closeProviderPanel, closeCatalogPanel]);
+  }, [closePanelsExceptPartner, closePartnerPanel, closeCatalogPanel]);
 
-  // The provider's job panels open from the message box, outside this hook: when one opens, the others close.
+  // The partner's job panels open from the message box, outside this hook: when one opens, the others close.
   useEffect(
     () =>
       useOrderPanelStore.subscribe((state, previous) => {
         if (state.kind && !previous.kind) {
-          closePanelsExceptProvider();
+          closePanelsExceptPartner();
           useCatalogPanelStore.getState().close();
         }
       }),
-    [closePanelsExceptProvider],
+    [closePanelsExceptPartner],
   );
   useEffect(
     () =>
       useCatalogPanelStore.subscribe((state, previous) => {
         if (state.kind && !previous.kind) {
-          closePanelsExceptProvider();
-          closeProviderPanel();
+          closePanelsExceptPartner();
+          closePartnerPanel();
         }
       }),
-    [closePanelsExceptProvider, closeProviderPanel],
+    [closePanelsExceptPartner, closePartnerPanel],
   );
 
   const exclusive = useCallback(
@@ -109,7 +109,7 @@ export function useSuperAppModals() {
     isProfileEditorOpen ||
     isServiceDetailsOpen ||
     isPlaceOrderOpen ||
-    providerPanelKind !== null ||
+    partnerPanelKind !== null ||
     catalogPanelKind !== null;
 
   return {

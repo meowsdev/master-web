@@ -20,14 +20,14 @@ const AUTH_ENDPOINTS_WITHOUT_REFRESH = [
   '/auth/logout',
   '/auth/request-otp',
   '/auth/verify-otp',
-  '/auth/technician-login',
+  '/auth/specialist-login',
 ];
 
 function isExemptFromRefresh(url?: string): boolean {
   return AUTH_ENDPOINTS_WITHOUT_REFRESH.some((path) => url?.includes(path));
 }
 
-// Request Interceptor: legacy (technician) sessions still send a Bearer token;
+// Request Interceptor: legacy (specialist) sessions still send a Bearer token;
 // cookie sessions have none and rely on the httpOnly cookies instead.
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {

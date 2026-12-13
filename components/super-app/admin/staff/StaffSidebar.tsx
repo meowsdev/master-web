@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { STAFF_ROLE_LABEL, useStaffAccounts } from '@/hooks/useStaffAccounts';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
-import { CustomerSidebarTop } from '../../CustomerSidebarTop';
+import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 
@@ -29,7 +29,7 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}

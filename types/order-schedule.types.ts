@@ -1,11 +1,11 @@
 /** Whose approval a schedule change waits for; null when it was applied at once (staff). */
-export type ScheduleApproverSide = 'CUSTOMER' | 'PROVIDER' | null;
+export type ScheduleApproverSide = 'CLIENT' | 'PARTNER' | null;
 
 export type ScheduleChangeState = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 /**
  * One change of an order's visit day / time (owner, 2026-12-10): who asked, from when to when, and how it was
- * answered. The customer's change waits for the provider and the provider's for the customer; staff change it at
+ * answered. The client's change waits for the partner and the partner's for the client; staff change it at
  * once; unanswered for three hours it stands.
  */
 export interface OrderScheduleChange {

@@ -11,7 +11,7 @@ import { manualPaymentService } from '@/services/manual-payment.service';
 const BKASH = '#e2136e';
 
 /*
- * Admin only: the bKash Personal number every customer and provider is told to send money to, while there is no
+ * Admin only: the bKash Personal number every client and partner is told to send money to, while there is no
  * payment gateway (owner, 2026-12-11). Changing it changes what the payment card shows everywhere at once; money
  * already sent to the old number is unaffected, it is checked and approved as usual.
  */
@@ -37,7 +37,7 @@ export function BkashNumberCard() {
       <p className="text-[14px] font-semibold text-ink">
         পেমেন্টের বিকাশ নাম্বার <span className="text-[12px] font-semibold" style={{ color: BKASH }}>· Personal</span>
       </p>
-      <p className="mt-[2px] text-[12px] font-medium text-muted">কাস্টমার ও প্রোভাইডার এই নাম্বারেই Send Money করবে।</p>
+      <p className="mt-[2px] text-[12px] font-medium text-muted">ক্লায়েন্ট ও পার্টনার এই নাম্বারেই Send Money করবে।</p>
 
       {isLoading ? (
         <Skeleton className="mt-[12px] h-[40px] w-full" />

@@ -13,7 +13,7 @@ interface FormPartProps {
 }
 
 /*
- * One numbered part of the Place Order form, in its own card, so the customer sees at a glance that the
+ * One numbered part of the Place Order form, in its own card, so the client sees at a glance that the
  * form asks two separate things (what the problem is, then where and when) and which part is still open.
  */
 export function FormPart({isDone, children }: FormPartProps) {

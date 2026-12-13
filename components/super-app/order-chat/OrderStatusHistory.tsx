@@ -11,18 +11,18 @@ const ROLE_LABEL: Record<string, string> = {
   ADMIN: 'Admin',
   MANAGER: 'Manager',
   COUNSELOR: 'Counselor',
-  PROVIDER: 'Provider',
-  TECHNICIAN: 'Technician',
+  PARTNER: 'Partner',
+  SPECIALIST: 'Specialist',
 };
 
 /**
  * The bubble's title and text. A status move reads "In progress → Cancelled", a hold "Hold" / "Resume". A row where
- * neither changed (the provider's "পৌঁছেছেন, কাজ শুরু", an admin's "পার্টনার বদল: …") carries its own words in the
+ * neither changed (the partner's "পৌঁছেছেন, কাজ শুরু", an admin's "পার্টনার বদল: …") carries its own words in the
  * reason: its first line is the title, the rest the text (it used to say "পার্টনার বদল" for every such row, even an
  * arrival; owner, 2026-12-08).
  */
 function titleAndText(entry: OrderStatusLogEntry): { title: string; text: string } {
-  const paid = paidText(entry.customerPaid, entry.customerPaidAmount);
+  const paid = paidText(entry.clientPaid, entry.clientPaidAmount);
   const withPaid = (text: string) => [text, paid].filter(Boolean).join('\n');
   if (entry.fromStatus === entry.toStatus && entry.wasOnHold !== entry.isOnHold) return { title: entry.isOnHold ? 'Hold' : 'Resume', text: withPaid(entry.reason) };
   if (entry.fromStatus === entry.toStatus) {
@@ -54,7 +54,7 @@ interface Bubble {
  * The order's status history in every role's order chat (owner, 2026-12-08): each change is its own small bubble at
  * the moment it happened, among the messages, like a sent message. The one who made it sees it on their side (right);
  * everyone else sees it on the left with that person's name. Never stretched across the chat. With showRequests
- * (provider, technician and staff, never the customer) the requests an admin turned down show too, from that admin.
+ * (partner, specialist and staff, never the client) the requests an admin turned down show too, from that admin.
  */
 export function useStatusHistoryItems(orderId: string, showRequests = false): TimedCard[] {
   const { data: entries = [] } = useQuery({

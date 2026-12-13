@@ -14,7 +14,7 @@ import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
 import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
 import { effectiveOrderStatus, heldStatusLabel, isOrderLate } from '../order-list-filters';
-import { hasOpenRevision } from '../provider/provider-order-filters';
+import { hasOpenRevision } from '../partner/partner-order-filters';
 import { useOrderUnreadCount } from '@/hooks/useChatUnread';
 import { scopeKey } from '@/lib/call/call-types';
 import { useCallStore } from '@/store/useCallStore';
@@ -24,16 +24,16 @@ interface OrderHistoryListItemProps {
   order: Order;
   isSelected: boolean;
   onSelect: (order: Order) => void;
-  /** Defaults to the customer's label (#ref | technician | provider). */
+  /** Defaults to the client's label (#ref | specialist | partner). */
   title?: string;
   /** Defaults to the order's assignee / service picture. */
   avatar?: ReactNode;
-  /** Replaces the status text, e.g. "Revision" for the provider. */
+  /** Replaces the status text, e.g. "Revision" for the partner. */
   statusOverride?: { text: string; className: string };
   /** Kept for callers; every list now shows the heart-handshake icon before the service (no creator chip). */
-  isCustomerList?: boolean;
+  isClientList?: boolean;
   /**
-   * Staff lists (anyone but the customer, provider and technician): the line under the title is the service and the
+   * Staff lists (anyone but the client, partner and specialist): the line under the title is the service and the
    * counselor looking after the order (null: none yet), instead of the icon and countdown the order's own people see.
    */
   isStaffList?: boolean;
@@ -50,7 +50,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
       : statusOverride
         ?? (hasOpenRevision(order)
           ? { text: 'Revision', className: 'text-[#b7791f]' }
-          // Digital work handed over, waiting for the customer to accept it (lib/digital-order.ts).
+          // Digital work handed over, waiting for the client to accept it (lib/digital-order.ts).
           : isDeliveredAwaitingAccept(order)
             ? { text: 'Delivered', className: 'text-brand-blue' }
             // Complete with money still owed reads Active here too (effectiveOrderStatus).
@@ -121,7 +121,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
               {/* The live countdown, the same one every other role sees: time to go, to arrive, of the work, or how
                   late. The order's people are no longer shown here: they are inside the order. */}
               <OrderCountdown order={order} variant="row" />
-              {/* An Unassigned order's follow-up with the customer, on its day only. */}
+              {/* An Unassigned order's follow-up with the client, on its day only. */}
               <FollowUpCountdown order={order} variant="row" />
             </span>
           ) : (

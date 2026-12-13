@@ -2,10 +2,10 @@ import { apiClient } from '@/lib/axios';
 import { Order, OrderStatus, OrderStatusLogEntry, OrderStatusRequestEntry, PaymentStatus } from '@/types/order.types';
 
 export interface CreateCustomOrderDto {
-  providerId?: string;
-  customerId?: string;
+  partnerId?: string;
+  clientId?: string;
   serviceId: string;
-  technicianId?: string;
+  specialistId?: string;
   originalPrice: number;
   adminCommission?: number;
   additionalPrice?: number;
@@ -13,7 +13,7 @@ export interface CreateCustomOrderDto {
 }
 
 export interface UpdateOrderDto {
-  technicianId?: string;
+  specialistId?: string;
   originalPrice?: number;
   adminCommission?: number;
   additionalPrice?: number;
@@ -28,8 +28,8 @@ export const ordersService = {
     return response.data;
   },
 
-  getProviderOrders: async (providerId: string) => {
-    const response = await apiClient.get<Order[]>(`/orders/provider/${providerId}`);
+  getPartnerOrders: async (partnerId: string) => {
+    const response = await apiClient.get<Order[]>(`/orders/partner/${partnerId}`);
     return response.data;
   },
 
@@ -62,12 +62,12 @@ export const ordersService = {
       status?: OrderStatus;
       onHold?: boolean;
       reason: string;
-      /** Hold / cancel: did the customer pay (cash), and how much. */
-      customerPaid?: boolean;
-      customerPaidAmount?: number;
+      /** Hold / cancel: did the client pay (cash), and how much. */
+      clientPaid?: boolean;
+      clientPaidAmount?: number;
       /** Cancel: parts / costs spent on the job; they go to an admin for approval. */
       expenses?: Array<{ label: string; amount: number }>;
-      /** Hold of a running order: the day (YYYY-MM-DD) and slot to follow up with the customer. */
+      /** Hold of a running order: the day (YYYY-MM-DD) and slot to follow up with the client. */
       followUp?: { date: string; slot: string };
     },
   ) => {
@@ -75,24 +75,24 @@ export const ordersService = {
     return response.data;
   },
 
-  /** Moves a held running order's follow-up with the customer: its provider, technician or staff. */
+  /** Moves a held running order's follow-up with the client: its partner, specialist or staff. */
   setHoldFollowUp: async (id: string, date: string, slot: string) => (await apiClient.patch<Order>(`/orders/${id}/follow-up`, { date, slot })).data,
 
   /** Who changed the order's status and why, newest first. */
   getStatusLog: async (id: string) => (await apiClient.get<OrderStatusLogEntry[]>(`/orders/${id}/status-log`)).data,
 
-  /** Hold / cancel requests of an order with the admin's answers (provider, technician and staff only). */
+  /** Hold / cancel requests of an order with the admin's answers (partner, specialist and staff only). */
   getStatusRequests: async (id: string) => (await apiClient.get<OrderStatusRequestEntry[]>(`/orders/${id}/status-requests`)).data,
 
   /**
-   * Admin: carry out a provider's / technician's hold or cancel request. With edits, the admin's corrected payment and
+   * Admin: carry out a partner's / specialist's hold or cancel request. With edits, the admin's corrected payment and
    * costs replace what the requester wrote (and the change is written in the status history).
    */
   approveStatusRequest: async (
     requestId: string,
     edits?: {
-      customerPaid?: boolean;
-      customerPaidAmount?: number;
+      clientPaid?: boolean;
+      clientPaidAmount?: number;
       expenses?: Array<{ label: string; amount: number }>;
       note?: string;
       /** Work Complete: the bill and the cash tip as approved, and whether the requester gave wrong figures. */
@@ -105,7 +105,7 @@ export const ordersService = {
   /** Admin: turn the request down, saying why. */
   rejectStatusRequest: async (requestId: string, note: string) => (await apiClient.patch<Order>(`/orders/status-requests/${requestId}/reject`, { note })).data,
 
-  /** Provider: turn down the offer of a new order. The order stays open for the other providers. */
+  /** Partner: turn down the offer of a new order. The order stays open for the other partners. */
   declineOffer: async (id: string) => {
     const response = await apiClient.post<{ declined: true }>(`/orders/${id}/decline-offer`);
     return response.data;

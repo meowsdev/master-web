@@ -13,7 +13,7 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 /** Every order list and order screen, so whoever is looking sees the revision at once. */
 const isOrderQuery = (key: readonly unknown[]) => typeof key[0] === 'string' && key[0].includes('order');
 
-/* Sending an order back for revision (customer / admin) and finishing it (provider). The backend checks who and when. */
+/* Sending an order back for revision (client / admin) and finishing it (partner). The backend checks who and when. */
 export function useOrderRevision(orderId: string) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ predicate: (query) => isOrderQuery(query.queryKey) });
@@ -21,7 +21,7 @@ export function useOrderRevision(orderId: string) {
   const request = useMutation({
     mutationFn: (issueDescription: string) => revisionService.createRevision({ orderId, issueDescription }),
     onSuccess: () => {
-      toast.success('অর্ডারটি রিভিশনে পাঠানো হয়েছে। প্রোভাইডার আবার কাজটি করবেন।');
+      toast.success('অর্ডারটি রিভিশনে পাঠানো হয়েছে। পার্টনার আবার কাজটি করবেন।');
       void refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'রিভিশন পাঠানো যায়নি।')),
@@ -30,7 +30,7 @@ export function useOrderRevision(orderId: string) {
   const finish = useMutation({
     mutationFn: (body: FinishRevisionRequest) => orderCompletionService.finishRevision(orderId, body),
     onSuccess: (_result, body) => {
-      toast.success(body.paymentMode === 'ONLINE' ? 'কাস্টমারের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।' : 'রিভিশন সম্পন্ন হয়েছে।');
+      toast.success(body.paymentMode === 'ONLINE' ? 'ক্লায়েন্টের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।' : 'রিভিশন সম্পন্ন হয়েছে।');
       void refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'রিভিশন শেষ করা যায়নি।')),

@@ -114,7 +114,7 @@ const formatScheduleDay = (iso: string) =>
  */
 function ScheduleButton({ state }: { state: FormState }) {
   const [isOpen, setIsOpen] = useState(false);
-  // A customer books in two-hour windows, the office and partners hour by hour (owner, 2026-12-12).
+  // A client books in two-hour windows, the office and partners hour by hour (owner, 2026-12-12).
   const timeSlots = useBookingTimeSlots();
   const isDeadline = state.scheduleMode === 'deadline';
   const isScheduled = Boolean(state.scheduledDate && (isDeadline || state.timeSlot));

@@ -1,8 +1,8 @@
 import { apiClient } from '@/lib/axios';
 import { shrinkImageFile } from '@/lib/image-compress';
 
-/** What a hand-made bKash payment is for. ORDER_ADVANCE also covers the customer's Pay Now on a due. */
-export type ManualPaymentPurpose = 'ORDER_COMPLETION' | 'ORDER_ADVANCE' | 'PROVIDER_DUE';
+/** What a hand-made bKash payment is for. ORDER_ADVANCE also covers the client's Pay Now on a due. */
+export type ManualPaymentPurpose = 'ORDER_COMPLETION' | 'ORDER_ADVANCE' | 'PARTNER_DUE';
 export type ManualPaymentStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface ManualPaymentProof {

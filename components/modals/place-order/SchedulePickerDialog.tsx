@@ -81,7 +81,7 @@ interface SchedulePickerDialogProps {
 }
 
 /*
- * "Tap to Schedule": a centred dialog over the whole screen. The customer picks a day from the strip; the
+ * "Tap to Schedule": a centred dialog over the whole screen. The client picks a day from the strip; the
  * time windows for that day then appear; Confirm turns on once a window is picked. Nothing reaches the form
  * until Confirm. The backend checks the date and slot again when the order is placed.
  */

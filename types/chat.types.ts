@@ -15,9 +15,9 @@ export enum ChatTabCategory {
 }
 
 export enum ChatFlowType {
-  CUSTOMER_PROVIDER = 'CUSTOMER_PROVIDER',
-  CUSTOMER_COUNSELOR = 'CUSTOMER_COUNSELOR',
-  CUSTOMER_SUPPORT = 'CUSTOMER_SUPPORT',
+  CLIENT_PARTNER = 'CLIENT_PARTNER',
+  CLIENT_COUNSELOR = 'CLIENT_COUNSELOR',
+  CLIENT_SUPPORT = 'CLIENT_SUPPORT',
 }
 
 export interface Message {
@@ -45,12 +45,12 @@ export interface Message {
 
 export interface ChatSession {
   id: string;
-  customerId: string;
+  clientId: string;
   counselorId?: string | null;
-  providerId?: string | null;
-  customerProfileId: string;
+  partnerId?: string | null;
+  clientProfileId: string;
   serviceId: string;
-  /** The main service: one chat per customer per main service. */
+  /** The main service: one chat per client per main service. */
   categoryId?: string;
   tabCategory: ChatTabCategory;
   flowType: ChatFlowType;
@@ -68,7 +68,7 @@ export interface ChatSession {
       name: string;
     } | null;
   };
-  customerUser?: {
+  clientUser?: {
     id: string;
     name?: string | null;
     mobileNumber?: string;
@@ -81,7 +81,7 @@ export interface ChatSession {
     mobileNumber?: string;
     profilePhoto?: string | null;
   };
-  providerUser?: {
+  partnerUser?: {
     id: string;
     name?: string | null;
     mobileNumber?: string;

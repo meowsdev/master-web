@@ -5,7 +5,7 @@ import { useQueries } from '@tanstack/react-query';
 import { supportChatService } from '@/services/support-chat.service';
 import { SupportMemberRole } from '@/types/support-chat.types';
 
-const SUPPORT_ROLES: SupportMemberRole[] = ['CUSTOMER', 'PROVIDER', 'TECHNICIAN'];
+const SUPPORT_ROLES: SupportMemberRole[] = ['CLIENT', 'PARTNER', 'SPECIALIST'];
 
 /**
  * The search words as a phone number (digits only, so "01844 909-222" and "+8801844…" both find the saved number), or

@@ -23,9 +23,9 @@ const MODES = [
   { id: 'HISTORY', label: 'আগে পাঠানো' },
 ] as const;
 const ROLES = [
-  { id: 'CUSTOMER', label: 'Customers' },
-  { id: 'PROVIDER', label: 'Providers' },
-  { id: 'TECHNICIAN', label: 'Technicians' },
+  { id: 'CLIENT', label: 'Clients' },
+  { id: 'PARTNER', label: 'Partners' },
+  { id: 'SPECIALIST', label: 'Specialists' },
   { id: 'COUNSELOR', label: 'Counselors' },
   { id: 'STAFF', label: 'অফিস স্টাফ' },
   { id: 'ALL', label: 'সব মেম্বার' },
@@ -49,9 +49,9 @@ const WHEN = [
 const TOP_PRESETS = [5, 7, 10];
 const MAX_MESSAGE = 2000;
 const ROLE_WORD: Record<string, string> = {
-  CUSTOMER: 'Customer',
-  PROVIDER: 'Provider',
-  TECHNICIAN: 'Technician',
+  CLIENT: 'Client',
+  PARTNER: 'Partner',
+  SPECIALIST: 'Specialist',
   COUNSELOR: 'Counselor',
   ADMIN: 'Admin',
   MANAGER: 'Manager',
@@ -88,7 +88,7 @@ function useDebounced<T>(value: T, ms = 300): T {
 }
 
 /*
- * Admin: one message (an offer or a notice) to many people. Choose who (customers, providers, technicians or all;
+ * Admin: one message (an offer or a notice) to many people. Choose who (clients, partners, specialists or all;
  * verified or not; everyone, the top few by completed orders, or hand-picked; leave some out), see how many will get
  * it, write it, and send now or at a set time. In the app it lands in each person's Support chat; SMS waits until an
  * SMS gateway is set up.
@@ -211,7 +211,7 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
       <SectionTitle>কারা পাবে</SectionTitle>
       <ChipRow chips={ROLES} activeId={role} onSelect={changeRole} label="Who" rowClassName="px-0 py-[8px]" />
       <ChipRow chips={VERIFICATIONS} activeId={verification} onSelect={changeVerification} label="Verification" rowClassName="px-0 py-[4px]" />
-      {verification !== 'ALL' && <p className="text-[12px] font-medium text-muted">প্রোভাইডার: KYC অনুমোদিত হলে ভেরিফাইড। কাস্টমার ও টেকনিশিয়ান: ফোন নম্বর ভেরিফাই করা থাকলে।</p>}
+      {verification !== 'ALL' && <p className="text-[12px] font-medium text-muted">পার্টনার: KYC অনুমোদিত হলে ভেরিফাইড। ক্লায়েন্ট ও স্পেশালিস্ট: ফোন নম্বর ভেরিফাই করা থাকলে।</p>}
 
       <SectionTitle>কতজন</SectionTitle>
       <ChipRow chips={PICKS} activeId={pickMode} onSelect={setPickMode} label="How many" rowClassName="px-0 py-[8px]" />
@@ -277,7 +277,7 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
           <>
             {role === 'ALL' && (
               <p className="mt-[2px] text-[12px] font-medium text-muted">
-                Customer {preview.data.byRole.CUSTOMER} · Provider {preview.data.byRole.PROVIDER} · Technician {preview.data.byRole.TECHNICIAN}
+                Client {preview.data.byRole.CLIENT} · Partner {preview.data.byRole.PARTNER} · Specialist {preview.data.byRole.SPECIALIST}
               </p>
             )}
             <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">

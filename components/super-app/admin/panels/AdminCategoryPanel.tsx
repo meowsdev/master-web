@@ -26,7 +26,7 @@ interface DraftFaq {
 
 /*
  * New main service (category), laid out like the profile form: the picture circle on top, then name and category,
- * then everything customers read on its right-hand panel (Overview, How to Order, Details, FAQ). Rating and reviews
+ * then everything clients read on its right-hand panel (Overview, How to Order, Details, FAQ). Rating and reviews
  * fill in by themselves from the orders of all its packages.
  *
  * Saving makes the main service first, then its content. If a content save fails the main service still exists, and
@@ -38,7 +38,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
   const openMainService = useCatalogPanelStore((state) => state.openMainService);
   const [name, setName] = useState('');
   const [picture, setPicture] = useState('');
-  // The top-bar category it sits in; without one customers do not see it.
+  // The top-bar category it sits in; without one clients do not see it.
   const [groupId, setGroupId] = useState('');
   const [includedText, setIncludedText] = useState('');
   const [excludedText, setExcludedText] = useState('');

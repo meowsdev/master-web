@@ -9,7 +9,7 @@ import { ChatMessage, OrderCardData } from '@/types/super-app.types';
 import { SIDE_PANEL_RESERVE_CLASS } from '@/components/modals/side-panel';
 import { useSidePanelPresence } from '@/store/useSidePanelPresence';
 import { CANVAS_OVERLAY_ROOT_ID } from './CanvasDialog';
-import { ProviderOrderWorkspace } from './provider/ProviderOrderWorkspace';
+import { PartnerOrderWorkspace } from './partner/PartnerOrderWorkspace';
 import { ChatEmptyHeader } from './ChatEmptyHeader';
 import { AdminCanvas } from './admin/AdminCanvas';
 import { MemberSupportCanvas } from './support/MemberSupportCanvas';
@@ -19,10 +19,10 @@ import { useHomeViewStore } from '@/store/useHomeViewStore';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { GuestWelcome } from './GuestWelcome';
-import { TechnicianCanvas } from './technician/TechnicianCanvas';
+import { SpecialistCanvas } from './specialist/SpecialistCanvas';
 import { SwitchOption } from './switch-account/useSwitchAccount';
-import { CustomerOrdersCanvas } from './order-history/CustomerOrdersCanvas';
-import { CustomerChatCanvas } from './CustomerChatCanvas';
+import { ClientOrdersCanvas } from './order-history/ClientOrdersCanvas';
+import { ClientChatCanvas } from './ClientChatCanvas';
 import { WelcomeScreen } from './WelcomeScreen';
 import { isStaffRole } from '@/lib/roles';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
@@ -33,12 +33,12 @@ interface MainCanvasAreaProps {
   isSidePanelOpen: boolean;
   mobileView: 'LIST' | 'CHAT';
   setMobileView: (view: 'LIST' | 'CHAT') => void;
-  // Provider states
-  isProvider: boolean;
-  activeProviderOrder: Order | null;
+  // Partner states
+  isPartner: boolean;
+  activePartnerOrder: Order | null;
   handleUpdateStatus: (status: OrderStatus) => Promise<void>;
   isUpdatingStatus: boolean;
-  // Customer states
+  // Client states
   activeService: Service | null;
   activeServiceId: string | null;
   setActiveServiceId: (id: string | null) => void;
@@ -57,9 +57,9 @@ interface MainCanvasAreaProps {
   /** The open order tab (null = General Chat) and how to change it. */
   selectedOrderId: string | null;
   onSelectOrderTab: (orderId: string | null) => void;
-  /** Switch Account: customer ⇄ provider, or "become a provider?" (customers and providers only). */
+  /** Switch Account: client ⇄ partner, or "become a partner?" (clients and partners only). */
   onSwitchAccount: () => void;
-  /** A technician's Switch Account dropdown (null for everyone else). */
+  /** A specialist's Switch Account dropdown (null for everyone else). */
   switchOptions?: SwitchOption[] | null;
   onChooseSwitch?: (option: SwitchOption) => void;
   handleLogout: () => void;
@@ -75,8 +75,8 @@ export function MainCanvasArea({
   isSidePanelOpen,
   mobileView,
   setMobileView,
-  isProvider,
-  activeProviderOrder,
+  isPartner,
+  activePartnerOrder,
   handleUpdateStatus,
   isUpdatingStatus,
   activeService,
@@ -121,19 +121,19 @@ export function MainCanvasArea({
   }, [infoPageKey]);
   useEffect(() => {
     useInfoPageStore.getState().close();
-  }, [activeRailTab, activeServiceId, selectedOrderId, activeProviderOrder?.id]);
+  }, [activeRailTab, activeServiceId, selectedOrderId, activePartnerOrder?.id]);
 
   /*
    * Home (the logo, every role): the welcome landing takes the middle area, the same one a visitor sees — the banner
    * slider and the company's pages. It steps aside the moment anything else is chosen: a tab, a service, an order,
-   * a staff or technician job, or a main service in the admin catalog.
+   * a staff or specialist job, or a main service in the admin catalog.
    */
   const isHomeOpen = useHomeViewStore((state) => state.isOpen);
   const openJobId = useOrderHistoryStore(selectOpenOrderId(user?.id));
   const adminMainServiceId = useAdminCatalogStore((state) => state.mainServiceId);
   useEffect(() => {
     useHomeViewStore.getState().close();
-  }, [activeRailTab, activeServiceId, selectedOrderId, activeProviderOrder?.id, openJobId, adminMainServiceId]);
+  }, [activeRailTab, activeServiceId, selectedOrderId, activePartnerOrder?.id, openJobId, adminMainServiceId]);
   // A visitor already lands on it with nothing open, so this is for a signed-in person.
   const showHome = isHomeOpen && isAuthenticated && !infoPageKey;
   return (
@@ -147,7 +147,7 @@ export function MainCanvasArea({
             ? 'flex max-md:absolute max-md:inset-0'
             : 'hidden md:flex'
       } flex-col flex-1 min-h-0 md:h-full relative min-w-0 transition-[padding] duration-200 ${
-        // A panel opened from here (order details, a provider's job forms, admin panels) belongs above the list and
+        // A panel opened from here (order details, a partner's job forms, admin panels) belongs above the list and
         // the phone's bottom bar (z-20): on a tablet it is wider than the room beside the list, and under either its
         // left side (labels, fields) or its bottom buttons would be cut off.
         isPanelBeside ? `z-[25] ${SIDE_PANEL_RESERVE_CLASS}` : 'z-0'
@@ -161,8 +161,8 @@ export function MainCanvasArea({
       {/* The chat underneath stays mounted (hidden) while a page or home is open: its draft and place are kept, and the
           Support chat leaving would close the Company Info drawer. `contents`: no box of its own when shown. */}
       <div className={infoPageKey || showHome ? 'hidden' : 'contents'}>
-      {activeRailTab === 'SUPPORT' && (!user || activeRole === 'CUSTOMER' || activeRole === 'PROVIDER' || activeRole === 'TECHNICIAN') ? (
-        /* 1a. Provider/customer: direct chat with the platform's support staff. A visitor who is not logged in sees
+      {activeRailTab === 'SUPPORT' && (!user || activeRole === 'CLIENT' || activeRole === 'PARTNER' || activeRole === 'SPECIALIST') ? (
+        /* 1a. Partner/client: direct chat with the platform's support staff. A visitor who is not logged in sees
            the company info and logs in (number + OTP, on the right) when they tap the message box. */
         <MemberSupportCanvas
           userId={user?.id ?? null}
@@ -170,34 +170,34 @@ export function MainCanvasArea({
           onRequireAuth={user ? undefined : () => handleOpenAuth('LOGIN')}
           onOpenOrders={user ? onOpenSupportOrders : undefined}
         />
-      ) : activeRole === 'TECHNICIAN' && user ? (
-        /* 1c. Technician: the job they opened and nothing else */
-        <TechnicianCanvas userId={user.id} onBack={() => setMobileView('LIST')} onStartCall={handleStartCall} onSwitchAccount={onSwitchAccount} switchOptions={switchOptions} onChooseSwitch={onChooseSwitch} />
+      ) : activeRole === 'SPECIALIST' && user ? (
+        /* 1c. Specialist: the job they opened and nothing else */
+        <SpecialistCanvas userId={user.id} onBack={() => setMobileView('LIST')} onStartCall={handleStartCall} onSwitchAccount={onSwitchAccount} switchOptions={switchOptions} onChooseSwitch={onChooseSwitch} />
       ) : isStaffRole(activeRole) && user ? (
         /* 1b. Staff: one order's full picture and chat, or the empty landing canvas; tabs by permission */
         <AdminCanvas userId={user.id} activeRailTab={activeRailTab} onBack={() => setMobileView('LIST')} />
-      ) : isProvider && activeProviderOrder && user ? (
-        /* 2. Provider Order Workspace: full order info + live chat with the customer */
-        <ProviderOrderWorkspace
-          order={activeProviderOrder}
+      ) : isPartner && activePartnerOrder && user ? (
+        /* 2. Partner Order Workspace: full order info + live chat with the client */
+        <PartnerOrderWorkspace
+          order={activePartnerOrder}
           userId={user.id}
           onBack={() => setMobileView('LIST')}
           onUpdateStatus={handleUpdateStatus}
           isUpdatingStatus={isUpdatingStatus}
           onStartCall={handleStartCall}
         />
-      ) : isProvider ? (
-        /* 2a. Provider landing: nothing open yet, just the header with Switch Account */
+      ) : isPartner ? (
+        /* 2a. Partner landing: nothing open yet, just the header with Switch Account */
         <>
           <ChatEmptyHeader onSwitchAccount={onSwitchAccount} switchOptions={switchOptions} onChooseSwitch={onChooseSwitch} menuItems={[]} />
           <div className="flex-1 bg-surface" />
         </>
-      ) : activeRailTab === 'ORDERS' && !isProvider && user ? (
-        /* 3a. Customer Orders view: one order's full chat history */
-        <CustomerOrdersCanvas userId={user.id} onBackMobile={() => setMobileView('LIST')} onOpenOrdersDrawer={openOrders} />
-      ) : !isProvider && activeService && activeServiceId ? (
-        /* 3. Customer Service Chat Canvas */
-        <CustomerChatCanvas
+      ) : activeRailTab === 'ORDERS' && !isPartner && user ? (
+        /* 3a. Client Orders view: one order's full chat history */
+        <ClientOrdersCanvas userId={user.id} onBackMobile={() => setMobileView('LIST')} onOpenOrdersDrawer={openOrders} />
+      ) : !isPartner && activeService && activeServiceId ? (
+        /* 3. Client Service Chat Canvas */
+        <ClientChatCanvas
           activeService={activeService}
           activeServiceId={activeServiceId}
           activeOrder={activeOrder}

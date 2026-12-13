@@ -7,7 +7,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Analytics01Icon, Settings02Icon, Briefcase01Icon, BubbleChatIcon, MoneyBag02Icon, CustomerSupportIcon, Megaphone01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
-import { providerKycService } from '@/services/provider-kyc.service';
+import { partnerKycService } from '@/services/partner-kyc.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { RailSelection, RailTab } from '@/types/super-app.types';
@@ -34,20 +34,20 @@ interface AdminNavigationRailProps {
 
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome, hideOnPhone = false }: AdminNavigationRailProps) {
-  const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canEditProviderTerms, canManageWelcomeBanner, canEditCompanyProfile, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
+  const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canEditPartnerTerms, canManageWelcomeBanner, canEditCompanyProfile, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
   const staffId = useAuthStore((state) => state.user?.id);
   const isCounselor = useAuthStore((state) => state.user?.role === 'COUNSELOR');
-  // Providers' verifications waiting for an admin: a count on the providers icon.
+  // Partners' verifications waiting for an admin: a count on the partners icon.
   const { data: kycRequestCount = 0 } = useQuery({
     queryKey: ['kyc-request-count', staffId],
-    queryFn: providerKycService.countRequests,
+    queryFn: partnerKycService.countRequests,
     enabled: Boolean(staffId) && canViewKyc && canChatWithMembers,
     refetchInterval: 30000,
   });
   // Unread messages: order chats I am in (on All orders) and each member list's support chats (on its icon).
   const orderUnread = useChatUnread().total;
   const { data: supportUnread } = useSupportUnreadForStaff(staffId, canChatWithMembers);
-  const supportUnreadTotal = (supportUnread?.CUSTOMER ?? 0) + (supportUnread?.PROVIDER ?? 0) + (supportUnread?.TECHNICIAN ?? 0);
+  const supportUnreadTotal = (supportUnread?.CLIENT ?? 0) + (supportUnread?.PARTNER ?? 0) + (supportUnread?.SPECIALIST ?? 0);
   const isSupportSelected = supportRoleForTab(selection as RailTab) !== null;
   const isStaffSelected = selection === 'STAFF';
   const isWithdrawalsSelected = selection === 'WITHDRAWALS';
@@ -77,7 +77,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
     selectOrder(staffId, alert.orderId);
     openPanel(alert.orderId, alert.kind === 'EXPENSE' ? 'expenseReview' : 'statusRequestReview');
   });
-  // A provider paid cash to this person (the counselor of their latest cash order, or an admin): a popup opening the
+  // A partner paid cash to this person (the counselor of their latest cash order, or an admin): a popup opening the
   // "রিকোয়েস্ট" list, where the row has "টাকা পেয়েছি" / "পাইনি", and the order's details (owner, 2026-12-09).
   useDueCashRequestSocket(staffId, (orderId) => {
     if (!staffId) return;
@@ -141,8 +141,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         </button>
         )}
 
-        {/* Support: one icon for the one Support page (owner, 2026-12-07), whose tabs are customers, providers and
-            technicians. Unread is the three lists together; verification requests keep their own count. */}
+        {/* Support: one icon for the one Support page (owner, 2026-12-07), whose tabs are clients, partners and
+            specialists. Unread is the three lists together; verification requests keep their own count. */}
         {canChatWithMembers && (
           <button
             type="button"
@@ -186,7 +186,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           </button>
         )}
 
-        {/* Withdrawals: providers asking for their wallet money. Admin only. */}
+        {/* Withdrawals: partners asking for their wallet money. Admin only. */}
         {canManagePayouts && (
           <button
             type="button"
@@ -204,9 +204,9 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
           </button>
         )}
 
-        {/* Settings (owner, 2026-12-07): the provider terms and the logged-out banner in one list on the left, each
+        {/* Settings (owner, 2026-12-07): the partner terms and the logged-out banner in one list on the left, each
             edited on the right. Shown when the staff member may edit either. */}
-        {(canEditProviderTerms || canManageWelcomeBanner || canEditCompanyProfile) && (
+        {(canEditPartnerTerms || canManageWelcomeBanner || canEditCompanyProfile) && (
           <button
             type="button"
             onClick={() => {
@@ -255,11 +255,11 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
       )}
 
       {/* "সবাইকে মেসেজ পাঠান": an offer or notice to many people, now or at a set time (owner, 2026-12-07: moved here,
-          just above the profile photo). The open support list is the first audience; customers otherwise. */}
+          just above the profile photo). The open support list is the first audience; clients otherwise. */}
       {canSendBroadcasts && (
         <button
           type="button"
-          onClick={() => (isBroadcastOpen ? closePanel() : openPanel(supportRoleForTab(selection as RailTab) ?? 'CUSTOMER', 'adminBroadcast'))}
+          onClick={() => (isBroadcastOpen ? closePanel() : openPanel(supportRoleForTab(selection as RailTab) ?? 'CLIENT', 'adminBroadcast'))}
           title="সবাইকে পাঠান: নোটিফিকেশন বা মেসেজ"
           aria-label="সবাইকে পাঠান"
           aria-current={isBroadcastOpen ? 'page' : undefined}

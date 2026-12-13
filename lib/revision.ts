@@ -7,12 +7,12 @@ import { Order, OrderStatus, ServiceRevision } from '@/types/order.types';
 
 export const REVISION_WINDOW_DAYS = 7;
 
-/** The revision the provider is still working on, if any. */
+/** The revision the partner is still working on, if any. */
 export const openRevision = (order: Order): ServiceRevision | undefined =>
   order.revisions?.find((revision) => revision.revisionStatus === 'REQUESTED' || revision.revisionStatus === 'ACCEPTED');
 
 /**
- * Digital work is handed over as a link before it is paid for, so the customer may send it back **before**
+ * Digital work is handed over as a link before it is paid for, so the client may send it back **before**
  * accepting it too (owner, 2026-12-12): the order is still running, a link has arrived and the bill has not been
  * settled. After accepting it, the same 7-day warranty as every other order applies.
  */

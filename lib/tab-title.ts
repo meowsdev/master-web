@@ -1,6 +1,6 @@
 /*
  * The browser tab title's count, e.g. "(3) supeer.app": everything waiting for this person, added up from several
- * sources (new orders waiting for a provider, unread chat messages). Each source sets its own number; the title
+ * sources (new orders waiting for a partner, unread chat messages). Each source sets its own number; the title
  * shows their total, so the sources never overwrite each other.
  */
 const counts = new Map<string, number>();

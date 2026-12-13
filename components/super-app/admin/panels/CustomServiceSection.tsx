@@ -45,7 +45,7 @@ export const customServiceMissing = (form: CustomServiceForm, withPrice = true) 
 
 /*
  * "কাস্টম সার্ভিস": a service that is not in the catalog. The admin picks the category and the main service from
- * the catalog, then types the sub-service, the details and the price. The order goes to every available provider in the area.
+ * the catalog, then types the sub-service, the details and the price. The order goes to every available partner in the area.
  */
 export function CustomServiceSection({
   form,
@@ -112,7 +112,7 @@ export function CustomServiceSection({
 
       {withPrice && <CustomPriceField value={form.price} onChange={set('price')} />}
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-        এই অর্ডার এলাকার সব available প্রোভাইডারের কাছে যাবে, যে আগে নেবে সে পাবে।
+        এই অর্ডার এলাকার সব available পার্টনারের কাছে যাবে, যে আগে নেবে সে পাবে।
       </p>
     </FormPart>
   );
@@ -129,7 +129,7 @@ export const parseWorkTime = (hoursText: string) => {
   return { minutes: isOutOfRange ? null : minutes, isOutOfRange };
 };
 
-/** How long the work should take, typed in hours (optional). The provider's time to finish counts from their arrival. */
+/** How long the work should take, typed in hours (optional). The partner's time to finish counts from their arrival. */
 export function WorkTimeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const { minutes, isOutOfRange } = parseWorkTime(value);
   return (

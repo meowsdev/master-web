@@ -5,16 +5,16 @@ type StatusFields = Pick<SupportDirectoryEntry, 'status' | 'isRestricted' | 'kyc
 /** The filter chips under the search box, in the order staff look for trouble. "All" is added by the shared list top. */
 export const MEMBER_STATUS_FILTERS = ['Active', 'Restricted', 'Blocked', 'Banned'] as const;
 
-/** The providers list leads with verification: requests waiting for an admin, then everyone not verified yet. */
+/** The partners list leads with verification: requests waiting for an admin, then everyone not verified yet. */
 export const KYC_REQUEST_FILTER = 'Verification request';
 export const UNVERIFIED_FILTER = 'Unverified';
-/** Providers' last chip (admin / manager with dues access): who owes the platform. Not a member status. */
+/** Partners' last chip (admin / manager with dues access): who owes the platform. Not a member status. */
 export const DUE_FILTER = 'Due';
-/** Providers whose wallet is below zero, so the system stopped sending them new orders (staff with dues access). */
+/** Partners whose wallet is below zero, so the system stopped sending them new orders (staff with dues access). */
 export const ORDER_BLOCKED_FILTER = 'অর্ডার বন্ধ';
-/** Providers' level chips (staff who may see levels; owner, 2026-12-07), in level order. */
+/** Partners' level chips (staff who may see levels; owner, 2026-12-07), in level order. */
 export const LEVEL_FILTERS = { LEVEL_0: 'নিউ সেলার', LEVEL_1: 'লেভেল ১', LEVEL_2: 'লেভেল ২', TOP_RATED: 'টপ রেটেড' } as const;
-export const PROVIDER_STATUS_FILTERS = [KYC_REQUEST_FILTER, UNVERIFIED_FILTER, ...MEMBER_STATUS_FILTERS] as const;
+export const PARTNER_STATUS_FILTERS = [KYC_REQUEST_FILTER, UNVERIFIED_FILTER, ...MEMBER_STATUS_FILTERS] as const;
 
 /**
  * The one status word shown beside a name, in the same style as an order's status (Complete, Pending...).

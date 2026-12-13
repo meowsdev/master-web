@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { adminWithdrawalsService, providerWalletService } from '@/services/provider-wallet.service';
-import { NewWithdrawal, WithdrawalStatus } from '@/types/provider-earnings.types';
+import { adminWithdrawalsService, partnerWalletService } from '@/services/partner-wallet.service';
+import { NewWithdrawal, WithdrawalStatus } from '@/types/partner-earnings.types';
 
 const errorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -12,19 +12,19 @@ const errorMessage = (error: unknown, fallback: string) => {
 
 /* Keys carry the user id, so a signed-out user's money never reaches the next one. */
 
-/** The provider's own withdrawals: the list, asking for one, taking one back. Each change refreshes the earnings card and the due. */
+/** The partner's own withdrawals: the list, asking for one, taking one back. Each change refreshes the earnings card and the due. */
 export function useMyWithdrawals(userId: string) {
   const queryClient = useQueryClient();
   const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ['provider-withdrawals', userId] });
-    void queryClient.invalidateQueries({ queryKey: ['provider-earnings', userId] });
-    void queryClient.invalidateQueries({ queryKey: ['provider-wallet', userId] });
+    void queryClient.invalidateQueries({ queryKey: ['partner-withdrawals', userId] });
+    void queryClient.invalidateQueries({ queryKey: ['partner-earnings', userId] });
+    void queryClient.invalidateQueries({ queryKey: ['partner-wallet', userId] });
   };
 
-  const list = useQuery({ queryKey: ['provider-withdrawals', userId], queryFn: providerWalletService.listWithdrawals, refetchInterval: 30000 });
+  const list = useQuery({ queryKey: ['partner-withdrawals', userId], queryFn: partnerWalletService.listWithdrawals, refetchInterval: 30000 });
 
   const request = useMutation({
-    mutationFn: (input: NewWithdrawal) => providerWalletService.requestWithdrawal(input),
+    mutationFn: (input: NewWithdrawal) => partnerWalletService.requestWithdrawal(input),
     onSuccess: () => {
       refresh();
       toast.success('উইথড্র রিকোয়েস্ট পাঠানো হয়েছে');
@@ -33,7 +33,7 @@ export function useMyWithdrawals(userId: string) {
   });
 
   const cancel = useMutation({
-    mutationFn: (id: string) => providerWalletService.cancelWithdrawal(id),
+    mutationFn: (id: string) => partnerWalletService.cancelWithdrawal(id),
     onSuccess: () => {
       refresh();
       toast.success('রিকোয়েস্ট বাতিল হয়েছে, টাকা ব্যালেন্সে ফিরে এসেছে');

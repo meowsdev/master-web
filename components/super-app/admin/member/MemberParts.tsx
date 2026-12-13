@@ -3,7 +3,7 @@ import { OrderStatus } from '@/types/order.types';
 import { MemberStatus } from '@/types/admin-member.types';
 import { ORDER_STATUS_LABEL } from '../../order-history/order-status';
 
-/* Small building blocks shared by the provider, technician and customer detail sections. */
+/* Small building blocks shared by the partner, specialist and client detail sections. */
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

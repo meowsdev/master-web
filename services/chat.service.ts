@@ -13,8 +13,8 @@ export interface SendMessageDto {
 
 export interface CreateConversationDto {
   serviceId?: string;
-  providerId?: string;
-  customerProfileId?: string;
+  partnerId?: string;
+  clientProfileId?: string;
 }
 
 export interface CustomOfferDto {
@@ -29,7 +29,7 @@ export interface CustomOfferDto {
 /** One person in an order's chat and how far they have read it (null: they have never opened the tab). */
 export interface ChatReadPerson {
   userId: string;
-  role: 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'COUNSELOR' | 'ADMIN';
+  role: 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'COUNSELOR' | 'ADMIN';
   name: string | null;
   photoUrl: string | null;
   lastReadAt: string | null;
@@ -45,7 +45,7 @@ export const chatService = {
     return response.data.people;
   },
 
-  /** Provider / technician: the customer's conversation for one of their own orders. */
+  /** Partner / specialist: the client's conversation for one of their own orders. */
   getOrderConversation: async (orderId: string) => {
     const response = await apiClient.get<ChatSession>(`/chat/orders/${orderId}/conversation`);
     return response.data;
@@ -54,8 +54,8 @@ export const chatService = {
   getOrCreateConversation: async (dto: CreateConversationDto) => {
     const payload: Record<string, unknown> = {};
     if (dto.serviceId?.trim()) payload.serviceId = dto.serviceId.trim();
-    if (dto.providerId?.trim()) payload.providerId = dto.providerId.trim();
-    if (dto.customerProfileId?.trim()) payload.customerProfileId = dto.customerProfileId.trim();
+    if (dto.partnerId?.trim()) payload.partnerId = dto.partnerId.trim();
+    if (dto.clientProfileId?.trim()) payload.clientProfileId = dto.clientProfileId.trim();
 
     const response = await apiClient.post<ChatSession>(
       '/chat/conversations',
@@ -152,10 +152,10 @@ export const chatService = {
     return response.data;
   },
 
-  assignProvider: async (conversationId: string, providerUserId: string) => {
+  assignPartner: async (conversationId: string, partnerUserId: string) => {
     const response = await apiClient.post(
-      `/chat/conversations/${conversationId}/assign-provider`,
-      { userId: providerUserId }
+      `/chat/conversations/${conversationId}/assign-partner`,
+      { userId: partnerUserId }
     );
     return response.data;
   },

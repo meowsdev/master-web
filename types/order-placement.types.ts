@@ -12,7 +12,7 @@ export interface OrderSubService {
   /** The service's own photo; absent until an admin uploads one. */
   imageUrl?: string | null;
   basePrice: string | number;
-  /** Derived by the backend from the price unit: true when the customer also picks a quantity. */
+  /** Derived by the backend from the price unit: true when the client also picks a quantity. */
   isCountable: boolean;
   maxQuantity: number;
 }

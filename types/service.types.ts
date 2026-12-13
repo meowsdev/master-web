@@ -16,12 +16,12 @@ export interface ServiceCategory {
   updatedAt: string;
 }
 
-/** Provider preview computed by the backend for the customer chat list. */
-export interface ServiceProviderSummary {
-  providerCount: number;
-  /** Best-rated providers first, capped by the backend. */
-  providerNames: string[];
-  /** null while no assigned provider has been rated yet. */
+/** Partner preview computed by the backend for the client chat list. */
+export interface ServicePartnerSummary {
+  partnerCount: number;
+  /** Best-rated partners first, capped by the backend. */
+  partnerNames: string[];
+  /** null while no assigned partner has been rated yet. */
   averageRating: number | null;
 }
 
@@ -40,7 +40,7 @@ export interface Service {
   features?: string[];
   description?: string | null;
   isFixedPrice: boolean;
-  /** FIXED = not countable; PER_UNIT / PER_SQFT = the customer picks how many. */
+  /** FIXED = not countable; PER_UNIT / PER_SQFT = the client picks how many. */
   priceUnit?: PriceUnit;
   isPopular?: boolean;
   isFeatured?: boolean;
@@ -49,7 +49,7 @@ export interface Service {
   durationMin?: number | null;
   isActive: boolean;
   category?: ServiceCategory;
-  providerSummary?: ServiceProviderSummary;
+  partnerSummary?: ServicePartnerSummary;
   /** Set on chat-list entries built from a main service (lib/main-service.ts): id and categoryId are the main service id. */
   isMainService?: boolean;
   groupId?: string | null;

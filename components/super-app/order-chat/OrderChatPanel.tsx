@@ -17,11 +17,11 @@ import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { AdvancePaymentCard } from './AdvancePaymentCard';
 import { AssignmentCard } from './AssignmentCard';
-import { CustomerOrderPanels } from './CustomerOrderPanels';
+import { ClientOrderPanels } from './ClientOrderPanels';
 import { OrderStatusRequestBar } from './OrderStatusRequestBar';
 import { CompletionCard } from './CompletionCard';
 import { RevisionCard } from './RevisionCard';
-import { CustomerRatingNote } from './CustomerRatingNote';
+import { ClientRatingNote } from './ClientRatingNote';
 import { ExtraChargeCard } from './ExtraChargeCard';
 import { QuoteCard } from './QuoteCard';
 import { OrderTimingCard } from './OrderTimingCard';
@@ -52,7 +52,7 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 };
 
 /*
- * One order's tab: the order card, then the chat between the customer and whoever is
+ * One order's tab: the order card, then the chat between the client and whoever is
  * handling it. Messages carry the order id, so they never mix with General Chat.
  */
 export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
@@ -62,7 +62,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const { startCall } = useCall();
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
-  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread, older } = useOrderChat(order, userId, 'CUSTOMER');
+  const { messages, draft, setDraft, submit, canSend, sendVoice, isSendingVoice, sendImage, isSendingImage, unread, older } = useOrderChat(order, userId, 'CLIENT');
 
   const { requests: extraCharges, approve, reject, isAnswering } = useExtraCharges(order.id, userId);
 
@@ -70,7 +70,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   // + menu: the invoice of the completed job, printable any number of times.
   const invoice = useOrderInvoice(order, userId);
   const cardAt = useOrderCardTimes(order, userId);
-  // "শিডিউল চেঞ্জ" in the + menu: the customer asks for another day / hour; the provider approves it.
+  // "শিডিউল চেঞ্জ" in the + menu: the client asks for another day / hour; the partner approves it.
   const schedule = useOrderScheduleChange(order, userId);
   // A digital order's delivered links: the card sits at the moment the work was handed over.
   const delivery = useOrderDelivery(order, userId);
@@ -102,7 +102,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
           />
         );
       case 'advance':
-        return <AdvancePaymentCard order={order} index={entry.index} viewer="CUSTOMER" />;
+        return <AdvancePaymentCard order={order} index={entry.index} viewer="CLIENT" />;
       case 'completion':
         return <CompletionCard order={order} />;
       case 'review':
@@ -116,16 +116,16 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const allItems = mergeByTime(
     timeline.map((entry) => ({ key: entry.key, at: entry.at, node: renderEntry(entry) })),
     [
-      // Custom order: the provider's price after the visit, with Accept / Reject.
-      { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="CUSTOMER" /> },
-      // When the provider comes and by when the work is done; requests for more time to accept.
-      { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="CUSTOMER" /> },
+      // Custom order: the partner's price after the visit, with Accept / Reject.
+      { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="CLIENT" /> },
+      // When the partner comes and by when the work is done; requests for more time to accept.
+      { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="CLIENT" /> },
       ...scheduleItems,
-      // Completed: what the provider said about the customer.
-      { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="CUSTOMER" /> },
+      // Completed: what the partner said about the client.
+      { key: 'rating', at: cardAt.rating, node: <ClientRatingNote order={order} viewer="CLIENT" /> },
       // 7-day warranty: send it back for revision, or see the one that is running.
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
-      // Digital order: the finished work's link, which the customer can open only once they have paid.
+      // Digital order: the finished work's link, which the client can open only once they have paid.
       { key: 'delivery', at: deliveryCardAt(delivery.at, cardAt.quote), node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
@@ -139,7 +139,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   return (
     <>
       <OrderHoldBanner order={order} />
-      {/* The customer's own cancel request, while staff have not answered it yet (owner, 2026-12-10). */}
+      {/* The client's own cancel request, while staff have not answered it yet (owner, 2026-12-10). */}
       <OrderStatusRequestBar order={order} isOwnRequest />
       <OrderCompletionCheckBanner order={order} />
       {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
@@ -156,7 +156,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
       </ChatHistoryScroll>
 
-      <CustomerOrderPanels order={order} />
+      <ClientOrderPanels order={order} />
       <OrderChatComposer
         draft={draft}
         onDraftChange={setDraft}
@@ -167,7 +167,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         onSendImage={sendImage}
         isSendingImage={isSendingImage}
         isDisabled={order.isChatOpen === false}
-        disabledHint={order.orderStatus === OrderStatus.PENDING ? 'প্রোভাইডার অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
+        disabledHint={order.orderStatus === OrderStatus.PENDING ? 'পার্টনার অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
         plusMenu={[
           ...(canChangeSchedule(order)
             ? [{ id: 'schedule', label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }]

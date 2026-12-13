@@ -15,7 +15,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { hoursTextToMinutes, minutesToHoursText, sanitizeHoursInput } from '@/lib/duration';
 import { PriceUnit, Service } from '@/types/service.types';
 
-/** Countable services let the customer pick how many (2 ACs = 2 x base price) when ordering. */
+/** Countable services let the client pick how many (2 ACs = 2 x base price) when ordering. */
 const PRICE_UNIT_OPTIONS: Array<{ value: PriceUnit; label: string }> = [
   { value: 'FIXED', label: 'Not countable (one fixed job)' },
   { value: 'PER_UNIT', label: 'Countable: per unit' },
@@ -171,7 +171,7 @@ function ServiceContentSection({ serviceId }: { serviceId: string }) {
       <section className="flex flex-col gap-[10px] rounded-[16px] bg-surface p-[14px]">
         <div>
           <p className="text-[15px] font-semibold text-ink">Options ও দাম</p>
-          <p className="text-[12px] text-muted">কাস্টমার এগুলো থেকে বেছে কার্টে যোগ করে।</p>
+          <p className="text-[12px] text-muted">ক্লায়েন্ট এগুলো থেকে বেছে কার্টে যোগ করে।</p>
         </div>
         <VariantsEditor sub={sub} />
       </section>

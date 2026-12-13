@@ -4,22 +4,22 @@ import { ReactNode, useMemo, useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { ArrowRight01Icon, Calculator01Icon, LegalDocument01Icon, RankingIcon, Target02Icon } from '@hugeicons/core-free-icons';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
-import { useLevelProviders, useRunLevelEvaluation, useSetLevelForMany } from '@/hooks/useProviderLevelAdmin';
+import { useLevelPartners, useRunLevelEvaluation, useSetLevelForMany } from '@/hooks/usePartnerLevelAdmin';
 import { OrderPanelKind, useOrderPanelStore } from '@/store/useOrderPanelStore';
 import type { User } from '@/types/auth.types';
-import type { ProviderLevel } from '@/types/provider-earnings.types';
-import { CustomerSidebarTop } from '../../CustomerSidebarTop';
+import type { PartnerLevel } from '@/types/partner-earnings.types';
+import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
-import { LEVEL_SHORT_LABEL as LEVEL_LABEL, bnNumber } from '../../provider/earnings/earnings-format';
-import { LevelChip } from '../../provider/earnings/LevelTab';
+import { LEVEL_SHORT_LABEL as LEVEL_LABEL, bnNumber } from '../../partner/earnings/earnings-format';
+import { LevelChip } from '../../partner/earnings/LevelTab';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
-const LEVELS: ProviderLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
+const LEVELS: PartnerLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
 const LOCKED_FILTER = 'লক করা';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = [...LEVELS.map((level) => LEVEL_LABEL[level]), LOCKED_FILTER];
-// Chips and the select use the short names ("নতুন", "লেভেল ১"...): the tab already says these are providers.
+// Chips and the select use the short names ("নতুন", "লেভেল ১"...): the tab already says these are partners.
 
 const primaryButton =
   'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
@@ -27,19 +27,19 @@ const secondaryButton = 'h-[40px] cursor-pointer rounded-[10px] border border-ch
 const inputClass = 'h-[40px] w-full rounded-[8px] border border-chip bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 
 /*
- * Levels: every provider's level in one place, laid out top to bottom in the order an admin needs it:
- * 1. Settings, one row each with a line saying what it is for (targets, who gets orders first, provider terms).
+ * Levels: every partner's level in one place, laid out top to bottom in the order an admin needs it:
+ * 1. Settings, one row each with a line saying what it is for (targets, who gets orders first, partner terms).
  * 2. When levels change (the 1st of every month) and a confirmed "work them out now".
- * 3. The list, filtered by the chips (with counts). A row opens that provider's Level page on the right.
- *    "একসাথে লেভেল দিন" turns on checkboxes to give many providers one level at once.
- * Shown in the providers tab ("চ্যাট | লেভেল"), or as its own rail tab for staff who cannot chat with providers.
+ * 3. The list, filtered by the chips (with counts). A row opens that partner's Level page on the right.
+ *    "একসাথে লেভেল দিন" turns on checkboxes to give many partners one level at once.
+ * Shown in the partners tab ("চ্যাট | লেভেল"), or as its own rail tab for staff who cannot chat with partners.
  */
 export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode }) {
   const { canManageLevels, canReviewKyc } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
   const openKind = useOrderPanelStore((state) => state.kind);
   const openTarget = useOrderPanelStore((state) => state.orderId);
-  const { data: providers = [], isLoading, isError } = useLevelProviders(user.id);
+  const { data: partners = [], isLoading, isError } = useLevelPartners(user.id);
   const run = useRunLevelEvaluation(user.id);
   const setMany = useSetLevelForMany(user.id);
 
@@ -49,31 +49,31 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
   const [isBulkMode, setIsBulkMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  // How many providers each chip holds, shown on the chip ("লেভেল ০ (3)").
+  // How many partners each chip holds, shown on the chip ("লেভেল ০ (3)").
   const chipCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: providers.length, [LOCKED_FILTER]: 0 };
+    const counts: Record<string, number> = { All: partners.length, [LOCKED_FILTER]: 0 };
     LEVELS.forEach((level) => (counts[LEVEL_LABEL[level]] = 0));
-    providers.forEach((row) => {
+    partners.forEach((row) => {
       counts[LEVEL_LABEL[row.level]] = (counts[LEVEL_LABEL[row.level]] ?? 0) + 1;
       if (row.isLevelLocked) counts[LOCKED_FILTER] += 1;
     });
     return counts;
-  }, [providers]);
+  }, [partners]);
 
   const open = (target: string | null, kind: OrderPanelKind) => {
     openPanel(target, kind);
     onOpened();
   };
-  const [bulkLevel, setBulkLevel] = useState<ProviderLevel>('LEVEL_1');
+  const [bulkLevel, setBulkLevel] = useState<PartnerLevel>('LEVEL_1');
   const [bulkLocked, setBulkLocked] = useState(true);
   const [bulkReason, setBulkReason] = useState('');
 
   const visible = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return providers
+    return partners
       .filter((row) => (filter === 'All' ? true : filter === LOCKED_FILTER ? row.isLevelLocked : LEVEL_LABEL[row.level] === filter))
       .filter((row) => !query || `${row.name} ${row.mobileNumber}`.toLowerCase().includes(query));
-  }, [providers, filter, searchQuery]);
+  }, [partners, filter, searchQuery]);
 
   const allVisibleSelected = visible.length > 0 && visible.every((row) => selected.has(row.userId));
   const toggle = (userId: string) =>
@@ -104,7 +104,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}
@@ -118,14 +118,14 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         chipCounts={chipCounts}
         topSlot={topSlot}
         isSearchCollapsed={false}
-        searchPlaceholder="প্রোভাইডার বা নম্বর দিয়ে খুঁজুন..."
+        searchPlaceholder="পার্টনার বা নম্বর দিয়ে খুঁজুন..."
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {/* Settings: one row per page, each saying in one line what it is for. */}
         <section className="mt-[4px] overflow-hidden rounded-[14px] border border-line bg-white">
-          <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">সেটিংস (সব প্রোভাইডারের জন্য একটাই)</p>
+          <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">সেটিংস (সব পার্টনারের জন্য একটাই)</p>
           <SettingRow
             icon={Target02Icon}
             title={canManageLevels ? 'লেভেলের টার্গেট' : 'লেভেলের টার্গেট (দেখুন)'}
@@ -138,19 +138,19 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
             <SettingRow
               icon={RankingIcon}
               title="অর্ডার বণ্টনের নিয়ম"
-              hint="নতুন অর্ডার কোন প্রোভাইডার আগে পাবেন"
+              hint="নতুন অর্ডার কোন পার্টনার আগে পাবেন"
               isOpen={openKind === 'adminDispatchRanking'}
               onClick={() => open(null, 'adminDispatchRanking')}
             />
           )}
-          {/* Admin only: the terms providers accept (the backend allows only ADMIN to publish). */}
+          {/* Admin only: the terms partners accept (the backend allows only ADMIN to publish). */}
           {canReviewKyc && (
             <SettingRow
               icon={LegalDocument01Icon}
-              title="প্রোভাইডারের শর্তাবলি"
-              hint="যে নিয়ম মেনে প্রোভাইডার কাজ করতে রাজি হন"
-              isOpen={openKind === 'adminProviderTerms'}
-              onClick={() => open(null, 'adminProviderTerms')}
+              title="পার্টনারের শর্তাবলি"
+              hint="যে নিয়ম মেনে পার্টনার কাজ করতে রাজি হন"
+              isOpen={openKind === 'adminPartnerTerms'}
+              onClick={() => open(null, 'adminPartnerTerms')}
             />
           )}
         </section>
@@ -166,7 +166,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
               type="button"
               disabled={run.isPending}
               onClick={() => {
-                if (window.confirm('টার্গেট অনুযায়ী এখনই সব প্রোভাইডারের লেভেল আবার হিসাব হবে (লক করাগুলো বাদে)। চালাবেন?')) run.mutate();
+                if (window.confirm('টার্গেট অনুযায়ী এখনই সব পার্টনারের লেভেল আবার হিসাব হবে (লক করাগুলো বাদে)। চালাবেন?')) run.mutate();
               }}
               className="h-[32px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[10px] text-[12px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed"
             >
@@ -175,12 +175,12 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
           )}
         </div>
 
-        {/* The list: who is where. A row opens that provider's level page; bulk change only on request. */}
+        {/* The list: who is where. A row opens that partner's level page; bulk change only on request. */}
         <div className="mt-[12px] flex items-center justify-between gap-[8px] px-[4px]">
           <p className="text-[13px] font-semibold text-ink">
-            প্রোভাইডার ({bnNumber(visible.length)})
+            পার্টনার ({bnNumber(visible.length)})
           </p>
-          {canManageLevels && providers.length > 0 && (
+          {canManageLevels && partners.length > 0 && (
             <button
               type="button"
               onClick={() => {
@@ -205,11 +205,11 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         )}
 
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">প্রোভাইডার লিস্ট লোড করা যায়নি।</p>}
+        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">পার্টনার লিস্ট লোড করা যায়নি।</p>}
         {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">এই ফিল্টারে কেউ নেই।</p>}
 
         {visible.map((row) => {
-          const isOpen = openKind === 'adminProviderLevel' && openTarget === row.userId;
+          const isOpen = openKind === 'adminPartnerLevel' && openTarget === row.userId;
           return (
             <div key={row.userId} className={`flex items-center gap-[10px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${isOpen ? 'bg-surface' : ''}`}>
               {isBulkMode && (
@@ -224,7 +224,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
               <button
                 type="button"
                 onClick={() => {
-                  openPanel(row.userId, 'adminProviderLevel');
+                  openPanel(row.userId, 'adminPartnerLevel');
                   onOpened();
                 }}
                 className="flex min-w-0 flex-1 cursor-pointer items-center gap-[12px] text-left"
@@ -255,7 +255,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         <div className="shrink-0 border-t border-line bg-white px-[16px] py-[12px]">
           <p className="text-[13px] font-semibold text-ink">{bnNumber(selected.size)} জন নির্বাচিত: একসাথে লেভেল দিন</p>
           <div className="mt-[8px] flex gap-[8px]">
-            <select value={bulkLevel} onChange={(event) => setBulkLevel(event.target.value as ProviderLevel)} className={`${inputClass} cursor-pointer`} aria-label="লেভেল">
+            <select value={bulkLevel} onChange={(event) => setBulkLevel(event.target.value as PartnerLevel)} className={`${inputClass} cursor-pointer`} aria-label="লেভেল">
               {LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {LEVEL_LABEL[level]}
@@ -268,7 +268,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
             </label>
           </div>
           {bulkLocked && (
-            <input value={bulkReason} maxLength={300} onChange={(event) => setBulkReason(event.target.value)} placeholder="কারণ (প্রোভাইডার দেখবেন, ঐচ্ছিক)" className={`${inputClass} mt-[8px]`} />
+            <input value={bulkReason} maxLength={300} onChange={(event) => setBulkReason(event.target.value)} placeholder="কারণ (পার্টনার দেখবেন, ঐচ্ছিক)" className={`${inputClass} mt-[8px]`} />
           )}
           <p className="mt-[6px] text-[12px] font-medium text-muted">
             {bulkLocked ? 'লক থাকলে মাসিক হিসাবে এই লেভেল বদলাবে না।' : 'লক ছাড়া দিলে পরবর্তী মূল্যায়নে আবার হিসাব হবে (আগের লকও খুলে যাবে)।'}

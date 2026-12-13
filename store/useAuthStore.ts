@@ -10,7 +10,7 @@ interface AuthState {
   activeRole: UserRole | null;
   /** OTP sessions pass no tokens: they live in httpOnly cookies, out of JS reach. */
   setAuth: (user: User, accessToken?: string, refreshToken?: string) => void;
-  /** Legacy (technician) sessions still keep their tokens client-side. */
+  /** Legacy (specialist) sessions still keep their tokens client-side. */
   setLegacyTokens: (accessToken: string, refreshToken: string) => void;
   setUser: (user: User) => void;
   setRole: (role: UserRole) => void;

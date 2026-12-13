@@ -98,7 +98,7 @@ export function OrdersDrawer({
       revisionService.createRevision({ orderId, issueDescription: issue }),
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
-      queryClient.invalidateQueries({ queryKey: ['provider-assigned-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] });
       toast.success(
         `7-Day Free Revision requested for Order #${vars.orderId.slice(0, 8).toUpperCase()}! Switched to Running orders.`
       );
@@ -374,7 +374,7 @@ export function OrdersDrawer({
                         &ldquo;{activeRevision.issueDescription}&rdquo;
                       </p>
                       <p className="text-[10px] text-amber-700 dark:text-amber-400 pl-4">
-                        Technician is re-working on this issue with top priority.
+                        Specialist is re-working on this issue with top priority.
                       </p>
                     </div>
                   )}

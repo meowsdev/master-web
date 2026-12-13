@@ -9,9 +9,9 @@ import { chatActionClass, chatActionPlainClass } from './chat-action';
 const badgeClass = 'shrink-0 rounded-full px-[8px] py-[2px] text-[11px] font-semibold';
 
 const ROLE_LABEL: Record<string, string> = {
-  CUSTOMER: 'কাস্টমার',
-  PROVIDER: 'প্রোভাইডার',
-  TECHNICIAN: 'টেকনিশিয়ান',
+  CLIENT: 'ক্লায়েন্ট',
+  PARTNER: 'পার্টনার',
+  SPECIALIST: 'স্পেশালিস্ট',
   ADMIN: 'অ্যাডমিন',
   MANAGER: 'ম্যানেজার',
   SUPPORT: 'সাপোর্ট',

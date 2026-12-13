@@ -41,16 +41,16 @@ function ProfileLink({ userId, children }: { userId?: string | null; children: R
 }
 
 /*
- * Incoming message that appears once a provider has the order (accepted, or assigned by an admin) and stays, also
- * after a cancel: the provider, the technician when one is assigned, the shop, the workshop and the visit time. Each
+ * Incoming message that appears once a partner has the order (accepted, or assigned by an admin) and stays, also
+ * after a cancel: the partner, the specialist when one is assigned, the shop, the workshop and the visit time. Each
  * name opens that person's profile on the right. Everything
- * shown comes from the backend's customer-safe `assignmentCard`.
+ * shown comes from the backend's client-safe `assignmentCard`.
  */
 export function AssignmentCard({ order }: { order: Order }) {
   const card = order.assignmentCard;
   if (!card) return null;
   const detail = order.bookingDetail;
-  const roleLabel = card.role === 'TECHNICIAN' ? 'টেকনিশিয়ান' : 'প্রোভাইডার';
+  const roleLabel = card.role === 'SPECIALIST' ? 'স্পেশালিস্ট' : 'পার্টনার';
 
   return (
     <article className="w-full max-w-[420px] rounded-[20px] bg-white p-[16px]">
@@ -58,16 +58,16 @@ export function AssignmentCard({ order }: { order: Order }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold text-ink">{buildOrderTabLabel(order)}</p>
           <ul className="mt-[12px] flex flex-col gap-[10px]">
-            {card.provider ? (
+            {card.partner ? (
               <>
-                {card.provider.name && (
+                {card.partner.name && (
                   <Line icon={UserIcon}>
-                    প্রোভাইডার: <ProfileLink userId={card.provider.userId}>{card.provider.name}</ProfileLink>
+                    পার্টনার: <ProfileLink userId={card.partner.userId}>{card.partner.name}</ProfileLink>
                   </Line>
                 )}
-                {card.technician?.name && (
+                {card.specialist?.name && (
                   <Line icon={Wrench01Icon}>
-                    টেকনিশিয়ান: <ProfileLink userId={card.technician.userId}>{card.technician.name}</ProfileLink>
+                    স্পেশালিস্ট: <ProfileLink userId={card.specialist.userId}>{card.specialist.name}</ProfileLink>
                   </Line>
                 )}
               </>
@@ -75,10 +75,10 @@ export function AssignmentCard({ order }: { order: Order }) {
               card.name && <Line icon={UserIcon}>{roleLabel}: {card.name}</Line>
             )}
             {card.workshopAddress && <Line icon={Alert02Icon}>ওয়ার্কশপ: {card.workshopAddress}</Line>}
-            {/* The shop is the provider's: its profile shows the shop's services, areas and reviews. */}
+            {/* The shop is the partner's: its profile shows the shop's services, areas and reviews. */}
             {card.shopName && (
               <Line icon={Store01Icon}>
-                দোকানের নাম: <ProfileLink userId={card.provider?.userId}>{card.shopName}</ProfileLink>
+                দোকানের নাম: <ProfileLink userId={card.partner?.userId}>{card.shopName}</ProfileLink>
               </Line>
             )}
             {detail && (

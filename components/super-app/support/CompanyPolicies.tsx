@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
 import { PaymentBanner } from '@/components/site/PaymentBanner';
 import { TermsText } from '@/components/super-app/kyc/TermsText';
-import { providerTermsService } from '@/services/provider-terms.service';
+import { partnerTermsService } from '@/services/partner-terms.service';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { SitePage, SitePageKey, sitePagesService } from '@/services/site-pages.service';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -20,8 +20,8 @@ import { CallButton, SectionHeading, WhatsAppButton, whatsappHref } from './Comp
 export type { CompanyPageKey } from '@/store/useInfoPageStore';
 
 /*
- * Company Info's information pages (owner, 2026-12-08), for everyone who opens the Support drawer (customers,
- * providers, technicians and logged-out visitors): one tab per written page near the top; a tab opens the page in the
+ * Company Info's information pages (owner, 2026-12-08), for everyone who opens the Support drawer (clients,
+ * partners, specialists and logged-out visitors): one tab per written page near the top; a tab opens the page in the
  * middle (chat) area. At the very end, the website's links (each goes to that page's own public address) and how one
  * can pay. A page an admin has not written is left out. Settings' other entries are not repeated: the company profile,
  * numbers, stories, store reviews and app links already make up the drawer, and the login banner is only for visitors.
@@ -34,8 +34,8 @@ export function useSitePage(key: SitePageKey) {
   return useQuery({ queryKey: ['site-page', key], queryFn: () => sitePagesService.getPublic(key), staleTime: PAGE_STALE_MS, retry: false });
 }
 
-function useProviderTerms(enabled: boolean) {
-  return useQuery({ queryKey: ['provider-terms', 'public'], queryFn: providerTermsService.publicCurrent, staleTime: PAGE_STALE_MS, retry: false, enabled });
+function usePartnerTerms(enabled: boolean) {
+  return useQuery({ queryKey: ['partner-terms', 'public'], queryFn: partnerTermsService.publicCurrent, staleTime: PAGE_STALE_MS, retry: false, enabled });
 }
 
 /** The tabs, in the order people look for them: who we are, how to reach us, then the rules, data, money, the visit. */
@@ -46,8 +46,8 @@ const PAGE_TABS: { key: CompanyPageKey; label: string }[] = [
   { key: 'PRIVACY', label: 'প্রাইভেসি পলিসি' },
   { key: 'REFUND', label: 'রিফান্ড ও ক্যান্সেলেশন' },
   { key: 'DELIVERY', label: 'সার্ভিস ডেলিভারি' },
-  // Providers, technicians and visitors who may join; a customer does not need them.
-  { key: 'PROVIDER_TERMS', label: 'প্রোভাইডারের শর্তাবলি' },
+  // Partners, specialists and visitors who may join; a client does not need them.
+  { key: 'PARTNER_TERMS', label: 'পার্টনারের শর্তাবলি' },
   // About one's own account: logged in only.
   { key: 'DELETE_ACCOUNT', label: 'অ্যাকাউন্ট ডিলিট' },
 ];
@@ -82,7 +82,7 @@ export function CompanyPageTabs({ onOpen }: { onOpen?: (key: CompanyPageKey) => 
   const role = useAuthStore((state) => state.activeRole ?? state.user?.role);
   const isLoggedIn = useAuthStore((state) => Boolean(state.user));
   const openKey = useInfoPageStore((state) => state.openKey);
-  const showsProviderTerms = role !== 'CUSTOMER';
+  const showsPartnerTerms = role !== 'CLIENT';
   const pages: Record<SitePageKey, ReturnType<typeof useSitePage>> = {
     ABOUT: useSitePage('ABOUT'),
     CONTACT: useSitePage('CONTACT'),
@@ -92,14 +92,14 @@ export function CompanyPageTabs({ onOpen }: { onOpen?: (key: CompanyPageKey) => 
     DELIVERY: useSitePage('DELIVERY'),
     DELETE_ACCOUNT: useSitePage('DELETE_ACCOUNT'),
   };
-  const providerTerms = useProviderTerms(showsProviderTerms);
+  const partnerTerms = usePartnerTerms(showsPartnerTerms);
 
   const isShown = (key: CompanyPageKey) => {
-    if (key === 'PROVIDER_TERMS') return showsProviderTerms && Boolean(providerTerms.data?.sections.length);
+    if (key === 'PARTNER_TERMS') return showsPartnerTerms && Boolean(partnerTerms.data?.sections.length);
     if (key === 'DELETE_ACCOUNT' && !isLoggedIn) return false;
     return Boolean(pages[key].data);
   };
-  const isLoading = Object.values(pages).some((page) => page.isLoading) || (showsProviderTerms && providerTerms.isLoading);
+  const isLoading = Object.values(pages).some((page) => page.isLoading) || (showsPartnerTerms && partnerTerms.isLoading);
   if (isLoading) {
     return (
       <div className="flex w-full gap-[8px] overflow-hidden">
@@ -212,17 +212,17 @@ export function CompanyDrawerFooter() {
 
 /** One page in full: the middle area's reader. When it was last changed, and its own public page to keep or share. */
 export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
-  const isProviderTerms = pageKey === 'PROVIDER_TERMS';
+  const isPartnerTerms = pageKey === 'PARTNER_TERMS';
   const sitePage = useQuery({
     queryKey: ['site-page', pageKey],
     queryFn: () => sitePagesService.getPublic(pageKey as SitePageKey),
     staleTime: PAGE_STALE_MS,
     retry: false,
-    enabled: !isProviderTerms,
+    enabled: !isPartnerTerms,
   });
-  const providerTerms = useProviderTerms(isProviderTerms);
-  const isLoading = isProviderTerms ? providerTerms.isLoading : sitePage.isLoading;
-  const updatedAt = isProviderTerms ? providerTerms.data?.publishedAt : sitePage.data?.updatedAt;
+  const partnerTerms = usePartnerTerms(isPartnerTerms);
+  const isLoading = isPartnerTerms ? partnerTerms.isLoading : sitePage.isLoading;
+  const updatedAt = isPartnerTerms ? partnerTerms.data?.publishedAt : sitePage.data?.updatedAt;
 
   if (isLoading) {
     return (
@@ -233,7 +233,7 @@ export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
       </div>
     );
   }
-  const body = isProviderTerms ? providerTerms.data && <TermsText terms={providerTerms.data} /> : sitePage.data && <SitePageView page={sitePage.data} />;
+  const body = isPartnerTerms ? partnerTerms.data && <TermsText terms={partnerTerms.data} /> : sitePage.data && <SitePageView page={sitePage.data} />;
   if (!body) return <p className="py-[24px] text-center text-[14px] font-medium text-muted">এই পেজটি এখনো লেখা হয়নি।</p>;
   return (
     <div className="flex flex-col gap-[12px]">
@@ -244,7 +244,7 @@ export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
             সর্বশেষ আপডেট: {new Date(updatedAt).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         )}
-        {!isProviderTerms && (
+        {!isPartnerTerms && (
           <a href={SITE_PAGE_PATH[pageKey as SitePageKey]} target="_blank" rel="noreferrer" className="flex items-center gap-[4px] text-[13px] font-semibold text-primary hover:underline">
             <HugeiconsIcon icon={LinkSquare02Icon} size={16} />
             ওয়েবসাইটে খুলুন

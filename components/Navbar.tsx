@@ -115,35 +115,35 @@ export const Navbar: React.FC<NavbarProps> = ({ onLocationChange }) => {
                 <span className="hidden sm:inline">Orders</span>
               </Link>
 
-              {/* Provider Dashboard Shortcut */}
-              {(activeRole === UserRole.PROVIDER || user?.role === UserRole.PROVIDER) && (
+              {/* Partner Dashboard Shortcut */}
+              {(activeRole === UserRole.PARTNER || user?.role === UserRole.PARTNER) && (
                 <Link
-                  href="/provider/dashboard"
+                  href="/partner/dashboard"
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary dark:text-emerald-300 bg-secondary/80 dark:bg-emerald-900/40 hover:bg-secondary/80 rounded-lg transition-colors"
                 >
                   <Wrench className="w-4 h-4" />
-                  <span className="hidden sm:inline">Provider Hub</span>
+                  <span className="hidden sm:inline">Partner Hub</span>
                 </Link>
               )}
 
               {/* Role Switcher Pill */}
               <select
-                value={activeRole || user?.role || UserRole.CUSTOMER}
+                value={activeRole || user?.role || UserRole.CLIENT}
                 onChange={(e) => handleSwitchRole(e.target.value as UserRole)}
                 className="text-xs bg-surface dark:bg-zinc-900 border border-line dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-ink dark:text-zinc-200 font-medium focus:ring-1 focus:ring-primary cursor-pointer"
               >
                 {(
                   user?.availableRoles || [
-                    UserRole.CUSTOMER,
-                    UserRole.PROVIDER,
+                    UserRole.CLIENT,
+                    UserRole.PARTNER,
                     UserRole.COUNSELOR,
                   ]
                 ).map((role) => (
                   <option key={role} value={role}>
-                    {role === UserRole.CUSTOMER && '👤 Customer'}
-                    {role === UserRole.PROVIDER && '🛠️ Provider'}
+                    {role === UserRole.CLIENT && '👤 Client'}
+                    {role === UserRole.PARTNER && '🛠️ Partner'}
                     {role === UserRole.COUNSELOR && '🎧 Counselor'}
-                    {role === UserRole.TECHNICIAN && '🔧 Technician'}
+                    {role === UserRole.SPECIALIST && '🔧 Specialist'}
                     {role === UserRole.ADMIN && '👑 Admin'}
                     {role === UserRole.MANAGER && '💼 Manager'}
                     {role === UserRole.HR && '📋 HR'}

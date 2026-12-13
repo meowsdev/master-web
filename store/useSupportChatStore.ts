@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { SupportMemberRole } from '@/types/support-chat.types';
 
-/** The provider/customer an admin has open in the support chat. */
+/** The partner/client an admin has open in the support chat. */
 export interface SelectedSupportMember {
   id: string;
   role: SupportMemberRole;
   name: string;
-  /** "Provider", "Technician" or "Customer", shown under the name. */
+  /** "Partner", "Specialist" or "Client", shown under the name. */
   roleLabel: string;
   photo: string | null;
 }

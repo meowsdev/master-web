@@ -1,12 +1,12 @@
 import { Order, OrderStatus } from '@/types/order.types';
 
 /*
- * A held order's follow-up with the customer (followUpAt; owner, 2026-12-08): staff's Unassigned order (no provider),
- * or a running order its provider (or staff) put on hold, with the day and slot to talk to the customer. It only shows
- * from the start of its own day (Dhaka), never days before, so the counselor and the provider see just the follow-ups
+ * A held order's follow-up with the client (followUpAt; owner, 2026-12-08): staff's Unassigned order (no partner),
+ * or a running order its partner (or staff) put on hold, with the day and slot to talk to the client. It only shows
+ * from the start of its own day (Dhaka), never days before, so the counselor and the partner see just the follow-ups
  * due today; an overdue one stays visible until it is moved, resumed or sent on. A running hold's follow-up is due
- * within its slot (2 hours); after that it is missed (the provider's ranking loses a little; the counselor takes it).
- * The customer never gets followUpAt.
+ * within its slot (2 hours); after that it is missed (the partner's ranking loses a little; the counselor takes it).
+ * The client never gets followUpAt.
  */
 
 const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
@@ -17,12 +17,12 @@ export const isUnassignedHold = (order: Order) =>
   order.orderStatus === OrderStatus.PENDING && Boolean(order.isOnHold) && !order.legalEscalatedAt && !order.unservedAt;
 
 /**
- * Placed where no provider serves the area (owner, 2026-12-08): pending, held, offered to nobody, chat closed. Every
- * role sees it as Unserved (the customer can sort it out in Support) until staff assign a provider.
+ * Placed where no partner serves the area (owner, 2026-12-08): pending, held, offered to nobody, chat closed. Every
+ * role sees it as Unserved (the client can sort it out in Support) until staff assign a partner.
  */
 export const isUnservedHold = (order: Order) => order.orderStatus === OrderStatus.PENDING && Boolean(order.isOnHold) && Boolean(order.unservedAt);
 
-/** A running order (accepted / in progress) on hold: its follow-up is the provider's or staff's. */
+/** A running order (accepted / in progress) on hold: its follow-up is the partner's or staff's. */
 export const isRunningHold = (order: Order) =>
   (order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS) && Boolean(order.isOnHold);
 
@@ -32,7 +32,7 @@ export const hasFollowUp = (order: Order) => Boolean(order.followUpAt) && (isUna
 /** A running hold's follow-up is on time within its slot (backend FOLLOW_UP_WINDOW_MS). */
 const FOLLOW_UP_WINDOW_MS = 2 * 60 * 60 * 1000;
 
-/** isMissed: a running hold's follow-up whose slot is over (it counts against the provider). */
+/** isMissed: a running hold's follow-up whose slot is over (it counts against the partner). */
 export type FollowUpState = { ms: number; isOverdue: boolean; isMissed: boolean; at: number };
 
 /** The follow-up to show now: on its day (counting down) or after it (overdue). Null before its day or without one. */

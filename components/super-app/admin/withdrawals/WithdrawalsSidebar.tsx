@@ -5,22 +5,22 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useAdminWithdrawals } from '@/hooks/useWithdrawals';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
-import { WithdrawalStatus } from '@/types/provider-earnings.types';
-import { CustomerSidebarTop } from '../../CustomerSidebarTop';
+import { WithdrawalStatus } from '@/types/partner-earnings.types';
+import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
-import { bnDate } from '../../provider/earnings/earnings-format';
-import { WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, payoutDestination } from '../../provider/earnings/withdrawal-labels';
+import { bnDate } from '../../partner/earnings/earnings-format';
+import { WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, payoutDestination } from '../../partner/earnings/withdrawal-labels';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const STATUSES: WithdrawalStatus[] = ['PENDING', 'PAID', 'REJECTED', 'CANCELLED'];
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = STATUSES.map((status) => WITHDRAWAL_STATUS_LABEL[status]);
 
-export const providerDisplayName = (provider?: { companyName: string | null; user: { name: string | null; username: string | null; mobileNumber: string } }) =>
-  provider ? provider.companyName || provider.user.name || provider.user.username || provider.user.mobileNumber : 'Provider';
+export const partnerDisplayName = (partner?: { companyName: string | null; user: { name: string | null; username: string | null; mobileNumber: string } }) =>
+  partner ? partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber : 'Partner';
 
-/* Admin's Withdrawals tab: every provider's request (waiting ones first by default), a row opens it to pay or reject. */
+/* Admin's Withdrawals tab: every partner's request (waiting ones first by default), a row opens it to pay or reject. */
 export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { user: User; onWithdrawalOpened: () => void; onOpenAuth: () => void }) {
   const { list } = useAdminWithdrawals(user.id);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -33,13 +33,13 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
     const query = searchQuery.trim().toLowerCase();
     return withdrawals
       .filter((item) => filter === 'All' || WITHDRAWAL_STATUS_LABEL[item.status] === filter)
-      .filter((item) => !query || `${providerDisplayName(item.provider)} ${item.provider?.user.mobileNumber ?? ''} ${item.accountNumber}`.toLowerCase().includes(query));
+      .filter((item) => !query || `${partnerDisplayName(item.partner)} ${item.partner?.user.mobileNumber ?? ''} ${item.accountNumber}`.toLowerCase().includes(query));
   }, [withdrawals, filter, searchQuery]);
   const waitingTotal = withdrawals.filter((item) => item.status === 'PENDING').reduce((sum, item) => sum + Number(item.amount), 0);
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}
@@ -65,7 +65,7 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
         {list.isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">লোড করা যায়নি।</p>}
         {!list.isLoading && !list.isError && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">কোনো উইথড্র রিকোয়েস্ট নেই।</p>}
         {visible.map((item) => {
-          const name = providerDisplayName(item.provider);
+          const name = partnerDisplayName(item.partner);
           return (
             <button
               key={item.id}

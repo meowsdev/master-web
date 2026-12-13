@@ -21,13 +21,13 @@ const isImageSource = (value: string) => /^(https?:)?\//.test(value);
 
 /*
  * Header of an open service (Figma): profile picture, service name, star rating and, with an order tab open, its
- * status box. No ⋮ menu, like the provider's and the admin's order headers: the name opens the service info, booking
+ * status box. No ⋮ menu, like the partner's and the admin's order headers: the name opens the service info, booking
  * lives in the Place Order card, and the sidebar list switches chats. onBackToWelcome / onOpenBooking stay in the props
  * for the callers but are no longer used here.
  */
 export function ChatHeader({ activeService, onBackMobile, onOpenDetails, isDarkMode, trailing }: ChatHeaderProps) {
   const profileSource = activeService.imageUrl || activeService.category?.iconUrl || null;
-  const averageRating = activeService.providerSummary?.averageRating ?? null;
+  const averageRating = activeService.partnerSummary?.averageRating ?? null;
 
   return (
     <ConversationHeader

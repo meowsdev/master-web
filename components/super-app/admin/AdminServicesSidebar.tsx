@@ -11,7 +11,7 @@ import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
 import { Service } from '@/types/service.types';
-import { CustomerSidebarTop } from '../CustomerSidebarTop';
+import { ClientSidebarTop } from '../ClientSidebarTop';
 import { ServiceListItem } from '../ServiceListItem';
 import { filterChipClass } from '../ChipRow';
 import { AdminMainEntry, useAdminCatalog } from './useAdminCatalog';
@@ -25,7 +25,7 @@ import type { ServiceKind } from '@/types/catalog.types';
 
 const NO_CATEGORY = 'Category নেই';
 
-/* A main service customers cannot see yet (hidden, or in no category), shaped like a list row. */
+/* A main service clients cannot see yet (hidden, or in no category), shaped like a list row. */
 function hiddenEntry(main: AdminMainEntry): Service {
   const now = new Date(0).toISOString();
   return {
@@ -62,17 +62,17 @@ function AddCategoryChip({ kind }: { kind: ServiceKind }) {
 }
 
 /*
- * The Services view of a staff member with service rights: the customer's list, row for row (category chips, one
+ * The Services view of a staff member with service rights: the client's list, row for row (category chips, one
  * row per main service), plus what only staff may do: Add a category (right-click one to edit or delete it), + / Add
  * New Services for a main service, and
- * the main services customers cannot see yet at the end.
+ * the main services clients cannot see yet at the end.
  */
 export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { user: User; onServiceOpened: () => void; onOpenAuth: () => void }) {
   const { data: publicEntries = [], isLoading } = useQuery<Service[]>({
     queryKey: ['super-app-services'],
     queryFn: async () => (await catalogService.getMainServices()).map(mainServiceToEntry),
   });
-  // Counselors (owner, 2026-12-07) see the published services and book them for customers; only service managers add
+  // Counselors (owner, 2026-12-07) see the published services and book them for clients; only service managers add
   // or edit, and see the hidden ones.
   const { canManageServices: canEdit } = useStaffPermissions();
   const { groups, mains } = useAdminCatalog({ enabled: canEdit });
@@ -83,7 +83,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
   const openMainService = useCatalogPanelStore((state) => state.openMainService);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
-  // The two kinds of service (docs/digital-service.md), the same tabs the customer sees.
+  // The two kinds of service (docs/digital-service.md), the same tabs the client sees.
   const [serviceKind, setServiceKind] = useState<ServiceKind>('HOME');
   // Right-click on a category chip: Edit / Delete (not on "All" or "no category", which are not real categories).
   const [chipMenu, setChipMenu] = useState<CategoryMenuTarget | null>(null);
@@ -123,7 +123,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
   const select = (entry: Service) => {
     selectMainService(entry.id);
     closePanel();
-    // Same as the customer: its Overview, FAQ, How to Order, Review and Details open on the right, here with edit.
+    // Same as the client: its Overview, FAQ, How to Order, Review and Details open on the right, here with edit.
     // Phones: they would cover the packages, so they open from the chat's title instead.
     if (!isPhoneScreen()) openMainService(entry.id);
     onServiceOpened();
@@ -135,7 +135,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}

@@ -34,7 +34,7 @@ interface CartState {
 }
 
 /**
- * The customer's carts, kept in this browser so a guest can fill one and log in to order it. Prices here are only
+ * The client's carts, kept in this browser so a guest can fill one and log in to order it. Prices here are only
  * what the card showed; the backend prices the order itself.
  */
 export const useCartStore = create<CartState>((set, get) => {

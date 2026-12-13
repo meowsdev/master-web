@@ -36,7 +36,7 @@ import { MessageBubble } from '../order-chat/MessageBubble';
 import { withDaySeparators } from '../order-chat/DaySeparator';
 import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
 import { OrderChatComposer } from '../order-chat/OrderChatComposer';
-import { CustomerRatingNote } from '../order-chat/CustomerRatingNote';
+import { ClientRatingNote } from '../order-chat/ClientRatingNote';
 import { RevisionCard } from '../order-chat/RevisionCard';
 import { RevisionRequestPanel } from '../order-chat/RevisionRequestPanel';
 import { ExpenseClaimsCard } from '../order-chat/ExpenseClaimsCard';
@@ -51,13 +51,13 @@ import { canAskRevisionBeforeAccepting } from '@/lib/revision';
 import { deliveryCardAt, isDigitalOrder, useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
-import { SendQuotePanel, isQuotationOrder } from '../provider/panels/SendQuotePanel';
-import { SendDeliveryPanel } from '../provider/panels/SendDeliveryPanel';
+import { SendQuotePanel, isQuotationOrder } from '../partner/panels/SendQuotePanel';
+import { SendDeliveryPanel } from '../partner/panels/SendDeliveryPanel';
 import { isDeliverable } from '../order-chat/OrderDeliveryCard';
-import { CustomerAvatar } from '../provider/CustomerAvatar';
-import { ProviderOrderInfoCard } from '../provider/ProviderOrderInfoCard';
-import { ProviderPaymentNote } from '../provider/ProviderPaymentNote';
-import { providerOrderTitle } from '../provider/provider-order-filters';
+import { ClientAvatar } from '../partner/ClientAvatar';
+import { PartnerOrderInfoCard } from '../partner/PartnerOrderInfoCard';
+import { PartnerPaymentNote } from '../partner/PartnerPaymentNote';
+import { partnerOrderTitle } from '../partner/partner-order-filters';
 
 /*
  * One order for the admin: full info of both sides, everything that happened (extra charges, advances,
@@ -75,11 +75,11 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   // + menu: the invoice of the completed job (read-only, nothing is saved).
   const invoice = useOrderInvoice(order, userId);
   const openPanel = useOrderPanelStore((state) => state.open);
-  // Who the customer, provider and technician are, and everything else about the order, on the right.
+  // Who the client, partner and specialist are, and everything else about the order, on the right.
   const details = useOrderDetailsPanel(order.id);
-  // Nobody has taken it yet: staff who may assign can send it to a provider.
-  const isWaitingForProvider = order.orderStatus === OrderStatus.PENDING;
-  // An Unassigned order on hold: staff follow up with the customer at a set time, which they may move.
+  // Nobody has taken it yet: staff who may assign can send it to a partner.
+  const isWaitingForPartner = order.orderStatus === OrderStatus.PENDING;
+  // An Unassigned order on hold: staff follow up with the client at a set time, which they may move.
   const isUnassigned = isUnassignedHold(order);
   const [isMovingFollowUp, setIsMovingFollowUp] = useState(false);
   const [isChangingSchedule, setIsChangingSchedule] = useState(false);
@@ -87,8 +87,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   // Its follow-up may be moved: an Unassigned order by staff who assign, a running hold by staff who may hold.
   const canMoveFollowUp = (canAssignOrders && isUnassigned) || (canHoldOrders && isRunningHold(order));
   const { data: counselors = [] } = useOrderCounselors(userId);
-  // A quotation order (the + button's Quotation) still waiting for the customer: once a provider has taken it (the
-  // chat is open, so it has been talked over), an admin can edit its price like the provider.
+  // A quotation order (the + button's Quotation) still waiting for the client: once a partner has taken it (the
+  // chat is open, so it has been talked over), an admin can edit its price like the partner.
   const canEditQuotation =
     canIssueQuotations &&
     isQuotationOrder(order) &&
@@ -109,13 +109,13 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const renderEntry = (entry: TimelineEntry) => {
     switch (entry.kind) {
       case 'order':
-        return <ProviderOrderInfoCard order={order} showParties />;
+        return <PartnerOrderInfoCard order={order} showParties />;
       case 'extraCharge':
-        return <ExtraChargeCard request={entry.request} viewer="PROVIDER" isAnswering={false} onApprove={() => {}} onReject={() => {}} />;
+        return <ExtraChargeCard request={entry.request} viewer="PARTNER" isAnswering={false} onApprove={() => {}} onReject={() => {}} />;
       case 'advance':
-        return <AdvancePaymentCard order={order} index={entry.index} viewer="PROVIDER" />;
+        return <AdvancePaymentCard order={order} index={entry.index} viewer="PARTNER" />;
       case 'completion':
-        return <ProviderPaymentNote order={order} viewer="ADMIN" />;
+        return <PartnerPaymentNote order={order} viewer="ADMIN" />;
       case 'review':
         return <ReceivedReviewCard order={order} viewer="ADMIN" />;
       case 'message':
@@ -129,18 +129,18 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const allItems = mergeByTime(
     timeline.map((entry) => ({ key: entry.key, at: entry.at, node: renderEntry(entry) })),
     [
-      // A custom order's price, or a quotation order's quotation, and the customer's answer.
+      // A custom order's price, or a quotation order's quotation, and the client's answer.
       { key: 'quote', at: cardAt.quote, node: <QuoteCard order={order} userId={userId} viewer="ADMIN" /> },
       // Deadlines and lateness; admins and managers decide "did not come" reports and may answer time requests.
       { key: 'timing', at: cardAt.timing, node: <OrderTimingCard order={order} userId={userId} viewer="ADMIN" canResolveDispute={canHoldOrders} /> },
       ...scheduleItems,
-      // Completed: the provider's rating of the customer.
-      { key: 'rating', at: cardAt.rating, node: <CustomerRatingNote order={order} viewer="ADMIN" /> },
+      // Completed: the partner's rating of the client.
+      { key: 'rating', at: cardAt.rating, node: <ClientRatingNote order={order} viewer="ADMIN" /> },
       // 7-day warranty: staff who may (admin) can send it back for revision.
       { key: 'revision', at: cardAt.revision, node: <RevisionCard order={order} /> },
-      // The provider's job costs; an admin reviews and approves them.
+      // The partner's job costs; an admin reviews and approves them.
       { key: 'expenses', at: cardAt.expenses, node: <ExpenseClaimsCard order={order} userId={userId} viewer="ADMIN" /> },
-      // Digital order: the finished work's link, which the customer can open only once they have paid.
+      // Digital order: the finished work's link, which the client can open only once they have paid.
       { key: 'delivery', at: deliveryCardAt(delivery.at, cardAt.quote), node: <OrderDeliveryCard order={order} userId={userId} /> },
       ...statusHistory,
     ],
@@ -154,9 +154,9 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   return (
     <>
       <ConversationHeader
-        picture={<CustomerAvatar order={order} sizeClass="size-[36px]" />}
-        title={providerOrderTitle(order)}
-        ratingLabel={order.isAccepted && Number(order.provider?.rating) > 0 ? Number(order.provider?.rating).toFixed(1) : 'New'}
+        picture={<ClientAvatar order={order} sizeClass="size-[36px]" />}
+        title={partnerOrderTitle(order)}
+        ratingLabel={order.isAccepted && Number(order.partner?.rating) > 0 ? Number(order.partner?.rating).toFixed(1) : 'New'}
         backLabel="Back to orders"
         onBack={onBack}
         onOpenTitle={details.open}
@@ -168,7 +168,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
             <OrderPeopleStack order={order} />
             {/* A digital order's delivery deadline, to the second; how late once the day has passed. */}
             {isDigitalOrder(order) && <OrderCountdown order={order} variant="header" />}
-            {/* A held order's follow-up with the customer (Unassigned or a running hold), counting down on its day only. */}
+            {/* A held order's follow-up with the client (Unassigned or a running hold), counting down on its day only. */}
             <FollowUpCountdown order={order} variant="header" />
             <OrderStatusBox
               order={order}
@@ -183,17 +183,17 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         }
       />
       <OrderHoldBanner order={order} />
-      {/* A provider's / technician's Hold or Cancel: an admin approves or rejects it here. */}
+      {/* A partner's / specialist's Hold or Cancel: an admin approves or rejects it here. */}
       <OrderStatusRequestBar order={order} canAnswer={canChangeOrderStatus} />
 
       {/* Running, nobody arrived yet: a late warning or a waiting offer (পার্টনার বদলান itself is in the + menu). */}
       {canAssignOrders && <OrderReassignBar order={order} adminId={userId} />}
 
-      {/* A Hold order says so in its hold banner; it waits for staff to send it to a provider (+ menu). */}
-      {isWaitingForProvider && !order.isOnHold && (
+      {/* A Hold order says so in its hold banner; it waits for staff to send it to a partner (+ menu). */}
+      {isWaitingForPartner && !order.isOnHold && (
         <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-line bg-[#fff4e5] px-[16px] py-[8px]">
           <p className="min-w-0 text-[13px] font-medium text-[#b7791f]">
-            <span className="font-semibold">{order.needsAttention ? 'Needs a provider' : 'Waiting for a provider'}</span>
+            <span className="font-semibold">{order.needsAttention ? 'Needs a partner' : 'Waiting for a partner'}</span>
             {order.offerCount ? ` · offered to ${order.offerCount} so far` : ''}
           </p>
         </div>
@@ -226,7 +226,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         // Every staff action on the order lives in this + (owner, 2026-12-07): only what this person may do is listed.
         plusMenu={[
           ...(canEditQuotation ? [{ id: 'quote', label: 'Quotation edit', icon: Invoice02Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'quote') }] : []),
-          ...(canAssignOrders && isWaitingForProvider ? [{ id: 'assign', label: 'Send to a provider', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
+          ...(canAssignOrders && isWaitingForPartner ? [{ id: 'assign', label: 'Send to a partner', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
           // A digital order's delivery link: staff send it too, and the + keeps it reachable (owner, 2026-12-12).
           ...(delivery.isDigital && delivery.canAdd && isDeliverable(order) ? [{ id: 'delivery', label: 'কাজের লিঙ্ক পাঠান', icon: Link01Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'delivery') }] : []),
           ...(canMoveFollowUp ? [{ id: 'follow-up', label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),

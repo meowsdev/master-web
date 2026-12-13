@@ -21,7 +21,7 @@ export interface RatingBrief {
 }
 
 /**
- * The two kinds of service (docs/digital-service.md). HOME: the provider comes to the customer's address on a day
+ * The two kinds of service (docs/digital-service.md). HOME: the partner comes to the client's address on a day
  * and a slot. DIGITAL: everything happens online. Everything made before the two kinds existed is HOME.
  */
 export type ServiceKind = 'HOME' | 'DIGITAL';
@@ -149,7 +149,7 @@ export type QuoteStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'REPLACED';
 
 export type QuoteItemType = 'PARTS' | 'TOOLS' | 'LABOUR' | 'OTHER';
 
-/** One line of a sent price. Old quotes and a customer's custom-order quotes may hold only a label and an amount. */
+/** One line of a sent price. Old quotes and a client's custom-order quotes may hold only a label and an amount. */
 export interface OrderQuoteItem {
   label: string;
   amount: number;

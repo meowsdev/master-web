@@ -6,14 +6,14 @@ import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Notification03Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { adminDuesService } from '@/services/provider-wallet.service';
+import { adminDuesService } from '@/services/partner-wallet.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
-import { CustomerSidebarTop } from '../../CustomerSidebarTop';
+import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { ChipRow } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
-import { bnNumber } from '../../provider/earnings/earnings-format';
+import { bnNumber } from '../../partner/earnings/earnings-format';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 /** The sidebar adds its own "All" chip first. */
@@ -37,17 +37,17 @@ const daysAgo = (iso: string) => {
 };
 
 /*
- * Dues tab: every provider who owes the platform (their cash jobs' commission), largest first. A reminder goes
- * into the provider's Support chat (it stays, unread) and pops up in their open app with Pay Now. Send it to one
- * provider (the bell), or to everyone listed, with your own words if you like. A daily run also reminds anyone
- * not reminded for a few days. A row opens the provider's details.
+ * Dues tab: every partner who owes the platform (their cash jobs' commission), largest first. A reminder goes
+ * into the partner's Support chat (it stays, unread) and pops up in their open app with Pay Now. Send it to one
+ * partner (the bell), or to everyone listed, with your own words if you like. A daily run also reminds anyone
+ * not reminded for a few days. A row opens the partner's details.
  */
 export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User; onPartnerOpened: () => void; onOpenAuth: () => void }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<string>('All');
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}
@@ -67,7 +67,7 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
   );
 }
 
-/** The dues query: also read by the providers' "Due" chip for its count. */
+/** The dues query: also read by the partners' "Due" chip for its count. */
 export const duesQueryKey = (userId: string) => ['admin-dues', userId];
 export const useAdminDues = (userId: string, enabled = true) =>
   useQuery({ queryKey: duesQueryKey(userId), queryFn: adminDuesService.list, refetchInterval: 30000, enabled });
@@ -85,8 +85,8 @@ export function useDueReminder(userId: string) {
   });
 }
 /**
- * The dues list itself (total, reminders, one row per provider who owes), under any header: the old Dues tab, and the
- * providers' "Due" chip on the Support page (owner, 2026-12-07). With no 'filter' it shows its own sub-filters
+ * The dues list itself (total, reminders, one row per partner who owes), under any header: the old Dues tab, and the
+ * partners' "Due" chip on the Support page (owner, 2026-12-07). With no 'filter' it shows its own sub-filters
  * (রিমাইন্ডার দরকার, অর্ডার বন্ধ) as a chip row of its own.
  */
 export function DuesListBody({
@@ -124,7 +124,7 @@ export function DuesListBody({
 
   const visible = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return (data?.providers ?? [])
+    return (data?.partners ?? [])
       .filter((row) => (filter === 'All' ? true : filter === 'অর্ডার বন্ধ' ? row.isBlocked : needsReminder(row.lastReminderAt, intervalDays)))
       .filter((row) => !query || `${row.name} ${row.mobileNumber}`.toLowerCase().includes(query));
   }, [data, filter, searchQuery, intervalDays]);
@@ -132,7 +132,7 @@ export function DuesListBody({
 
   const sendToVisible = () =>
     remind.mutate(
-      { providerIds: visible.map((row) => row.providerId), ...(message.trim() ? { message: message.trim() } : {}) },
+      { partnerIds: visible.map((row) => row.partnerId), ...(message.trim() ? { message: message.trim() } : {}) },
       {
         onSuccess: () => {
           setIsComposing(false);
@@ -192,7 +192,7 @@ export function DuesListBody({
         {!summaryOnly && data && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{data.count === 0 ? 'কোনো পার্টনারের বকেয়া নেই।' : 'এই ফিল্টারে কেউ নেই।'}</p>}
 
         {!summaryOnly && visible.map((row) => (
-          <div key={row.providerId} className={`flex items-center gap-[8px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${openMemberId === row.userId ? 'bg-surface' : ''}`}>
+          <div key={row.partnerId} className={`flex items-center gap-[8px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${openMemberId === row.userId ? 'bg-surface' : ''}`}>
             <button
               type="button"
               onClick={() => {
@@ -221,7 +221,7 @@ export function DuesListBody({
             <button
               type="button"
               disabled={remind.isPending}
-              onClick={() => remind.mutate({ providerIds: [row.providerId] })}
+              onClick={() => remind.mutate({ partnerIds: [row.partnerId] })}
               title="রিমাইন্ডার পাঠান"
               aria-label={`${row.name}-কে রিমাইন্ডার পাঠান`}
               className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full text-primary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"

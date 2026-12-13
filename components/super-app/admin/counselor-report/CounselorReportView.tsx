@@ -7,8 +7,8 @@ import { LoadingState } from '@/components/ui/BrandLoader';
 import { counselorReportService } from '@/services/counselor-report.service';
 import { CounselorOrderState, CounselorReport } from '@/types/counselor-report.types';
 import { ChipRow } from '../../ChipRow';
-import { StatTile } from '../../provider/earnings/StatTile';
-import { bnDate, bnMonth, bnNumber } from '../../provider/earnings/earnings-format';
+import { StatTile } from '../../partner/earnings/StatTile';
+import { bnDate, bnMonth, bnNumber } from '../../partner/earnings/earnings-format';
 
 const ALL_TIME = 'ALL';
 
@@ -24,8 +24,8 @@ const STATE_LABEL: Record<CounselorOrderState, { text: string; className: string
 /*
  * A counselor's "আয়-ব্যয়ের হিসাব" (owner, 2026-12-08), the same for the counselor (rail icon above their profile)
  * and for an admin (Staff → the counselor). Their income is the platform's commission their orders brought, after the
- * provider's parts / costs; then their orders by state, what they held / cancelled / completed themselves, the
- * customers' reviews on their orders, and each order with how its amount came.
+ * partner's parts / costs; then their orders by state, what they held / cancelled / completed themselves, the
+ * clients' reviews on their orders, and each order with how its amount came.
  * viewerId keys the cache to the signed-in person; counselorId is set when an admin looks at someone else.
  */
 export function CounselorReportView({ viewerId, counselorId }: { viewerId: string; counselorId?: string }) {
@@ -60,14 +60,14 @@ function ReportBody({ report }: { report: CounselorReport }) {
         <p className="text-[13px] font-semibold text-ink">মোট আয় (প্ল্যাটফর্মের কমিশন)</p>
         <p className="mt-[2px] text-[28px] font-semibold tracking-[-0.6px] text-ink">{formatTaka(summary.income)}</p>
         <p className="mt-[4px] text-[12px] font-medium text-ink">
-          {bnNumber(summary.totalOrders)}টি অর্ডার থেকে · প্রোভাইডারের পার্টস খরচ বাদে · টাকা পাওয়া অর্ডারই শুধু
+          {bnNumber(summary.totalOrders)}টি অর্ডার থেকে · পার্টনারের পার্টস খরচ বাদে · টাকা পাওয়া অর্ডারই শুধু
         </p>
       </div>
 
       <div className="mt-[12px] grid grid-cols-2 gap-[8px]">
         <StatTile label="আসন্ন আয়" value={formatTaka(summary.expectedIncome)} hint={`${bnNumber(orderStates.RUNNING)}টি চলমান অর্ডার`} />
         <StatTile label="মোট বিল" value={formatTaka(summary.billed)} hint="টাকা পাওয়া অর্ডারের" />
-        <StatTile label="প্রোভাইডারের পার্টস / খরচ" value={formatTaka(summary.costs)} hint="কমিশন এর পরে ধরা হয়" />
+        <StatTile label="পার্টনারের পার্টস / খরচ" value={formatTaka(summary.costs)} hint="কমিশন এর পরে ধরা হয়" />
         <StatTile label="মোট অর্ডার" value={bnNumber(summary.totalOrders)} />
       </div>
 
@@ -87,7 +87,7 @@ function ReportBody({ report }: { report: CounselorReport }) {
         </div>
       </Section>
 
-      {/* The reviews are the provider's / service's, shown here for the counselor's orders. */}
+      {/* The reviews are the partner's / service's, shown here for the counselor's orders. */}
       <Section title="রিভিউ" hint={reviews.average !== null ? `গড় ${bnNumber(reviews.average, 2)}★` : 'এখনো কোনো রিভিউ প্রকাশ হয়নি'}>
         <div className="grid grid-cols-4 gap-[8px]">
           <Count label="পজিটিভ (৪★+)" value={reviews.positive} className="text-primary" />
@@ -125,14 +125,14 @@ function OrderLine({ order }: { order: CounselorReport['orders'][number] }) {
       </div>
       <div className="flex items-center justify-between gap-[8px] text-[12px] font-medium text-muted">
         <span className="min-w-0 truncate">
-          {order.customerName ?? 'কাস্টমার'} · {bnDate(order.createdAt)}
+          {order.clientName ?? 'ক্লায়েন্ট'} · {bnDate(order.createdAt)}
           {order.reviewStars !== null && <> · {bnNumber(order.reviewStars)}★</>}
         </span>
         <span className={`shrink-0 text-[14px] font-semibold ${order.earned > 0 ? 'text-primary' : 'text-muted'}`}>
           {order.earned > 0 ? formatTaka(order.earned) : order.expected > 0 ? `আসন্ন ${formatTaka(order.expected)}` : formatTaka(0)}
         </span>
       </div>
-      {/* How the amount came: bill − the provider's parts, then the order's commission percent. */}
+      {/* How the amount came: bill − the partner's parts, then the order's commission percent. */}
       {(order.earned > 0 || order.expected > 0) && (
         <p className="text-[12px] font-medium text-muted">
           বিল {formatTaka(order.billed)}

@@ -8,7 +8,7 @@ import { apiErrorMessage } from '@/lib/api-error';
 import {
   CompleteProfileDto,
   RequestOtpDto,
-  TechnicianLoginDto,
+  SpecialistLoginDto,
   UserRole,
   VerifyOtpDto,
 } from '@/types/auth.types';
@@ -41,15 +41,15 @@ export const useAuth = () => {
     },
   });
 
-  // Technician Direct Login
-  const technicianLoginMutation = useMutation({
-    mutationFn: (dto: TechnicianLoginDto) => authService.technicianLogin(dto),
+  // Specialist Direct Login
+  const specialistLoginMutation = useMutation({
+    mutationFn: (dto: SpecialistLoginDto) => authService.specialistLogin(dto),
     onSuccess: (data) => {
       setAuth(data.user, data.accessToken, data.refreshToken);
-      toast.success('Technician logged in successfully!');
+      toast.success('Specialist logged in successfully!');
     },
     onError: (err: unknown) => {
-      toast.error(apiErrorMessage(err, 'Technician login failed'));
+      toast.error(apiErrorMessage(err, 'Specialist login failed'));
     },
   });
 
@@ -87,8 +87,8 @@ export const useAuth = () => {
     isRequestingOtp: requestOtpMutation.isPending,
     verifyOtp: verifyOtpMutation.mutateAsync,
     isVerifyingOtp: verifyOtpMutation.isPending,
-    technicianLogin: technicianLoginMutation.mutateAsync,
-    isTechnicianLoggingIn: technicianLoginMutation.isPending,
+    specialistLogin: specialistLoginMutation.mutateAsync,
+    isSpecialistLoggingIn: specialistLoginMutation.isPending,
     completeProfile: completeProfileMutation.mutateAsync,
     isCompletingProfile: completeProfileMutation.isPending,
     switchProfile: switchProfileMutation.mutateAsync,

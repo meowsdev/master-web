@@ -3,7 +3,7 @@ export type CounselorOrderState = 'COMPLETED' | 'RUNNING' | 'PENDING' | 'HOLD' |
 
 /**
  * GET /counselor/me/report and GET /admin/order-counselors/:userId/report (backend counselor-report.service.ts).
- * A counselor's income is the platform's commission their orders brought, after the provider's parts / costs.
+ * A counselor's income is the platform's commission their orders brought, after the partner's parts / costs.
  */
 export interface CounselorReport {
   counselor: { id: string; name: string | null };
@@ -15,13 +15,13 @@ export interface CounselorReport {
   orderStates: Record<CounselorOrderState, number>;
   /** What the counselor did themselves. */
   actions: { held: number; cancelled: number; completed: number };
-  /** Customers' published reviews on their orders (the provider's / service's). */
+  /** Clients' published reviews on their orders (the partner's / service's). */
   reviews: { positive: number; neutral: number; negative: number; none: number; average: number | null };
   orders: Array<{
     orderId: string;
     referenceCode: string;
     serviceName: string;
-    customerName: string | null;
+    clientName: string | null;
     state: CounselorOrderState;
     createdAt: string;
     doneAt: string | null;

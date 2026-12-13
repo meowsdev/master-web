@@ -18,10 +18,10 @@ const formatTime = (isoDate: string) =>
 
 /*
  * Receipt of one advance payment: what was paid now, the bill, what has been paid so far and what is left.
- * The customer and the provider see the same figures. The bill and the remainder come from the moment of
+ * The client and the partner see the same figures. The bill and the remainder come from the moment of
  * payment, so an extra charge added later does not rewrite an old receipt.
  */
-export function AdvancePaymentCard({ order, index, viewer }: { order: Order; index: number; viewer: 'CUSTOMER' | 'PROVIDER' }) {
+export function AdvancePaymentCard({ order, index, viewer }: { order: Order; index: number; viewer: 'CLIENT' | 'PARTNER' }) {
   const payment = order.advancePayments?.[index];
   if (!payment) return null;
 
@@ -31,11 +31,11 @@ export function AdvancePaymentCard({ order, index, viewer }: { order: Order; ind
   const billAtPayment = payment.totalAtPayment != null ? Number(payment.totalAtPayment) : Number(order.totalPrice);
   const dueAfter = payment.dueAfter != null ? Number(payment.dueAfter) : billAtPayment - paidThroughThis;
   const paidSoFar = billAtPayment - dueAfter;
-  const isMine = viewer === 'CUSTOMER';
+  const isMine = viewer === 'CLIENT';
 
   return (
     <article className={`w-full max-w-[460px] rounded-[16px] p-[16px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white shadow-sm'}`}>
-      <h3 className="text-[14px] font-semibold">{isMine ? 'অগ্রিম পেমেন্ট সম্পন্ন হয়েছে' : 'কাস্টমার অগ্রিম পেমেন্ট করেছেন'}</h3>
+      <h3 className="text-[14px] font-semibold">{isMine ? 'অগ্রিম পেমেন্ট সম্পন্ন হয়েছে' : 'ক্লায়েন্ট অগ্রিম পেমেন্ট করেছেন'}</h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
         <Line icon={Money01Icon}>এই পেমেন্ট: {formatTaka(paidNow)}</Line>

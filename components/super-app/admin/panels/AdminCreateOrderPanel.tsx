@@ -12,7 +12,7 @@ import { ProblemSection } from '@/components/modals/place-order/ProblemSection';
 import { ScheduleSection } from '@/components/modals/place-order/ScheduleSection';
 import { ServiceAvatar } from '@/components/modals/place-order/ServiceAvatar';
 import { usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
-import { CustomerLookup, OrderBooker, orderPlacementService } from '@/services/order-placement.service';
+import { ClientLookup, OrderBooker, orderPlacementService } from '@/services/order-placement.service';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { Order } from '@/types/order.types';
 import { Calendar03Icon, UserIcon } from '@hugeicons/core-free-icons';
@@ -35,7 +35,7 @@ export function deadlineFromDays(days: number): string {
 /**
  * Existing: a service from the catalog, priced by the backend. Custom: a service typed by hand, with its price.
  * Quotation: a custom service priced line by line (parts, tools, work); the order starts with that price pending and
- * the customer accepts it in the order chat (the + button's Quotation).
+ * the client accepts it in the order chat (the + button's Quotation).
  */
 export type OrderKind = 'EXISTING' | 'CUSTOM' | 'QUOTATION' | 'HOLD';
 
@@ -44,38 +44,38 @@ const apiErrorMessage = (error: unknown) => {
   return (Array.isArray(message) ? message[0] : message) || 'অর্ডার তৈরি করা যায়নি।';
 };
 
-/* One line under the number: a known customer (details filled in), a new number, or a number that is not a customer. */
-export function CustomerLookupNote({ lookup }: { lookup: CustomerLookup }) {
+/* One line under the number: a known client (details filled in), a new number, or a number that is not a client. */
+export function ClientLookupNote({ lookup }: { lookup: ClientLookup }) {
   if (!lookup.found) {
-    return <p className="mt-[8px] text-[12px] font-medium text-muted">নতুন নম্বর: অর্ডার দিলে নতুন কাস্টমার অ্যাকাউন্ট তৈরি হবে।</p>;
+    return <p className="mt-[8px] text-[12px] font-medium text-muted">নতুন নম্বর: অর্ডার দিলে নতুন ক্লায়েন্ট অ্যাকাউন্ট তৈরি হবে।</p>;
   }
-  if (lookup.role !== 'CUSTOMER') {
-    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">এই নম্বরটি একজন {lookup.role.toLowerCase()}-এর, কাস্টমারের না। এই নম্বরে অর্ডার দেওয়া যাবে না।</p>;
+  if (lookup.role !== 'CLIENT') {
+    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">এই নম্বরটি একজন {lookup.role.toLowerCase()}-এর, ক্লায়েন্টের না। এই নম্বরে অর্ডার দেওয়া যাবে না।</p>;
   }
   if (lookup.status !== 'ACTIVE') {
-    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">এই কাস্টমার ব্লক করা আছেন।</p>;
+    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">এই ক্লায়েন্ট ব্লক করা আছেন।</p>;
   }
   return (
     <p className="mt-[8px] rounded-[8px] bg-secondary px-[10px] py-[6px] text-[12px] font-semibold text-ink">
-      ✓ পুরোনো কাস্টমার{lookup.name ? `: ${lookup.name}` : ''}। নাম ও ঠিকানা বসিয়ে দেওয়া হয়েছে, দরকার হলে বদলাতে পারবেন।
+      ✓ পুরোনো ক্লায়েন্ট{lookup.name ? `: ${lookup.name}` : ''}। নাম ও ঠিকানা বসিয়ে দেওয়া হয়েছে, দরকার হলে বদলাতে পারবেন।
     </p>
   );
 }
 
 /*
- * "New order" for the admin: an order for a customer who did not order through the app. It is the same form
- * as the customer's Place Order panel (service, problem, quantity, location, date), plus the customer's phone
- * number. The backend prices it and matches providers by area exactly as for any order.
+ * "New order" for the admin: an order for a client who did not order through the app. It is the same form
+ * as the client's Place Order panel (service, problem, quantity, location, date), plus the client's phone
+ * number. The backend prices it and matches partners by area exactly as for any order.
  *
- * `booker="provider"`: the same form for a provider's own customer. The order is theirs at once (not offered to
- * anyone else). There is no number lookup: a provider must not read other people's names and addresses.
+ * `booker="partner"`: the same form for a partner's own client. The order is theirs at once (not offered to
+ * anyone else). There is no number lookup: a partner must not read other people's names and addresses.
  */
 export function AdminCreateOrderPanel({
   adminId,
   onClose,
   booker = 'admin',
   initialKind = 'CUSTOM',
-  isTechnician = false,
+  isSpecialist = false,
 }: {
   adminId: string;
   onClose: () => void;
@@ -83,25 +83,25 @@ export function AdminCreateOrderPanel({
   /** The + button's Quotation opens this form as a Quotation. */
   initialKind?: OrderKind;
   /**
-   * A technician's + (booker "provider"): only a Custom order, made for the provider they work under and given to
-   * this technician (the backend works both out from their account).
+   * A specialist's + (booker "partner"): only a Custom order, made for the partner they work under and given to
+   * this specialist (the backend works both out from their account).
    */
-  isTechnician?: boolean;
+  isSpecialist?: boolean;
 }) {
-  const isProvider = booker === 'provider';
+  const isPartner = booker === 'partner';
   const queryClient = useQueryClient();
   const selectOrder = useOrderHistoryStore((state) => state.select);
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [customerName, setCustomerName] = useState('');
-  const [lookup, setLookup] = useState<CustomerLookup | null>(null);
+  const [clientPhone, setClientPhone] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [lookup, setLookup] = useState<ClientLookup | null>(null);
   // The number the latest lookup belongs to, and what it filled in (so a changed number clears only that).
   const latestPhone = useRef('');
   const autoFilled = useRef({ name: '', address: '' });
 
   const handlePlaced = (order: Order) => {
-    if (isProvider) {
-      // It is already the provider's, so it shows in their own order list.
-      void queryClient.invalidateQueries({ queryKey: ['provider-assigned-orders'] });
+    if (isPartner) {
+      // It is already the partner's, so it shows in their own order list.
+      void queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] });
     } else {
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
       // Open it in the list right away, so the admin sees where it went.
@@ -117,30 +117,30 @@ export function AdminCreateOrderPanel({
     initialServiceId: null,
     onPlaced: handlePlaced,
     // A digital job is delivered online: one deadline date, no visit window (docs/digital-service.md). An
-    // Unassigned order keeps the slot picker: that time is the follow-up call with the customer, not a visit.
-    scheduleMode: problem.serviceKind === 'DIGITAL' && !(initialKind === 'HOLD' && !isProvider) ? 'deadline' : 'slot',
+    // Unassigned order keeps the slot picker: that time is the follow-up call with the client, not a visit.
+    scheduleMode: problem.serviceKind === 'DIGITAL' && !(initialKind === 'HOLD' && !isPartner) ? 'deadline' : 'slot',
     placeOrder: (request) =>
-      orderPlacementService.placeOrderForCustomer(request, {
-        customerPhone,
-        ...(customerName.trim() ? { customerName: customerName.trim() } : {}),
+      orderPlacementService.placeOrderForClient(request, {
+        clientPhone,
+        ...(clientName.trim() ? { clientName: clientName.trim() } : {}),
       }, booker),
   });
 
   // No choice of kind in the form: New order is always Custom; the + button's Quotation opens it as a Quotation.
-  // A technician has those two as well (owner, 2026-12-10), but never Unassigned or a catalog order.
-  const orderKind: OrderKind = isTechnician ? (initialKind === 'QUOTATION' ? 'QUOTATION' : 'CUSTOM') : initialKind;
+  // A specialist has those two as well (owner, 2026-12-10), but never Unassigned or a catalog order.
+  const orderKind: OrderKind = isSpecialist ? (initialKind === 'QUOTATION' ? 'QUOTATION' : 'CUSTOM') : initialKind;
   const [custom, setCustom] = useState<CustomServiceForm>(EMPTY_CUSTOM_SERVICE);
   const [isPlacingCustom, setIsPlacingCustom] = useState(false);
   const isQuotation = orderKind === 'QUOTATION';
   /*
-   * Unassigned (staff): the Custom form, kept with no provider and offered to nobody. It is always created as
-   * Unassigned (owner, 2026-12-10): no Hold / Cancel choice here any more. Staff follow up with the customer at the
-   * set time, then send it to a provider (the visit's day is chosen there) or cancel it from the status box.
+   * Unassigned (staff): the Custom form, kept with no partner and offered to nobody. It is always created as
+   * Unassigned (owner, 2026-12-10): no Hold / Cancel choice here any more. Staff follow up with the client at the
+   * set time, then send it to a partner (the visit's day is chosen there) or cancel it from the status box.
    */
-  const isHold = orderKind === 'HOLD' && !isProvider;
+  const isHold = orderKind === 'HOLD' && !isPartner;
   const [holdReason, setHoldReason] = useState('');
   const reasonMissing: string[] = [];
-  // Custom: the customer's own Custom Request form (category, service, the problem in words), plus the price.
+  // Custom: the client's own Custom Request form (category, service, the problem in words), plus the price.
   const isPlainCustom = orderKind === 'CUSTOM' || isHold;
   // A Quotation is a custom order too: the same card (category, service, details), with its price written as lines.
   const isCustom = isPlainCustom || isQuotation;
@@ -163,16 +163,16 @@ export function AdminCreateOrderPanel({
   const [workHours, setWorkHours] = useState('');
   const workTime = parseWorkTime(workHours);
 
-  const isPhoneValid = customerPhone !== '' && isValidPhoneNumber(customerPhone);
-  // A number of a provider / technician / staff, or a blocked customer: the backend refuses the order too.
-  const cannotOrderFor = lookup?.found === true && (lookup.role !== 'CUSTOMER' || lookup.status !== 'ACTIVE');
+  const isPhoneValid = clientPhone !== '' && isValidPhoneNumber(clientPhone);
+  // A number of a partner / specialist / staff, or a blocked client: the backend refuses the order too.
+  const cannotOrderFor = lookup?.found === true && (lookup.role !== 'CLIENT' || lookup.status !== 'ACTIVE');
   // A custom order is checked here: the catalog form's "problem" does not apply; place and time still do.
-  // An Unassigned order's time is its follow-up with the customer.
+  // An Unassigned order's time is its follow-up with the client.
   const placeAndTimeMissing = state.missingFields
     .filter((field) => field !== 'সমস্যা')
     .map((field) => (isHold && field === 'তারিখ' ? 'ফলো-আপের তারিখ' : isHold && field === 'টাইম' ? 'ফলো-আপের টাইম' : field));
   const customPrice = parseCustomOrderPrice(custom.price);
-  // Custom: the price is optional (left empty, the provider sends it after the visit); a typed one must be valid.
+  // Custom: the price is optional (left empty, the partner sends it after the visit); a typed one must be valid.
   const badWorkTime = workTime.isOutOfRange ? ['কাজের সময়'] : [];
   // A digital order is checked first: it has no place, no visit window and no work hours (owner, 2026-12-12).
   const formMissing = isDigitalQuote
@@ -193,7 +193,7 @@ export function AdminCreateOrderPanel({
     : state.missingFields;
   const isSubmitting = isCustom ? isPlacingCustom : state.isSubmitting;
   const canSubmit = isPhoneValid && !cannotOrderFor && formMissing.length === 0 && !isSubmitting;
-  const missing = [...(isPhoneValid ? [] : ['কাস্টমারের নম্বর']), ...formMissing];
+  const missing = [...(isPhoneValid ? [] : ['ক্লায়েন্টের নম্বর']), ...formMissing];
 
   const submitCustom = async () => {
     if (!canSubmit) return;
@@ -203,8 +203,8 @@ export function AdminCreateOrderPanel({
     setIsPlacingCustom(true);
     try {
       const fields = {
-        customerPhone,
-        ...(customerName.trim() ? { customerName: customerName.trim() } : {}),
+        clientPhone,
+        ...(clientName.trim() ? { clientName: clientName.trim() } : {}),
         // Custom and Quotation have no sub-service of their own: the chosen main service, and the problem as details.
         mainServiceName: (problem.chosenMain?.name ?? '').trim().slice(0, 100),
         subServiceName: 'Custom',
@@ -215,7 +215,7 @@ export function AdminCreateOrderPanel({
         ...(isHold
           ? {
               categoryId: problem.chosenMainServiceId,
-              // Always kept, never cancelled at creation: HOLD is how the backend stores "no provider yet".
+              // Always kept, never cancelled at creation: HOLD is how the backend stores "no partner yet".
               unassignedStatus: 'HOLD' as const,
               ...(holdReason.trim().length >= 3 ? { unassignedReason: holdReason.trim().slice(0, 300) } : {}),
               followUpDate: state.scheduledDate,
@@ -230,7 +230,7 @@ export function AdminCreateOrderPanel({
               upazilaId: state.upazilaId as number,
               addressDetail: state.addressDetail.trim(),
             }),
-        // An Unassigned order has no visit yet: its day is chosen when it is sent to a provider.
+        // An Unassigned order has no visit yet: its day is chosen when it is sent to a partner.
         ...(isHold
           ? {}
           : isDigitalQuote
@@ -251,7 +251,7 @@ export function AdminCreateOrderPanel({
               : { ...fields, items: toQuoteItems(quoteRows), ...(quoteNote.trim() ? { note: quoteNote.trim() } : {}) },
             booker,
           )
-        : await orderPlacementService.placeCustomOrderForCustomer(
+        : await orderPlacementService.placeCustomOrderForClient(
             {
               ...fields,
               ...(customPrice !== null ? { price: customPrice } : {}),
@@ -267,32 +267,32 @@ export function AdminCreateOrderPanel({
   };
 
   /*
-   * A complete number is looked up at once. A registered customer's name and last place fill the form;
+   * A complete number is looked up at once. A registered client's name and last place fill the form;
    * values filled for a previous number are cleared when the number changes, while anything the admin
    * typed themselves is kept.
    */
   const changePhone = (next: string) => {
-    setCustomerPhone(next);
+    setClientPhone(next);
     latestPhone.current = next;
     setLookup(null);
-    if (isProvider || !next || !isValidPhoneNumber(next)) return;
+    if (isPartner || !next || !isValidPhoneNumber(next)) return;
     orderPlacementService
-      .lookupCustomer(next)
+      .lookupClient(next)
       .then((result) => {
         if (latestPhone.current !== next) return; // the number changed while this was loading
         setLookup(result);
         const filled = autoFilled.current;
-        const isCustomer = result.found && result.role === 'CUSTOMER';
+        const isClient = result.found && result.role === 'CLIENT';
 
-        const name = isCustomer ? (result.name ?? '') : '';
-        setCustomerName((current) => (current.trim() === '' || current === filled.name ? name : current));
+        const name = isClient ? (result.name ?? '') : '';
+        setClientName((current) => (current.trim() === '' || current === filled.name ? name : current));
         filled.name = name;
 
-        const address = isCustomer ? (result.addressDetail ?? '') : '';
+        const address = isClient ? (result.addressDetail ?? '') : '';
         if (state.addressDetail.trim() === '' || state.addressDetail === filled.address) state.setAddressDetail(address);
         filled.address = address;
 
-        if (isCustomer && result.districtId && result.upazilaId) {
+        if (isClient && result.districtId && result.upazilaId) {
           state.selectDistrict(result.districtId);
           state.setUpazilaId(result.upazilaId);
         }
@@ -306,17 +306,17 @@ export function AdminCreateOrderPanel({
         {isCustom ? <CustomProblemPicture problem={problem} /> : <ServiceAvatar category={state.category} subService={state.subService} />}
 
         <div className="mb-[8px] pt-[40px]">
-          <PhoneNumberField value={customerPhone} onChange={changePhone} />
-          {lookup && <CustomerLookupNote lookup={lookup} />}
-          {isProvider && (
+          <PhoneNumberField value={clientPhone} onChange={changePhone} />
+          {lookup && <ClientLookupNote lookup={lookup} />}
+          {isPartner && (
             <p className="mt-[8px] text-[12px] font-medium text-muted">
-              {isTechnician
-                ? 'অর্ডারটি আপনার প্রোভাইডারের নামে তৈরি হবে এবং কাজটি আপনাকেই দেওয়া হবে।'
-                : 'অর্ডারটি সরাসরি আপনার কাছে আসবে, অন্য কোনো প্রোভাইডারকে পাঠানো হবে না।'}
+              {isSpecialist
+                ? 'অর্ডারটি আপনার পার্টনারের নামে তৈরি হবে এবং কাজটি আপনাকেই দেওয়া হবে।'
+                : 'অর্ডারটি সরাসরি আপনার কাছে আসবে, অন্য কোনো পার্টনারকে পাঠানো হবে না।'}
             </p>
           )}
           <OrderField icon={UserIcon}>
-            <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} maxLength={100} placeholder="Customer name (optional)" className={fieldControlClass} />
+            <input value={clientName} onChange={(event) => setClientName(event.target.value)} maxLength={100} placeholder="Client name (optional)" className={fieldControlClass} />
           </OrderField>
         </div>
 
@@ -324,13 +324,13 @@ export function AdminCreateOrderPanel({
           <>
             {/* The same card as a Custom order (owner, 2026-12-10): category, service, and the details in one box. */}
             <CustomProblemSection problem={problem} hideDescription={isDigitalQuote} />
-            {/* Below the service: the price, if it is known. Empty = the provider sends it after the visit. */}
+            {/* Below the service: the price, if it is known. Empty = the partner sends it after the visit. */}
             {isPlainCustom && (
             <FormPart step={2} title="দাম" hint="ঐচ্ছিক" isDone={customPrice !== null}>
               <CustomPriceField value={custom.price} onChange={(price) => setCustom({ ...custom, price })} isOptional />
               {custom.price === '' && (
                 <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-                  দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে প্রোভাইডার চ্যাটে দাম পাঠাবেন, কাস্টমার Accept করলে সেটাই দাম।
+                  দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে পার্টনার চ্যাটে দাম পাঠাবেন, ক্লায়েন্ট Accept করলে সেটাই দাম।
                 </p>
               )}
               {/* Digital work is delivered by a deadline, not by hours on site (owner, 2026-12-12). */}
@@ -340,16 +340,16 @@ export function AdminCreateOrderPanel({
             {isHold && (
               <FormPart step={3} title="স্ট্যাটাস" hint="Unassigned" isDone>
                 <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
-                  অর্ডারটি <span className="font-semibold text-ink">Unassigned</span> হিসেবে থাকবে: কোনো প্রোভাইডারকে পাঠানো হবে না, কেউ
-                  নোটিফিকেশনও পাবেন না। ফলো-আপের সময়ে কাস্টমারের সাথে চ্যাটে কথা বলুন; রাজি হলে + থেকে &quot;Send to a provider&quot; দিয়ে
-                  ভিজিটের দিন ঠিক করে প্রোভাইডার দিন, নয়তো স্ট্যাটাস থেকে Cancel করুন।
+                  অর্ডারটি <span className="font-semibold text-ink">Unassigned</span> হিসেবে থাকবে: কোনো পার্টনারকে পাঠানো হবে না, কেউ
+                  নোটিফিকেশনও পাবেন না। ফলো-আপের সময়ে ক্লায়েন্টের সাথে চ্যাটে কথা বলুন; রাজি হলে + থেকে &quot;Send to a partner&quot; দিয়ে
+                  ভিজিটের দিন ঠিক করে পার্টনার দিন, নয়তো স্ট্যাটাস থেকে Cancel করুন।
                 </p>
                 <textarea
                   value={holdReason}
                   onChange={(event) => setHoldReason(event.target.value)}
                   maxLength={300}
                   rows={2}
-                  placeholder="কারণ (ঐচ্ছিক), যেমন: কাস্টমার পরে সময় জানাবেন"
+                  placeholder="কারণ (ঐচ্ছিক), যেমন: ক্লায়েন্ট পরে সময় জানাবেন"
                   className="mt-[10px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
                 />
               </FormPart>
@@ -404,7 +404,7 @@ export function AdminCreateOrderPanel({
               onChange={(event) => setQuoteNote(event.target.value)}
               maxLength={500}
               rows={2}
-              placeholder="কাস্টমারকে নোট (ঐচ্ছিক): যেমন ওয়ারেন্টি, কত দিনে কাজ শেষ হবে"
+              placeholder="ক্লায়েন্টকে নোট (ঐচ্ছিক): যেমন ওয়ারেন্টি, কত দিনে কাজ শেষ হবে"
               className="mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
             />
             <WorkTimeField value={workHours} onChange={setWorkHours} />
@@ -416,7 +416,7 @@ export function AdminCreateOrderPanel({
           <ScheduleSection
             state={state}
             withPlace={!isDigital}
-            when={isHold ? { title: 'ফলো-আপ', hint: 'কবে কাস্টমারের সাথে কথা বলবেন' } : undefined}
+            when={isHold ? { title: 'ফলো-আপ', hint: 'কবে ক্লায়েন্টের সাথে কথা বলবেন' } : undefined}
           />
         )}
 

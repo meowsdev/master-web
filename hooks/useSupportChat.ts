@@ -24,7 +24,7 @@ export function useSupportDirectory(userId: string, role: SupportMemberRole, sea
 
 export const supportUnreadKey = (userId: string | undefined) => ['support-unread', userId];
 
-/** Staff: unread member messages per list (providers, technicians, customers), for the rail's counts. */
+/** Staff: unread member messages per list (partners, specialists, clients), for the rail's counts. */
 export function useSupportUnreadForStaff(userId: string | undefined, isEnabled: boolean) {
   return useQuery({
     queryKey: supportUnreadKey(userId),
@@ -35,7 +35,7 @@ export function useSupportUnreadForStaff(userId: string | undefined, isEnabled: 
   });
 }
 
-/** A provider/customer's own thread id and unread count, for the rail's dot. */
+/** A partner/client's own thread id and unread count, for the rail's dot. */
 export function useMySupportThread(userId: string, isEnabled: boolean) {
   return useQuery({
     queryKey: ['support-mine', userId],

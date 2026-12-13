@@ -22,7 +22,7 @@ export function useModerateMember(adminId: string, memberId: string) {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
       // The lists show the status badge, so they refresh too.
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
-      void queryClient.invalidateQueries({ queryKey: ['admin-providers'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       toast.success('Done');
     },
     onError: (error: unknown) => {
@@ -32,8 +32,8 @@ export function useModerateMember(adminId: string, memberId: string) {
   });
 }
 
-/** Sets a provider's own commission percent (admin only). */
-export function useSetProviderCommission(adminId: string, memberId: string) {
+/** Sets a partner's own commission percent (admin only). */
+export function useSetPartnerCommission(adminId: string, memberId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (commissionRate: number | null) => adminMembersService.setCommission(memberId, commissionRate),
@@ -48,27 +48,27 @@ export function useSetProviderCommission(adminId: string, memberId: string) {
   });
 }
 
-/** Moves a technician to another provider (or to none). The backend refuses while they have a job running. */
-export function useChangeTechnicianProvider(adminId: string) {
+/** Moves a specialist to another partner (or to none). The backend refuses while they have a job running. */
+export function useChangeSpecialistPartner(adminId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ technicianProfileId, providerProfileId }: { technicianProfileId: string; providerProfileId: string | null }) =>
-      adminMembersService.changeTechnicianProvider(technicianProfileId, providerProfileId),
+    mutationFn: ({ specialistProfileId, partnerProfileId }: { specialistProfileId: string; partnerProfileId: string | null }) =>
+      adminMembersService.changeSpecialistPartner(specialistProfileId, partnerProfileId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
-      void queryClient.invalidateQueries({ queryKey: ['admin-providers'] });
-      // A provider's own details list their technicians.
-      toast.success('Provider changed');
+      void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
+      // A partner's own details list their specialists.
+      toast.success('Partner changed');
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not change the provider');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not change the partner');
     },
   });
 }
 
-/** Sets a provider's charge on orders they create themselves, or null for the global rule (admin only). */
-export function useSetProviderOwnOrderCharge(adminId: string, memberId: string) {
+/** Sets a partner's charge on orders they create themselves, or null for the global rule (admin only). */
+export function useSetPartnerOwnOrderCharge(adminId: string, memberId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (rate: number | null) => adminMembersService.setOwnOrderCharge(memberId, rate),
@@ -83,14 +83,14 @@ export function useSetProviderOwnOrderCharge(adminId: string, memberId: string) 
   });
 }
 
-/** Turns a provider's auto-approval (after an hour unanswered) on or off (admin only). */
-export function useSetProviderAutoApprove(adminId: string, memberId: string) {
+/** Turns a partner's auto-approval (after an hour unanswered) on or off (admin only). */
+export function useSetPartnerAutoApprove(adminId: string, memberId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (enabled: boolean) => adminMembersService.setAutoApprove(memberId, enabled),
     onSuccess: (details) => {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
-      toast.success(details.provider?.autoApproveRequests ? 'অটো-অনুমোদন চালু হয়েছে' : 'অটো-অনুমোদন বন্ধ হয়েছে');
+      toast.success(details.partner?.autoApproveRequests ? 'অটো-অনুমোদন চালু হয়েছে' : 'অটো-অনুমোদন বন্ধ হয়েছে');
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -99,8 +99,8 @@ export function useSetProviderAutoApprove(adminId: string, memberId: string) {
   });
 }
 
-/** One admin edit of a provider's setup (Permanent, auto-verified, profile, areas, skills): the panel updates from the answer. */
-function useProviderSetupMutation<T>(adminId: string, memberId: string, run: (value: T) => Promise<MemberDetails>, done: (details: MemberDetails) => string) {
+/** One admin edit of a partner's setup (Permanent, auto-verified, profile, areas, skills): the panel updates from the answer. */
+function usePartnerSetupMutation<T>(adminId: string, memberId: string, run: (value: T) => Promise<MemberDetails>, done: (details: MemberDetails) => string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: run,
@@ -116,52 +116,52 @@ function useProviderSetupMutation<T>(adminId: string, memberId: string, run: (va
 }
 
 export const useSetCompanyEmployee = (adminId: string, memberId: string) =>
-  useProviderSetupMutation(adminId, memberId, (enabled: boolean) => adminMembersService.setCompanyEmployee(memberId, enabled), (details) =>
-    details.provider?.isCompanyEmployee ? 'পার্মানেন্ট প্রোভাইডার করা হয়েছে' : 'পার্মানেন্ট বন্ধ হয়েছে',
+  usePartnerSetupMutation(adminId, memberId, (enabled: boolean) => adminMembersService.setCompanyEmployee(memberId, enabled), (details) =>
+    details.partner?.isCompanyEmployee ? 'পার্মানেন্ট পার্টনার করা হয়েছে' : 'পার্মানেন্ট বন্ধ হয়েছে',
   );
 
 export const useSetAutoVerified = (adminId: string, memberId: string) =>
-  useProviderSetupMutation(adminId, memberId, (enabled: boolean) => adminMembersService.setAutoVerified(memberId, enabled), (details) =>
-    details.provider?.isAutoVerified ? 'অটো-ভেরিফাইড চালু হয়েছে' : 'অটো-ভেরিফাইড বন্ধ হয়েছে',
+  usePartnerSetupMutation(adminId, memberId, (enabled: boolean) => adminMembersService.setAutoVerified(memberId, enabled), (details) =>
+    details.partner?.isAutoVerified ? 'অটো-ভেরিফাইড চালু হয়েছে' : 'অটো-ভেরিফাইড বন্ধ হয়েছে',
   );
 
-export const useSetProviderProfile = (adminId: string, memberId: string) =>
-  useProviderSetupMutation(adminId, memberId, (profile: Parameters<typeof adminMembersService.setProviderProfile>[1]) => adminMembersService.setProviderProfile(memberId, profile), () => 'প্রোফাইল সেভ হয়েছে');
+export const useSetPartnerProfile = (adminId: string, memberId: string) =>
+  usePartnerSetupMutation(adminId, memberId, (profile: Parameters<typeof adminMembersService.setPartnerProfile>[1]) => adminMembersService.setPartnerProfile(memberId, profile), () => 'প্রোফাইল সেভ হয়েছে');
 
-export const useSetProviderAreas = (adminId: string, memberId: string) =>
-  useProviderSetupMutation(adminId, memberId, (areas: Array<{ districtId: number; upazilaId: number }>) => adminMembersService.setProviderAreas(memberId, areas), () => 'কাজের এলাকা সেভ হয়েছে');
+export const useSetPartnerAreas = (adminId: string, memberId: string) =>
+  usePartnerSetupMutation(adminId, memberId, (areas: Array<{ districtId: number; upazilaId: number }>) => adminMembersService.setPartnerAreas(memberId, areas), () => 'কাজের এলাকা সেভ হয়েছে');
 
-export const useSetProviderSkills = (adminId: string, memberId: string) =>
-  useProviderSetupMutation(adminId, memberId, (serviceIds: string[]) => adminMembersService.setProviderSkills(memberId, serviceIds), () => 'সার্ভিস সেভ হয়েছে');
+export const useSetPartnerSkills = (adminId: string, memberId: string) =>
+  usePartnerSetupMutation(adminId, memberId, (serviceIds: string[]) => adminMembersService.setPartnerSkills(memberId, serviceIds), () => 'সার্ভিস সেভ হয়েছে');
 
 const apiMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
   return (Array.isArray(message) ? message[0] : message) ?? fallback;
 };
 
-/** Any office staff: adds a technician to this provider's team; the provider's details are read again. */
-export function useAddProviderTechnician(adminId: string, providerUserId: string, onAdded?: () => void) {
+/** Any office staff: adds a specialist to this partner's team; the partner's details are read again. */
+export function useAddPartnerSpecialist(adminId: string, partnerUserId: string, onAdded?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { mobileNumber: string; name: string }) => adminMembersService.addProviderTechnician(providerUserId, input),
-    onSuccess: (technician) => {
+    mutationFn: (input: { mobileNumber: string; name: string }) => adminMembersService.addPartnerSpecialist(partnerUserId, input),
+    onSuccess: (specialist) => {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
-      toast.success(`${technician.name} প্রোভাইডারের টিমে যোগ হয়েছে`);
+      toast.success(`${specialist.name} পার্টনারের টিমে যোগ হয়েছে`);
       onAdded?.();
     },
     onError: (error: unknown) => toast.error(apiMessage(error, 'যোগ করা যায়নি')),
   });
 }
 
-/** Any office staff: takes a technician out of this provider's team (their account stays). Refused while they have a job running. */
-export function useRemoveProviderTechnician(adminId: string, providerUserId: string) {
+/** Any office staff: takes a specialist out of this partner's team (their account stays). Refused while they have a job running. */
+export function useRemovePartnerSpecialist(adminId: string, partnerUserId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (technicianProfileId: string) => adminMembersService.removeProviderTechnician(providerUserId, technicianProfileId),
+    mutationFn: (specialistProfileId: string) => adminMembersService.removePartnerSpecialist(partnerUserId, specialistProfileId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
-      void queryClient.invalidateQueries({ queryKey: ['admin-providers'] });
-      toast.success('টেকনিশিয়ানকে এই প্রোভাইডারের টিম থেকে সরানো হয়েছে');
+      void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
+      toast.success('স্পেশালিস্টকে এই পার্টনারের টিম থেকে সরানো হয়েছে');
     },
     onError: (error: unknown) => toast.error(apiMessage(error, 'সরানো যায়নি')),
   });

@@ -7,50 +7,50 @@ import { SchedulePickerDialog, shortSlotLabel } from '@/components/modals/place-
 import { useBookingTimeSlots } from '@/hooks/useBookingTimeSlots';
 import { isUnassignedHold } from '@/lib/follow-up';
 import { Order } from '@/types/order.types';
-import { useAssignableProviders, useAssignOrder, useReassignOrder } from '@/hooks/useAssignOrder';
-import { AssignableProvider, AssignmentMode } from '@/services/admin-orders.service';
+import { useAssignablePartners, useAssignOrder, useReassignOrder } from '@/hooks/useAssignOrder';
+import { AssignablePartner, AssignmentMode } from '@/services/admin-orders.service';
 import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
 
 const MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
-  { mode: 'OFFER', title: 'Offer', text: 'সিস্টেমের নিয়মে একসাথে ৫ জন প্রোভাইডারকে অফার যাবে (র‍্যাঙ্কিং অনুযায়ী, শুরু থেকে নতুন করে)। যে আগে Accept করবে অর্ডার তার; কেউ না নিলে পরের ৫ জন।' },
-  { mode: 'ASSIGN', title: 'Assign directly', text: 'লিস্ট থেকে প্রোভাইডার বেছে দিন: অর্ডার সঙ্গে সঙ্গে তার, কাজ শুরু (যেন তিনি Accept করেছেন)।' },
+  { mode: 'OFFER', title: 'Offer', text: 'সিস্টেমের নিয়মে একসাথে ৫ জন পার্টনারকে অফার যাবে (র‍্যাঙ্কিং অনুযায়ী, শুরু থেকে নতুন করে)। যে আগে Accept করবে অর্ডার তার; কেউ না নিলে পরের ৫ জন।' },
+  { mode: 'ASSIGN', title: 'Assign directly', text: 'লিস্ট থেকে পার্টনার বেছে দিন: অর্ডার সঙ্গে সঙ্গে তার, কাজ শুরু (যেন তিনি Accept করেছেন)।' },
 ];
 
-/** Reassigning a running order: the old provider stays until the change happens. */
+/** Reassigning a running order: the old partner stays until the change happens. */
 const REASSIGN_MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
-  { mode: 'ASSIGN', title: 'সরাসরি দিয়ে দিন', text: 'অর্ডার এখনই নতুন পার্টনারের। আগের পার্টনার আর তার টেকনিশিয়ান সঙ্গে সঙ্গে সরে যাবেন।' },
+  { mode: 'ASSIGN', title: 'সরাসরি দিয়ে দিন', text: 'অর্ডার এখনই নতুন পার্টনারের। আগের পার্টনার আর তার স্পেশালিস্ট সঙ্গে সঙ্গে সরে যাবেন।' },
   { mode: 'OFFER', title: 'অফার পাঠান', text: 'নতুন পার্টনার ১৫ মিনিটের মধ্যে গ্রহণ করলে তবেই বদল হবে। ততক্ষণ আগের পার্টনারই থাকবেন।' },
 ];
 
-const displayName = (provider: AssignableProvider) => provider.companyName || provider.user.name || provider.user.username || provider.user.mobileNumber;
+const displayName = (partner: AssignablePartner) => partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber;
 
-function ProviderRow({ provider, isSelected, onSelect }: { provider: AssignableProvider; isSelected: boolean; onSelect: () => void }) {
-  const coverage = provider.coversUpazila ? 'Covers this upazila' : provider.coversDistrict ? 'Covers this district' : 'Other area';
+function PartnerRow({ partner, isSelected, onSelect }: { partner: AssignablePartner; isSelected: boolean; onSelect: () => void }) {
+  const coverage = partner.coversUpazila ? 'Covers this upazila' : partner.coversDistrict ? 'Covers this district' : 'Other area';
   return (
     <button
       type="button"
-      disabled={!provider.canAssign}
+      disabled={!partner.canAssign}
       onClick={onSelect}
       aria-pressed={isSelected}
       className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] border p-[10px] text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${isSelected ? 'border-primary bg-secondary' : 'border-line bg-white hover:bg-surface'}`}
     >
-      <SupportAvatar name={displayName(provider)} photo={provider.user.profilePhoto} sizeClass="size-[40px]" />
+      <SupportAvatar name={displayName(partner)} photo={partner.user.profilePhoto} sizeClass="size-[40px]" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-[6px]">
-          <span className="truncate text-[14px] font-semibold text-ink">{displayName(provider)}</span>
-          {provider.isCompanyEmployee && <PermanentTag small />}
+          <span className="truncate text-[14px] font-semibold text-ink">{displayName(partner)}</span>
+          {partner.isCompanyEmployee && <PermanentTag small />}
         </span>
         <span className="truncate text-[12px] font-medium text-muted">
-          {provider.user.mobileNumber} · {provider.rating > 0 ? `★ ${provider.rating.toFixed(1)}` : 'New'}
+          {partner.user.mobileNumber} · {partner.rating > 0 ? `★ ${partner.rating.toFixed(1)}` : 'New'}
         </span>
-        {provider.canAssign ? (
-          <span className={`text-[12px] font-semibold ${provider.coversUpazila ? 'text-primary' : provider.coversDistrict ? 'text-[#b7791f]' : 'text-muted'}`}>
+        {partner.canAssign ? (
+          <span className={`text-[12px] font-semibold ${partner.coversUpazila ? 'text-primary' : partner.coversDistrict ? 'text-[#b7791f]' : 'text-muted'}`}>
             {coverage}
-            {provider.hasOpenOffer && ' · has an open offer'}
+            {partner.hasOpenOffer && ' · has an open offer'}
           </span>
         ) : (
-          <span className="text-[12px] font-semibold text-[#d64545]">{provider.blockedReason}</span>
+          <span className="text-[12px] font-semibold text-[#d64545]">{partner.blockedReason}</span>
         )}
       </span>
     </button>
@@ -58,14 +58,14 @@ function ProviderRow({ provider, isSelected, onSelect }: { provider: AssignableP
 }
 
 /*
- * Sends an order nobody accepted to one chosen provider, as an offer or directly. The list is ranked by the
+ * Sends an order nobody accepted to one chosen partner, as an offer or directly. The list is ranked by the
  * backend (who can take it and covers the place first); the backend repeats every check when the admin sends.
- * With isReassign: a running order whose provider has not arrived (usually hours late) goes to another provider,
- * with a reason; once it moves, the old provider and their technician are removed (the order's own provider is
+ * With isReassign: a running order whose partner has not arrived (usually hours late) goes to another partner,
+ * with a reason; once it moves, the old partner and their specialist are removed (the order's own partner is
  * not in the list).
  */
 export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = false }: { adminId: string; orderId: string; onClose: () => void; isReassign?: boolean }) {
-  const { data: providers = [], isLoading, isError, error } = useAssignableProviders(adminId, orderId);
+  const { data: partners = [], isLoading, isError, error } = useAssignablePartners(adminId, orderId);
   const assign = useAssignOrder(adminId, orderId, onClose);
   const reassign = useReassignOrder(adminId, orderId, onClose);
   const [search, setSearch] = useState('');
@@ -73,7 +73,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
   const [mode, setMode] = useState<AssignmentMode>(isReassign ? 'ASSIGN' : 'OFFER');
   const [reason, setReason] = useState('');
   const modes = isReassign ? REASSIGN_MODES : MODES;
-  // An Unassigned (held) order has no visit yet: staff choose its day and time with the customer here (owner, 2026-12-08).
+  // An Unassigned (held) order has no visit yet: staff choose its day and time with the client here (owner, 2026-12-08).
   const queryClient = useQueryClient();
   const order = queryClient.getQueryData<Order[]>(['admin-orders', adminId])?.find((row) => row.id === orderId);
   const needsVisit = !isReassign && Boolean(order && isUnassignedHold(order));
@@ -86,20 +86,20 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
   const loadError = (error as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
 
   const term = search.trim().toLowerCase();
-  const visible = providers.filter((provider) => !term || `${displayName(provider)} ${provider.user.mobileNumber}`.toLowerCase().includes(term));
-  const selected = providers.find((provider) => provider.id === selectedId && provider.canAssign);
+  const visible = partners.filter((partner) => !term || `${displayName(partner)} ${partner.user.mobileNumber}`.toLowerCase().includes(term));
+  const selected = partners.find((partner) => partner.id === selectedId && partner.canAssign);
   const isOutsideArea = Boolean(selected && !selected.coversUpazila && !selected.coversDistrict);
-  // Send to a provider → Offer goes out the system's way (owner, 2026-12-08): nobody is picked, so no list.
+  // Send to a partner → Offer goes out the system's way (owner, 2026-12-08): nobody is picked, so no list.
   const isSystemOffer = !isReassign && mode === 'OFFER';
   const needsPick = !isSystemOffer;
 
   return (
-    <SidePanelShell title={isReassign ? 'পার্টনার বদলান' : 'Send to a provider'} onClose={onClose}>
+    <SidePanelShell title={isReassign ? 'পার্টনার বদলান' : 'Send to a partner'} onClose={onClose}>
       <div className="pb-[24px]">
         {isReassign && (
           <>
             <p className="mb-[12px] text-[13px] font-medium leading-relaxed text-muted">
-              আগের পার্টনার এখনো পৌঁছাননি। নতুন পার্টনারের কাছে গেলে আগের পার্টনার আর তার টেকনিশিয়ান অর্ডার আর চ্যাট থেকে সরে যাবেন, আর তিনি লেট থাকলে
+              আগের পার্টনার এখনো পৌঁছাননি। নতুন পার্টনারের কাছে গেলে আগের পার্টনার আর তার স্পেশালিস্ট অর্ডার আর চ্যাট থেকে সরে যাবেন, আর তিনি লেট থাকলে
               তার র‍্যাঙ্কিং-এ লেট হিসেবে গোনা হবে (জরিমানা নেই)। নতুন পার্টনারের পৌঁছানোর সময় বদলের মুহূর্ত থেকে নতুন করে গোনা হবে।
             </p>
             <textarea
@@ -115,7 +115,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
         {needsVisit && (
           <div className="mb-[16px]">
             <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">
-              এটি Unassigned অর্ডার: ভিজিটের দিন এখনো ঠিক হয়নি। কাস্টমারের সাথে কথা বলে ভিজিটের দিন আর সময় দিন।
+              এটি Unassigned অর্ডার: ভিজিটের দিন এখনো ঠিক হয়নি। ক্লায়েন্টের সাথে কথা বলে ভিজিটের দিন আর সময় দিন।
             </p>
             <button
               type="button"
@@ -150,24 +150,24 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
           ))}
         </fieldset>
 
-        {isError && <p className="mb-[10px] text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? 'এই অর্ডারের পার্টনার আর বদলানো যাবে না।' : 'This order is no longer waiting for a provider.')}</p>}
+        {isError && <p className="mb-[10px] text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? 'এই অর্ডারের পার্টনার আর বদলানো যাবে না।' : 'This order is no longer waiting for a partner.')}</p>}
         {needsPick && (
           <>
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search providers..." className="mb-[10px] h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] text-ink outline-none focus:border-primary" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search partners..." className="mb-[10px] h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] text-ink outline-none focus:border-primary" />
 
-            {isLoading && <p className="text-[14px] font-medium text-muted">Loading providers...</p>}
+            {isLoading && <p className="text-[14px] font-medium text-muted">Loading partners...</p>}
             <ul className="flex flex-col gap-[8px]">
-              {visible.map((provider) => (
-                <li key={provider.id}>
-                  <ProviderRow provider={provider} isSelected={provider.id === selected?.id} onSelect={() => setSelectedId(provider.id)} />
+              {visible.map((partner) => (
+                <li key={partner.id}>
+                  <PartnerRow partner={partner} isSelected={partner.id === selected?.id} onSelect={() => setSelectedId(partner.id)} />
                 </li>
               ))}
             </ul>
-            {!isLoading && !isError && visible.length === 0 && <p className="py-[12px] text-[14px] font-medium text-muted">No provider found.</p>}
+            {!isLoading && !isError && visible.length === 0 && <p className="py-[12px] text-[14px] font-medium text-muted">No partner found.</p>}
           </>
         )}
 
-        {needsPick && isOutsideArea && <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[13px] font-medium text-[#b7791f]">This provider does not cover the order&apos;s area. You can still send it.</p>}
+        {needsPick && isOutsideArea && <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[13px] font-medium text-[#b7791f]">This partner does not cover the order&apos;s area. You can still send it.</p>}
 
         <div className="mt-[20px] flex justify-center">
           <button
@@ -179,8 +179,8 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
                 return;
               }
               if (!selected) return;
-              if (isReassign) reassign.mutate({ providerId: selected.id, mode, reason: reason.trim() });
-              else assign.mutate({ providerId: selected.id, mode, ...(needsVisit && visit ? { visit } : {}) });
+              if (isReassign) reassign.mutate({ partnerId: selected.id, mode, reason: reason.trim() });
+              else assign.mutate({ partnerId: selected.id, mode, ...(needsVisit && visit ? { visit } : {}) });
             }}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >

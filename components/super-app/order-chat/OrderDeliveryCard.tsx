@@ -19,7 +19,7 @@ const formatTime = (isoDate: string) =>
 export const isDeliverable = (order: Order) =>
   !order.isPricePending && (order.orderStatus === OrderStatus.IN_PROGRESS || order.orderStatus === OrderStatus.COMPLETED);
 
-/** The form the provider / technician / staff sends a link with. */
+/** The form the partner / specialist / staff sends a link with. */
 function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; note?: string }) => void; isSending: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const [link, setLink] = useState('');
@@ -43,7 +43,7 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
         aria-label="কাজের লিঙ্ক"
         className="w-full rounded-[10px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
-      {/* What was done, in the provider's own words: the customer reads it whether the link is open or not. */}
+      {/* What was done, in the partner's own words: the client reads it whether the link is open or not. */}
       <textarea
         value={note}
         onChange={(event) => setNote(event.target.value.slice(0, 500))}
@@ -71,14 +71,14 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
         </button>
       </div>
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-        পেমেন্ট সম্পন্ন না হলে কাস্টমার লিঙ্কটি দেখতে পাবেন, কিন্তু খুলতে পারবেন না।
+        পেমেন্ট সম্পন্ন না হলে ক্লায়েন্ট লিঙ্কটি দেখতে পাবেন, কিন্তু খুলতে পারবেন না।
       </p>
     </div>
   );
 }
 
 /**
- * A digital order's finished work (owner, 2026-12-12): the provider sends a drive / document link, and the customer
+ * A digital order's finished work (owner, 2026-12-12): the partner sends a drive / document link, and the client
  * sees that it arrived at once but can open it only after the payment is complete. Everyone working on the order,
  * and staff, always see the link. Nothing is shown for a Home & Field order.
  */
@@ -100,7 +100,7 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
         <ul className="mt-[12px] flex flex-col gap-[12px]">
           {items.map((item) => (
             <li key={item.id} className="rounded-[12px] border border-line p-[12px]">
-              {/* The provider's own description of the work: always readable, payment or no payment. */}
+              {/* The partner's own description of the work: always readable, payment or no payment. */}
               {item.note && (
                 <p className="whitespace-pre-line text-[13px] font-medium leading-relaxed text-ink [overflow-wrap:anywhere]">{item.note}</p>
               )}

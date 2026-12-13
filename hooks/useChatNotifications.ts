@@ -23,9 +23,9 @@ interface ChatNotificationsProps {
 }
 
 const ROLE_LABEL: Record<string, string> = {
-  CUSTOMER: 'Customer',
-  PROVIDER: 'Provider',
-  TECHNICIAN: 'Technician',
+  CLIENT: 'Client',
+  PARTNER: 'Partner',
+  SPECIALIST: 'Specialist',
   ADMIN: 'Admin',
   MANAGER: 'Manager',
   COUNSELOR: 'Counselor',
@@ -55,12 +55,12 @@ function showSystemNotification(title: string, body: string, tag: string) {
  * browser's notification. The tab title counts unread messages. Asked once, on the first click anywhere, for
  * permission to show browser notifications.
  */
-const MEMBER_ROLES = ['PROVIDER', 'TECHNICIAN', 'CUSTOMER'];
+const MEMBER_ROLES = ['PARTNER', 'SPECIALIST', 'CLIENT'];
 
 export function useChatNotifications({ userId, playSound }: ChatNotificationsProps) {
   const queryClient = useQueryClient();
   const { total } = useChatUnread();
-  // Support chat (staff ⇄ provider, technician or customer) is a separate chat: its own alerts and counts.
+  // Support chat (staff ⇄ partner, specialist or client) is a separate chat: its own alerts and counts.
   const role = useAuthStore((state) => state.activeRole ?? state.user?.role ?? null);
   const isSupportStaff = useStaffPermissions().canChatWithMembers;
   const isSupportMember = Boolean(role && MEMBER_ROLES.includes(role));
@@ -114,11 +114,11 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       refreshSupport();
       void queryClient.invalidateQueries({ queryKey: notificationsUnreadKey(userId) });
     };
-    // An admin paid or rejected this provider's withdrawal (the words came as a Support message): their lists refresh.
+    // An admin paid or rejected this partner's withdrawal (the words came as a Support message): their lists refresh.
     const refreshWithdrawals = () => {
-      void queryClient.invalidateQueries({ queryKey: ['provider-withdrawals', userId] });
-      void queryClient.invalidateQueries({ queryKey: ['provider-earnings', userId] });
-      void queryClient.invalidateQueries({ queryKey: ['provider-wallet', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['partner-withdrawals', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['partner-earnings', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['partner-wallet', userId] });
     };
 
     // The bell (owner, 2026-12-10): news the platform sends this person, kept with its own read mark. The list and

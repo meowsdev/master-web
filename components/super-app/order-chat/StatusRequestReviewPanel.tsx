@@ -10,10 +10,10 @@ import { Order, OrderStatus, PendingOrderStatusRequest } from '@/types/order.typ
 import { formatFollowUpAt } from '@/lib/follow-up';
 import { CompletionReview } from './CompletionReviewPanel';
 import { EMPTY_AMOUNT_ROW, sumAmountRows, toAmountRows } from './AmountRowsEditor';
-import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, CustomerPaidQuestion, isCostsReady, isPaidReady, PaidAnswer, paidPayload, paidText } from './CloseQuestions';
+import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, ClientPaidQuestion, isCostsReady, isPaidReady, PaidAnswer, paidPayload, paidText } from './CloseQuestions';
 
-const KEYS_TO_REFRESH = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer'];
-const ROLE_LABEL: Record<string, string> = { PROVIDER: 'Provider', TECHNICIAN: 'Technician' };
+const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer'];
+const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist' };
 
 const apiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -34,8 +34,8 @@ function Row({ label, value, isStrong = false }: { label: string; value: string;
 
 /** The requester's answer, as the form's starting values (the admin may change any of it). */
 function sentPaid(request: PendingOrderStatusRequest): PaidAnswer {
-  if (request.customerPaid === null || request.customerPaid === undefined) return { paid: null, amount: '' };
-  return { paid: request.customerPaid, amount: request.customerPaid ? String(Number(request.customerPaidAmount ?? 0)) : '' };
+  if (request.clientPaid === null || request.clientPaid === undefined) return { paid: null, amount: '' };
+  return { paid: request.clientPaid, amount: request.clientPaid ? String(Number(request.clientPaidAmount ?? 0)) : '' };
 }
 function sentCosts(request: PendingOrderStatusRequest): CostsAnswer {
   const items = request.expenseItems ?? [];
@@ -46,11 +46,11 @@ const answerKey = (paid: PaidAnswer, costs: CostsAnswer, isCancel: boolean) =>
   `${paid.paid}|${paid.paid ? Number(paid.amount) : ''}|${isCancel && paid.paid && costs.hasCosts ? JSON.stringify(costsPayload(costs)) : ''}`;
 
 /*
- * An admin answering a provider's / technician's Hold or Cancel. Opened from the request bar's "রিভিউ করুন": nothing
- * is approved from the chat itself. Shows what was asked and why, and the money: whether the customer paid, how much,
- * the parts costs. The admin can correct any of it (e.g. the customer phoned to say they paid more) and sees the
+ * An admin answering a partner's / specialist's Hold or Cancel. Opened from the request bar's "রিভিউ করুন": nothing
+ * is approved from the chat itself. Shows what was asked and why, and the money: whether the client paid, how much,
+ * the parts costs. The admin can correct any of it (e.g. the client phoned to say they paid more) and sees the
  * commission change as they type; approving settles the corrected figures, and the change is written in the status
- * history. Or the admin sends it back (Reject) with a note the provider sees, and the provider asks again.
+ * history. Or the admin sends it back (Reject) with a note the partner sees, and the partner asks again.
  */
 export function StatusRequestReviewPanel({ order, onClose }: { order: Order; onClose: () => void }) {
   const request = order.statusRequests?.[0];
@@ -77,13 +77,13 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
 
   const isCancel = !request.onHold;
   const asked = isCancel ? 'Cancel' : 'Hold';
-  const who = request.requestedByName || ROLE_LABEL[request.requestedByRole] || 'Provider';
+  const who = request.requestedByName || ROLE_LABEL[request.requestedByRole] || 'Partner';
   const paidAmount = paid.paid ? Number(paid.amount) || 0 : 0;
-  // Parts costs count only on a cancel the customer paid for.
+  // Parts costs count only on a cancel the client paid for.
   const withCosts = isCancel && paid.paid === true;
   const costsTotal = withCosts && costs.hasCosts ? sumAmountRows(costs.rows) : 0;
   const percent = Number(order.commissionRate ?? 10);
-  // One approval settles both: the platform's percent of (paid - parts costs); the provider keeps the costs and the rest.
+  // One approval settles both: the platform's percent of (paid - parts costs); the partner keeps the costs and the rest.
   const profit = Math.max(0, paidAmount - costsTotal);
   const commission = commissionOf(profit, percent);
   const advancePaid = Number(order.advancePaid ?? 0);
@@ -94,7 +94,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
   const isAnswered = paid.paid !== null;
   const isCostsOver = withCosts && costsTotal > paidAmount;
   const isReady = !isAnswered || (isPaidReady(paid) && (!withCosts || isCostsReady(costs)) && !isCostsOver);
-  const sentText = paidText(request.customerPaid, request.customerPaidAmount);
+  const sentText = paidText(request.clientPaid, request.clientPaidAmount);
   const sentCostsTotal = (request.expenseItems ?? []).reduce((sum, item) => sum + Number(item.amount), 0);
 
   const refresh = () => {
@@ -137,7 +137,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
       <p className="text-[13px] font-medium leading-relaxed text-muted">
         সব তথ্য দেখুন। টাকা বা খরচ ঠিক না থাকলে নিচে বদলে দিন, তারপর অনুমোদন দিন বা ফেরত পাঠান। অনুমোদন দিলে তবেই order {asked} হবে।
       </p>
-      {order.provider?.autoApproveRequests && (
+      {order.partner?.autoApproveRequests && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">{autoApproveText(request.createdAt)}</p>
       )}
 
@@ -145,7 +145,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
         <Row label="কে চেয়েছেন" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
         <Row label="কী চেয়েছেন" value={asked} />
         <p className="mt-[8px] text-ink">কারণ: &ldquo;{request.reason}&rdquo;</p>
-        {/* A hold's follow-up with the customer: it goes on the order when approved (the provider's to keep). */}
+        {/* A hold's follow-up with the client: it goes on the order when approved (the partner's to keep). */}
         {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">ফলো-আপ: {formatFollowUpAt(request.followUpAt)}</p>}
         <p className="mt-[8px]">
           {who} লিখেছেন: {sentText ?? 'টাকার কথা বলা হয়নি (পুরনো অ্যাপ থেকে পাঠানো)'}
@@ -154,11 +154,11 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
       </div>
 
       <div className="mt-[12px] flex flex-col gap-[10px]">
-        <CustomerPaidQuestion
+        <ClientPaidQuestion
           value={paid}
           onChange={setPaid}
           isCancel={isCancel}
-          hint={isCancel ? 'কাস্টমার অন্য অ্যামাউন্ট বললে এখানে বদলে দিন। এই টাকার উপর কমিশন হিসাব হবে।' : 'Hold-এ শুধু লেখা থাকবে, কোনো টাকা কাটা হবে না।'}
+          hint={isCancel ? 'ক্লায়েন্ট অন্য অ্যামাউন্ট বললে এখানে বদলে দিন। এই টাকার উপর কমিশন হিসাব হবে।' : 'Hold-এ শুধু লেখা থাকবে, কোনো টাকা কাটা হবে না।'}
         />
         {withCosts && <CostsQuestion value={costs} onChange={setCosts} maxTotal={paidAmount} hint="। খরচ বাদ দিয়ে বাকির উপর কমিশন হবে।" />}
       </div>
@@ -168,12 +168,12 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
           <p className="font-semibold text-ink">অনুমোদন দিলে যে হিসাব হবে</p>
           {paidAmount > 0 ? (
             <>
-              <Row label="কাস্টমারের দেওয়া টাকা (নগদ)" value={formatTaka(paidAmount)} />
+              <Row label="ক্লায়েন্টের দেওয়া টাকা (নগদ)" value={formatTaka(paidAmount)} />
               {costsTotal > 0 && <Row label="পার্টসের খরচ" value={`− ${formatTaka(costsTotal)}`} />}
               {costsTotal > 0 && <Row label="বাকি (কমিশনের ভিত্তি)" value={formatTaka(profit)} />}
               <Row label="প্ল্যাটফর্মের কমিশন রেট" value={percentLabel} />
-              <Row label="প্ল্যাটফর্ম পাবে (প্রোভাইডারের ওয়ালেট থেকে কাটবে)" value={formatTaka(commission)} isStrong />
-              <Row label={costsTotal > 0 ? 'প্রোভাইডার পাবে (খরচ + বাকির ভাগ)' : 'প্রোভাইডার পাবে'} value={formatTaka(paidAmount - commission)} />
+              <Row label="প্ল্যাটফর্ম পাবে (পার্টনারের ওয়ালেট থেকে কাটবে)" value={formatTaka(commission)} isStrong />
+              <Row label={costsTotal > 0 ? 'পার্টনার পাবে (খরচ + বাকির ভাগ)' : 'পার্টনার পাবে'} value={formatTaka(paidAmount - commission)} />
             </>
           ) : (
             <p className="mt-[6px]">{paid.paid === false ? 'কোনো কমিশন কাটা হবে না।' : 'টাকার উত্তর না দিলে কোনো হিসাব হবে না।'}</p>
@@ -189,7 +189,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
 
       {isCancel && advancePaid > 0 && (
         <p className="mt-[12px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">
-          কাস্টমার অ্যাপে অগ্রিম {formatTaka(advancePaid)} দিয়েছেন। Cancel করলে এই টাকা নিজে থেকে ফেরত যাবে না।
+          ক্লায়েন্ট অ্যাপে অগ্রিম {formatTaka(advancePaid)} দিয়েছেন। Cancel করলে এই টাকা নিজে থেকে ফেরত যাবে না।
         </p>
       )}
 
@@ -201,7 +201,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
             onChange={(event) => setRejectNote(event.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="কেন ফেরত পাঠাচ্ছেন? (প্রোভাইডার দেখতে পাবে, ঠিক করে আবার পাঠাতে পারবে)"
+            placeholder="কেন ফেরত পাঠাচ্ছেন? (পার্টনার দেখতে পাবে, ঠিক করে আবার পাঠাতে পারবে)"
             className="w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[12px] flex justify-center gap-[10px]">
@@ -225,7 +225,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
             onChange={(event) => setAdminNote(event.target.value)}
             maxLength={300}
             rows={2}
-            placeholder="নোট (ঐচ্ছিক), যেমন: কাস্টমার ফোনে জানিয়েছেন ৳3000 দিয়েছেন"
+            placeholder="নোট (ঐচ্ছিক), যেমন: ক্লায়েন্ট ফোনে জানিয়েছেন ৳3000 দিয়েছেন"
             className="mt-[16px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[16px] flex justify-center gap-[10px]">

@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { UNSERVED_REQUESTS_QUERY_KEY, unservedOrderRequestsService } from '@/services/unserved-order-requests.service';
 
-/** Orders no provider could take (area not covered), newest first. Keyed by the staff member (rule 7). */
+/** Orders no partner could take (area not covered), newest first. Keyed by the staff member (rule 7). */
 export function useUnservedRequests(staffId: string | undefined) {
   return useQuery({
     queryKey: [UNSERVED_REQUESTS_QUERY_KEY, staffId],

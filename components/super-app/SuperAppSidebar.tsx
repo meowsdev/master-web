@@ -4,8 +4,8 @@ import React, { useCallback, useState } from 'react';
 import { SupportDirectorySidebar } from './support/SupportDirectorySidebar';
 import { supportRoleForTab, supportTabForRole } from './support/support-tabs';
 import { SupportHubTop } from './support/SupportHubTop';
-import { TechnicianOrdersSidebar } from './technician/TechnicianOrdersSidebar';
-import { ProviderOrdersSidebar } from './provider/ProviderOrdersSidebar';
+import { SpecialistOrdersSidebar } from './specialist/SpecialistOrdersSidebar';
+import { PartnerOrdersSidebar } from './partner/PartnerOrdersSidebar';
 import { AdminOrdersSidebar } from './admin/AdminOrdersSidebar';
 import { AdminServicesSidebar } from './admin/AdminServicesSidebar';
 import { StaffSidebar } from './admin/staff/StaffSidebar';
@@ -20,8 +20,8 @@ import { AdminSettingsSidebar } from './admin/settings/AdminSettingsSidebar';
 import { ServiceList } from './ServiceList';
 import { ServiceKindTabs } from './ServiceKindTabs';
 import type { ServiceKind } from '@/types/catalog.types';
-import { CustomerSidebarTop } from './CustomerSidebarTop';
-import { CustomerOrdersSidebar } from './order-history/CustomerOrdersSidebar';
+import { ClientSidebarTop } from './ClientSidebarTop';
+import { ClientOrdersSidebar } from './order-history/ClientOrdersSidebar';
 import { RailTab, ChatMessage } from '@/types/super-app.types';
 import { SupportMemberRole } from '@/types/support-chat.types';
 import { Order } from '@/types/order.types';
@@ -43,12 +43,12 @@ interface SuperAppSidebarProps {
   /** Logged out: the full logo goes home and opens Company Info. */
   onBrandClick?: () => void;
   isAuthenticated: boolean;
-  isProvider: boolean;
+  isPartner: boolean;
   user: User | null;
   activeRole: string | null;
-  // Provider
-  providerOrders: Order[];
-  isProviderOrdersLoading: boolean;
+  // Partner
+  partnerOrders: Order[];
+  isPartnerOrdersLoading: boolean;
   activeOrderId: string | null;
   setActiveOrderId: (id: string | null) => void;
   /** Opens the pinned Support chat, and whether it is the chat on screen. */
@@ -58,7 +58,7 @@ interface SuperAppSidebarProps {
   isSupportOpen: boolean;
   onOpenProfile: () => void;
   onStartNewOrder: () => void;
-  // Customer / guest
+  // Client / guest
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   setIsSearchFocused: (f: boolean) => void;
@@ -89,11 +89,11 @@ export function SuperAppSidebar({
   onOpenAuth,
   onBrandClick,
   isAuthenticated,
-  isProvider,
+  isPartner,
   user,
   activeRole,
-  providerOrders,
-  isProviderOrdersLoading,
+  partnerOrders,
+  isPartnerOrdersLoading,
   activeOrderId,
   setActiveOrderId,
   onOpenSupport,
@@ -122,8 +122,8 @@ export function SuperAppSidebar({
   // The staff Support page's search: kept when its tab changes (a phone number moves the page to its owner's tab).
   const [supportSearch, setSupportSearch] = useState('');
   const isStaff = isStaffRole(activeRole);
-  const isTechnician = activeRole === 'TECHNICIAN';
-  const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canEditProviderTerms, canManageWelcomeBanner, canEditCompanyProfile } = useStaffPermissions();
+  const isSpecialist = activeRole === 'SPECIALIST';
+  const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canManageDues, canViewLevels, canChangeOrderStatus, canEditPartnerTerms, canManageWelcomeBanner, canEditCompanyProfile } = useStaffPermissions();
   const memberChatRole = canChatWithMembers ? supportRoleForTab(activeRailTab) : null;
   const bgSidebar = isDarkMode ? 'bg-[#111b21] border-[#222e35]' : 'bg-white border-line';
   const openAuth = () => onOpenAuth('LOGIN');
@@ -142,12 +142,12 @@ export function SuperAppSidebar({
           user={user}
           onOpened={() => setMobileView('CHAT')}
           onOpenAuth={openAuth}
-          onOpenOrderTab={isStaff || isProvider || isTechnician ? undefined : () => onSelectRailTab?.('ORDERS')}
+          onOpenOrderTab={isStaff || isPartner || isSpecialist ? undefined : () => onSelectRailTab?.('ORDERS')}
           /* The same header as every other tab of this role (owner, 2026-12-10): only the list under it changes. */
           profileSlot={<RoleSidebarHeader user={user} role={activeRole} onStartNewOrder={onStartNewOrder} />}
         />
       ) : isStaff && user && memberChatRole ? (
-        /* Staff: the one Support page (owner, 2026-12-07): broadcast, then "কাস্টমার | প্রোভাইডার | টেকনিশিয়ান"
+        /* Staff: the one Support page (owner, 2026-12-07): broadcast, then "ক্লায়েন্ট | পার্টনার | স্পেশালিস্ট"
            tabs, then the chosen list with its own search and chips. Each tab is still its own rail tab value, so the
            canvas and everything else keep working as before. */
         <SupportDirectorySidebar
@@ -165,13 +165,13 @@ export function SuperAppSidebar({
         /* Admin: office staff accounts */
         <StaffSidebar user={user} onStaffOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canManageDues && activeRailTab === 'DUES' ? (
-        /* Admin / manager: providers who owe, and reminders */
+        /* Admin / manager: partners who owe, and reminders */
         <DuesSidebar user={user} onPartnerOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canViewLevels && activeRailTab === 'LEVELS' ? (
-        /* Admin / manager: every provider's level and the global targets */
+        /* Admin / manager: every partner's level and the global targets */
         <LevelsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
-      ) : isStaff && user && activeRailTab === 'SETTINGS' && (canEditProviderTerms || canManageWelcomeBanner || canEditCompanyProfile) ? (
-        /* Settings: provider terms and the logged-out banner, each edited on the right */
+      ) : isStaff && user && activeRailTab === 'SETTINGS' && (canEditPartnerTerms || canManageWelcomeBanner || canEditCompanyProfile) ? (
+        /* Settings: partner terms and the logged-out banner, each edited on the right */
         <AdminSettingsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canViewEarnings && activeRailTab === 'EARNINGS' ? (
         /* Admin: the platform's earnings */
@@ -180,22 +180,22 @@ export function SuperAppSidebar({
         /* Admin: Work Complete, Hold, Cancel and costs waiting for an answer */
         <ApprovalsSidebar user={user} onOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canManagePayouts && activeRailTab === 'WITHDRAWALS' ? (
-        /* Admin: providers' withdrawal requests */
+        /* Admin: partners' withdrawal requests */
         <WithdrawalsSidebar user={user} onWithdrawalOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user && canViewServices && activeRailTab === 'SERVICES' ? (
         <AdminServicesSidebar user={user} onServiceOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
       ) : isStaff && user ? (
         /* Staff: every order on the platform */
         <AdminOrdersSidebar user={user} onOrderOpened={() => setMobileView('CHAT')} onOpenAuth={openAuth} />
-      ) : isTechnician && user ? (
-        /* Technician: only the jobs their provider put them on */
-        <TechnicianOrdersSidebar user={user} onOrderOpened={() => { onLeaveSupport(); setMobileView('CHAT'); }} onOpenAuth={openAuth} onOpenSupport={onOpenSupport} isSupportOpen={isSupportOpen} />
-      ) : isProvider && user ? (
-        /* Provider: profile with due + Pay Now, search, chips, one row per order */
-        <ProviderOrdersSidebar
+      ) : isSpecialist && user ? (
+        /* Specialist: only the jobs their partner put them on */
+        <SpecialistOrdersSidebar user={user} onOrderOpened={() => { onLeaveSupport(); setMobileView('CHAT'); }} onOpenAuth={openAuth} onOpenSupport={onOpenSupport} isSupportOpen={isSupportOpen} />
+      ) : isPartner && user ? (
+        /* Partner: profile with due + Pay Now, search, chips, one row per order */
+        <PartnerOrdersSidebar
           user={user}
-          orders={providerOrders}
-          isLoading={isProviderOrdersLoading}
+          orders={partnerOrders}
+          isLoading={isPartnerOrdersLoading}
           activeOrderId={activeOrderId}
           onSelectOrder={(order) => {
             setActiveOrderId(order.id);
@@ -206,12 +206,12 @@ export function SuperAppSidebar({
           isSupportOpen={isSupportOpen}
         />
       ) : activeRailTab === 'ORDERS' && isAuthenticated && user ? (
-        /* Customer: the Orders rail icon swaps the services list for their own orders */
-        <CustomerOrdersSidebar user={user} onStartNewOrder={onStartNewOrder} onOpenAuth={openAuth} onOpenProfile={onOpenProfile} onOrderOpened={() => setMobileView('CHAT')} />
+        /* Client: the Orders rail icon swaps the services list for their own orders */
+        <ClientOrdersSidebar user={user} onStartNewOrder={onStartNewOrder} onOpenAuth={openAuth} onOpenProfile={onOpenProfile} onOrderOpened={() => setMobileView('CHAT')} />
       ) : (
-        /* Customer / guest: the services catalog */
+        /* Client / guest: the services catalog */
         <>
-          <CustomerSidebarTop
+          <ClientSidebarTop
             isAuthenticated={isAuthenticated}
             user={user}
             onStartNewOrder={onStartNewOrder}

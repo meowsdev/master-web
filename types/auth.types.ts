@@ -1,8 +1,8 @@
 export enum UserRole {
-  CUSTOMER = 'CUSTOMER',
-  PROVIDER = 'PROVIDER',
+  CLIENT = 'CLIENT',
+  PARTNER = 'PARTNER',
   COUNSELOR = 'COUNSELOR',
-  TECHNICIAN = 'TECHNICIAN',
+  SPECIALIST = 'SPECIALIST',
   ADMIN = 'ADMIN',
   HR = 'HR',
   MANAGER = 'MANAGER',
@@ -35,10 +35,10 @@ export interface User {
   status: UserStatus;
   isVerified: boolean;
   activeProfile?: RoleProfile | null;
-  customerProfile?: RoleProfile | null;
-  providerProfile?: RoleProfile | null;
+  clientProfile?: RoleProfile | null;
+  partnerProfile?: RoleProfile | null;
   counselorProfile?: RoleProfile | null;
-  technicianProfile?: RoleProfile | null;
+  specialistProfile?: RoleProfile | null;
   availableRoles?: UserRole[];
   addresses?: Array<{
     id: string;
@@ -61,7 +61,7 @@ export interface SessionResponse {
   user: User;
 }
 
-/** Legacy login (technician): tokens still come back in the body. */
+/** Legacy login (specialist): tokens still come back in the body. */
 export interface AuthResponse extends SessionResponse {
   accessToken: string;
   refreshToken?: string;
@@ -76,7 +76,7 @@ export interface VerifyOtpDto {
   code: string;
 }
 
-export interface TechnicianLoginDto {
+export interface SpecialistLoginDto {
   phoneNumber: string;
   password: string;
 }

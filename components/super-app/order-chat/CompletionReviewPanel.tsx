@@ -10,8 +10,8 @@ import { Order, OrderStatusRequestEntry, PendingOrderStatusRequest } from '@/typ
 import { EMPTY_AMOUNT_ROW, sumAmountRows, toAmountRows } from './AmountRowsEditor';
 import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, isCostsReady } from './CloseQuestions';
 
-const KEYS_TO_REFRESH = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer', 'provider-wallet', 'expense-claims'];
-const ROLE_LABEL: Record<string, string> = { PROVIDER: 'Provider', TECHNICIAN: 'Technician' };
+const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer', 'partner-wallet', 'expense-claims'];
+const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist' };
 
 const apiErrorMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -38,10 +38,10 @@ function sentCosts(request: PendingOrderStatusRequest): CostsAnswer {
 const costsKey = (costs: CostsAnswer) => (costs.hasCosts ? JSON.stringify(costsPayload(costs)) : '[]');
 
 /*
- * An admin answering a cash Work Complete. Opened from the request bar's "রিভিউ করুন". Shows what the provider /
- * technician sent (bill, tip, costs, what was done) and how often they were warned before. The admin calls the
- * customer, corrects any figure, may mark "ভুল তথ্য" (the requester gets a warning in Support), and approves: the
- * order completes and the commission (percent of bill - costs) goes to the provider's due in one step. Or sends it back.
+ * An admin answering a cash Work Complete. Opened from the request bar's "রিভিউ করুন". Shows what the partner /
+ * specialist sent (bill, tip, costs, what was done) and how often they were warned before. The admin calls the
+ * client, corrects any figure, may mark "ভুল তথ্য" (the requester gets a warning in Support), and approves: the
+ * order completes and the commission (percent of bill - costs) goes to the partner's due in one step. Or sends it back.
  */
 export function CompletionReview({ order, request, onClose }: { order: Order; request: PendingOrderStatusRequest; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -62,7 +62,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
   });
   const warnings = requests.find((entry) => entry.id === request.id)?.requesterWarnings ?? 0;
 
-  const who = request.requestedByName || ROLE_LABEL[request.requestedByRole] || 'Provider';
+  const who = request.requestedByName || ROLE_LABEL[request.requestedByRole] || 'Partner';
   const bill = Number(billText) || 0;
   const tip = Number(tipText) || 0;
   const advancePaid = Number(order.advancePaid ?? 0);
@@ -113,9 +113,9 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
   return (
     <SidePanelShell title="Work Complete-এর অনুরোধ" onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
-        কাস্টমারের সাথে কথা বলে বিল, টিপস আর খরচ মিলিয়ে দেখুন। ঠিক না থাকলে বদলে দিন, তারপর অনুমোদন দিন। অনুমোদন দিলে তবেই order সম্পন্ন হবে আর কমিশন কাটবে।
+        ক্লায়েন্টের সাথে কথা বলে বিল, টিপস আর খরচ মিলিয়ে দেখুন। ঠিক না থাকলে বদলে দিন, তারপর অনুমোদন দিন। অনুমোদন দিলে তবেই order সম্পন্ন হবে আর কমিশন কাটবে।
       </p>
-      {order.provider?.autoApproveRequests && (
+      {order.partner?.autoApproveRequests && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">{autoApproveText(request.createdAt)}</p>
       )}
 
@@ -147,7 +147,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
           />
           <p className={`mt-[6px] text-[12px] font-medium ${isBillOk ? 'text-muted' : 'text-[#d64545]'}`}>
             অর্ডারের বিল ছিল {formatTaka(order.totalPrice)}
-            {advancePaid > 0 ? `; কাস্টমার অ্যাপে ${formatTaka(advancePaid)} আগেই দিয়েছেন${isBillOk ? '' : ', এর কম হবে না'}` : ''}
+            {advancePaid > 0 ? `; ক্লায়েন্ট অ্যাপে ${formatTaka(advancePaid)} আগেই দিয়েছেন${isBillOk ? '' : ', এর কম হবে না'}` : ''}
           </p>
         </div>
         <div className="rounded-[10px] border border-line p-[10px]">
@@ -171,7 +171,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
         <Row label="ক্যাশে নেওয়া" value={formatTaka(cash)} />
         {costsTotal > 0 && <Row label="পার্টসের খরচ" value={`− ${formatTaka(costsTotal)}`} />}
         <Row label="প্ল্যাটফর্মের কমিশন রেট" value={`${percent.toLocaleString('bn-BD-u-nu-latn', { maximumFractionDigits: 2 })}%`} />
-        <Row label="প্ল্যাটফর্ম পাবে (প্রোভাইডারের Due-তে যোগ হবে)" value={formatTaka(commission)} isStrong />
+        <Row label="প্ল্যাটফর্ম পাবে (পার্টনারের Due-তে যোগ হবে)" value={formatTaka(commission)} isStrong />
       </div>
 
       <label className="mt-[12px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line p-[10px]">
@@ -220,7 +220,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
             onChange={(event) => setAdminNote(event.target.value)}
             maxLength={300}
             rows={2}
-            placeholder="নোট (ঐচ্ছিক), যেমন: কাস্টমার ফোনে জানিয়েছেন ৳4500 দিয়েছেন"
+            placeholder="নোট (ঐচ্ছিক), যেমন: ক্লায়েন্ট ফোনে জানিয়েছেন ৳4500 দিয়েছেন"
             className="mt-[16px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[16px] flex justify-center gap-[10px]">

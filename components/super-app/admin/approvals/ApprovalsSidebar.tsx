@@ -9,7 +9,7 @@ import { PendingRequest, PendingRequestType } from '@/services/admin-requests.se
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
-import { CustomerSidebarTop } from '../../CustomerSidebarTop';
+import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 
@@ -34,7 +34,7 @@ const TYPES: PendingRequestType[] = ['COMPLETED', 'HOLD', 'CANCELLED', 'EXPENSE'
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = TYPES.map((type) => TYPE_LABEL[type]);
 
-const ROLE_LABEL: Record<string, string> = { PROVIDER: 'Provider', TECHNICIAN: 'Technician', ADMIN: 'Admin' };
+const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist', ADMIN: 'Admin' };
 
 const shortTime = (iso: string) =>
   new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -43,9 +43,9 @@ const shortTime = (iso: string) =>
  * Admin's requests (the "রিকোয়েস্ট" tab of All orders since 2026-12-07, formerly the rail's "অনুমোদন"): every Work Complete, Hold and Cancel request and every cost claim that waits for an
  * admin, oldest first, one chip per kind. A row opens its order with the review panel on the right, where it is
  * approved or rejected.
- * "ক্যাশ জমা" (owner, 2026-12-09): cash a provider paid for their due, sent to this counselor (an admin sees all). The
+ * "ক্যাশ জমা" (owner, 2026-12-09): cash a partner paid for their due, sent to this counselor (an admin sees all). The
  * row has "টাকা পেয়েছি" / "পাইনি" itself, since it may have no order; opening it shows the order's details (who took
- * the cash), or the provider's details when there is no order.
+ * the cash), or the partner's details when there is no order.
  * "বিকাশ" (owner, 2026-12-11): money sent by hand to the company's bKash number. The row shows the proof (the
  * sender's number, the TrxID and the screenshot) and is answered right here: approving it runs the real payment.
  */
@@ -75,7 +75,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
   const open = (request: PendingRequest) => {
     if (!request.orderId) {
       // A payment with no order: whoever sent it.
-      const memberId = request.providerUserId ?? request.payerUserId;
+      const memberId = request.partnerUserId ?? request.payerUserId;
       if (memberId) openPanel(memberId, 'adminMember');
       return;
     }
@@ -93,7 +93,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
 
   return (
     <>
-      <CustomerSidebarTop
+      <ClientSidebarTop
         isAuthenticated
         user={user}
         onOpenAuth={onOpenAuth}
@@ -118,7 +118,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
           <p className="p-[24px] text-center text-[14px] font-medium text-muted">{requests.length === 0 ? 'অনুমোদনের অপেক্ষায় কিছু নেই।' : 'কিছু মেলেনি।'}</p>
         )}
         {visible.map((request) => {
-          const name = request.requestedByName || 'Provider';
+          const name = request.requestedByName || 'Partner';
           const who = [name, request.requestedByRole ? ROLE_LABEL[request.requestedByRole] : null].filter(Boolean).join(' · ');
           const isCash = request.type === 'DUE_CASH';
           const isBkash = request.type === 'MANUAL_PAYMENT';

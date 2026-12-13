@@ -3,7 +3,7 @@ import { apiClient } from '@/lib/axios';
 import { shrinkImageFile } from '@/lib/image-compress';
 import { PriceUnit } from '@/types/service.types';
 
-export interface AdminProvider {
+export interface AdminPartner {
   id: string;
   companyName: string | null;
   rating: string | number;
@@ -11,7 +11,7 @@ export interface AdminProvider {
   totalCompletedOrders: number;
   isAvailable: boolean;
   isBlockedForNegative: boolean;
-  /** What the provider owes the platform. */
+  /** What the partner owes the platform. */
   dueAmount: number;
   kyc: { status: string } | null;
   user: { id: string; name: string | null; username: string | null; mobileNumber: string; status: string; profilePhoto: string | null };
@@ -38,13 +38,13 @@ export interface AdminServiceInput {
 
 /** Admin-only screens. Every call is checked by the backend's role guard; nothing here grants access. */
 export const adminService = {
-  createTechnician: async (dto: { name: string; mobileNumber: string; providerAgencyId?: string }) =>
-    (await apiClient.post('/technician-profile', dto)).data,
+  createSpecialist: async (dto: { name: string; mobileNumber: string; partnerAgencyId?: string }) =>
+    (await apiClient.post('/specialist-profile', dto)).data,
 
-  assignTechnicianAgency: async (technicianId: string, providerAgencyId: string | null) =>
-    (await apiClient.patch(`/technician-profile/${technicianId}/agency`, { providerAgencyId })).data,
+  assignSpecialistAgency: async (specialistId: string, partnerAgencyId: string | null) =>
+    (await apiClient.patch(`/specialist-profile/${specialistId}/agency`, { partnerAgencyId })).data,
 
-  listProviders: async () => (await apiClient.get<AdminProvider[]>('/admin/providers')).data,
+  listPartners: async () => (await apiClient.get<AdminPartner[]>('/admin/partners')).data,
 
   /** Upload an image file for a service or main service; returns the link to store on it. */
   uploadServicePicture: async (file: File) => {

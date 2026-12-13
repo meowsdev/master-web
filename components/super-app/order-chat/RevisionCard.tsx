@@ -6,8 +6,8 @@ import { openRevision } from '@/lib/revision';
 import { Order } from '@/types/order.types';
 
 /*
- * A running revision on an order's timeline, the same card for every viewer: what is wrong (the provider finishes it
- * with Revision Done in the status box). Asking for a revision is in the order's status box (the customer, or an
+ * A running revision on an order's timeline, the same card for every viewer: what is wrong (the partner finishes it
+ * with Revision Done in the status box). Asking for a revision is in the order's status box (the client, or an
  * admin who may), so this card no longer offers it.
  */
 export function RevisionCard({ order }: { order: Order }) {

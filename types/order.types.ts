@@ -25,19 +25,19 @@ export enum PaymentMode {
   BANK = 'BANK',
 }
 
-export interface ProviderReview {
+export interface PartnerReview {
   id: string;
   orderId: string;
-  providerId: string;
-  customerId: string;
-  customerRating: number;
-  providerRating?: number;
+  partnerId: string;
+  clientId: string;
+  clientRating: number;
+  partnerRating?: number;
   reviewComment?: string;
-  continueWithProvider: boolean;
+  continueWithPartner: boolean;
   isPublic: boolean;
   createdAt: string;
   updatedAt: string;
-  /** Null while blind: hidden from the provider side until both reviewed or 72 hours passed. */
+  /** Null while blind: hidden from the partner side until both reviewed or 72 hours passed. */
   publishedAt?: string | null;
 }
 
@@ -51,19 +51,19 @@ export interface OrderUserProfile {
   profilePhoto?: string | null;
 }
 
-export interface OrderCustomer {
+export interface OrderClient {
   id: string;
   userId: string;
   user?: OrderUserProfile;
 }
 
-export interface OrderProvider {
+export interface OrderPartner {
   id: string;
   userId: string;
-  /** Provider's average rating; 0 until the first review. */
+  /** Partner's average rating; 0 until the first review. */
   rating?: string | number;
   companyName?: string | null;
-  /** Admin's toggle: this provider's requests and job costs are approved on their own after an hour unanswered. */
+  /** Admin's toggle: this partner's requests and job costs are approved on their own after an hour unanswered. */
   autoApproveRequests?: boolean;
   user?: OrderUserProfile;
 }
@@ -75,7 +75,7 @@ export interface ServiceRevision {
   attachedImages?: string[];
   revisionStatus: 'REQUESTED' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED';
   warrantyExpiresAt?: string | null;
-  /** The provider's / technician's answer when finishing: why the order came back after completion. */
+  /** The partner's / specialist's answer when finishing: why the order came back after completion. */
   completionReason?: string | null;
   /** Was the first job's quality the cause? Null until the revision is finished. */
   wasQualityIssue?: boolean | null;
@@ -84,7 +84,7 @@ export interface ServiceRevision {
   updatedAt: string;
 }
 
-/** Payment record of an order. ONLINE means the provider asked for online payment and the customer has not paid yet. */
+/** Payment record of an order. ONLINE means the partner asked for online payment and the client has not paid yet. */
 export interface OrderPaymentAndTip {
   paymentMode: PaymentMode | 'ONLINE';
   serviceAmountPaid: string | number;
@@ -94,30 +94,30 @@ export interface OrderPaymentAndTip {
   updatedAt?: string;
 }
 
-/** Who is handling an order, as the backend words it for the customer. */
+/** Who is handling an order, as the backend words it for the client. */
 export interface OrderAssignee {
-  /** "@hamid115", or null while no technician is assigned. */
-  technician: string | null;
-  /** Company name (priority) or "@username" of the provider. */
-  provider: string | null;
-  /** Technician first, else the provider. */
+  /** "@hamid115", or null while no specialist is assigned. */
+  specialist: string | null;
+  /** Company name (priority) or "@username" of the partner. */
+  partner: string | null;
+  /** Specialist first, else the partner. */
   primary: string | null;
-  /** "@manik05"; null until a provider accepts. */
-  providerUsername: string | null;
-  /** The provider's company name, or their own name without a company; null until accepted. */
-  providerName: string | null;
+  /** "@manik05"; null until a partner accepts. */
+  partnerUsername: string | null;
+  /** The partner's company name, or their own name without a company; null until accepted. */
+  partnerName: string | null;
 }
 
 /** Who is coming for an accepted order; null while it is still pending. */
 export interface OrderAssignmentCard {
-  role: 'TECHNICIAN' | 'PROVIDER';
+  role: 'SPECIALIST' | 'PARTNER';
   name: string | null;
   photoUrl: string | null;
   workshopAddress: string | null;
   shopName: string | null;
   /** Both people by name, to open their profiles (left out by an older backend). */
-  provider?: { userId: string | null; name: string | null } | null;
-  technician?: { userId: string | null; name: string | null } | null;
+  partner?: { userId: string | null; name: string | null } | null;
+  specialist?: { userId: string | null; name: string | null } | null;
 }
 
 export interface OrderPriceLine {
@@ -132,7 +132,7 @@ export interface OrderBookingDetail {
   quantity: number;
   description?: string | null;
   addressDetail: string;
-  /** Where the work is done; the provider sees them as names next to the address. */
+  /** Where the work is done; the partner sees them as names next to the address. */
   districtId?: number;
   upazilaId?: number;
   /** YYYY-MM-DD (ISO date from the backend). */
@@ -141,7 +141,7 @@ export interface OrderBookingDetail {
   priceBreakdown: OrderPriceLine[];
 }
 
-export type OrderCreator = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
+export type OrderCreator = 'CLIENT' | 'PARTNER' | 'ADMIN';
 
 /** UPCOMING → (ARRIVAL_LATE) → WORKING → (WORK_LATE) → DONE. */
 export type TimingPhase = 'UPCOMING' | 'ARRIVAL_LATE' | 'WORKING' | 'WORK_LATE' | 'DONE';
@@ -168,7 +168,7 @@ export interface OrderTiming {
 export type TimeExtensionKind = 'ARRIVAL' | 'WORK';
 export type TimeExtensionStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'AUTO_ACCEPTED';
 
-/** A provider's / technician's ask for more time; the customer answers, or it is accepted on its own. */
+/** A partner's / specialist's ask for more time; the client answers, or it is accepted on its own. */
 export interface OrderTimeExtension {
   id: string;
   orderId: string;
@@ -182,11 +182,11 @@ export interface OrderTimeExtension {
   createdAt: string;
 }
 
-export type OrderPersonRole = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'COUNSELOR' | 'ADMIN';
+export type OrderPersonRole = 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'COUNSELOR' | 'ADMIN';
 
 /**
- * One person on an order, with the id their profile panel opens by. The customer, provider and technician come to
- * everyone; the counselor and an office creator only to staff and to the order's provider / technician.
+ * One person on an order, with the id their profile panel opens by. The client, partner and specialist come to
+ * everyone; the counselor and an office creator only to staff and to the order's partner / specialist.
  */
 export interface OrderPerson {
   userId: string;
@@ -197,7 +197,7 @@ export interface OrderPerson {
 
 export interface Order {
   id: string;
-  /** Random 6-character code (A-Z, 0-9) the customer quotes, e.g. A94K2B. */
+  /** Random 6-character code (A-Z, 0-9) the client quotes, e.g. A94K2B. */
   referenceCode: string;
   /**
    * Copied from the service's category when the order was placed and never read again, so a running order keeps
@@ -205,33 +205,33 @@ export interface Order {
    */
   serviceKind?: ServiceKind;
   completedAt?: string | null;
-  /** When a provider first took the order; null while it is pending. */
+  /** When a partner first took the order; null while it is pending. */
   acceptedAt?: string | null;
-  /** When the provider / technician pressed "arrived" (also on untimed orders, where `timing` is null). */
+  /** When the partner / specialist pressed "arrived" (also on untimed orders, where `timing` is null). */
   arrivedAt?: string | null;
   assignee?: OrderAssignee;
   assignmentCard?: OrderAssignmentCard | null;
   /** Backend rule: running orders, or a completed one reopened by a revision. */
   isChatOpen?: boolean;
   bookingDetail?: OrderBookingDetail | null;
-  providerId: string;
-  customerId: string;
-  technicianId?: string | null;
+  partnerId: string;
+  clientId: string;
+  specialistId?: string | null;
   serviceId: string;
   /** The main service (chat) this order is a tab of. */
   categoryId?: string | null;
-  /** A custom order waiting for the customer to accept the provider's price. */
+  /** A custom order waiting for the client to accept the partner's price. */
   isPricePending?: boolean;
   service?: Service;
-  customer?: OrderCustomer;
-  provider?: OrderProvider;
-  technician?: OrderProvider;
+  client?: OrderClient;
+  partner?: OrderPartner;
+  specialist?: OrderPartner;
   originalPrice: string | number;
   adminCommission: string | number;
-  /** The provider's commission percent when they got the order (30 = 30%). */
+  /** The partner's commission percent when they got the order (30 = 30%). */
   commissionRate?: string | number;
   additionalPrice: string | number;
-  /** Cancelled after the customer paid the provider cash: the amount the commission was taken on (null otherwise). */
+  /** Cancelled after the client paid the partner cash: the amount the commission was taken on (null otherwise). */
   cancelPaidAmount?: string | number | null;
   totalPrice: string | number;
   finalPrice?: string | number;
@@ -241,17 +241,17 @@ export interface Order {
   dueAmount: string | number;
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;
-  /** Paused by its technician, provider or an admin; orderStatus stays as it was. Missing on old API responses. */
+  /** Paused by its specialist, partner or an admin; orderStatus stays as it was. Missing on old API responses. */
   isOnHold?: boolean;
   /** Why it is on hold. */
   holdReason?: string | null;
-  /** A held order's next follow-up with the customer (lib/follow-up.ts): staff, and a running hold's provider / technician; never the customer. */
+  /** A held order's next follow-up with the client (lib/follow-up.ts): staff, and a running hold's partner / specialist; never the client. */
   followUpAt?: string | null;
-  /** Staff only: the running hold's follow-up was set by its provider / technician (a miss counts against them). */
+  /** Staff only: the running hold's follow-up was set by its partner / specialist (a miss counts against them). */
   followUpByWorker?: boolean;
-  /** Placed where no provider serves the area: a held order shown as Unserved until staff assign a provider. */
+  /** Placed where no partner serves the area: a held order shown as Unserved until staff assign a partner. */
   unservedAt?: string | null;
-  /** A provider's / technician's hold or cancel waiting for an admin (at most one). Missing on old API responses. */
+  /** A partner's / specialist's hold or cancel waiting for an admin (at most one). Missing on old API responses. */
   statusRequests?: PendingOrderStatusRequest[];
   heldAt?: string | null;
   /** Set when the order went to legal escalation (shown as Hold; replaces the old DISPUTED status). */
@@ -262,7 +262,7 @@ export interface Order {
   updatedAt: string;
   /** When anyone last did something in the order (a message, a status change, a request...): lists put it on top. */
   lastActivityAt?: string;
-  /** Who created the order (a tag on every screen). Orders from before this was recorded are CUSTOMER. */
+  /** Who created the order (a tag on every screen). Orders from before this was recorded are CLIENT. */
   createdByRole?: OrderCreator;
   /** The creator's name for that tag; null on old orders or a deleted account. */
   createdBy?: { name: string | null } | null;
@@ -270,9 +270,9 @@ export interface Order {
   counselorId?: string | null;
   /** Who is on the order, for the avatar row (header and order card). The backend filters it per viewer. */
   people?: OrderPerson[];
-  providerReview?: ProviderReview | null;
-  /** The provider's (or technician's) rating of the customer after completion; null until given. */
-  customerRating?: { rating: number; comment?: string | null; createdAt: string; publishedAt?: string | null } | null;
+  partnerReview?: PartnerReview | null;
+  /** The partner's (or specialist's) rating of the client after completion; null until given. */
+  clientRating?: { rating: number; comment?: string | null; createdAt: string; publishedAt?: string | null } | null;
   /**
    * Blind reviews: each side sees the other's review only once both are published (both given, or 72 hours after
    * completion). The backend leaves the other side's unpublished review out; staff get both.
@@ -292,30 +292,30 @@ export interface Order {
     dueAfter?: string | number | null;
     createdAt: string;
   }>;
-  /** False while the order is only offered to providers (the provider on it is a stand-in); true once one accepted. */
+  /** False while the order is only offered to partners (the partner on it is a stand-in); true once one accepted. */
   isAccepted?: boolean;
-  /** Provider only: while a new order is offered to them, when their offer runs out. */
+  /** Partner only: while a new order is offered to them, when their offer runs out. */
   myOfferExpiresAt?: string | null;
-  /** Provider's list: this offer is a running order an admin is moving to them from its late provider. */
+  /** Partner's list: this offer is a running order an admin is moving to them from its late partner. */
   isReassignOffer?: boolean;
-  /** Staff only: pending and nobody holds a live offer, so an admin has to send it to a provider. */
+  /** Staff only: pending and nobody holds a live offer, so an admin has to send it to a partner. */
   needsAttention?: boolean;
-  /** Staff only: how many providers were offered it so far. */
+  /** Staff only: how many partners were offered it so far. */
   offerCount?: number;
-  /** Staff list: the provider sent the job's costs and an admin has not reviewed them yet. */
+  /** Staff list: the partner sent the job's costs and an admin has not reviewed them yet. */
   hasPendingExpenseClaim?: boolean;
   /** Completed, not reviewed yet: the tab stays so the payment result and review card show. */
   isReviewPending?: boolean;
   revisions?: ServiceRevision[];
   /** An admin's order for a service not in the catalog; `service` then carries the names the admin typed. */
   isCustomService?: boolean;
-  /** False when the customer has not verified their number by OTP: online payment is off, cash only. */
+  /** False when the client has not verified their number by OTP: online payment is off, cash only. */
   canPayOnline?: boolean;
   /**
-   * The customer's phone number, sent only to the provider / technician doing this job and only when the customer
-   * never verified their number by OTP (owner, 2026-12-10). Null for everyone else and for a verified customer.
+   * The client's phone number, sent only to the partner / specialist doing this job and only when the client
+   * never verified their number by OTP (owner, 2026-12-10). Null for everyone else and for a verified client.
    */
-  customerPhoneForWorker?: string | null;
+  clientPhoneForWorker?: string | null;
   /** Last moment a revision may be requested (7-day warranty from completion); null if never completed. */
   revisionDeadline?: string | null;
 }
@@ -331,18 +331,18 @@ export interface OrderStatusLogEntry {
   wasOnHold: boolean;
   isOnHold: boolean;
   reason: string;
-  /** Set when it was a provider's / technician's request that an admin approved. */
+  /** Set when it was a partner's / specialist's request that an admin approved. */
   approvedByName?: string | null;
-  /** Hold / cancel: whether the customer had paid (cash) and how much. Null when not asked. */
-  customerPaid?: boolean | null;
-  customerPaidAmount?: string | number | null;
+  /** Hold / cancel: whether the client had paid (cash) and how much. Null when not asked. */
+  clientPaid?: boolean | null;
+  clientPaidAmount?: string | number | null;
   createdAt: string;
   /** The viewer made this change: the chat shows it on their side. Missing from an older server. */
   isMine?: boolean;
 }
 
 /**
- * A provider's / technician's ask to hold (onHold), cancel (toStatus CANCELLED) or finish a cash job (toStatus
+ * A partner's / specialist's ask to hold (onHold), cancel (toStatus CANCELLED) or finish a cash job (toStatus
  * COMPLETED: Work Complete), waiting for an admin.
  */
 export interface PendingOrderStatusRequest {
@@ -352,15 +352,15 @@ export interface PendingOrderStatusRequest {
   toStatus: OrderStatus | null;
   onHold: boolean;
   reason: string;
-  /** Whether the customer had paid (cash) and how much; null on requests from before this was asked. */
-  customerPaid?: boolean | null;
-  customerPaidAmount?: string | number | null;
+  /** Whether the client had paid (cash) and how much; null on requests from before this was asked. */
+  clientPaid?: boolean | null;
+  clientPaidAmount?: string | number | null;
   /** Cancel: the parts / costs written with the request (a claim for the admin once approved). */
   expenseItems?: Array<{ label: string; amount: number }> | null;
   /** Work Complete only: the bill the job was finished for and the cash tip, as sent. */
   billAmount?: string | number | null;
   tipAmount?: string | number | null;
-  /** Hold: when the requester will follow up with the customer (goes on the order when approved). Never the customer's. */
+  /** Hold: when the requester will follow up with the client (goes on the order when approved). Never the client's. */
   followUpAt?: string | null;
   createdAt: string;
 }

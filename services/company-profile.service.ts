@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/axios';
 import type { CompanyShowcase } from '@/lib/company-showcase';
 
-/** The company's public profile: what customers, technicians and providers see in their Support chat. */
+/** The company's public profile: what clients, specialists and partners see in their Support chat. */
 export interface CompanyProfile {
   name: string | null;
   tagline: string | null;

@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/axios';
 import { OrderTimeExtension, OrderTiming, TimeExtensionKind, TimingPhase } from '@/types/order.types';
 
-/** A provider's punctuality over a window (the admin's card and watch list). */
+/** A partner's punctuality over a window (the admin's card and watch list). */
 export interface PunctualityStats {
   orders: number;
   onTimeArrivals: number;
@@ -15,7 +15,7 @@ export interface PunctualityStats {
   score: number | null;
 }
 
-export interface ProviderPunctualityReport extends PunctualityStats {
+export interface PartnerPunctualityReport extends PunctualityStats {
   windowDays: number;
   lateOrders: Array<{
     orderId: string;
@@ -30,7 +30,7 @@ export interface ProviderPunctualityReport extends PunctualityStats {
 }
 
 export interface PunctualityWatchRow extends PunctualityStats {
-  providerId: string;
+  partnerId: string;
   userId: string | null;
   name: string | null;
   lateOrders: number;
@@ -55,7 +55,7 @@ export const orderTimingService = {
 
   watchList: async () => (await apiClient.get<PunctualityWatchRow[]>('/admin/punctuality/watch-list')).data,
 
-  /** By the provider's account (user) id. */
-  providerReport: async (providerUserId: string) =>
-    (await apiClient.get<ProviderPunctualityReport>(`/admin/punctuality/providers/${providerUserId}`)).data,
+  /** By the partner's account (user) id. */
+  partnerReport: async (partnerUserId: string) =>
+    (await apiClient.get<PartnerPunctualityReport>(`/admin/punctuality/partners/${partnerUserId}`)).data,
 };

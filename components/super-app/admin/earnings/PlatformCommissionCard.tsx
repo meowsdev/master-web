@@ -8,8 +8,8 @@ import { platformSettingsService } from '@/services/platform-settings.service';
 const QUERY_KEY = ['admin-platform-order-commission'];
 
 /*
- * Admin only: the global commission on orders from the platform (the platform's share). Every provider without
- * their own rate gets it, which is every provider added from now on; a provider's own rate (set on their details)
+ * Admin only: the global commission on orders from the platform (the platform's share). Every partner without
+ * their own rate gets it, which is every partner added from now on; a partner's own rate (set on their details)
  * wins over it. New orders only: running orders keep their percent.
  */
 export function PlatformCommissionCard() {
@@ -64,7 +64,7 @@ function RateForm({ saved, isSaving, onSave }: { saved: number; isSaving: boolea
       </div>
       {!isValid && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">০ থেকে ১০০-এর মধ্যে লিখুন।</p>}
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-        যে প্রোভাইডারের নিজের আলাদা হার নেই (নতুন সব প্রোভাইডার) সে এটা পাবে। কারো জন্য আলাদা হার দিতে তার প্রোফাইলের Commission অংশে যান। বদলালে নতুন অর্ডারে লাগবে, চলমান অর্ডারে না।
+        যে পার্টনারের নিজের আলাদা হার নেই (নতুন সব পার্টনার) সে এটা পাবে। কারো জন্য আলাদা হার দিতে তার প্রোফাইলের Commission অংশে যান। বদলালে নতুন অর্ডারে লাগবে, চলমান অর্ডারে না।
       </p>
     </div>
   );

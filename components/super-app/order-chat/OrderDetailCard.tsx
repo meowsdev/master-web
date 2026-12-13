@@ -18,7 +18,7 @@ interface OrderDetailCardProps {
 
 /**
  * "mm.ss" since the order was placed. It ticks while the order waits and freezes at the
- * moment of acceptance (`stoppedAt`), so the customer sees how long the provider took.
+ * moment of acceptance (`stoppedAt`), so the client sees how long the partner took.
  */
 function useWaitingTime(since: string, stoppedAt?: string | null) {
   const [now, setNow] = useState(() => Date.now());
@@ -40,10 +40,10 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
   const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
   // Payment state is the backend's call (paymentStatus / dueAmount), never guessed on screen.
   const isPaid = order.paymentStatus === PaymentStatus.PAID || Number(order.dueAmount) <= 0;
-  // An advance needs a provider on the job and an order that is not settled yet (the backend enforces the same).
+  // An advance needs a partner on the job and an order that is not settled yet (the backend enforces the same).
   const canPayAdvance = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   /*
-   * Complete means the money is settled: an order whose status says Complete while the customer still owes for
+   * Complete means the money is settled: an order whose status says Complete while the client still owes for
    * it reads Active here too (isAwaitingPayment), the same as in every order list.
    */
   const statusLabel =
@@ -68,7 +68,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
             type="button"
             onClick={onPayNow}
             disabled={isPaid || isCancelled || !canPayAdvance}
-            title={!canPayAdvance && !isPaid && !isCancelled ? 'You can pay once a provider accepts your order' : undefined}
+            title={!canPayAdvance && !isPaid && !isCancelled ? 'You can pay once a partner accepts your order' : undefined}
             className="cursor-pointer rounded-[8px] border border-chip bg-white px-[12px] py-[6px] text-[13px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-muted disabled:opacity-80"
           >
             {isPaid ? 'Paid' : 'Pay Now'}
@@ -91,7 +91,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
           </OrderDetailLine>
         ))}
         {detail && <OrderDetailLine icon={Home01Icon}>{detail.addressDetail}</OrderDetailLine>}
-        {/* An Unassigned order (staff's, on hold) has no visit day yet: staff set it with the customer. */}
+        {/* An Unassigned order (staff's, on hold) has no visit day yet: staff set it with the client. */}
         {detail && (
           <OrderDetailLine icon={Calendar03Icon}>
             {isUnassignedHold(order) ? 'ভিজিটের দিন পরে ঠিক করা হবে' : formatScheduleLine(detail)}
@@ -99,7 +99,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
         )}
       </ul>
 
-      {/* Bottom left: when the order was sent, as on the provider-assigned card. */}
+      {/* Bottom left: when the order was sent, as on the partner-assigned card. */}
       <footer className="mt-[14px] flex items-end justify-between gap-[12px]">
         <time dateTime={order.createdAt} title={new Date(order.createdAt).toLocaleString()} className="shrink-0 text-[12px] font-medium text-muted">
           {formatMessageTime(order.createdAt)}
@@ -109,7 +109,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
             <span className="text-[13px] font-medium">
               {isWaiting ? 'Waiting time' : 'Accepted in'}: {waitingTime}
             </span>
-            {/* Once a provider has accepted, cancelling is no longer possible: the button stays but is disabled. */}
+            {/* Once a partner has accepted, cancelling is no longer possible: the button stays but is disabled. */}
             <button
               type="button"
               onClick={onCancel}

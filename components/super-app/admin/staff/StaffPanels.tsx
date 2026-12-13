@@ -19,8 +19,8 @@ const CHANGE_ROLE_OPTIONS = ASSIGNABLE_ROLES.map((role) => ({ value: role, label
 
 const ROLE_NOTE: Record<AssignableRole, string> = {
   ADMIN: 'অ্যাপের সব কিছু পরিচালনা করতে পারবেন, অন্য স্টাফ ও অ্যাডমিনের পদ বদলানো সহ।',
-  MANAGER: 'সব অর্ডার, সার্ভিস, পার্টনার ও কাস্টমার পরিচালনা করতে পারবেন। ব্যান ও টেকনিশিয়ান পরিচালনা পারবেন না।',
-  SUPPORT: 'সব অর্ডার দেখবেন এবং পার্টনার, টেকনিশিয়ান ও কাস্টমারের সাথে চ্যাট করবেন।',
+  MANAGER: 'সব অর্ডার, সার্ভিস, পার্টনার ও ক্লায়েন্ট পরিচালনা করতে পারবেন। ব্যান ও স্পেশালিস্ট পরিচালনা পারবেন না।',
+  SUPPORT: 'সব অর্ডার দেখবেন এবং পার্টনার, স্পেশালিস্ট ও ক্লায়েন্টের সাথে চ্যাট করবেন।',
   HR: 'সব অর্ডার ও তার চ্যাট দেখবেন।',
   COUNSELOR: 'সব অর্ডার ও তার চ্যাট দেখবেন; বাকি কাজ Staff ট্যাবের "কাউন্সেলরের পারমিশন" থেকে আপনি যা চালু করবেন।',
 };
@@ -38,7 +38,7 @@ export function AddStaffPanel({ adminId, onClose }: { adminId: string; onClose: 
   return (
     <SidePanelShell title="নতুন স্টাফ যোগ করুন" onClose={onClose}>
       <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">
-        এই নম্বরে তিনি OTP দিয়ে লগইন করবেন এবং তার পদ অনুযায়ী স্ক্রিন পাবেন। কাস্টমার বা পার্টনারের নম্বর স্টাফ হতে পারবে না।
+        এই নম্বরে তিনি OTP দিয়ে লগইন করবেন এবং তার পদ অনুযায়ী স্ক্রিন পাবেন। ক্লায়েন্ট বা পার্টনারের নম্বর স্টাফ হতে পারবে না।
       </p>
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>

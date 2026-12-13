@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useImageViewerStore } from '@/store/useImageViewerStore';
-import { providerKycService } from '@/services/provider-kyc.service';
+import { partnerKycService } from '@/services/partner-kyc.service';
 
 /*
- * A private KYC picture (NID side or the provider's photo). It is fetched with the login and shown from memory,
+ * A private KYC picture (NID side or the partner's photo). It is fetched with the login and shown from memory,
  * so the picture never has a public address; the memory is freed when the picture leaves the screen.
  */
 export function KycImage({ fileKey, alt, className = '', zoomable = false }: { fileKey: string; alt: string; className?: string; zoomable?: boolean }) {
@@ -15,7 +15,7 @@ export function KycImage({ fileKey, alt, className = '', zoomable = false }: { f
   useEffect(() => {
     let url: string | null = null;
     let isCurrent = true;
-    providerKycService
+    partnerKycService
       .fileBlob(fileKey)
       .then((blob) => {
         if (!isCurrent) return;

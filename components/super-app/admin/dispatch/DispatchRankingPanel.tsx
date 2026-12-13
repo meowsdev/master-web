@@ -25,12 +25,12 @@ const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
   responseRate: { title: '⚡ রেসপন্স রেট', hint: 'গত ৬০ দিনে কত অফারের সময়মতো উত্তর দিয়েছে' },
   responseSpeed: { title: '⏱ রেসপন্সের গতি', hint: 'অফার পেয়ে কত দ্রুত উত্তর দেয়' },
   successScore: { title: '✅ কাজের মান', hint: 'ঠিকমতো শেষ, কোয়ালিটি রিভিশন নেই, বাতিল কম (Success Score)' },
-  rating: { title: '⭐ কাস্টমার রেটিং', hint: 'পাবলিক রিভিউয়ের গড়' },
+  rating: { title: '⭐ ক্লায়েন্ট রেটিং', hint: 'পাবলিক রিভিউয়ের গড়' },
   behaviour: { title: '🤝 প্ল্যাটফর্মের সাথে আচরণ', hint: 'Due সময়মতো দেয়; negative wallet বা রিমাইন্ডারে কমে' },
-  level: { title: '🏅 লেভেল', hint: 'নতুন প্রোভাইডার থেকে টপ রেটেড' },
+  level: { title: '🏅 লেভেল', hint: 'নতুন পার্টনার থেকে টপ রেটেড' },
   experience: { title: '📦 অভিজ্ঞতা', hint: 'মোট সম্পন্ন অর্ডার (৫০টিতে পুরো নম্বর)' },
   workload: { title: '⚖️ কাজের চাপ', hint: 'এখন কম চলমান অর্ডার থাকলে আগে পায়, কাজ সবার মধ্যে ছড়ায়' },
-  newcomer: { title: '🌱 নতুনদের সুযোগ', hint: '৫টির কম অর্ডার করা নতুন প্রোভাইডারকে একটু এগিয়ে রাখে' },
+  newcomer: { title: '🌱 নতুনদের সুযোগ', hint: '৫টির কম অর্ডার করা নতুন পার্টনারকে একটু এগিয়ে রাখে' },
   punctuality: { title: '⏰ সময়মতো কাজ', hint: 'সময়মতো পৌঁছানো ও কাজ শেষ করা (গত ৬০ দিন); বারবার লেট করলে কম অর্ডার পায়' },
 };
 
@@ -53,8 +53,8 @@ const apiError = (error: unknown, fallback: string) => {
 };
 
 /*
- * Admin: how new orders are shared out among providers. Off, they go by rating as before. On, every eligible
- * provider gets a 0-100 dispatch score from ten factors, each counted as much as its weight here, and the best
+ * Admin: how new orders are shared out among partners. Off, they go by rating as before. On, every eligible
+ * partner gets a 0-100 dispatch score from ten factors, each counted as much as its weight here, and the best
  * are offered the order first. The preview shows, before saving, who would be asked first for a service and place.
  */
 export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; onClose: () => void }) {
@@ -66,7 +66,7 @@ export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; on
       {isError && <p className="text-[14px] font-medium text-[#d64545]">সেটিং লোড করা যায়নি।</p>}
       {/* Keyed by the saved values, so the form starts from them again after every save. */}
       {data && <RankingForm key={JSON.stringify([data.isEnabled, data.weights])} adminId={adminId} saved={data} />}
-      {/* Providers often late: who to look at (warn, fewer orders, suspend: the admin decides). */}
+      {/* Partners often late: who to look at (warn, fewer orders, suspend: the admin decides). */}
       <PunctualityWatchList adminId={adminId} />
     </SidePanelShell>
   );
@@ -90,7 +90,7 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
   });
   const refresh = useMutation({
     mutationFn: dispatchRankingService.refresh,
-    onSuccess: (result) => toast.success(`${result.refreshed} জন প্রোভাইডারের হিসাব হালনাগাদ হয়েছে${result.failed ? `, ${result.failed} জনের হয়নি` : ''}।`),
+    onSuccess: (result) => toast.success(`${result.refreshed} জন পার্টনারের হিসাব হালনাগাদ হয়েছে${result.failed ? `, ${result.failed} জনের হয়নি` : ''}।`),
     onError: (error) => toast.error(apiError(error, 'হালনাগাদ করা যায়নি।')),
   });
 
@@ -102,7 +102,7 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
           <span className="flex flex-col">
             <span className="text-[15px] font-semibold text-ink">স্কোর অনুযায়ী বণ্টন</span>
             <span className="text-[12px] font-medium text-muted">
-              {isEnabled ? 'চালু: সেরা স্কোরের প্রোভাইডার আগে অফার পায়' : 'বন্ধ: রেটিং অনুযায়ী আগের নিয়মে যাচ্ছে'}
+              {isEnabled ? 'চালু: সেরা স্কোরের পার্টনার আগে অফার পায়' : 'বন্ধ: রেটিং অনুযায়ী আগের নিয়মে যাচ্ছে'}
             </span>
           </span>
           <button
@@ -167,10 +167,10 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
           {save.isPending ? 'সেভ হচ্ছে...' : 'সেভ করুন'}
         </button>
         <button type="button" disabled={refresh.isPending} onClick={() => refresh.mutate()} className={secondaryButton}>
-          {refresh.isPending ? 'হিসাব হচ্ছে...' : 'প্রোভাইডারদের হিসাব এখনই হালনাগাদ'}
+          {refresh.isPending ? 'হিসাব হচ্ছে...' : 'পার্টনারদের হিসাব এখনই হালনাগাদ'}
         </button>
       </div>
-      <p className="mt-[8px] text-[12px] font-medium text-muted">প্রোভাইডারদের সংখ্যাগুলো (রেসপন্স, মান, আচরণ…) চালু থাকলে প্রতি ১৫ মিনিটে নিজে থেকে হালনাগাদ হয়।</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">পার্টনারদের সংখ্যাগুলো (রেসপন্স, মান, আচরণ…) চালু থাকলে প্রতি ১৫ মিনিটে নিজে থেকে হালনাগাদ হয়।</p>
 
       <p className={sectionTitle}>প্রিভিউ: কে আগে অফার পাবে</p>
       <RankingPreview weights={weights} />
@@ -241,35 +241,35 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
 }
 
 function PreviewList({ preview }: { preview: DispatchPreview }) {
-  if (preview.providers.length === 0) {
-    return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">এই সার্ভিস আর এলাকায় অফার পাওয়ার মতো কোনো প্রোভাইডার নেই।</p>;
+  if (preview.partners.length === 0) {
+    return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">এই সার্ভিস আর এলাকায় অফার পাওয়ার মতো কোনো পার্টনার নেই।</p>;
   }
   return (
     <div className="mt-[12px]">
-      {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">উপজেলায় কেউ নেই, তাই জেলার প্রোভাইডাররা দেখানো হচ্ছে।</p>}
+      {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">উপজেলায় কেউ নেই, তাই জেলার পার্টনাররা দেখানো হচ্ছে।</p>}
       <ol className="flex flex-col gap-[8px]">
-        {preview.providers.map((provider) => {
-          const top = provider.parts
-            ? RANKING_FACTORS.filter((factor) => (provider.parts?.[factor] ?? 0) > 0)
-                .sort((a, b) => (provider.parts?.[b] ?? 0) - (provider.parts?.[a] ?? 0))
+        {preview.partners.map((partner) => {
+          const top = partner.parts
+            ? RANKING_FACTORS.filter((factor) => (partner.parts?.[factor] ?? 0) > 0)
+                .sort((a, b) => (partner.parts?.[b] ?? 0) - (partner.parts?.[a] ?? 0))
                 .slice(0, 3)
             : [];
           return (
-            <li key={provider.providerId} className={`rounded-[10px] p-[10px] ${provider.wave === 1 ? 'bg-secondary/40' : 'bg-surface'}`}>
+            <li key={partner.partnerId} className={`rounded-[10px] p-[10px] ${partner.wave === 1 ? 'bg-secondary/40' : 'bg-surface'}`}>
               <div className="flex items-center justify-between gap-[8px]">
                 <span className="flex min-w-0 items-center gap-[8px]">
-                  <span className="flex size-[24px] shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-ink">{provider.position}</span>
-                  <span className="truncate text-[14px] font-semibold text-ink">{provider.name}</span>
+                  <span className="flex size-[24px] shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-ink">{partner.position}</span>
+                  <span className="truncate text-[14px] font-semibold text-ink">{partner.name}</span>
                 </span>
-                <span className="shrink-0 text-[14px] font-semibold text-primary">{provider.score === null ? '—' : provider.score}</span>
+                <span className="shrink-0 text-[14px] font-semibold text-primary">{partner.score === null ? '—' : partner.score}</span>
               </div>
               <div className="mt-[6px] h-[6px] overflow-hidden rounded-full bg-white">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${provider.score ?? 50}%` }} />
+                <div className="h-full rounded-full bg-primary" style={{ width: `${partner.score ?? 50}%` }} />
               </div>
               <p className="mt-[6px] text-[11px] font-medium text-muted">
-                {provider.wave === 1 ? 'প্রথম দলে অফার পাবে' : `${provider.wave} নম্বর দলে`}
-                {provider.score === null && ' · এখনো হিসাব হয়নি (মাঝামাঝি ধরা হয়েছে)'}
-                {top.length > 0 && ` · ${top.map((factor) => `${FACTOR_TEXT[factor].title.split(' ').slice(1).join(' ')} ${Math.round(provider.parts?.[factor] ?? 0)}`).join(', ')}`}
+                {partner.wave === 1 ? 'প্রথম দলে অফার পাবে' : `${partner.wave} নম্বর দলে`}
+                {partner.score === null && ' · এখনো হিসাব হয়নি (মাঝামাঝি ধরা হয়েছে)'}
+                {top.length > 0 && ` · ${top.map((factor) => `${FACTOR_TEXT[factor].title.split(' ').slice(1).join(' ')} ${Math.round(partner.parts?.[factor] ?? 0)}`).join(', ')}`}
               </p>
             </li>
           );

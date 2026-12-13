@@ -22,7 +22,7 @@ export default function OrderDetailPage() {
   const queryClient = useQueryClient();
   const { user, activeRole } = useAuthStore();
 
-  const isProvider = activeRole === UserRole.PROVIDER || user?.role === UserRole.PROVIDER;
+  const isPartner = activeRole === UserRole.PARTNER || user?.role === UserRole.PARTNER;
 
   // Modals state
   const [isRevisionModalOpen, setIsRevisionModalOpen] = useState(false);
@@ -97,9 +97,9 @@ export default function OrderDetailPage() {
     mutationFn: () =>
       reviewService.createReview({
         orderId: id,
-        providerId: order?.providerId,
-        customerId: order?.customerId,
-        customerRating: ratingScore,
+        partnerId: order?.partnerId,
+        clientId: order?.clientId,
+        clientRating: ratingScore,
         reviewComment: reviewText,
       }),
     onSuccess: () => {
@@ -227,7 +227,7 @@ export default function OrderDetailPage() {
               <div>
                 <h4 className="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4 text-amber-600" />
-                  Provider Proposed Additional Price (+{order.additionalPrice} BDT)
+                  Partner Proposed Additional Price (+{order.additionalPrice} BDT)
                 </h4>
                 <p className="text-[11px] text-amber-700 dark:text-amber-400/80 mt-0.5">
                   Accept to start the service or reject to revert back to original base price.
@@ -273,7 +273,7 @@ export default function OrderDetailPage() {
               </div>
 
               <span className="px-3 py-1 text-xs font-extrabold bg-surface dark:bg-zinc-800 text-ink dark:text-zinc-200 rounded-xl">
-                {isProvider ? '🛠️ Provider View' : '👤 Customer View'}
+                {isPartner ? '🛠️ Partner View' : '👤 Client View'}
               </span>
             </div>
 
@@ -282,17 +282,17 @@ export default function OrderDetailPage() {
               <div className="p-4 bg-secondary/50 dark:bg-emerald-950/30 border border-secondary/60 dark:border-emerald-800/40 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div>
                   <h4 className="text-xs font-bold text-ink dark:text-white">
-                    {isProvider ? 'Technician Dispatch & Work Execution' : 'Waiting for Provider to Arrive'}
+                    {isPartner ? 'Specialist Dispatch & Work Execution' : 'Waiting for Partner to Arrive'}
                   </h4>
                   <p className="text-[11px] text-muted mt-0.5">
-                    {isProvider
-                      ? 'When you arrive at customer location, click Start Work to begin.'
-                      : 'Your assigned technician is routed to your address.'}
+                    {isPartner
+                      ? 'When you arrive at client location, click Start Work to begin.'
+                      : 'Your assigned specialist is routed to your address.'}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 w-full sm:w-auto">
-                  {isProvider ? (
+                  {isPartner ? (
                     <button
                       type="button"
                       onClick={() => updateStatusMutation.mutate(OrderStatus.IN_PROGRESS)}
@@ -326,14 +326,14 @@ export default function OrderDetailPage() {
                     Service is Actively In Progress
                   </h4>
                   <p className="text-[11px] text-muted mt-0.5">
-                    {isProvider
-                      ? 'Technician is on site. Once the service is completed, mark it as finished.'
-                      : 'Technician is performing the service. Confirm once the job is finished to release escrow & activate your 3-day warranty.'}
+                    {isPartner
+                      ? 'Specialist is on site. Once the service is completed, mark it as finished.'
+                      : 'Specialist is performing the service. Confirm once the job is finished to release escrow & activate your 3-day warranty.'}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 w-full sm:w-auto">
-                  {!isProvider ? (
+                  {!isPartner ? (
                     <button
                       type="button"
                       onClick={() => updateStatusMutation.mutate(OrderStatus.COMPLETED)}
@@ -388,9 +388,9 @@ export default function OrderDetailPage() {
 
             {/* Rate & Review Section */}
             <div className="pt-4 border-t border-line dark:border-zinc-800">
-              {order?.providerReview ? (
+              {order?.partnerReview ? (
                 (() => {
-                  const rev = order.providerReview;
+                  const rev = order.partnerReview;
                   return (
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
@@ -400,7 +400,7 @@ export default function OrderDetailPage() {
                               <Star
                                 key={i}
                                 className={`w-3.5 h-3.5 ${
-                                  i < rev.customerRating
+                                  i < rev.clientRating
                                     ? 'fill-current'
                                     : 'text-zinc-300 dark:text-zinc-700'
                                 }`}
@@ -408,7 +408,7 @@ export default function OrderDetailPage() {
                             ))}
                           </div>
                           <span className="text-xs font-bold text-ink dark:text-white">
-                            {rev.customerRating}/5 Rating Submitted
+                            {rev.clientRating}/5 Rating Submitted
                           </span>
                         </div>
                         {rev.reviewComment && (
@@ -421,7 +421,7 @@ export default function OrderDetailPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setRatingScore(rev.customerRating || 5);
+                          setRatingScore(rev.clientRating || 5);
                           setReviewText(rev.reviewComment || '');
                           setIsReviewModalOpen(true);
                         }}
@@ -440,7 +440,7 @@ export default function OrderDetailPage() {
                       Rate your service experience
                     </h4>
                     <p className="text-[11px] text-muted">
-                      1-3 stars triggers automatic support check; 4-5 stars rewards the provider.
+                      1-3 stars triggers automatic support check; 4-5 stars rewards the partner.
                     </p>
                   </div>
 

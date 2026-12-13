@@ -13,7 +13,7 @@ import { ServiceKind } from '@/types/catalog.types';
 
 /**
  * The "what is the problem" part of a custom order: a category, one of its main services, and the problem in words.
- * Shared by the customer's Custom Request and the Custom order of an admin, provider or technician, so both look and
+ * Shared by the client's Custom Request and the Custom order of an admin, partner or specialist, so both look and
  * behave the same. `initialMainServiceId`: the main service whose chat is open, chosen from the start.
  */
 export function useCustomProblem(initialMainServiceId: string | null = null) {

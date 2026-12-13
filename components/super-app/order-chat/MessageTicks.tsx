@@ -15,12 +15,12 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
  * - two grey ticks: some of the chat's people have read it, not all (a group: the order's chat);
  * - two blue ticks: everyone has read it.
  *
- * Who counts is who the chat header's avatar row shows me, so a customer never learns whether the office read it.
+ * Who counts is who the chat header's avatar row shows me, so a client never learns whether the office read it.
  *
  * Who sees the ticks (owner, 2026-12-11): the writer on their own messages, and the office (admin, manager,
- * counselor, support) on **every** message of the chat — so they can tell whether the provider read the customer's
- * message and the other way round. Only the office may tap them for the full list on the right; the customer, the
- * provider and the technician just see the ticks on what they wrote.
+ * counselor, support) on **every** message of the chat — so they can tell whether the partner read the client's
+ * message and the other way round. Only the office may tap them for the full list on the right; the client, the
+ * partner and the specialist just see the ticks on what they wrote.
  */
 export function MessageTicks({ people, messageId, messageAt, senderId, senderName, orderId, isMine }: { people: ChatReadPerson[]; messageId: string; messageAt: string; senderId: string; senderName?: string | null; orderId: string; isMine: boolean }) {
   const viewerRole = useAuthStore((state) => state.activeRole ?? state.user?.role);

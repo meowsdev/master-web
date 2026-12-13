@@ -20,8 +20,8 @@ export const EMPTY_LOCATION_FILTER: LocationFilterValue = { divisionId: null, di
 export const isLocationFilterSet = (value: LocationFilterValue) => value.divisionId !== null || value.districtId !== null || value.upazilaId !== null;
 
 /**
- * Whether a member is in the chosen place (owner, 2026-12-07). A provider counts when any of their work areas is in it;
- * a customer or technician by where they live. Someone with no place saved is left out while a place is chosen.
+ * Whether a member is in the chosen place (owner, 2026-12-07). A partner counts when any of their work areas is in it;
+ * a client or specialist by where they live. Someone with no place saved is left out while a place is chosen.
  */
 export function matchesLocation(member: SupportDirectoryEntry, value: LocationFilterValue, districts: DistrictOption[]): boolean {
   if (!isLocationFilterSet(value)) return true;

@@ -4,7 +4,7 @@ import { Order } from '@/types/order.types';
 import { Service } from '@/types/service.types';
 
 /**
- * The customer's chat list holds main services (AC Servicing, AC Doctor, ...), one chat each. The chat machinery
+ * The client's chat list holds main services (AC Servicing, AC Doctor, ...), one chat each. The chat machinery
  * (selection, header, order tabs) was built around a `Service`, so each main service is presented as one whose id
  * and categoryId are both the main service id, and whose category name is its top-bar category (for the chips).
  */
@@ -37,7 +37,7 @@ export function mainServiceToEntry(main: CatalogMainService): Service {
       createdAt: now,
       updatedAt: now,
     },
-    providerSummary: { providerCount: 0, providerNames: [], averageRating: main.rating?.average ?? null },
+    partnerSummary: { partnerCount: 0, partnerNames: [], averageRating: main.rating?.average ?? null },
     createdAt: now,
     updatedAt: now,
   };

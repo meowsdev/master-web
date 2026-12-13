@@ -13,18 +13,18 @@ const apiErrorMessage = (error: unknown) => {
 };
 
 /*
- * The customer's one review of a completed order (blind: the provider side sees it only once both reviewed, or 72
+ * The client's one review of a completed order (blind: the partner side sees it only once both reviewed, or 72
  * hours after completion). Before it is sent: stars, a comment and the button. After: their own review, read-only,
  * with when it will be published. Once the time is over without one: a short note.
  */
 export function ReviewCard({ order, userId }: { order: Order; userId: string }) {
   const queryClient = useQueryClient();
-  const sentReview = order.providerReview;
+  const sentReview = order.partnerReview;
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
 
   const submitReview = useMutation({
-    mutationFn: () => reviewService.createReview({ orderId: order.id, customerRating: rating, reviewComment: comment.trim() || undefined }),
+    mutationFn: () => reviewService.createReview({ orderId: order.id, clientRating: rating, reviewComment: comment.trim() || undefined }),
     onSuccess: () => {
       toast.success('আপনার রিভিউয়ের জন্য ধন্যবাদ!');
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] });
@@ -35,7 +35,7 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
   if (sentReview) {
     return (
       <ReviewCardShell title="আপনার রিভিউ">
-        <StarRow value={sentReview.customerRating} />
+        <StarRow value={sentReview.clientRating} />
         <ReviewComment text={sentReview.reviewComment} />
         <ReviewWindowNote order={order} isMineGiven other="সার্ভিস প্রদানকারী" />
       </ReviewCardShell>

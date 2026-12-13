@@ -14,7 +14,7 @@ const BKASH = '#e2136e';
 
 interface BkashManualPayProps {
   purpose: ManualPaymentPurpose;
-  /** The order the money is for; left out for a provider's due. */
+  /** The order the money is for; left out for a partner's due. */
   orderId?: string;
   /** The bill part to send. */
   amount: number;

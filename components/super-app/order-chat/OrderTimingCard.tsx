@@ -7,7 +7,7 @@ import { arrivalOpensAt, awaitsArrival } from '@/lib/order-countdown';
 import { chatActionClass } from './chat-action';
 import { Order, OrderStatus, OrderTimeExtension, TimeExtensionKind } from '@/types/order.types';
 
-type Viewer = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
+type Viewer = 'CLIENT' | 'PARTNER' | 'ADMIN';
 
 /** Same limits as the backend (order-timing/timing-rules.ts). */
 const MIN_EXTENSION_MIN = 15;
@@ -38,12 +38,12 @@ const badgeClass = 'shrink-0 rounded-full px-[8px] py-[2px] text-[11px] font-sem
 const lateBadge = `${badgeClass} bg-[#fdecec] text-[#d64545]`;
 
 /*
- * When the provider comes and by when the work is done, in the order chat (the same card for every role).
+ * When the partner comes and by when the work is done, in the order chat (the same card for every role).
  * - Before arriving: the booked slot and the arrival deadline; late (red) once it passes.
- * - The provider / technician presses "পৌঁছেছি, কাজ শুরু": the work time starts; late once it runs out.
- * - Either deadline can be moved by asking for more time before it passes; the customer accepts or declines
+ * - The partner / specialist presses "পৌঁছেছি, কাজ শুরু": the work time starts; late once it runs out.
+ * - Either deadline can be moved by asking for more time before it passes; the client accepts or declines
  *   (no answer in 30 minutes = accepted). On hold the clock stops.
- * - The customer can say the provider did not actually come; an admin decides.
+ * - The client can say the partner did not actually come; an admin decides.
  */
 export function OrderTimingCard({ order, userId, viewer, canResolveDispute = false }: { order: Order; userId: string; viewer: Viewer; canResolveDispute?: boolean }) {
   const timing = order.timing;
@@ -67,11 +67,11 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
   const deadline = kind === 'ARRIVAL' ? timing.arriveBy : timing.finishBy;
   const kindRequests = extensions.filter((extension) => extension.kind === kind);
   const canAskForTime =
-    viewer === 'PROVIDER' && isRunning && !isOnHold && !isDone && deadline !== null && new Date(deadline).getTime() > now && kindRequests.length < 2 && !kindRequests.some((extension) => extension.status === 'PENDING');
+    viewer === 'PARTNER' && isRunning && !isOnHold && !isDone && deadline !== null && new Date(deadline).getTime() > now && kindRequests.length < 2 && !kindRequests.some((extension) => extension.status === 'PENDING');
   const askMinutes = hoursTextToMinutes(askHours);
   const isAskValid = askMinutes !== null && askMinutes >= MIN_EXTENSION_MIN && askMinutes <= MAX_EXTENSION_MIN && askReason.trim().length >= 3;
 
-  const canDispute = viewer === 'CUSTOMER' && timing.arrivedAt && !timing.arrivalDisputedAt && now - new Date(timing.arrivedAt).getTime() < ARRIVAL_DISPUTE_WINDOW_MS;
+  const canDispute = viewer === 'CLIENT' && timing.arrivedAt && !timing.arrivalDisputedAt && now - new Date(timing.arrivedAt).getTime() < ARRIVAL_DISPUTE_WINDOW_MS;
 
   const phaseBadge = isDone ? (
     <span className={`${badgeClass} ${timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'bg-[#fff4e5] text-[#b7791f]' : 'bg-secondary text-ink'}`}>
@@ -130,12 +130,12 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
 
       {viewer === 'ADMIN' && timing.needsReassign && (
         <p className="mt-[10px] rounded-[8px] bg-[#fdecec] px-[10px] py-[8px] text-[12px] font-semibold text-[#d64545]">
-          প্রোভাইডার ২ ঘণ্টার বেশি লেট, এখনো পৌঁছাননি। কথা বলুন বা অন্য প্রোভাইডারকে দিন।
+          পার্টনার ২ ঘণ্টার বেশি লেট, এখনো পৌঁছাননি। কথা বলুন বা অন্য পার্টনারকে দিন।
         </p>
       )}
 
-      {/* Shown from the moment the order is taken, so the provider knows it is there; pressable from 12 hours before the slot. */}
-      {viewer === 'PROVIDER' && awaitsArrival(order) && (
+      {/* Shown from the moment the order is taken, so the partner knows it is there; pressable from 12 hours before the slot. */}
+      {viewer === 'PARTNER' && awaitsArrival(order) && (
         <>
           <button
             type="button"
@@ -147,7 +147,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
           </button>
           <p className="mt-[6px] text-[12px] text-muted">
             {timing.canMarkArrived
-              ? 'কাস্টমারের বাসায় পৌঁছে চাপুন। এরপর কাজের সময় গোনা শুরু হবে।'
+              ? 'ক্লায়েন্টের বাসায় পৌঁছে চাপুন। এরপর কাজের সময় গোনা শুরু হবে।'
               : `${formatDhakaTime(arrivalOpensAt(timing.slotStart))} থেকে চাপা যাবে।`}
             {order.isPricePending && ' দাম পাঠানো যাবে পৌঁছানোর পর।'}
           </p>
@@ -159,7 +159,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
         <div className="mt-[12px] flex flex-col gap-[8px] border-t border-line pt-[10px]">
           {extensions.map((extension) => {
             const isOpen = extension.status === 'PENDING';
-            const canAnswer = isOpen && isRunning && (viewer === 'CUSTOMER' || (viewer === 'ADMIN' && canResolveDispute));
+            const canAnswer = isOpen && isRunning && (viewer === 'CLIENT' || (viewer === 'ADMIN' && canResolveDispute));
             return (
               <div key={extension.id} className={`rounded-[10px] border p-[10px] ${isOpen ? 'border-primary' : 'border-line'}`}>
                 <div className="flex items-center justify-between gap-[8px]">
@@ -235,7 +235,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               placeholder={kind === 'ARRIVAL' ? 'কেন? (যেমন রাস্তায় জ্যাম, আগের কাজে আটকে আছি)' : 'কেন? (যেমন কাজ বড়, পার্টস লাগবে)'}
               className="w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
-            <p className="text-[12px] text-muted">কাস্টমার Accept করলে সময়সীমা পেছাবে; ৩০ মিনিটে উত্তর না দিলে নিজে থেকে Accept হবে। প্রতিবার সর্বোচ্চ ২ বার চাওয়া যায়।</p>
+            <p className="text-[12px] text-muted">ক্লায়েন্ট Accept করলে সময়সীমা পেছাবে; ৩০ মিনিটে উত্তর না দিলে নিজে থেকে Accept হবে। প্রতিবার সর্বোচ্চ ২ বার চাওয়া যায়।</p>
             <div className="flex gap-[8px]">
               <button type="button" onClick={() => setIsAsking(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
                 বাদ দিন
@@ -264,23 +264,23 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
           type="button"
           disabled={disputeArrival.isPending}
           onClick={() => {
-            if (window.confirm('প্রোভাইডার কি সত্যিই আসেননি? Admin বিষয়টি দেখবেন।')) disputeArrival.mutate();
+            if (window.confirm('পার্টনার কি সত্যিই আসেননি? Admin বিষয়টি দেখবেন।')) disputeArrival.mutate();
           }}
           className="mt-[10px] w-full cursor-pointer text-center text-[13px] font-semibold text-[#d64545] underline disabled:cursor-not-allowed"
         >
-          প্রোভাইডার আসেননি?
+          পার্টনার আসেননি?
         </button>
       )}
 
       {timing.arrivalDisputedAt && (
         <div className="mt-[10px] rounded-[8px] bg-[#fff4e5] px-[10px] py-[8px] text-[12px] font-medium text-[#b7791f]">
           {timing.arrivalDisputeConfirmed === null
-            ? viewer === 'CUSTOMER'
-              ? 'আপনি জানিয়েছেন প্রোভাইডার আসেননি। Admin বিষয়টি দেখছেন।'
-              : 'কাস্টমার জানিয়েছেন প্রোভাইডার আসেননি। Admin-এর সিদ্ধান্তের অপেক্ষায়।'
+            ? viewer === 'CLIENT'
+              ? 'আপনি জানিয়েছেন পার্টনার আসেননি। Admin বিষয়টি দেখছেন।'
+              : 'ক্লায়েন্ট জানিয়েছেন পার্টনার আসেননি। Admin-এর সিদ্ধান্তের অপেক্ষায়।'
             : timing.arrivalDisputeConfirmed
-              ? 'Admin নিশ্চিত করেছেন: প্রোভাইডার আসেননি।'
-              : 'Admin দেখেছেন: প্রোভাইডার এসেছিলেন।'}
+              ? 'Admin নিশ্চিত করেছেন: পার্টনার আসেননি।'
+              : 'Admin দেখেছেন: পার্টনার এসেছিলেন।'}
           {viewer === 'ADMIN' && canResolveDispute && timing.arrivalDisputeConfirmed === null && (
             <div className="mt-[8px] flex gap-[8px]">
               <button

@@ -58,7 +58,7 @@ export function OrderRevisionModal({
         </div>
 
         <p className={`text-xs ${textSecondary}`}>
-          If the completed work has any defect or needs re-servicing, describe the issue below. The order will be reopened in the Running tab for the technician to rework.
+          If the completed work has any defect or needs re-servicing, describe the issue below. The order will be reopened in the Running tab for the specialist to rework.
         </p>
 
         <textarea

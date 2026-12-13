@@ -5,7 +5,7 @@ import {
   CompleteProfileDto,
   RequestOtpDto,
   SessionResponse,
-  TechnicianLoginDto,
+  SpecialistLoginDto,
   User,
   UserRole,
   VerifyOtpDto,
@@ -51,10 +51,10 @@ export const authService = {
     return response.data;
   },
 
-  technicianLogin: async (dto: TechnicianLoginDto) => {
+  specialistLogin: async (dto: SpecialistLoginDto) => {
     const formattedPhone = formatPhoneNumber(dto.phoneNumber);
     const response = await apiClient.post<AuthResponse>(
-      '/auth/technician-login',
+      '/auth/specialist-login',
       { phoneNumber: formattedPhone, password: dto.password }
     );
     return response.data;
@@ -91,8 +91,8 @@ export const authService = {
     return response.data;
   },
 
-  rechargeProviderWallet: async (amount: number) => {
-    const response = await apiClient.post<User>('/auth/provider/recharge-wallet', {
+  rechargePartnerWallet: async (amount: number) => {
+    const response = await apiClient.post<User>('/auth/partner/recharge-wallet', {
       amount,
     });
     return response.data;

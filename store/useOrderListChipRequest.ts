@@ -9,7 +9,7 @@ interface OrderListChipRequestState {
 }
 
 /**
- * Asks the role's order list (customer, provider, technician) to switch to a chip, e.g. "Active" when Support's call
+ * Asks the role's order list (client, partner, specialist) to switch to a chip, e.g. "Active" when Support's call
  * question sends the member to their running orders. The request is taken once, so a later visit starts as usual.
  */
 export const useOrderListChipRequest = create<OrderListChipRequestState>((set, get) => ({

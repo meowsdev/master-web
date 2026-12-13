@@ -7,12 +7,12 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ordersService } from '@/services/orders.service';
 import { useStatusChangeStore } from '@/store/useStatusChangeStore';
 import { Order, OrderStatus } from '@/types/order.types';
-import { CostsQuestion, CustomerPaidQuestion, EMPTY_COSTS, EMPTY_PAID, costsPayload, isCostsReady, isPaidReady, paidPayload } from './CloseQuestions';
+import { CostsQuestion, ClientPaidQuestion, EMPTY_COSTS, EMPTY_PAID, costsPayload, isCostsReady, isPaidReady, paidPayload } from './CloseQuestions';
 import { sumAmountRows } from './AmountRowsEditor';
 import { HoldFollowUp, HoldFollowUpField } from './HoldFollowUpField';
 
 /** Every role's order list and this order's history; each refreshes after a change. */
-const KEYS_TO_REFRESH = ['provider-assigned-orders', 'admin-orders', 'my-orders-drawer'];
+const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer'];
 
 const apiErrorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -21,8 +21,8 @@ const apiErrorMessage = (error: unknown) => {
 
 /*
  * The status box's form, in the right-hand panel: why the status changes (everyone sees it in the status history)
- * and, on a hold or cancel of a running order, whether the customer paid and (cancel with money paid) the parts
- * costs. A provider's / technician's hold or cancel is sent to an admin as a request; an admin's change is made now.
+ * and, on a hold or cancel of a running order, whether the client paid and (cancel with money paid) the parts
+ * costs. A partner's / specialist's hold or cancel is sent to an admin as a request; an admin's change is made now.
  */
 export function StatusChangePanel({ order, onClose }: { order: Order; onClose: () => void }) {
   const chosen = useStatusChangeStore((state) => state.chosen);
@@ -41,10 +41,10 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
 
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   const isCancel = 'status' in chosen.change && chosen.change.status === OrderStatus.CANCELLED;
-  // The customer is asked why and nothing else; money is settled by whoever approves.
-  const asksPaid = !chosen.isCustomerRequest && isRunning && (isCancel || ('onHold' in chosen.change && chosen.change.onHold));
+  // The client is asked why and nothing else; money is settled by whoever approves.
+  const asksPaid = !chosen.isClientRequest && isRunning && (isCancel || ('onHold' in chosen.change && chosen.change.onHold));
   const asksCosts = asksPaid && isCancel && paid.paid === true;
-  // Holding a running order: when to follow up with the customer, required for every role (owner, 2026-12-08).
+  // Holding a running order: when to follow up with the client, required for every role (owner, 2026-12-08).
   const asksFollowUp = isRunning && 'onHold' in chosen.change && chosen.change.onHold === true;
   const isCostsOver = asksCosts && costs.hasCosts === true && sumAmountRows(costs.rows) > Number(paid.amount || 0);
   const isReasonReady = reason.trim().length >= 3;
@@ -66,7 +66,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
       void queryClient.invalidateQueries({ queryKey: ['order-status-log', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['order-status-requests', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['expense-claims'] });
-      toast.success(chosen.needsApproval ? (chosen.isCustomerRequest ? 'আপনার অনুরোধ পাঠানো হয়েছে' : 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে') : 'Status বদলানো হয়েছে');
+      toast.success(chosen.needsApproval ? (chosen.isClientRequest ? 'আপনার অনুরোধ পাঠানো হয়েছে' : 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে') : 'Status বদলানো হয়েছে');
       onClose();
     },
     onError: (error) => toast.error(apiErrorMessage(error)),
@@ -74,25 +74,25 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
 
   const missing = [
     !isReasonReady && 'কারণ',
-    asksPaid && !isPaidReady(paid) && 'কাস্টমারের টাকা',
+    asksPaid && !isPaidReady(paid) && 'ক্লায়েন্টের টাকা',
     asksCosts && !isCostsReady(costs) && 'বাড়তি খরচ',
     isCostsOver && 'খরচ দেওয়া টাকার বেশি',
     asksFollowUp && !followUp && 'ফলো-আপের সময়',
   ].filter(Boolean);
 
   return (
-    <SidePanelShell title={chosen.isCustomerRequest ? 'অর্ডার বাতিলের অনুরোধ' : 'Status বদলান'} onClose={onClose}>
+    <SidePanelShell title={chosen.isClientRequest ? 'অর্ডার বাতিলের অনুরোধ' : 'Status বদলান'} onClose={onClose}>
       <p className="text-[15px] font-semibold text-ink">{chosen.label}</p>
       {chosen.warning && <p className="mt-[10px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">{chosen.warning}</p>}
       {chosen.needsApproval && (
         <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
-          {chosen.isCustomerRequest
+          {chosen.isClientRequest
             ? 'আপনার অনুরোধটি আমাদের টিমের কাছে যাবে। তাঁরা অনুমোদন দিলে তবেই অর্ডারটি Cancel হবে; ততক্ষণ অর্ডার আগের মতোই চলবে।'
             : 'এটা Admin-এর কাছে অনুরোধ হিসেবে যাবে। অনুমোদন দিলে তবেই status বদলাবে; ততক্ষণ order আগের মতোই চলবে।'}
         </p>
       )}
 
-      <p className="mt-[20px] text-[14px] font-semibold text-ink">{chosen.isCustomerRequest ? 'কেন বাতিল করতে চান?' : 'কেন বদলাচ্ছেন?'}</p>
+      <p className="mt-[20px] text-[14px] font-semibold text-ink">{chosen.isClientRequest ? 'কেন বাতিল করতে চান?' : 'কেন বদলাচ্ছেন?'}</p>
       <textarea
         autoFocus
         value={reason}
@@ -110,7 +110,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
       )}
       {asksPaid && (
         <div className="mt-[16px]">
-          <CustomerPaidQuestion value={paid} onChange={setPaid} isCancel={isCancel} />
+          <ClientPaidQuestion value={paid} onChange={setPaid} isCancel={isCancel} />
         </div>
       )}
       {asksCosts && (

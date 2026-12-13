@@ -9,9 +9,9 @@ import { reviewService } from '@/services/review.service';
 import { ReviewList } from './ReviewList';
 
 const EMPTY_TEXT = {
-  CUSTOMER: 'এখনো কোনো প্রোভাইডার আপনাকে রেটিং দেননি।',
-  PROVIDER: 'এখনো কোনো কাস্টমার রিভিউ দেননি।',
-  TECHNICIAN: 'আপনার করা কাজে এখনো কোনো কাস্টমার রিভিউ দেননি।',
+  CLIENT: 'এখনো কোনো পার্টনার আপনাকে রেটিং দেননি।',
+  PARTNER: 'এখনো কোনো ক্লায়েন্ট রিভিউ দেননি।',
+  SPECIALIST: 'আপনার করা কাজে এখনো কোনো ক্লায়েন্ট রিভিউ দেননি।',
 } as const;
 
 type Role = keyof typeof EMPTY_TEXT;

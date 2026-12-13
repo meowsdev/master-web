@@ -18,7 +18,7 @@ import { OrderDueCashSection } from './OrderDueCashSection';
 import { useOrderPaymentReceipts } from '@/hooks/useManualPayment';
 import { CopyButton, PhoneCopyButton, isWholePhoneNumber } from '@/components/ui/CopyButton';
 
-export type OrderDetailsViewer = 'CUSTOMER' | 'PROVIDER' | 'TECHNICIAN' | 'ADMIN';
+export type OrderDetailsViewer = 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'ADMIN';
 
 const formatDateTime = (isoDate?: string | null) =>
   isoDate ? new Date(isoDate).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -49,11 +49,11 @@ function PhoneFact({ person, full }: { person?: OrderUserProfile | null; full?: 
   );
 }
 
-/** Who made the order, in words: the customer themselves, their provider, or the office. */
+/** Who made the order, in words: the client themselves, their partner, or the office. */
 const CREATOR_HOW: Record<string, string> = {
-  CUSTOMER: 'The customer placed it in the app',
-  PROVIDER: 'A provider made it for their customer',
-  ADMIN: 'Staff made it for the customer',
+  CLIENT: 'The client placed it in the app',
+  PARTNER: 'A partner made it for their client',
+  ADMIN: 'Staff made it for the client',
 };
 
 const PAYMENT_STATUS_TEXT: Record<string, string> = { UNPAID: 'Unpaid', PARTIAL: 'Partly paid', PAID: 'Paid', REFUNDED: 'Refunded' };
@@ -96,8 +96,8 @@ function PaymentReceivedBy({ orderId }: { orderId: string }) {
 }
 
 /*
- * One trip back for revision on the Timeline: when and why the customer sent it, then when it was finished,
- * the provider's / technician's reason it came back and whether the first job's quality was the cause.
+ * One trip back for revision on the Timeline: when and why the client sent it, then when it was finished,
+ * the partner's / specialist's reason it came back and whether the first job's quality was the cause.
  */
 function RevisionHistoryItem({ revision, number }: { revision: ServiceRevision; number: number }) {
   const isDone = revision.revisionStatus === 'COMPLETED';
@@ -105,7 +105,7 @@ function RevisionHistoryItem({ revision, number }: { revision: ServiceRevision; 
     <div className="my-[6px] rounded-[10px] bg-[#fff4e5] p-[10px]">
       <Fact label={`Revision ${number} · sent`}>{formatDateTime(revision.createdAt)}</Fact>
       <p className="mt-[2px] text-[13px] font-medium leading-relaxed text-ink">
-        <span className="text-muted">Customer: </span>
+        <span className="text-muted">Client: </span>
         {revision.issueDescription}
       </p>
 
@@ -137,7 +137,7 @@ function RevisionHistoryItem({ revision, number }: { revision: ServiceRevision; 
 
 /*
  * The right-hand "Order details" panel, the same for every order whatever its state (waiting, running,
- * completed, cancelled): who the customer is, which provider and technician are on it, what was ordered,
+ * completed, cancelled): who the client is, which partner and specialist are on it, what was ordered,
  * where and when, the money, and the reviews. Phone numbers are shown to staff only.
  */
 export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; viewer: OrderDetailsViewer; onClose: () => void }) {
@@ -146,7 +146,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
   const userId = useAuthStore((state) => state.user?.id);
   const { data: counselors = [] } = useOrderCounselors(isStaffViewer ? userId : null);
   const counselor = order.counselorId ? counselors.find((c) => c.id === order.counselorId) : undefined;
-  const creatorRole = order.createdByRole ?? 'CUSTOMER';
+  const creatorRole = order.createdByRole ?? 'CLIENT';
   const detail = order.bookingDetail;
   // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
   // Complete means the money is settled: an order that still owes reads Active, as it does in every list.
@@ -157,16 +157,16 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       : ORDER_STATUS_LABEL[
           isAwaitingPayment(order) ? OrderStatus.IN_PROGRESS : order.orderStatus
         ]);
-  // Staff's Unassigned order on hold: no provider and no visit day yet, only its follow-up with the customer.
+  // Staff's Unassigned order on hold: no partner and no visit day yet, only its follow-up with the client.
   const isUnassigned = isUnassignedHold(order);
   const areaLabel = useServiceAreaLabel(detail?.districtId, detail?.upazilaId);
-  const customer = order.customer?.user;
-  const provider = order.provider;
-  const technician = order.technician?.user;
-  const providerRating = Number(provider?.rating);
+  const client = order.client?.user;
+  const partner = order.partner;
+  const specialist = order.specialist?.user;
+  const partnerRating = Number(partner?.rating);
   const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
-  const review = order.providerReview;
-  const customerRating = order.customerRating;
+  const review = order.partnerReview;
+  const clientRating = order.clientRating;
   // Every time the order was sent back, oldest first, so the history reads top to bottom.
   const revisions = [...(order.revisions ?? [])].sort(
     (first, second) => new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime(),
@@ -188,7 +188,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       {/* Who made this order and when; staff also see its counselor. */}
       <Section title="Created by">
         <Fact label="Who"><OrderCreatorTag order={order} withName /></Fact>
-        <Fact label="How">{CREATOR_HOW[creatorRole] ?? CREATOR_HOW.CUSTOMER}</Fact>
+        <Fact label="How">{CREATOR_HOW[creatorRole] ?? CREATOR_HOW.CLIENT}</Fact>
         <Fact label="When">{formatDateTime(order.createdAt)}</Fact>
       </Section>
 
@@ -205,40 +205,40 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         </Section>
       )}
 
-      <Section title="Customer">
-        <Fact label="Name">{personName(customer)}</Fact>
-        {customer?.username && customer.name && <Fact label="Username">@{customer.username}</Fact>}
+      <Section title="Client">
+        <Fact label="Name">{personName(client)}</Fact>
+        {client?.username && client.name && <Fact label="Username">@{client.username}</Fact>}
         {/*
-          Staff see the number as the backend sends it. A provider / technician gets it masked, except when the
-          customer never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
+          Staff see the number as the backend sends it. A partner / specialist gets it masked, except when the
+          client never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
         */}
-        <PhoneFact person={customer} full={order.customerPhoneForWorker} />
-        {order.customerPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">কাস্টমার OTP ভেরিফাই করেননি, তাই নম্বরটি দেখানো হচ্ছে।</p>}
+        <PhoneFact person={client} full={order.clientPhoneForWorker} />
+        {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">ক্লায়েন্ট OTP ভেরিফাই করেননি, তাই নম্বরটি দেখানো হচ্ছে।</p>}
       </Section>
 
-      <Section title="Provider">
-        {/* Until a provider accepts, the provider on the order is only a stand-in, so nobody is named. */}
+      <Section title="Partner">
+        {/* Until a partner accepts, the partner on the order is only a stand-in, so nobody is named. */}
         {order.isAccepted === false ? (
-          <p className="text-[14px] font-medium text-[#b7791f]">{isCancelled ? 'No provider took this order.' : isUnassigned ? 'Unassigned: no provider yet.' : 'Waiting for a provider to accept.'}</p>
+          <p className="text-[14px] font-medium text-[#b7791f]">{isCancelled ? 'No partner took this order.' : isUnassigned ? 'Unassigned: no partner yet.' : 'Waiting for a partner to accept.'}</p>
         ) : (
           <>
-            <Fact label="Name">{provider?.companyName || personName(provider?.user)}</Fact>
-            {provider?.user?.username && <Fact label="Username">@{provider.user.username}</Fact>}
-            <Fact label="Rating">{providerRating > 0 ? `★ ${providerRating.toFixed(1)}` : 'New'}</Fact>
-            <PhoneFact person={provider?.user} />
+            <Fact label="Name">{partner?.companyName || personName(partner?.user)}</Fact>
+            {partner?.user?.username && <Fact label="Username">@{partner.user.username}</Fact>}
+            <Fact label="Rating">{partnerRating > 0 ? `★ ${partnerRating.toFixed(1)}` : 'New'}</Fact>
+            <PhoneFact person={partner?.user} />
           </>
         )}
       </Section>
 
       {order.isAccepted !== false && (
-        <Section title="Technician">
-          {technician ? (
+        <Section title="Specialist">
+          {specialist ? (
             <>
-              <Fact label="Name">{personName(technician)}</Fact>
-              <PhoneFact person={technician} />
+              <Fact label="Name">{personName(specialist)}</Fact>
+              <PhoneFact person={specialist} />
             </>
           ) : (
-            <p className="text-[14px] font-medium text-muted">The provider is doing the work; no technician assigned.</p>
+            <p className="text-[14px] font-medium text-muted">The partner is doing the work; no specialist assigned.</p>
           )}
         </Section>
       )}
@@ -258,7 +258,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           <Fact label="Address">{areaLabel ? `${areaLabel} · ${detail.addressDetail}` : detail.addressDetail}</Fact>
           {isUnassigned ? (
             <>
-              <Fact label="Visit">Not set yet (chosen when it is sent to a provider)</Fact>
+              <Fact label="Visit">Not set yet (chosen when it is sent to a partner)</Fact>
               {isStaffViewer && order.followUpAt && <Fact label="Follow-up">{formatFollowUpAt(order.followUpAt)}</Fact>}
             </>
           ) : (
@@ -278,11 +278,11 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         <Fact label="Status">{PAYMENT_STATUS_TEXT[order.paymentStatus] ?? order.paymentStatus}</Fact>
         {order.paymentAndTip && <Fact label="Paid by">{order.paymentAndTip.paymentMode}</Fact>}
         {order.paymentAndTip && Number(order.paymentAndTip.tipAmount) > 0 && <Fact label="Tip">{formatTaka(order.paymentAndTip.tipAmount)}</Fact>}
-        {/* Who took the money: office information, never shown to the customer or the provider (owner, 2026-12-12). */}
+        {/* Who took the money: office information, never shown to the client or the partner (owner, 2026-12-12). */}
         {isStaffViewer && <PaymentReceivedBy orderId={order.id} />}
       </Section>
 
-      {/* Staff: cash the provider paid for this order's due, and who took it (owner, 2026-12-09). */}
+      {/* Staff: cash the partner paid for this order's due, and who took it (owner, 2026-12-09). */}
       {isStaffViewer && <OrderDueCashSection orderId={order.id} />}
 
       <Section title="Timeline">
@@ -295,26 +295,26 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         {isCancelled && <Fact label="Cancelled">{formatDateTime(order.updatedAt)}</Fact>}
       </Section>
 
-      {(review || customerRating) && (
+      {(review || clientRating) && (
         <Section title="Reviews">
           {review && (
             <div className="rounded-[10px] bg-surface p-[10px]">
-              <p className="text-[12px] font-medium text-muted">Customer → provider</p>
+              <p className="text-[12px] font-medium text-muted">Client → partner</p>
               <p className="text-[14px] font-semibold text-[#f5a524]">
-                {'★'.repeat(review.customerRating)}
-                <span className="text-muted">{'★'.repeat(Math.max(0, 5 - review.customerRating))}</span>
+                {'★'.repeat(review.clientRating)}
+                <span className="text-muted">{'★'.repeat(Math.max(0, 5 - review.clientRating))}</span>
               </p>
               {review.reviewComment && <p className="mt-[2px] text-[14px] font-medium text-ink">{review.reviewComment}</p>}
             </div>
           )}
-          {customerRating && (
+          {clientRating && (
             <div className="mt-[8px] rounded-[10px] bg-surface p-[10px]">
-              <p className="text-[12px] font-medium text-muted">Provider → customer</p>
+              <p className="text-[12px] font-medium text-muted">Partner → client</p>
               <p className="text-[14px] font-semibold text-[#f5a524]">
-                {'★'.repeat(customerRating.rating)}
-                <span className="text-muted">{'★'.repeat(Math.max(0, 5 - customerRating.rating))}</span>
+                {'★'.repeat(clientRating.rating)}
+                <span className="text-muted">{'★'.repeat(Math.max(0, 5 - clientRating.rating))}</span>
               </p>
-              {customerRating.comment && <p className="mt-[2px] text-[14px] font-medium text-ink">{customerRating.comment}</p>}
+              {clientRating.comment && <p className="mt-[2px] text-[14px] font-medium text-ink">{clientRating.comment}</p>}
             </div>
           )}
         </Section>

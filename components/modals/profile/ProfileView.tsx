@@ -11,12 +11,12 @@ import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
 import { useMyReviews } from '@/components/super-app/reviews/MyRatingButton';
 import { ReviewList } from '@/components/super-app/reviews/ReviewList';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
-import { ProviderOfferingsView } from '@/components/modals/profile/ProviderOfferingsView';
+import { PartnerOfferingsView } from '@/components/modals/profile/PartnerOfferingsView';
 import { User, UserRole } from '@/types/auth.types';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 /** Staff accounts have no orders or reviews, so their profile shows only the details. */
-const ROLES_WITH_STATS: string[] = [UserRole.CUSTOMER, UserRole.PROVIDER, UserRole.TECHNICIAN];
+const ROLES_WITH_STATS: string[] = [UserRole.CLIENT, UserRole.PARTNER, UserRole.SPECIALIST];
 
 /*
  * The 120px circle of the edit form: the photo, or the same grey camera circle. With onPick, hovering shows a
@@ -94,7 +94,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 /*
  * The signed-in person's profile, read-only: the same fields as Edit Profile (so nothing looks different;
  * the edit icon sits beside the photo), and below it what they have done here, the way a marketplace profile shows it: completed
- * orders, rating, money spent (customer) or earned (provider, technician), and the reviews about them.
+ * orders, rating, money spent (client) or earned (partner, specialist), and the reviews about them.
  */
 export function ProfileView({ user }: { user: User }) {
   const hasStats = ROLES_WITH_STATS.includes(user.role);
@@ -115,8 +115,8 @@ export function ProfileView({ user }: { user: User }) {
         <AuthField icon={Home} type="text" value={savedAddress} placeholder="ঠিকানা (প্রথম অর্ডারে সেভ হবে)" readOnly />
       </div>
 
-      {/* A provider sees what they offer and where, read-only; the edit icon opens the editable sections. */}
-      {user.role === UserRole.PROVIDER && <ProviderOfferingsView userId={user.id} />}
+      {/* A partner sees what they offer and where, read-only; the edit icon opens the editable sections. */}
+      {user.role === UserRole.PARTNER && <PartnerOfferingsView userId={user.id} />}
 
       {hasStats && <ProfileStats user={user} />}
     </>
@@ -125,8 +125,8 @@ export function ProfileView({ user }: { user: User }) {
 
 function ProfileStats({ user }: { user: User }) {
   const { data, isLoading, isError } = useMyReviews(user.id);
-  const isCustomer = user.role === UserRole.CUSTOMER;
-  const amountLabel = isCustomer ? 'মোট খরচ' : user.role === UserRole.TECHNICIAN ? 'কাজের মোট আয়' : 'মোট আয়';
+  const isClient = user.role === UserRole.CLIENT;
+  const amountLabel = isClient ? 'মোট খরচ' : user.role === UserRole.SPECIALIST ? 'কাজের মোট আয়' : 'মোট আয়';
 
   return (
     <section className="flex w-full flex-col gap-[16px]">
@@ -142,7 +142,7 @@ function ProfileStats({ user }: { user: User }) {
           </div>
 
           <h4 className="pt-[8px] text-[16px] font-semibold tracking-[-0.32px] text-ink">
-            {isCustomer ? 'প্রোভাইডারদের মতামত' : 'কাস্টমারদের মতামত'}
+            {isClient ? 'পার্টনারদের মতামত' : 'ক্লায়েন্টদের মতামত'}
           </h4>
           <ReviewList reviews={data.reviews} emptyText="এখনো কোনো রিভিউ নেই।" />
         </>

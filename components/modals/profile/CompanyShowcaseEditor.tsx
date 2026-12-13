@@ -242,7 +242,7 @@ export function CompanyShowcaseEditor({
       </div>
 
       {has('stats') && (
-      <EditorSection number={numberOf('stats')} title="সংখ্যা" hint="যেমন ১৫,০০০+ সার্ভিস প্রোভাইডার, ২,০০,০০০+ অর্ডার">
+      <EditorSection number={numberOf('stats')} title="সংখ্যা" hint="যেমন ১৫,০০০+ সার্ভিস পার্টনার, ২,০০,০০০+ অর্ডার">
         {draft.stats.map((stat, index) => (
           <RowFrame key={index} index={index} count={draft.stats.length} onMove={(to) => edit((next) => void (next.stats = move(next.stats, index, to)))} onRemove={() => edit((next) => void next.stats.splice(index, 1))}>
             <div className="flex gap-[8px]">
@@ -250,7 +250,7 @@ export function CompanyShowcaseEditor({
                 <input value={stat.value} maxLength={20} placeholder="১৫,০০০+" onChange={(e) => edit((next) => void (next.stats[index].value = e.target.value))} className={inputClass} />
               </Label>
               <Label text="কিসের">
-                <input value={stat.label} maxLength={40} placeholder="সার্ভিস প্রোভাইডার" onChange={(e) => edit((next) => void (next.stats[index].label = e.target.value))} className={inputClass} />
+                <input value={stat.label} maxLength={40} placeholder="সার্ভিস পার্টনার" onChange={(e) => edit((next) => void (next.stats[index].label = e.target.value))} className={inputClass} />
               </Label>
             </div>
           </RowFrame>
@@ -351,11 +351,11 @@ export function CompanyShowcaseEditor({
       )}
 
       {/*
-        * The Support chat's own face (owner, 2026-12-12): what a customer, provider or technician sees at the top of
+        * The Support chat's own face (owner, 2026-12-12): what a client, partner or specialist sees at the top of
         * their Support chat and in their chat list. Each field left empty keeps the company profile's value.
         */}
       {has('support') && (
-      <EditorSection number={numberOf('support')} title="সাপোর্ট চ্যাটের পরিচয়" hint="কাস্টমার, প্রোভাইডার ও টেকনিশিয়ান চ্যাটের উপরে যা দেখেন">
+      <EditorSection number={numberOf('support')} title="সাপোর্ট চ্যাটের পরিচয়" hint="ক্লায়েন্ট, পার্টনার ও স্পেশালিস্ট চ্যাটের উপরে যা দেখেন">
         <ImageField
           label="প্রোফাইল পিকচার"
           value={draft.support.logoUrl}

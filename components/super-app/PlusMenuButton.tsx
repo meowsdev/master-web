@@ -27,9 +27,9 @@ export function PlusMenuButton({
   label: string;
   opens?: 'down' | 'right';
   className?: string;
-  /** warm: the customer's new-order + (pink → red, 44px, no white border), for the + that creates an order. */
+  /** warm: the client's new-order + (pink → red, 44px, no white border), for the + that creates an order. */
   tone?: 'primary' | 'warm';
-  /** rail: smaller (34px), to sit evenly with the rail's other icons (the provider's + while a due is open). */
+  /** rail: smaller (34px), to sit evenly with the rail's other icons (the partner's + while a due is open). */
   size?: 'regular' | 'rail';
 }) {
   const isRail = size === 'rail';

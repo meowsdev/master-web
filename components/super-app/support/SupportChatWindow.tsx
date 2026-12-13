@@ -37,7 +37,7 @@ interface SupportChatWindowProps {
   onOpenProfile?: () => void;
   /** Shown above the (empty) message list, e.g. who they are talking to. */
   emptyHint: string;
-  /** Staff: a card after the messages, e.g. a provider's verification request to review in the chat. */
+  /** Staff: a card after the messages, e.g. a partner's verification request to review in the chat. */
   footerCard?: ReactNode;
   /**
    * A visitor who is not logged in: the messages area shows the hint, and a tap anywhere on the message box opens
@@ -51,7 +51,7 @@ interface SupportChatWindowProps {
   onCallSupport?: () => void;
   /** Staff: admin / manager may take the thread from the staff member handling it (support lock). */
   canTakeOver?: boolean;
-  /** Staff actions in the message box's + (e.g. a provider's due reminder). Left out: the + says "coming soon". */
+  /** Staff actions in the message box's + (e.g. a partner's due reminder). Left out: the + says "coming soon". */
   plusMenu?: ComposerPlusItem[];
 }
 
@@ -108,7 +108,7 @@ function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { mes
   );
 }
 
-/* One support conversation: header, messages and the message box. Used by staff and by providers/customers alike. */
+/* One support conversation: header, messages and the message box. Used by staff and by partners/clients alike. */
 export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false, plusMenu }: SupportChatWindowProps) {
   // Staff: one person handles a thread at a time; the others read only (support lock). Members are never locked.
   const support = useSupportLock(userId, threadId, isViewerSupport);

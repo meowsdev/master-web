@@ -25,7 +25,7 @@ interface GuestOrderVerifyProps {
 
 /**
  * A brand-new account must get a username along with its name (backend rule), so one is made up from the name
- * (or "user") and four random digits, and checked first. The customer can change it later in their profile.
+ * (or "user") and four random digits, and checked first. The client can change it later in their profile.
  * Returns null when no free username was found; the order does not depend on it.
  */
 async function saveNewAccountName(fullName: string) {
@@ -33,7 +33,7 @@ async function saveNewAccountName(fullName: string) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const username = `${base.length >= 3 ? base : `user${base}`}${Math.floor(1000 + Math.random() * 9000)}`.slice(0, 20);
     const availability = await authService.checkUsername(username);
-    if (availability.available) return authService.completeProfile({ fullName, username, role: UserRole.CUSTOMER });
+    if (availability.available) return authService.completeProfile({ fullName, username, role: UserRole.CLIENT });
   }
   return null;
 }
@@ -41,7 +41,7 @@ async function saveNewAccountName(fullName: string) {
 /*
  * The last part of an order form for a visitor who is not signed in (cart checkout and Custom request): their name
  * (optional), mobile number and OTP. Verify signs them in with the same OTP endpoints as the Login panel (a new number
- * gets a customer account), saves the name if the account has none, and places the order straight away. Nothing is
+ * gets a client account), saves the name if the account has none, and places the order straight away. Nothing is
  * placed before the number is verified.
  */
 export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: GuestOrderVerifyProps) {
@@ -111,8 +111,8 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
     setAuth(user);
     setRole(user.role);
     try {
-      if (user.role !== UserRole.CUSTOMER) {
-        toast.error('এই নম্বরটি কাস্টমার অ্যাকাউন্টের নয়। লগইন হয়েছে; কাস্টমার নম্বর দিয়ে অর্ডার করুন।');
+      if (user.role !== UserRole.CLIENT) {
+        toast.error('এই নম্বরটি ক্লায়েন্ট অ্যাকাউন্টের নয়। লগইন হয়েছে; ক্লায়েন্ট নম্বর দিয়ে অর্ডার করুন।');
         return;
       }
       // Their name, only when the account has none yet; the order goes ahead even if this fails.

@@ -7,7 +7,7 @@ interface OrderHistoryState {
   select: (userId: string, orderId: string | null) => void;
 }
 
-/** Which order is open in the customer's Orders view. Holds an id only, never order data. */
+/** Which order is open in the client's Orders view. Holds an id only, never order data. */
 export const useOrderHistoryStore = create<OrderHistoryState>((set) => ({
   userId: null,
   orderId: null,

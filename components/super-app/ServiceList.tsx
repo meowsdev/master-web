@@ -73,8 +73,8 @@ export function ServiceList({
   const textPrimary = isDarkMode ? 'text-muted' : 'text-[#111b21]';
   const textSecondary = isDarkMode ? 'text-muted' : 'text-muted';
 
-  // Fetch customer orders (shares 'my-orders-drawer' cache) to detect running revisions
-  const { data: customerOrders = [] } = useQuery<Order[]>({
+  // Fetch client orders (shares 'my-orders-drawer' cache) to detect running revisions
+  const { data: clientOrders = [] } = useQuery<Order[]>({
     queryKey: ['my-orders-drawer', user?.id],
     queryFn: () => ordersService.getOrders(),
     enabled: isAuthenticated && Boolean(user?.id),
@@ -90,7 +90,7 @@ export function ServiceList({
             (m) => m.type === 'order_card' && m.orderCard?.hasActiveRevision
           )
         ) ||
-        customerOrders.some(
+        clientOrders.some(
           (o) =>
             orderMainServiceId(o) === a.id &&
             o.revisions?.some(
@@ -103,7 +103,7 @@ export function ServiceList({
             (m) => m.type === 'order_card' && m.orderCard?.hasActiveRevision
           )
         ) ||
-        customerOrders.some(
+        clientOrders.some(
           (o) =>
             orderMainServiceId(o) === b.id &&
             o.revisions?.some(
@@ -114,7 +114,7 @@ export function ServiceList({
       if (!aRev && bRev) return 1;
       return 0;
     });
-  }, [services, customerOrders, serviceMessages]);
+  }, [services, clientOrders, serviceMessages]);
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -181,7 +181,7 @@ export function ServiceList({
               .find((m) => m.type === 'order_card' && m.orderCard)?.orderCard;
 
             // DB order revision check
-            const dbOrderWithRev = customerOrders.find(
+            const dbOrderWithRev = clientOrders.find(
               (o) =>
                 orderMainServiceId(o) === service.id &&
                 o.revisions?.some(
@@ -202,7 +202,7 @@ export function ServiceList({
 
             // Active running order check
             // Several orders of one main service can run at once; each is its own tab in the chat.
-            const runningDbOrders = customerOrders.filter(
+            const runningDbOrders = clientOrders.filter(
               (o) =>
                 orderMainServiceId(o) === service.id &&
                 ['PENDING', 'ACCEPTED', 'ASSIGNED', 'IN_PROGRESS', 'CONFIRMED'].includes(o.orderStatus)
@@ -259,7 +259,7 @@ export function ServiceList({
             </div>
             <div className="min-w-0">
               <p className={`text-xs font-bold truncate ${textPrimary}`}>{user?.name}</p>
-              <p className="text-[11px] text-primary font-bold">{activeRole || 'CUSTOMER'}</p>
+              <p className="text-[11px] text-primary font-bold">{activeRole || 'CLIENT'}</p>
             </div>
           </div>
         </div>

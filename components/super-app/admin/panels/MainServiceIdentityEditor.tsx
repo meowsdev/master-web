@@ -10,7 +10,7 @@ import { PicturePicker } from '../PicturePicker';
 import { useAction } from './ServiceContentEditor';
 
 /*
- * Staff, in a main service's details drawer: its picture (the round image customers see beside it, uploaded the same
+ * Staff, in a main service's details drawer: its picture (the round image clients see beside it, uploaded the same
  * way as when it was made) and its name. A description saved before stays as it is. The drawer shows it
  * under the name when its edit icon is pressed; it starts from what is saved and closes on Save or Cancel.
  */
@@ -32,7 +32,7 @@ export function MainServiceIdentityEditor({ main, onClose }: { main: Pick<AdminM
         if (!name.trim() || !isChanged) return;
         save.mutate(undefined, {
           onSuccess: () => {
-            // The customer read, the list rows and the chat headers all show these.
+            // The client read, the list rows and the chat headers all show these.
             void queryClient.invalidateQueries({ queryKey: ['catalog-main-service', main.id] });
             void queryClient.invalidateQueries({ queryKey: ['super-app-services'] });
             onClose();

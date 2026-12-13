@@ -13,14 +13,14 @@ import { AmountRow, AmountRowsEditor, sumAmountRows, toAmountItems, toAmountRows
 /** Same rule as the backend (commissionAfterExpenses): the order's percent of the profit, (total - costs). */
 const previewCommission = (total: number, percent: number, costs: number) => Math.round((Math.max(0, total - costs) * percent) / 100);
 
-type Reviewer = 'ADMIN' | 'PROVIDER';
+type Reviewer = 'ADMIN' | 'PARTNER';
 
 /* Where this claim came from, so the reviewer knows what changed before it reached them. */
 function ClaimContext({ claim, reviewer }: { claim: ExpenseClaim; reviewer: Reviewer }) {
   const history = claim.history ?? [];
   const first = history[0];
   const last = history[history.length - 1];
-  const wasReturnedByAdmin = reviewer === 'PROVIDER' && last?.action === 'ADMIN_RETURNED';
+  const wasReturnedByAdmin = reviewer === 'PARTNER' && last?.action === 'ADMIN_RETURNED';
 
   return (
     <div className="mt-[10px] flex flex-col gap-[6px] text-[13px] font-medium text-muted">
@@ -29,9 +29,9 @@ function ClaimContext({ claim, reviewer }: { claim: ExpenseClaim; reviewer: Revi
           এডমিন ফেরত পাঠিয়েছে{last.note ? `: “${last.note}”` : '।'} এডমিনের প্রস্তাবিত অঙ্ক নিচে বসানো আছে।
         </p>
       )}
-      {claim.isFromTechnician && first && <p>টেকনিশিয়ানের প্রথম দাবি: {formatTaka(first.total)}</p>}
+      {claim.isFromSpecialist && first && <p>স্পেশালিস্টের প্রথম দাবি: {formatTaka(first.total)}</p>}
       <p>এখনকার খরচ: {formatTaka(claim.claimedTotal)}</p>
-      {reviewer === 'ADMIN' && claim.providerNote && <p>প্রোভাইডারের নোট: “{claim.providerNote}”</p>}
+      {reviewer === 'ADMIN' && claim.partnerNote && <p>পার্টনারের নোট: “{claim.partnerNote}”</p>}
     </div>
   );
 }
@@ -39,17 +39,17 @@ function ClaimContext({ claim, reviewer }: { claim: ExpenseClaim; reviewer: Revi
 function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order; userId: string; claim: ExpenseClaim; reviewer: Reviewer; onClose: () => void }) {
   const [rows, setRows] = useState<AmountRow[]>(() => toAmountRows(claim.items));
   const [note, setNote] = useState('');
-  const { approve, reject, providerAccept, providerReturn, approvedCosts: earlierCosts } = useExpenseClaims(order.id, userId);
-  const isBusy = approve.isPending || reject.isPending || providerAccept.isPending || providerReturn.isPending;
+  const { approve, reject, partnerAccept, partnerReturn, approvedCosts: earlierCosts } = useExpenseClaims(order.id, userId);
+  const isBusy = approve.isPending || reject.isPending || partnerAccept.isPending || partnerReturn.isPending;
   const isAdmin = reviewer === 'ADMIN';
 
-  // A cancelled order's costs come out of the cash the customer paid (the commission was taken on that), not
+  // A cancelled order's costs come out of the cash the client paid (the commission was taken on that), not
   // its bill: a custom order cancelled before its price was set has a bill of ৳0.
   const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
   const total = isCancelled ? Number(order.cancelPaidAmount ?? 0) : Number(order.totalPrice);
-  const totalLabel = isCancelled ? 'কাস্টমারের দেওয়া টাকা (Cancel)' : 'অর্ডারের মোট বিল';
+  const totalLabel = isCancelled ? 'ক্লায়েন্টের দেওয়া টাকা (Cancel)' : 'অর্ডারের মোট বিল';
   const commission = Number(order.adminCommission);
-  // Orders from before per-provider rates have none on the page yet: they were all 10%.
+  // Orders from before per-partner rates have none on the page yet: they were all 10%.
   const percent = Number(order.commissionRate ?? 10);
   const costs = sumAmountRows(rows);
   // A revision's claim: the job's costs were approved before; the commission takes all of them out.
@@ -67,7 +67,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
       return null;
     }
     if (allCosts > total) {
-      toast.error(isCancelled ? 'খরচ কাস্টমারের দেওয়া টাকার বেশি হতে পারে না।' : 'খরচ অর্ডারের মোট বিলের বেশি হতে পারে না।');
+      toast.error(isCancelled ? 'খরচ ক্লায়েন্টের দেওয়া টাকার বেশি হতে পারে না।' : 'খরচ অর্ডারের মোট বিলের বেশি হতে পারে না।');
       return null;
     }
     return items;
@@ -77,32 +77,32 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
     const items = checkedItems();
     if (!items) return;
     if (isAdmin) approve.mutate({ claimId: claim.id, items, note: trimmedNote }, { onSuccess: onClose });
-    else providerAccept.mutate({ claimId: claim.id, items, note: trimmedNote }, { onSuccess: onClose });
+    else partnerAccept.mutate({ claimId: claim.id, items, note: trimmedNote }, { onSuccess: onClose });
   };
 
-  // The admin sends it back to the provider with the amounts as changed here; the provider sends it back to the technician.
+  // The admin sends it back to the partner with the amounts as changed here; the partner sends it back to the specialist.
   const sendBack = () => {
     if (isAdmin) {
       const items = checkedItems();
       if (!items) return;
       reject.mutate({ claimId: claim.id, note: trimmedNote, items }, { onSuccess: onClose });
     } else {
-      providerReturn.mutate({ claimId: claim.id, note: trimmedNote }, { onSuccess: onClose });
+      partnerReturn.mutate({ claimId: claim.id, note: trimmedNote }, { onSuccess: onClose });
     }
   };
-  const canSendBack = isAdmin || Boolean(claim.isFromTechnician);
+  const canSendBack = isAdmin || Boolean(claim.isFromSpecialist);
 
   return (
     <>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
         {isAdmin
-          ? 'খরচ যাচাই করুন। দরকার হলে পরিমাণ কমান বা বাড়ান, তারপর অনুমোদন দিন, অথবা ঠিক করা অঙ্কসহ প্রোভাইডারকে ফেরত পাঠান। মোট বিল থেকে অনুমোদিত খরচ বাদ দিয়ে কমিশন হিসাব হবে।'
+          ? 'খরচ যাচাই করুন। দরকার হলে পরিমাণ কমান বা বাড়ান, তারপর অনুমোদন দিন, অথবা ঠিক করা অঙ্কসহ পার্টনারকে ফেরত পাঠান। মোট বিল থেকে অনুমোদিত খরচ বাদ দিয়ে কমিশন হিসাব হবে।'
           : 'খরচ যাচাই করুন। দরকার হলে পরিমাণ কমান বা বাড়ান, তারপর Accept করে এডমিনের কাছে পাঠান।'}
       </p>
       {isCancelled && (
         <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
-          অর্ডারটি Cancel হয়েছে। কাস্টমার নগদ {formatTaka(total)} দিয়েছিলেন, কমিশন এই টাকার উপর কাটা হয়েছে। খরচ অনুমোদন দিলে (টাকা − খরচ)-এর উপর
-          কমিশন নতুন করে হিসাব হবে, আর পার্থক্যটা প্রোভাইডারের ওয়ালেটে ফেরত যাবে।
+          অর্ডারটি Cancel হয়েছে। ক্লায়েন্ট নগদ {formatTaka(total)} দিয়েছিলেন, কমিশন এই টাকার উপর কাটা হয়েছে। খরচ অনুমোদন দিলে (টাকা − খরচ)-এর উপর
+          কমিশন নতুন করে হিসাব হবে, আর পার্থক্যটা পার্টনারের ওয়ালেটে ফেরত যাবে।
         </p>
       )}
       <ClaimContext claim={claim} reviewer={reviewer} />
@@ -138,7 +138,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
           onChange={(event) => setNote(event.target.value)}
           rows={2}
           maxLength={300}
-          placeholder={isAdmin ? 'প্রোভাইডারের জন্য নোট (ঐচ্ছিক)' : 'টেকনিশিয়ান বা এডমিনের জন্য নোট (ঐচ্ছিক)'}
+          placeholder={isAdmin ? 'পার্টনারের জন্য নোট (ঐচ্ছিক)' : 'স্পেশালিস্ট বা এডমিনের জন্য নোট (ঐচ্ছিক)'}
           className={`${fieldControlClass} resize-none`}
         />
       </div>
@@ -146,11 +146,11 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
       <div className="mt-[24px] flex flex-wrap justify-center gap-[10px]">
         {canSendBack && (
           <button type="button" disabled={isBusy} onClick={sendBack} className="cursor-pointer rounded-[8px] border border-chip bg-white px-[20px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
-            {isAdmin ? 'প্রোভাইডারকে ফেরত পাঠান' : 'টেকনিশিয়ানকে ফেরত পাঠান'}
+            {isAdmin ? 'পার্টনারকে ফেরত পাঠান' : 'স্পেশালিস্টকে ফেরত পাঠান'}
           </button>
         )}
         <button type="button" disabled={isBusy} onClick={accept} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isAdmin ? (approve.isPending ? 'অনুমোদন হচ্ছে...' : 'অনুমোদন ও সাবমিট') : providerAccept.isPending ? 'পাঠানো হচ্ছে...' : 'Accept করে এডমিনকে পাঠান'}
+          {isAdmin ? (approve.isPending ? 'অনুমোদন হচ্ছে...' : 'অনুমোদন ও সাবমিট') : partnerAccept.isPending ? 'পাঠানো হচ্ছে...' : 'Accept করে এডমিনকে পাঠান'}
         </button>
       </div>
     </>
@@ -159,13 +159,13 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
 
 /*
  * Reviewing job costs, for whoever holds them now:
- * - admin: costs that reached them; approve (the commission is worked out again) or send back to the provider;
- * - provider: costs the technician sent, or the admin sent back; accept to the admin, or send back to the technician.
+ * - admin: costs that reached them; approve (the commission is worked out again) or send back to the partner;
+ * - partner: costs the specialist sent, or the admin sent back; accept to the admin, or send back to the specialist.
  * Either may raise or lower each amount first.
  */
 export function ExpenseReviewPanel({ order, userId, reviewer = 'ADMIN', onClose }: { order: Order; userId: string; reviewer?: Reviewer; onClose: () => void }) {
   const { claims } = useExpenseClaims(order.id, userId);
-  const waiting = claims.find((claim) => claim.status === (reviewer === 'ADMIN' ? 'PENDING' : 'PROVIDER_REVIEW'));
+  const waiting = claims.find((claim) => claim.status === (reviewer === 'ADMIN' ? 'PENDING' : 'PARTNER_REVIEW'));
 
   return (
     <SidePanelShell title="খরচ রিভিউ" onClose={onClose}>

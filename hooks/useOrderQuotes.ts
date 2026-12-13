@@ -7,8 +7,8 @@ import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
 import { Order } from '@/types/order.types';
 
 /**
- * The prices sent for a custom order, and the customer's answer. While the order waits for a price the list is
- * checked every 10 seconds, so a quote the provider sends from the site shows up without a reload.
+ * The prices sent for a custom order, and the client's answer. While the order waits for a price the list is
+ * checked every 10 seconds, so a quote the partner sends from the site shows up without a reload.
  */
 export function useOrderQuotes(order: Pick<Order, 'id' | 'isPricePending'>, userId: string | undefined) {
   const queryClient = useQueryClient();

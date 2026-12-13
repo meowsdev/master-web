@@ -25,7 +25,7 @@ function OpenPanel({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void })
     onOrderPlaced(order);
   };
 
-  // The custom request may open without a chat (from a + button): the customer picks the service inside it.
+  // The custom request may open without a chat (from a + button): the client picks the service inside it.
   if (kind === 'custom') return <CustomOrderPanel mainServiceId={mainServiceId} onClose={close} onPlaced={placed} />;
   if (!kind || !mainServiceId) return null;
 

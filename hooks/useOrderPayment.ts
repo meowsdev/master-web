@@ -3,9 +3,9 @@ import { toast } from 'sonner';
 import { orderCompletionService, OnlinePaymentMethod } from '@/services/order-completion.service';
 
 /**
- * Not in use since 2026-12-11: the customer pays by bKash send money, checked by the office (useManualPayment).
+ * Not in use since 2026-12-11: the client pays by bKash send money, checked by the office (useManualPayment).
  * Kept for the day a real payment gateway is plugged in.
- * The customer's online payment. Success refetches the order, which is then COMPLETED.
+ * The client's online payment. Success refetches the order, which is then COMPLETED.
  */
 export function useOrderPayment(orderId: string, userId: string) {
   const queryClient = useQueryClient();
@@ -22,11 +22,11 @@ export function useOrderPayment(orderId: string, userId: string) {
 }
 
 /**
- * "Nothing left to pay": the customer confirms an order whose bill is already settled.
+ * "Nothing left to pay": the client confirms an order whose bill is already settled.
  *
- * A customer who paid the whole bill in advance still gets the completion card, with "Accept & Pay- ৳0" on it.
+ * A client who paid the whole bill in advance still gets the completion card, with "Accept & Pay- ৳0" on it.
  * There is nothing to send — a bKash send money is at least ৳1 — so that button used to open a form the
- * customer could never finish, and the order sat Active for ever. Here it simply confirms: the backend settles
+ * client could never finish, and the order sat Active for ever. Here it simply confirms: the backend settles
  * the order through the very path a payment would have taken, and charges nothing.
  *
  * Only for a zero total. With a tip, or any money due, the bKash card is still the way.

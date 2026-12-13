@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/axios';
 
-/** The ten factors of a provider's dispatch score (backend: order-dispatch/ranking-rules.ts). */
+/** The ten factors of a partner's dispatch score (backend: order-dispatch/ranking-rules.ts). */
 export const RANKING_FACTORS = ['responseRate', 'responseSpeed', 'successScore', 'rating', 'behaviour', 'level', 'experience', 'workload', 'newcomer', 'punctuality'] as const;
 export type RankingFactor = (typeof RANKING_FACTORS)[number];
 /** How much each factor counts: 0 (left out) to 10. */
@@ -8,14 +8,14 @@ export type RankingWeights = Record<RankingFactor, number>;
 export type RankingPresetId = 'BALANCED' | 'RESPONSE_FIRST' | 'QUALITY_FIRST' | 'FAIR_SHARE';
 
 export interface DispatchSettings {
-  /** Off: new orders go to providers by rating, as before. On: by dispatch score. */
+  /** Off: new orders go to partners by rating, as before. On: by dispatch score. */
   isEnabled: boolean;
   weights: RankingWeights;
   presets: Record<RankingPresetId, RankingWeights>;
 }
 
-export interface DispatchPreviewProvider {
-  providerId: string;
+export interface DispatchPreviewPartner {
+  partnerId: string;
   name: string;
   position: number;
   /** Which group of offers they are in (1 = asked first). */
@@ -27,10 +27,10 @@ export interface DispatchPreviewProvider {
 }
 
 export interface DispatchPreview {
-  /** Where the providers were found: the upazila, or the district when none covers the upazila. */
+  /** Where the partners were found: the upazila, or the district when none covers the upazila. */
   area: 'UPAZILA' | 'DISTRICT' | 'ANY';
-  providersPerWave: number;
-  providers: DispatchPreviewProvider[];
+  partnersPerWave: number;
+  partners: DispatchPreviewPartner[];
 }
 
 export const dispatchRankingService = {

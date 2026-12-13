@@ -62,8 +62,8 @@ export const catalogService = {
   quoteCart: async (body: { categoryId: string; items: CartItemRequest[]; answers?: OrderAnswer[] }) =>
     (await apiClient.post<PriceQuote>('/order-placement/cart/quote', body)).data,
 
-  /** Staff: the same cart, ordered for a customer by phone number (created as a customer if the number is new). */
-  placeCartForCustomer: async (body: PlaceCartRequest & { customerPhone: string; customerName?: string }) =>
+  /** Staff: the same cart, ordered for a client by phone number (created as a client if the number is new). */
+  placeCartForClient: async (body: PlaceCartRequest & { clientPhone: string; clientName?: string }) =>
     (await apiClient.post<{ order: Order; quote: PriceQuote }>('/order-placement/admin/cart', body)).data,
 
   placeCart: async (body: PlaceCartRequest) => (await apiClient.post<{ order: Order; quote: PriceQuote }>('/order-placement/cart', body)).data,

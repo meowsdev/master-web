@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/axios';
 import { Service, ServiceCategory } from '@/types/service.types';
 
-export interface DiscoverProvidersParams {
+export interface DiscoverPartnersParams {
   latitude?: number;
   longitude?: number;
   radiusKm?: number;
@@ -10,7 +10,7 @@ export interface DiscoverProvidersParams {
   categoryId?: string;
 }
 
-export interface DiscoveredProvider {
+export interface DiscoveredPartner {
   id: string;
   userId: string;
   rating: number;
@@ -64,9 +64,9 @@ export const servicesService = {
     return response.data;
   },
 
-  discoverProviders: async (params: DiscoverProvidersParams) => {
-    const response = await apiClient.get<DiscoveredProvider[]>(
-      '/service/providers/discover',
+  discoverPartners: async (params: DiscoverPartnersParams) => {
+    const response = await apiClient.get<DiscoveredPartner[]>(
+      '/service/partners/discover',
       { params }
     );
     return response.data;

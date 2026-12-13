@@ -89,7 +89,7 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
       const counselorReply: ChatMessage = {
         id: 'reply-' + Date.now(),
         sender: 'them',
-        text: `Got your message regarding "${msgText}". Our certified technician is on standby. Click [Book Service] whenever you are ready!`,
+        text: `Got your message regarding "${msgText}". Our certified specialist is on standby. Click [Book Service] whenever you are ready!`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setServiceMessages((prev) => ({
@@ -274,8 +274,8 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
 
       // Refresh cache across app
       queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
-      queryClient.invalidateQueries({ queryKey: ['customer-orders'] });
-      queryClient.invalidateQueries({ queryKey: ['provider-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['client-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['partner-orders'] });
       queryClient.invalidateQueries({ queryKey: ['orders'] });
 
       playSound('receive');

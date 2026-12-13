@@ -16,7 +16,7 @@ interface WelcomeScreenProps {
   onOpenSettings: () => void;
   onOpenOrders?: () => void;
   onLogout: () => void;
-  /** Customers get a clean canvas whose only action is placing an order. */
+  /** Clients get a clean canvas whose only action is placing an order. */
   onStartNewOrder?: () => void;
   isDarkMode: boolean;
 }
@@ -25,15 +25,15 @@ const ADMIN_DESCRIPTION =
   'You are active with Administrative privileges for platform governance, audits and monitoring.';
 
 const ROLE_DESCRIPTIONS: Record<string, string> = {
-  PROVIDER: 'You are active as a Service Provider. Ready to manage service dispatches and job orders.',
-  COUNSELOR: 'You are active as a Dedicated Counselor. Ready to consult incoming customer inquiries.',
-  TECHNICIAN: 'You are active as a Field Technician. Ready for assigned repair tasks and customer location routing.',
+  PARTNER: 'You are active as a Service Partner. Ready to manage service dispatches and job orders.',
+  COUNSELOR: 'You are active as a Dedicated Counselor. Ready to consult incoming client inquiries.',
+  SPECIALIST: 'You are active as a Field Specialist. Ready for assigned repair tasks and client location routing.',
   ADMIN: ADMIN_DESCRIPTION,
   MANAGER: ADMIN_DESCRIPTION,
-  SUPPORT: 'You are active as Support Staff. Ready to resolve customer disputes and service questions.',
+  SUPPORT: 'You are active as Support Staff. Ready to resolve client disputes and service questions.',
 };
-const CUSTOMER_DESCRIPTION =
-  'You are logged in as a Customer and ready to consult counselors and book on-demand services.';
+const CLIENT_DESCRIPTION =
+  'You are logged in as a Client and ready to consult counselors and book on-demand services.';
 
 const QUICK_STEPS = [
   { icon: '💬', title: '1. Choose Service', text: 'Pick any service from the left list to open its chat window.' },
@@ -45,7 +45,7 @@ const QUICK_STEPS = [
   {
     icon: '📞',
     title: '3. Live Consultation',
-    text: 'Talk directly with technician counselors via audio or video call.',
+    text: 'Talk directly with specialist counselors via audio or video call.',
   },
 ];
 
@@ -65,8 +65,8 @@ export function WelcomeScreen({
   onStartNewOrder,
 }: WelcomeScreenProps) {
   if (!isAuthenticated) return <GuestWelcome onOpenAuth={onOpenAuth} />;
-  const isCustomer = !activeRole || activeRole === 'CUSTOMER';
-  if (isCustomer && onStartNewOrder) {
+  const isClient = !activeRole || activeRole === 'CLIENT';
+  if (isClient && onStartNewOrder) {
     return (
       <div className="flex min-w-0 flex-1 flex-col">
         <ChatEmptyHeader
@@ -82,7 +82,7 @@ export function WelcomeScreen({
     );
   }
 
-  const roleDescription = (activeRole && ROLE_DESCRIPTIONS[activeRole]) || CUSTOMER_DESCRIPTION;
+  const roleDescription = (activeRole && ROLE_DESCRIPTIONS[activeRole]) || CLIENT_DESCRIPTION;
   const cardClass = 'rounded-[12px] border border-line bg-white';
 
   return (
@@ -94,7 +94,7 @@ export function WelcomeScreen({
             Welcome to <span className="text-primary">Super app</span>
           </h2>
           <p className="mx-auto max-w-[480px] text-[16px] font-medium leading-relaxed text-muted">
-            Your instant technician messaging and on-demand home service platform. Select any service from the left list to start live chatting with verified counselors.
+            Your instant specialist messaging and on-demand home service platform. Select any service from the left list to start live chatting with verified counselors.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export function WelcomeScreen({
               <h4 className="text-[18px] font-semibold tracking-[-0.36px] text-ink">{user?.name}</h4>
               <p className="text-[14px] font-medium text-muted">{user?.mobileNumber}</p>
               <span className="mt-[2px] inline-block rounded-[6px] border border-secondary bg-secondary px-[8px] py-[2px] text-[10px] font-bold uppercase text-ink">
-                Role: {activeRole || 'CUSTOMER'}
+                Role: {activeRole || 'CLIENT'}
               </span>
             </div>
           </div>

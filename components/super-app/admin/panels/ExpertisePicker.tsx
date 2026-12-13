@@ -7,13 +7,13 @@ import { servicesService } from '@/services/services.service';
 import { Service } from '@/types/service.types';
 
 /*
- * দক্ষতা (expertise): which services this person works in, chosen the same way as a provider's skills — a category,
+ * দক্ষতা (expertise): which services this person works in, chosen the same way as a partner's skills — a category,
  * then its main services; a main service on means all of its sub-services. Controlled: it holds no state of its own.
  */
 export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { value: string[]; onChange: (serviceIds: string[]) => void; groupId: string | null; onGroupChange: (groupId: string | null) => void }) {
-  const { data: services = [], isLoading } = useQuery<Service[]>({ queryKey: ['provider-skill-services'], queryFn: () => servicesService.getServices(), staleTime: 60_000 });
+  const { data: services = [], isLoading } = useQuery<Service[]>({ queryKey: ['partner-skill-services'], queryFn: () => servicesService.getServices(), staleTime: 60_000 });
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
-  const { data: mainServices = [] } = useQuery({ queryKey: ['provider-skill-main-services'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
+  const { data: mainServices = [] } = useQuery({ queryKey: ['partner-skill-main-services'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
 
   const chosen = useMemo(() => new Set(value), [value]);
   const subsByMain = useMemo(() => {

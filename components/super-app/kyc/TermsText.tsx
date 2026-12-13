@@ -1,7 +1,7 @@
-import { ProviderTerms } from '@/services/provider-terms.service';
+import { PartnerTerms } from '@/services/partner-terms.service';
 
-/* The provider terms as the provider reads them: the same layout in the KYC, the re-accept pop-up and the admin preview. */
-export function TermsText({ terms }: { terms: Pick<ProviderTerms, 'title' | 'sections'> }) {
+/* The partner terms as the partner reads them: the same layout in the KYC, the re-accept pop-up and the admin preview. */
+export function TermsText({ terms }: { terms: Pick<PartnerTerms, 'title' | 'sections'> }) {
   return (
     <>
       <h3 className="text-[16px] font-semibold text-ink">{terms.title}</h3>

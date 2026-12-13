@@ -5,9 +5,9 @@ import { SupportMemberRole } from '@/types/support-chat.types';
 import { UnderlineTabs } from '../UnderlineTabs';
 
 const ROLE_TABS: ReadonlyArray<{ id: SupportMemberRole; label: string }> = [
-  { id: 'CUSTOMER', label: 'কাস্টমার' },
-  { id: 'PROVIDER', label: 'প্রোভাইডার' },
-  { id: 'TECHNICIAN', label: 'টেকনিশিয়ান' },
+  { id: 'CLIENT', label: 'ক্লায়েন্ট' },
+  { id: 'PARTNER', label: 'পার্টনার' },
+  { id: 'SPECIALIST', label: 'স্পেশালিস্ট' },
 ];
 
 /*
