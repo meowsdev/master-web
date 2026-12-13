@@ -47,7 +47,7 @@ export function ServicePreviewPanel({ service, onClose, primaryActionLabel, onPr
         <ServiceHero service={service} />
 
         <h2 className="border-l-[4px] border-primary pl-[12px] text-[24px] font-semibold leading-tight tracking-[-0.48px] text-ink">
-          {service.nameBn || service.name}
+          {service.name}
         </h2>
 
         {service.description && (

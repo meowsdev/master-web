@@ -24,7 +24,7 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
     return (
       <div className="flex h-[56px] items-center justify-center gap-[8px] rounded-[14px] border border-dashed border-brand-red/30 bg-brand-pink/10 text-[14px] font-medium text-muted">
         <HugeiconsIcon icon={Calendar03Icon} size={18} className="text-brand-red" />
-        একটা অপশন Add করুন, তারপর এখানে {isDeadline ? 'ডেডলাইন দিন' : 'Schedule করুন'}
+        Add an option, then {isDeadline ? 'set the deadline' : 'Schedule'} here
       </div>
     );
   }

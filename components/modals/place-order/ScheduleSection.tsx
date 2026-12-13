@@ -55,26 +55,26 @@ export function ScheduleSection({
   return (
     <>
     {withPlace && (
-    <FormPart step={2} title="ঠিকানা" hint="কোথায় আসবে" isDone={isAddressDone}>
+    <FormPart step={2} title="Address" hint="Where to come" isDone={isAddressDone}>
       <OrderSelect
         icon={CheckmarkCircle02Icon}
-        placeholder="জেলা"
+        placeholder="District"
         value={state.districtId}
-        options={locations.districts.map((district) => ({ value: district.id, label: district.bnName || district.name }))}
+        options={locations.districts.map((district) => ({ value: district.id, label: district.name }))}
         onChange={(value) => state.selectDistrict(value ? Number(value) : null)}
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="উপজেলা"
+        placeholder="Upazila"
         value={state.upazilaId}
         disabled={state.districtId === null}
-        options={locations.upazilas.map((upazila) => ({ value: upazila.id, label: upazila.bnName || upazila.name }))}
+        options={locations.upazilas.map((upazila) => ({ value: upazila.id, label: upazila.name }))}
         onChange={(value) => state.setUpazilaId(value ? Number(value) : null)}
       />
       {locations.hasUpazilaError && (
         <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">
-          উপজেলার তালিকা লোড হয়নি।{' '}
-          <button type="button" onClick={() => locations.retryUpazilas()} className="cursor-pointer font-semibold underline">আবার চেষ্টা করুন</button>
+          The upazila list did not load.{' '}
+          <button type="button" onClick={() => locations.retryUpazilas()} className="cursor-pointer font-semibold underline">Try again</button>
         </p>
       )}
       <OrderField icon={Home01Icon}>
@@ -82,7 +82,7 @@ export function ScheduleSection({
           value={state.addressDetail}
           onChange={(event) => state.setAddressDetail(event.target.value)}
           maxLength={300}
-          placeholder="বাড়ি, রোড, এলাকা বিস্তারিত লিখুন"
+          placeholder="House, road, area in detail"
           className={fieldControlClass}
         />
       </OrderField>
@@ -93,8 +93,8 @@ export function ScheduleSection({
     {when !== null && (
       <FormPart
         step={withPlace ? 3 : 2}
-        title={when?.title ?? (isDeadline ? 'ডেডলাইন' : 'সময়')}
-        hint={when?.hint ?? (isDeadline ? 'কত দিনের মধ্যে কাজ শেষ হবে' : 'কবে, কয়টার সময় আসবে')}
+        title={when?.title ?? (isDeadline ? 'Deadline' : 'Time')}
+        hint={when?.hint ?? (isDeadline ? 'By when the work finishes' : 'Which day and what time')}
         isDone={isTimeDone}
       >
         <ScheduleButton state={state} />
@@ -133,8 +133,8 @@ function ScheduleButton({ state }: { state: FormState }) {
         {isScheduled ? (
           <span className="truncate">
             {formatScheduleDay(state.scheduledDate)}
-            {slot ? ` · ${slot.range} ${slot.period}` : ' পর্যন্ত'}
-            <span className="ml-[8px] text-[12px] font-medium text-muted underline">পরিবর্তন</span>
+            {slot ? ` · ${slot.range} ${slot.period}` : ' onwards'}
+            <span className="ml-[8px] text-[12px] font-medium text-muted underline">Change</span>
           </span>
         ) : (
           isDeadline ? 'Tap to Deadline' : 'Tap to Schedule'

@@ -126,16 +126,16 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
     >
       <div role="dialog" aria-modal="true" aria-labelledby="schedule-title" className="flex max-h-[calc(100dvh-32px)] w-full max-w-[680px] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
         <header className="flex items-center justify-between border-b border-line px-[20px] py-[14px]">
-          <h2 id="schedule-title" className="text-[17px] font-semibold text-ink">{isDeadline ? 'ডেলিভারি ডেডলাইন' : 'সময় নির্বাচন করুন'}</h2>
+          <h2 id="schedule-title" className="text-[17px] font-semibold text-ink">{isDeadline ? 'Delivery deadline' : 'Choose a time'}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface">
             <HugeiconsIcon icon={Cancel01Icon} size={20} />
           </button>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-[20px] py-[20px]">
-          <p className="text-center text-[18px] font-semibold text-ink">{isDeadline ? 'কত দিনের মধ্যে কাজটি শেষ করতে হবে?' : 'কখন সার্ভিস নিতে চান?'}</p>
+          <p className="text-center text-[18px] font-semibold text-ink">{isDeadline ? 'By when must the work be finished?' : 'When do you want the service?'}</p>
           <p className="mt-[6px] text-center text-[13px] font-medium text-muted">
-            {isDeadline ? 'সম্ভাব্য শেষের তারিখ বেছে নিন — এটাই কাজের ডেডলাইন হবে' : 'তারিখ বেছে নিন'}
+            {isDeadline ? 'Pick the likely finish date — that is the deadline for the work' : 'Pick a date'}
           </p>
 
           <div className="relative mt-[14px]">
@@ -168,15 +168,15 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
           {/* Digital: no visit, so no window to pick. The chosen date alone is the deadline. */}
           {isDeadline && date && (
             <p className="mt-[24px] rounded-[10px] border border-line bg-surface p-[12px] text-center text-[13px] font-medium text-ink">
-              এই তারিখের মধ্যেই কাজটি ডেলিভারি করতে হবে। কোনো টাইম স্লট লাগবে না।
+              The work must be delivered by this date. No time slot is needed.
             </p>
           )}
 
           {!isDeadline && date && (
             <>
-              <p className="mt-[24px] text-center text-[13px] font-medium text-muted">সময় বেছে নিন, এক্সপার্ট এই সময়ের মধ্যে পৌঁছাবেন</p>
+              <p className="mt-[24px] text-center text-[13px] font-medium text-muted">Pick a time; the expert arrives within it</p>
               {hasNoSlotsLeft ? (
-                <p className="mt-[14px] rounded-[10px] bg-[#fff4e5] p-[12px] text-center text-[13px] font-medium text-[#b7791f]">আজকের সব সময় পার হয়ে গেছে। অন্য একটি তারিখ বেছে নিন।</p>
+                <p className="mt-[14px] rounded-[10px] bg-[#fff4e5] p-[12px] text-center text-[13px] font-medium text-[#b7791f]">Every slot for today has passed. Pick another date.</p>
               ) : (
                 <div role="radiogroup" aria-label="Time slot" className="mt-[14px] grid grid-cols-2 gap-[10px] sm:grid-cols-3">
                   {timeSlots.map((slot) => {

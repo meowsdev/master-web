@@ -21,8 +21,8 @@ export function clientMissing(client: OrderClient, { isNameOptional = false }: {
   const { lookup } = client;
   const cannotOrderFor = lookup?.found === true && (lookup.role !== 'CLIENT' || lookup.status !== 'ACTIVE');
   return [
-    !(client.phone && isValidPhoneNumber(client.phone)) || cannotOrderFor ? 'ক্লায়েন্টের নম্বর' : null,
-    !isNameOptional && !client.name.trim() ? 'ক্লায়েন্টের নাম' : null,
+    !(client.phone && isValidPhoneNumber(client.phone)) || cannotOrderFor ? "The client's number" : null,
+    !isNameOptional && !client.name.trim() ? "The client's name" : null,
   ].filter((field): field is string => field !== null);
 }
 
@@ -67,19 +67,19 @@ export function OrderForClientSection({ client, onChange, place, isNameOptional 
 
   const isDone = clientMissing(client, { isNameOptional }).length === 0;
   return (
-    <FormPart step={0} title="কার জন্য অর্ডার" hint="ক্লায়েন্টের নম্বর ও নাম" isDone={isDone}>
+    <FormPart step={0} title="Who the order is for" hint="The client's number and name" isDone={isDone}>
       <div className="mt-[14px]">
-        <p className="text-[15px] font-semibold text-ink">কার জন্য অর্ডার করছেন?</p>
-        <p className="mb-[4px] text-[12px] text-muted">{isNameOptional ? 'ক্লায়েন্টের নম্বর দিন, নাম ঐচ্ছিক।' : 'ক্লায়েন্টের নম্বর আর নাম দিন।'} নম্বর নতুন হলে নতুন ক্লায়েন্ট অ্যাকাউন্ট তৈরি হবে।</p>
+        <p className="text-[15px] font-semibold text-ink">Who are you ordering for?</p>
+        <p className="mb-[4px] text-[12px] text-muted">{isNameOptional ? "Give the client's number; the name is optional." : "Give the client's number and name."} A new number creates a new client account.</p>
         <PhoneNumberField value={client.phone} onChange={changePhone} />
-        {isLooking && <p className="mt-[8px] text-[12px] font-medium text-muted">খুঁজছি...</p>}
+        {isLooking && <p className="mt-[8px] text-[12px] font-medium text-muted">Searching...</p>}
         {client.lookup && <ClientLookupNote lookup={client.lookup} />}
         <OrderField icon={UserIcon}>
           <input
             value={client.name}
             onChange={(event) => onChange({ ...client, name: event.target.value })}
             maxLength={100}
-            placeholder={isNameOptional ? 'ক্লায়েন্টের নাম (ঐচ্ছিক)' : 'ক্লায়েন্টের নাম'}
+            placeholder={isNameOptional ? "Client's name (optional)" : "Client's name"}
             className={fieldControlClass}
           />
         </OrderField>

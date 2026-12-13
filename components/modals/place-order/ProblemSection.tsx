@@ -18,10 +18,10 @@ export function ProblemSection({ state }: { state: FormState }) {
   const { catalog, category, subService } = state;
 
   return (
-    <FormPart step={1} title="সার্ভিসের তথ্য" hint="কোন সার্ভিস, কী সমস্যা" isDone={Boolean(subService)}>
+    <FormPart step={1} title="Service details" hint="Which service, what problem" isDone={Boolean(subService)}>
       <OrderSelect
         icon={Wrench01Icon}
-        placeholder="সার্ভিস সিলেক্ট করুন"
+        placeholder="Select a service"
         value={state.categoryId}
         options={(catalog?.categories ?? []).map((item) => ({ value: item.id, label: item.name }))}
         onChange={state.selectCategory}
@@ -32,11 +32,11 @@ export function ProblemSection({ state }: { state: FormState }) {
           <div className="min-w-0 flex-1">
             <OrderSelect
               icon={Alert02Icon}
-              placeholder="সমস্যা সিলেক্ট করুন"
+              placeholder="Select the problem"
               value={state.subServiceId}
               options={category.services.map((service) => ({
                 value: service.id,
-                label: `${service.nameBn || service.name} (${formatTaka(service.basePrice)})`,
+                label: `${service.name} (${formatTaka(service.basePrice)})`,
               }))}
               onChange={state.selectSubService}
             />
@@ -58,7 +58,7 @@ export function ProblemSection({ state }: { state: FormState }) {
             value={state.description}
             onChange={(event) => state.setDescription(event.target.value)}
             maxLength={1000}
-            placeholder="চাইলে সমস্যা বিস্তারিত লিখতে পারেন..."
+            placeholder="You can describe the problem if you like..."
             className={fieldControlClass}
           />
         </OrderField>
@@ -73,11 +73,11 @@ export function ProblemSection({ state }: { state: FormState }) {
               <div className="min-w-0 flex-1">
                 <OrderSelect
                   icon={ScaleIcon}
-                  placeholder={question.textBn || question.text}
+                  placeholder={question.text}
                   value={answer?.optionId ?? null}
                   options={question.options.map((option) => ({
                     value: option.id,
-                    label: `${option.labelBn || option.label}${Number(option.unitPrice) > 0 ? ` (${formatTaka(option.unitPrice)})` : ''}`,
+                    label: `${option.label}${Number(option.unitPrice) > 0 ? ` (${formatTaka(option.unitPrice)})` : ''}`,
                   }))}
                   onChange={(optionId) =>
                     state.setAnswer(optionId ? ({ questionId: question.id, optionId, count: 1 } as OrderAnswer) : null, question.id)

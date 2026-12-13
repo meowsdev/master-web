@@ -107,11 +107,11 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   return (
     <SidePanelShell title="Confirm Order" onClose={onClose}>
       {lines.length === 0 ? (
-        <p className="py-[40px] text-center text-[14px] text-muted">কার্ট খালি। সার্ভিস কার্ড থেকে অপশন Add করুন।</p>
+        <p className="py-[40px] text-center text-[14px] text-muted">Your cart is empty. Add an option from a service card.</p>
       ) : (
         <div className="pb-[24px]">
           {isForClient && <OrderForClientSection client={client} onChange={setClient} place={place.state} />}
-          <FormPart step={1} title="সার্ভিস" hint={`${lines.length}টি আইটেম`} isDone>
+          <FormPart step={1} title="Service" hint={`${lines.length} item${lines.length === 1 ? '' : 's'}`} isDone>
             <ul className="mt-[8px] flex flex-col divide-y divide-line rounded-[12px] border border-line">
               {lines.map((line) => {
                 const isCountable = line.priceUnit !== 'FIXED';
@@ -153,7 +153,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               onChange={(event) => setDescription(event.target.value)}
               maxLength={1000}
               rows={3}
-              placeholder="পার্টনারকে কিছু জানাতে চাইলে লিখুন (ঐচ্ছিক)"
+              placeholder="Anything you want the partner to know (optional)"
               className={`${fieldControlClass} mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px]`}
             />
           </FormPart>
@@ -162,7 +162,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
           <ScheduleSection state={place.state} withPlace={kind !== 'DIGITAL'} />
 
           {quote && <OrderQuoteSummary quote={quote} />}
-          {quoteError && <p className="mt-[12px] text-[13px] font-medium text-[#d64545]">{orderErrorMessage(quoteError, 'দাম হিসাব করা যায়নি')}</p>}
+          {quoteError && <p className="mt-[12px] text-[13px] font-medium text-[#d64545]">{orderErrorMessage(quoteError, 'The price could not be worked out')}</p>}
 
           {!isAuthenticated ? (
             <GuestOrderVerify isFormReady={Boolean(place.values && quote) && !isSubmitting && missing.length === 0} missingHint={missing.join(', ')} onVerified={submit} />
@@ -178,7 +178,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
             </button>
           </div>
           )}
-          {isAuthenticated && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+          {isAuthenticated && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
         </div>
       )}
     </SidePanelShell>

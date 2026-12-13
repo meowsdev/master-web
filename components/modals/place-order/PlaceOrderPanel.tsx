@@ -65,7 +65,7 @@ export function PlaceOrderPanel({ initialServiceId, onClose, onPlaced }: PlaceOr
           </button>
         </div>
         {!state.isReady && state.missingFields.length > 0 && (
-          <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {state.missingFields.join(', ')}</p>
+          <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {state.missingFields.join(', ')}</p>
         )}
       </div>
     </SidePanelShell>

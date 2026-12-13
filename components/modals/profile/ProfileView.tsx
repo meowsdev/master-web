@@ -99,8 +99,8 @@ function Stat({ value, label }: { value: string; label: string }) {
 export function ProfileView({ user }: { user: User }) {
   const hasStats = ROLES_WITH_STATS.includes(user.role);
   const { districts, upazilas } = useLocationOptions(user.districtId ?? null);
-  const districtName = districts.find((district) => district.id === user.districtId)?.bnName ?? '';
-  const upazilaName = upazilas.find((upazila) => upazila.id === user.upazilaId)?.bnName ?? '';
+  const districtName = districts.find((district) => district.id === user.districtId)?.name ?? '';
+  const upazilaName = upazilas.find((upazila) => upazila.id === user.upazilaId)?.name ?? '';
   const savedAddress = user.addresses?.find((address) => address.isDefault)?.addressText ?? '';
 
   return (
@@ -109,10 +109,10 @@ export function ProfileView({ user }: { user: User }) {
         <AuthField icon={UserIcon} type="text" value={user.name ?? ''} placeholder="Full name" readOnly />
         <AuthField icon={AtSign} type="text" value={user.username ?? ''} placeholder="Username" readOnly />
         <PhoneNumberField value={user.mobileNumber} onChange={() => undefined} readOnly trailing={<Check className="size-[24px] shrink-0 text-primary" strokeWidth={1.5} />} />
-        <AuthField icon={BadgeCheck} type="text" value={districtName} placeholder="জেলা" readOnly />
-        <AuthField icon={MapPin} type="text" value={upazilaName} placeholder="উপজেলা" readOnly />
+        <AuthField icon={BadgeCheck} type="text" value={districtName} placeholder="District" readOnly />
+        <AuthField icon={MapPin} type="text" value={upazilaName} placeholder="Upazila" readOnly />
         {/* Saved from the last order; the Place Order form starts with it. */}
-        <AuthField icon={Home} type="text" value={savedAddress} placeholder="ঠিকানা (প্রথম অর্ডারে সেভ হবে)" readOnly />
+        <AuthField icon={Home} type="text" value={savedAddress} placeholder="Address (saved with your first order)" readOnly />
       </div>
 
       {/* A partner sees what they offer and where, read-only; the edit icon opens the editable sections. */}
@@ -126,25 +126,25 @@ export function ProfileView({ user }: { user: User }) {
 function ProfileStats({ user }: { user: User }) {
   const { data, isLoading, isError } = useMyReviews(user.id);
   const isClient = user.role === UserRole.CLIENT;
-  const amountLabel = isClient ? 'মোট খরচ' : user.role === UserRole.SPECIALIST ? 'কাজের মোট আয়' : 'মোট আয়';
+  const amountLabel = isClient ? 'Total spent' : user.role === UserRole.SPECIALIST ? 'Total earned from work' : 'Total earned';
 
   return (
     <section className="flex w-full flex-col gap-[16px]">
-      <h4 className="text-[16px] font-semibold tracking-[-0.32px] text-ink">আমার কার্যক্রম</h4>
+      <h4 className="text-[16px] font-semibold tracking-[-0.32px] text-ink">What I have done</h4>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">তথ্য লোড করা যায়নি।</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">The details could not be loaded.</p>}
       {data && (
         <>
           <div className="grid grid-cols-3 gap-[8px]">
-            <Stat value={String(data.completedOrders)} label="সম্পন্ন অর্ডার" />
-            <Stat value={data.rating > 0 ? `★ ${data.rating.toFixed(1)}` : 'New'} label={`রেটিং (${data.count})`} />
+            <Stat value={String(data.completedOrders)} label="Completed orders" />
+            <Stat value={data.rating > 0 ? `★ ${data.rating.toFixed(1)}` : 'New'} label={`Rating (${data.count})`} />
             <Stat value={formatTaka(data.totalAmount)} label={amountLabel} />
           </div>
 
           <h4 className="pt-[8px] text-[16px] font-semibold tracking-[-0.32px] text-ink">
-            {isClient ? 'পার্টনারদের মতামত' : 'ক্লায়েন্টদের মতামত'}
+            {isClient ? 'What partners said' : 'What clients said'}
           </h4>
-          <ReviewList reviews={data.reviews} emptyText="এখনো কোনো রিভিউ নেই।" />
+          <ReviewList reviews={data.reviews} emptyText="No reviews yet." />
         </>
       )}
     </section>

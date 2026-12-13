@@ -46,8 +46,8 @@ export function MainServiceDetailsPanel({ mainServiceId, onClose }: { mainServic
         </div>
       ) : isError || !data ? (
         <div className="py-[40px] text-center">
-          <p className="text-[14px] text-muted">তথ্য লোড হয়নি।</p>
-          <button type="button" onClick={() => refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">আবার চেষ্টা করুন</button>
+          <p className="text-[14px] text-muted">The information did not load.</p>
+          <button type="button" onClick={() => refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">Try again</button>
         </div>
       ) : (
         <MainServiceInfo key={data.id} data={data} />
@@ -134,7 +134,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         <div className={`rounded-[16px] border border-line bg-white ${embedded ? 'p-[14px]' : 'p-[16px]'}`}>
           {data.group && (
             <span className="inline-flex items-center rounded-full bg-secondary/60 px-[10px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.6px] text-ink">
-              {embedded ? 'Service সম্পর্কে' : data.group.name}
+              {embedded ? 'About the service' : data.group.name}
             </span>
           )}
           <div className={`flex items-center gap-[12px] ${data.group ? 'mt-[12px]' : ''}`}>
@@ -147,9 +147,9 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
                 <button
                   type="button"
                   onClick={() => setIsEditingIdentity((isOpen) => !isOpen)}
-                  aria-label="নাম, বিবরণ ও আইকন এডিট"
+                  aria-label="Edit name, description and icon"
                   aria-expanded={isEditingIdentity}
-                  title="নাম, বিবরণ ও আইকন এডিট"
+                  title="Edit name, description and icon"
                   className={`flex size-[32px] cursor-pointer items-center justify-center rounded-full transition-colors ${isEditingIdentity ? 'bg-secondary text-ink' : 'text-primary hover:bg-secondary'}`}
                 >
                   <HugeiconsIcon icon={PencilEdit01Icon} size={18} strokeWidth={1.8} />
@@ -190,7 +190,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
           <>
             <Checklist title="What's included?" items={data.included} isIncluded />
             <Checklist title="What's excluded?" items={data.excluded} isIncluded={false} />
-            {data.included.length === 0 && data.excluded.length === 0 && <Empty text="এখনো কোনো তথ্য যোগ হয়নি।" />}
+            {data.included.length === 0 && data.excluded.length === 0 && <Empty text="No information has been added yet." />}
           </>
         )}
       </Section>
@@ -199,7 +199,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         {editing === 'faq' && stored ? (
           <FaqTab kind="main" faqs={stored.faqs} owner={{ categoryId: data.id }} />
         ) : data.faqs.length === 0 ? (
-          <Empty text="এখনো কোনো প্রশ্ন যোগ হয়নি।" />
+          <Empty text="No question has been added yet." />
         ) : (
           <div className="divide-y divide-line rounded-[12px] border border-line">
             {data.faqs.map((faq) => (
@@ -252,7 +252,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         ) : data.details ? (
           <p className="whitespace-pre-line text-[14px] leading-relaxed text-ink">{data.details}</p>
         ) : (
-          <Empty text="এখনো বিস্তারিত যোগ হয়নি।" />
+          <Empty text="No details have been added yet." />
         )}
       </Section>
     </div>
@@ -287,7 +287,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   if (isLoading) return <div className="h-[80px] animate-pulse rounded-[12px] bg-surface" />;
-  if (!first || first.summary.count === 0) return <Empty text="এখনো কোনো রিভিউ নেই। প্রথম অর্ডারের পর এখানে দেখা যাবে।" />;
+  if (!first || first.summary.count === 0) return <Empty text="No review yet. They appear here after the first order." />;
 
   const { summary } = first;
   const items = [first, ...more].flatMap((page) => page.items);
@@ -299,7 +299,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
       const page = await catalogService.getMainServiceReviews(mainServiceId, more.length + 2);
       setMore((previous) => [...previous, page]);
     } catch {
-      toast.error('আরো রিভিউ লোড হয়নি');
+      toast.error('More reviews did not load');
     } finally {
       setIsLoadingMore(false);
     }
@@ -351,7 +351,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
                 }}
                 className="mt-[6px] cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:opacity-50"
               >
-                এই রিভিউ লুকান
+                Hide this review
               </button>
             )}
           </li>

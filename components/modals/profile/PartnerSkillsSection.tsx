@@ -120,7 +120,7 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
         <option value="">{isLoading ? 'Loading categories...' : 'Choose a category'}</option>
         {shownGroups.map((group) => (
           <option key={group.id} value={group.id}>
-            {group.nameBn ? `${group.nameBn} (${group.name})` : group.name}
+            {group.name}
             {/* Digital categories sit in the same list: one word says which tab a category belongs to. */}
             {group.kind === 'DIGITAL' ? ' · Digital' : ''}
             {countsByGroup.get(group.id) ? ` · ${countsByGroup.get(group.id)}` : ''}

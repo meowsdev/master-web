@@ -70,7 +70,7 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
         <option value="">Choose a district</option>
         {districts.map((district) => (
           <option key={district.id} value={district.id}>
-            {district.bnName} ({district.name}){countsByDistrict.get(district.id) ? ` · ${countsByDistrict.get(district.id)}` : ''}
+            {district.name} ({district.name}){countsByDistrict.get(district.id) ? ` · ${countsByDistrict.get(district.id)}` : ''}
           </option>
         ))}
       </select>
@@ -94,7 +94,7 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
                   onClick={() => toggleUpazila(upazila.id)}
                   className={`h-[34px] cursor-pointer rounded-full border px-[12px] text-[13px] font-medium transition-colors ${isOn ? 'border-secondary bg-secondary text-ink' : 'border-line bg-white text-muted hover:bg-surface'}`}
                 >
-                  {upazila.bnName}
+                  {upazila.name}
                 </button>
               );
             })}

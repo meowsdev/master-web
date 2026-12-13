@@ -61,7 +61,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   const changePhoto = async (file: File) => {
     // Shrunk before upload (lib/image-compress), so a camera photo of up to 20MB is fine.
     if (file.size > 20 * 1024 * 1024) {
-      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
+      toast.error('The picture cannot be larger than 20MB');
       return;
     }
     setIsUploadingPhoto(true);

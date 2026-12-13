@@ -64,13 +64,13 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
   const view: PackageView | undefined = canEdit
     ? staffSub && {
         id: staffSub.id,
-        name: staffSub.nameBn || staffSub.name,
+        name: staffSub.name,
         imageUrl: staffSub.imageUrl,
         description: staffSub.description,
         packageDetails: staffSub.details,
         variants: staffSub.variants,
       }
-    : clientRead.data && { ...clientRead.data, name: clientRead.data.nameBn || clientRead.data.name };
+    : clientRead.data && { ...clientRead.data, name: clientRead.data.name };
   const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
   const optionCount = view?.variants.filter((variant) => variant.id && variant.isActive !== false).length ?? 0;
 
@@ -88,9 +88,9 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
         </div>
       ) : !view ? (
         <div className="py-[40px] text-center">
-          <p className="text-[14px] text-muted">এই সার্ভিসটা এখন পাওয়া যাচ্ছে না।</p>
+          <p className="text-[14px] text-muted">This service is not available right now.</p>
           {!canEdit && (
-            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">আবার চেষ্টা করুন</button>
+            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">Try again</button>
           )}
         </div>
       ) : (
@@ -120,7 +120,7 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
 
   return (
     <section aria-label="Options">
-      <p className="mb-[10px] text-[13px] font-semibold uppercase tracking-[0.6px] text-muted">অপশন বাছুন</p>
+      <p className="mb-[10px] text-[13px] font-semibold uppercase tracking-[0.6px] text-muted">Choose an option</p>
       <div className="grid grid-cols-2 gap-[14px]">
         {variants.map((variant) => (
           <VariantCard
@@ -133,7 +133,7 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
                 ? {
                     canDelete: !isLastOption,
                     onDelete: () => {
-                      if (window.confirm(`"${variant.name}" delete করবেন?`)) remove.mutate(variant.id!);
+                      if (window.confirm(`Delete "${variant.name}"?`)) remove.mutate(variant.id!);
                     },
                     onPublish: (isActive) => publish.mutate({ id: variant.id!, isActive }),
                   }
@@ -172,7 +172,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
       <div className="mb-[8px] flex items-center justify-between gap-[8px]">
         <p className="flex items-center gap-[8px] text-[15px] font-semibold text-ink">
           <HugeiconsIcon icon={InformationCircleIcon} size={20} className="text-primary" />
-          এই প্যাকেজ সম্পর্কে
+          About this package
         </p>
         {canEdit && (
           <button
@@ -198,7 +198,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
           {notes ? (
             <p className={`whitespace-pre-line text-[14px] leading-relaxed text-ink ${view.description ? 'mt-[8px] border-t border-secondary pt-[8px]' : ''}`}>{notes}</p>
           ) : (
-            canEdit && <p className="text-[13px] text-muted">এই package-এর নিজস্ব details বা disclaimer এখনো লেখা হয়নি। Edit চেপে লিখুন।</p>
+            canEdit && <p className="text-[13px] text-muted">This package has no details or disclaimer of its own yet. Press Edit to write them.</p>
           )}
         </>
       )}
@@ -237,7 +237,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
 
   const add = () => {
     if (!variant.id) {
-      toast.error('এই অপশনটা এখন অর্ডার করা যাচ্ছে না।');
+      toast.error('This option cannot be ordered right now.');
       return;
     }
     addToCart(mainServiceId, {
@@ -250,7 +250,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
       quantity: isCountable ? quantity : 1,
       imageUrl: picture ?? null,
     });
-    toast.success(`${subService.name} (${variant.nameBn || variant.name}) কার্টে যোগ হয়েছে`);
+    toast.success(`${subService.name} (${variant.name}) added to the cart`);
   };
   // In the cart the stepper changes the cart itself; before that it only sets how many to add.
   const shown = inCart ? inCart.quantity : quantity;
@@ -281,14 +281,14 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
         )}
         {inCart && (
           <span className="absolute right-[8px] top-[8px] flex items-center gap-[4px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">
-            <HugeiconsIcon icon={CheckmarkCircle02Icon} size={12} strokeWidth={2.2} /> কার্টে
+            <HugeiconsIcon icon={CheckmarkCircle02Icon} size={12} strokeWidth={2.2} /> In cart
           </span>
         )}
         {!isPublished && <span className="absolute right-[8px] top-[8px] rounded-full bg-ink px-[8px] py-[2px] text-[11px] font-bold text-white">Unpublished</span>}
       </div>
 
       <div className="flex flex-1 flex-col gap-[6px] p-[12px]">
-        <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{variant.nameBn || variant.name}</p>
+        <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{variant.name}</p>
         <p className="flex flex-wrap items-baseline gap-x-[6px]">
           <span className="text-[18px] font-bold text-primary">{plainTaka(price)}</span>
           {original !== null && original > price && <span className="text-[13px] text-muted line-through">{plainTaka(original)}</span>}
@@ -316,7 +316,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
               }}
               className="flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-[4px] rounded-full border border-line text-[13px] font-semibold text-[#d64545] transition-colors hover:bg-[#fdecec]"
             >
-              <HugeiconsIcon icon={Delete02Icon} size={14} /> সরান
+              <HugeiconsIcon icon={Delete02Icon} size={14} /> Remove
             </button>
           ) : (
             <button
@@ -342,7 +342,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
               type="button"
               aria-label={`Delete ${variant.name}`}
               disabled={!staff.canDelete}
-              title={staff.canDelete ? undefined : 'একটা option থাকতেই হবে। লুকাতে চাইলে Unpublish করুন।'}
+              title={staff.canDelete ? undefined : 'There must be at least one option. Unpublish it to hide it.'}
               onClick={staff.onDelete}
               className={iconButton}
             >
@@ -384,9 +384,9 @@ function VariantForm({ subServiceId, variant, onDone }: { subServiceId: string; 
       }}
     >
       <p className="text-[14px] font-semibold text-ink">{variant ? 'Edit option' : 'New option'}</p>
-      <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="নাম (যেমন: 1 - 1.5 Ton)" className={fieldClass} />
-      <input value={price} onChange={(event) => setPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="দাম" className={fieldClass} />
-      <input value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="আগের দাম (optional)" className={fieldClass} />
+      <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name (for example: 1 - 1.5 Ton)" className={fieldClass} />
+      <input value={price} onChange={(event) => setPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="Price" className={fieldClass} />
+      <input value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="Old price (optional)" className={fieldClass} />
       <select value={priceUnit} onChange={(event) => setPriceUnit(event.target.value as PriceUnit)} className={fieldClass}>
         {UNITS.map((unit) => (
           <option key={unit.value} value={unit.value}>

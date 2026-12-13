@@ -122,13 +122,13 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
 
       const hasProfile = Boolean(res.user.name && res.user.username);
       if (hasProfile) {
-        toast.success(`স্বাগতম, ${res.user.name}!`);
+        toast.success(`Welcome, ${res.user.name}!`);
         finishAndRedirect();
         return;
       }
       // First visit: offer the profile form, but it is optional and can be closed.
       setProfileUser(res.user);
-      toast.success('লগইন সফল হয়েছে। চাইলে প্রোফাইল পূরণ করতে পারেন।');
+      toast.success('Logged in. You can fill in your profile if you like.');
     } catch (err: unknown) {
       toast.error(parseOtpError(err).message);
     } finally {
@@ -148,7 +148,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
         ...(profileUser.name ? {} : { role: UserRole.CLIENT }),
       });
       setUser(updatedUser);
-      toast.success('প্রোফাইল সংরক্ষণ হয়েছে!');
+      toast.success('Profile saved!');
       finishAndRedirect();
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, 'Failed to complete profile'));

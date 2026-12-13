@@ -27,10 +27,10 @@ export function OngoingCallBar({ scope, scopeId }: { scope: CallScope; scopeId: 
         <span className="absolute -right-[1px] -top-[1px] size-[9px] animate-pulse rounded-full border-2 border-white bg-primary" />
       </span>
       <p className="min-w-0 flex-1 text-[13px] font-medium text-ink">
-        <span className="font-semibold">{call.kind === 'VIDEO' ? 'চলমান ভিডিও কল' : 'চলমান কল'}</span>
-        {clock ? ` · ${clock}` : ' · রিং হচ্ছে'}
+        <span className="font-semibold">{call.kind === 'VIDEO' ? 'Video call in progress' : 'Call in progress'}</span>
+        {clock ? ` · ${clock}` : ' · Ringing'}
         <span className="block truncate text-muted">
-          {names.length} জন কথা বলছেন: {names.join(', ')}
+          {names.length} people talking: {names.join(', ')}
         </span>
       </p>
       <button

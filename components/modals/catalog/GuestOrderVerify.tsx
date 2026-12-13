@@ -78,7 +78,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
         codeExpiry.startCooldown(res.expiresInSeconds);
         setHasCodeClock(true);
       }
-      toast.success(res.message || 'OTP পাঠানো হয়েছে');
+      toast.success(res.message || 'OTP sent');
       setIsOtpSent(true);
     } catch (error) {
       const parsed = parseOtpError(error);
@@ -95,7 +95,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
   const verifyAndPlace = async () => {
     if (isVerifying) return;
     if (!isFormReady) {
-      toast.error(missingHint ? `আগে ফর্মটি পূরণ করুন: ${missingHint}` : 'আগে ফর্মটি পূরণ করুন');
+      toast.error(missingHint ? `Fill in the form first: ${missingHint}` : 'Fill in the form first');
       return;
     }
     setIsVerifying(true);
@@ -112,7 +112,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
     setRole(user.role);
     try {
       if (user.role !== UserRole.CLIENT) {
-        toast.error('এই নম্বরটি ক্লায়েন্ট অ্যাকাউন্টের নয়। লগইন হয়েছে; ক্লায়েন্ট নম্বর দিয়ে অর্ডার করুন।');
+        toast.error('This number is not a client account. You are logged in; order with a client number.');
         return;
       }
       // Their name, only when the account has none yet; the order goes ahead even if this fails.
@@ -129,11 +129,11 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
   };
 
   return (
-    <FormPart step={3} title="আপনার নম্বর" hint="যাচাই করলেই অর্ডার হবে" isDone={false}>
-      <p className="mt-[14px] text-[14px] font-semibold text-ink">মোবাইল নম্বর যাচাই করে অর্ডার করুন</p>
-      <p className="text-[12px] text-muted">নম্বরে একটি OTP যাবে। Verify করলেই আপনার অ্যাকাউন্ট খুলবে এবং অর্ডার হয়ে যাবে।</p>
+    <FormPart step={3} title="Your number" hint="Verify and the order is placed" isDone={false}>
+      <p className="mt-[14px] text-[14px] font-semibold text-ink">Verify your mobile number to place the order</p>
+      <p className="text-[12px] text-muted">An OTP goes to that number. Verify it and your account opens and the order is placed.</p>
       <OrderField icon={UserIcon}>
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} placeholder="আপনার নাম (ঐচ্ছিক)" className={fieldControlClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} placeholder="Your name (optional)" className={fieldControlClass} />
       </OrderField>
       <div className="mt-[20px] flex flex-col gap-[20px]">
         <PhoneNumberField value={phone} onChange={changePhone} />
@@ -153,7 +153,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
           }}
         />
       </div>
-      {!isFormReady && missingHint && <p className="mt-[10px] text-[12px] font-medium text-muted">বাকি আছে: {missingHint}</p>}
+      {!isFormReady && missingHint && <p className="mt-[10px] text-[12px] font-medium text-muted">Still needed: {missingHint}</p>}
     </FormPart>
   );
 }

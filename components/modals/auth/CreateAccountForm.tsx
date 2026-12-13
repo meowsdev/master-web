@@ -172,16 +172,16 @@ export function CreateAccountForm({
 
       <LocationSelect
         icon={BadgeCheck}
-        placeholder="জেলা"
-        options={districts.map((district) => ({ id: district.id, label: district.bnName }))}
+        placeholder="District"
+        options={districts.map((district) => ({ id: district.id, label: district.name }))}
         value={districtId}
         onChange={handleDistrictChange}
       />
 
       <LocationSelect
         icon={MapPin}
-        placeholder={isLoadingUpazilas ? 'লোড হচ্ছে...' : 'উপজেলা'}
-        options={upazilas.map((upazila) => ({ id: upazila.id, label: upazila.bnName }))}
+        placeholder={isLoadingUpazilas ? 'Loading...' : 'Upazila'}
+        options={upazilas.map((upazila) => ({ id: upazila.id, label: upazila.name }))}
         value={upazilaId}
         onChange={setUpazilaId}
         disabled={districtId === null}
@@ -193,7 +193,7 @@ export function CreateAccountForm({
           type="text"
           value={addressText}
           onChange={(event) => setAddressText(event.target.value)}
-          placeholder="ঠিকানা (বাসা, রোড, এলাকা)"
+          placeholder="Address (house, road, area)"
           maxLength={255}
         />
       )}

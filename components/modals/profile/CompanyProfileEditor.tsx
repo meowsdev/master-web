@@ -132,7 +132,7 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
 
   const changeLogo = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
+      toast.error('The photo cannot be more than 20MB');
       return;
     }
     setIsUploading(true);
@@ -315,7 +315,7 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
 
   const pickPhoto = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
+      toast.error('The photo cannot be more than 20MB');
       return;
     }
     setIsUploading(true);

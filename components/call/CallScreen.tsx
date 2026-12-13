@@ -29,10 +29,10 @@ const toggleOff = 'border border-chip bg-white text-ink';
 const initial = (name: string) => name.trim().charAt(0).toUpperCase() || '?';
 
 const PEER_STATE_TEXT: Record<PeerLinkState, string | null> = {
-  connecting: 'সংযোগ হচ্ছে...',
+  connecting: 'Connecting...',
   connected: null,
-  reconnecting: 'আবার সংযোগ হচ্ছে...',
-  failed: 'সংযোগ হয়নি (নেটওয়ার্ক সমস্যা)',
+  reconnecting: 'Reconnecting...',
+  failed: 'Not connected (network problem)',
 };
 
 function Avatar({ seed, name, photo, size = 40, isSpeaking = false }: { seed: string; name: string; photo?: string | null; size?: number; isSpeaking?: boolean }) {
@@ -161,15 +161,15 @@ function PersonRow({ socketId }: { socketId: string }) {
   );
 }
 
-/** The viewer as the card shows them: their own name and photo, marked "(আপনি)". */
+/** The viewer as the card shows them: their own name and photo, marked "(you)". */
 function useMe() {
   const user = useAuthStore((state) => state.user);
   const name = user?.name?.trim() || '';
   return {
     seed: user?.id ?? 'me',
-    name: name || 'আ',
+    name: name || 'Y',
     photo: user?.profilePhoto ?? null,
-    label: name ? `${name} (আপনি)` : 'আপনি',
+    label: name ? `${name} (you)` : 'You',
   };
 }
 
@@ -205,10 +205,10 @@ function useCallHeading(call: CallSummary): { name: string; photo?: string | nul
 function useStatusLine(call: CallSummary, peerName?: string) {
   const status = useCallStore((state) => state.status);
   const clock = useCallClock(call.startedAt);
-  if (status === 'reconnecting') return 'আবার সংযোগ হচ্ছে...';
-  if (status === 'connecting') return 'সংযোগ হচ্ছে...';
-  if (status === 'outgoing') return call.mode === 'GROUP' ? 'রিং হচ্ছে...' : `${peerName ?? 'Support'}-কে কল করা হচ্ছে...`;
-  return clock ?? 'সংযোগ হচ্ছে...';
+  if (status === 'reconnecting') return 'Reconnecting...';
+  if (status === 'connecting') return 'Connecting...';
+  if (status === 'outgoing') return call.mode === 'GROUP' ? 'Ringing...' : `Calling ${peerName ?? 'Support'}...`;
+  return clock ?? 'Connecting...';
 }
 
 function CallControls({ size = 'large' }: { size?: 'large' | 'small' }) {
@@ -220,15 +220,15 @@ function CallControls({ size = 'large' }: { size?: 'large' | 'small' }) {
   const icon = size === 'large' ? 20 : 16;
   return (
     <>
-      <button type="button" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'মাইক চালু' : 'মাইক বন্ধ'} className={`${button} ${muted ? toggleOn : toggleOff}`}>
+      <button type="button" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Mic on' : 'Mic off'} className={`${button} ${muted ? toggleOn : toggleOff}`}>
         <HugeiconsIcon icon={muted ? MicOff01Icon : Mic01Icon} size={icon} />
       </button>
       {canUseCamera && (
-        <button type="button" onClick={toggleCamera} aria-label={cameraOff ? 'Camera on' : 'Camera off'} title={cameraOff ? 'ক্যামেরা চালু' : 'ক্যামেরা বন্ধ'} className={`${button} ${cameraOff ? toggleOn : toggleOff}`}>
+        <button type="button" onClick={toggleCamera} aria-label={cameraOff ? 'Camera on' : 'Camera off'} title={cameraOff ? 'Camera on' : 'Camera off'} className={`${button} ${cameraOff ? toggleOn : toggleOff}`}>
           <HugeiconsIcon icon={cameraOff ? VideoOffIcon : Video01Icon} size={icon} />
         </button>
       )}
-      <button type="button" onClick={hangUp} aria-label="End call" title="কল শেষ" className={`${button} ${endButton}`}>
+      <button type="button" onClick={hangUp} aria-label="End call" title="End call" className={`${button} ${endButton}`}>
         <HugeiconsIcon icon={CallEnd01Icon} size={size === 'large' ? 22 : 16} />
       </button>
     </>
@@ -254,10 +254,10 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
           <p className="truncate text-[15px] font-semibold text-ink">{heading.name}</p>
           <p className="text-[13px] font-medium text-muted">
             {statusLine}
-            {call.mode === 'GROUP' && ` · ${others.length + 1} জন`}
+            {call.mode === 'GROUP' && ` · ${others.length + 1} people`}
           </p>
         </div>
-        <button type="button" onClick={() => useCallStore.setState({ minimized: true })} aria-label="Minimize" title="ছোট করুন" className={`${smallRound} ${toggleOff}`}>
+        <button type="button" onClick={() => useCallStore.setState({ minimized: true })} aria-label="Minimize" title="Minimize" className={`${smallRound} ${toggleOff}`}>
           <HugeiconsIcon icon={ArrowUp01Icon} size={16} />
         </button>
       </div>
@@ -293,14 +293,14 @@ function MinimizedCallBar({ call }: { call: CallSummary }) {
   return (
     <div role="dialog" aria-label="Call" className="flex w-[340px] max-w-[calc(100vw-32px)] items-center gap-[8px] rounded-full border border-line bg-white py-[6px] pl-[14px] pr-[6px] shadow-lg">
       <span className="size-[10px] shrink-0 animate-pulse rounded-full bg-primary" />
-      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} className="min-w-0 flex-1 cursor-pointer text-left" title="বড় করুন">
+      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} className="min-w-0 flex-1 cursor-pointer text-left" title="Expand">
         <span className="block truncate text-[13px] font-semibold text-ink">{heading.name}</span>
         <span className="block text-[12px] font-medium text-muted">
           {statusLine}
-          {call.mode === 'GROUP' && ` · ${count} জন`}
+          {call.mode === 'GROUP' && ` · ${count} people`}
         </span>
       </button>
-      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} aria-label="Expand" title="বড় করুন" className={`${smallRound} ${toggleOff}`}>
+      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} aria-label="Expand" title="Expand" className={`${smallRound} ${toggleOff}`}>
         <HugeiconsIcon icon={ArrowDown01Icon} size={16} />
       </button>
       <CallControls size="small" />
@@ -316,14 +316,14 @@ function IncomingCard({ call }: { call: CallSummary }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-semibold text-ink">{call.caller.name}</p>
         <p className="truncate text-[13px] font-medium text-muted">
-          {call.kind === 'VIDEO' ? 'ভিডিও কল' : 'অডিও কল'}
-          {call.mode === 'GROUP' ? ` · গ্রুপ · ${call.title}` : ` · ${call.title}`}
+          {call.kind === 'VIDEO' ? 'Video call' : 'Audio call'}
+          {call.mode === 'GROUP' ? ` · Group · ${call.title}` : ` · ${call.title}`}
         </p>
       </div>
-      <button type="button" onClick={() => declineCall(call.id)} aria-label="Decline" title="কেটে দিন" className={`${roundButton} ${endButton} size-[40px]`}>
+      <button type="button" onClick={() => declineCall(call.id)} aria-label="Decline" title="Decline" className={`${roundButton} ${endButton} size-[40px]`}>
         <HugeiconsIcon icon={CallEnd01Icon} size={18} />
       </button>
-      <button type="button" onClick={() => void joinCall(call)} aria-label="Answer" title="ধরুন" className={`${roundButton} size-[40px] animate-pulse bg-primary text-white`}>
+      <button type="button" onClick={() => void joinCall(call)} aria-label="Answer" title="Answer" className={`${roundButton} size-[40px] animate-pulse bg-primary text-white`}>
         <HugeiconsIcon icon={call.kind === 'VIDEO' ? Video01Icon : CallIcon} size={18} />
       </button>
     </div>
@@ -395,7 +395,7 @@ export function CallScreen() {
         {isInCall && call && audioBlocked && (
           <button type="button" onClick={() => callEngine.resumeAudio()} className="flex h-[40px] cursor-pointer items-center gap-[8px] rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white shadow-lg hover:bg-primary/90">
             <HugeiconsIcon icon={VolumeHighIcon} size={18} />
-            শব্দ চালু করুন
+            Turn on sound
           </button>
         )}
         {isInCall && call && (minimized ? <MinimizedCallBar call={call} /> : <ActiveCallCard call={call} />)}

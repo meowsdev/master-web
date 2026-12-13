@@ -64,7 +64,7 @@ export function OfferedServicesView({ title, services, isLoading, emptyText }: {
       seenMains.add(service.mainServiceId);
       const main = catalogMains.find((entry) => entry.id === service.mainServiceId);
       const groupKey = main?.groupId ?? 'other';
-      const groupTitle = main?.group ? main.group.nameBn || main.group.name : 'Other';
+      const groupTitle = main?.group ? main.group.name : 'Other';
       if (!byGroup.has(groupKey)) byGroup.set(groupKey, { key: groupKey, title: groupTitle, items: [] });
       byGroup.get(groupKey)!.items.push({ key: service.mainServiceId, label: main?.name ?? service.mainServiceName });
     });
@@ -101,10 +101,10 @@ export function ServiceAreasView({ title, areas, isLoading, emptyText }: { title
 
   const groups = useMemo<Group[]>(() => {
     const upazilaNames = new Map<number, string>();
-    upazilaQueries.forEach((query) => query.data?.forEach((upazila) => upazilaNames.set(upazila.id, upazila.bnName)));
+    upazilaQueries.forEach((query) => query.data?.forEach((upazila) => upazilaNames.set(upazila.id, upazila.name)));
     return districtIds.map((districtId) => ({
       key: String(districtId),
-      title: districts.find((district) => district.id === districtId)?.bnName ?? '...',
+      title: districts.find((district) => district.id === districtId)?.name ?? '...',
       items: areas
         .filter((area) => area.districtId === districtId)
         .map((area) => ({ key: String(area.upazilaId), label: upazilaNames.get(area.upazilaId) ?? '...' })),
@@ -139,7 +139,7 @@ export function PartnerOfferingsView({ userId }: { userId: string }) {
       .filter((service) => ids.has(service.id))
       .map((service) => ({
         id: service.id,
-        label: service.nameBn || service.name,
+        label: service.name,
         mainServiceId: service.categoryId,
         mainServiceName: service.category?.name ?? 'General services',
       }));

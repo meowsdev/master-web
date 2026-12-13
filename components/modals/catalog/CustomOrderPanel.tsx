@@ -29,7 +29,7 @@ interface CustomOrderPanelProps {
 }
 
 /*
- * The one form for every custom order a client sends (the + buttons, Place Order, and the "লিস্টে নেই?" card):
+ * The one form for every custom order a client sends (the + buttons, Place Order, and the "Not in the list?" card):
  * categories as a scrolling row of chips with their icons (one is always chosen), the main services of that
  * category listed like the chat list (no prices), the problem in words, then where and when. The visit is free;
  * the partner sends a price after it, and the work goes ahead only if the client accepts that price.
@@ -55,7 +55,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
   const price = parseCustomOrderPrice(priceText);
   const workTime = parseWorkTime(workHours);
   const staffMissing = isForClient
-    ? [...clientMissing(client, { isNameOptional: true }), ...(priceText !== '' && price === null ? ['দাম'] : []), ...(workTime.isOutOfRange ? ['কাজের সময়'] : [])]
+    ? [...clientMissing(client, { isNameOptional: true }), ...(priceText !== '' && price === null ? ['Price'] : []), ...(workTime.isOutOfRange ? ['Work time'] : [])]
     : [];
   // Category, main service and the problem in words: the same part as the staff's Custom order.
   const problem = useCustomProblem(mainServiceId);
@@ -117,11 +117,11 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         <CustomProblemSection problem={problem} />
 
         {isForClient && (
-          <FormPart step={1} title="দাম" hint="ঐচ্ছিক" isDone={price !== null}>
+          <FormPart step={1} title="Price" hint="Optional" isDone={price !== null}>
             <CustomPriceField value={priceText} onChange={setPriceText} isOptional />
             {priceText === '' && (
               <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-                দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে পার্টনার চ্যাটে দাম পাঠাবেন, ক্লায়েন্ট Accept করলে সেটাই দাম।
+                With no price the order stays &quot;price pending&quot;: after the visit the partner sends a price in the chat, and the price is whatever the client accepts.
               </p>
             )}
             <WorkTimeField value={workHours} onChange={setWorkHours} />
@@ -132,7 +132,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         <ScheduleSection state={place.state} withPlace={kind !== 'DIGITAL'} />
 
         {cannotOrder ? (
-          <p className="mt-[28px] text-center text-[13px] font-medium text-muted">আপনার পদে অর্ডার তৈরির অনুমতি নেই। স্টাফ নিজের নামে অর্ডার দিতে পারেন না।</p>
+          <p className="mt-[28px] text-center text-[13px] font-medium text-muted">Your role cannot create an order. Staff cannot place an order in their own name.</p>
         ) : !isAuthenticated ? (
           <GuestOrderVerify isFormReady={Boolean(place.values && isProblemDone) && !isSubmitting} missingHint={missing.join(', ')} onVerified={submit} />
         ) : (
@@ -147,7 +147,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
           </button>
         </div>
         )}
-        {isAuthenticated && !cannotOrder && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+        {isAuthenticated && !cannotOrder && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
       </div>
     </SidePanelShell>
   );

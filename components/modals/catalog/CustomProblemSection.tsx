@@ -38,7 +38,7 @@ export function useCustomProblem(initialMainServiceId: string | null = null) {
   const headerPicture = (chosenMain && (chosenMain.iconUrl || chosenMain.imageUrl)) || groups.find((group) => group.id === groupId)?.iconUrl || null;
 
   const isDone = Boolean(chosenMainServiceId && description.trim().length >= 5);
-  const missing = [!chosenMainServiceId && 'সার্ভিস', description.trim().length < 5 && 'সমস্যার বর্ণনা'].filter((field): field is string => Boolean(field));
+  const missing = [!chosenMainServiceId && 'Service', description.trim().length < 5 && 'Problem description'].filter((field): field is string => Boolean(field));
 
   const selectGroup = (id: string) => {
     if (id === groupId) return;
@@ -87,7 +87,7 @@ export function CustomProblemSection({
   children?: ReactNode;
 }) {
   return (
-    <FormPart step={1} title="সমস্যা" hint="কী হয়েছে" isDone={isDone}>
+    <FormPart step={1} title="Problem" hint="What happened" isDone={isDone}>
       {/* The kind first, exactly as in the services list: it decides which categories the chips below show. */}
       <div className="pb-[4px]">
         <ServiceKindTabs activeKind={problem.serviceKind} onSelect={problem.selectKind} />
@@ -100,7 +100,7 @@ export function CustomProblemSection({
         activeId={problem.groupId}
         chips={problem.groups.map((group) => ({
           id: group.id,
-          label: group.nameBn || group.name,
+          label: group.name,
           // The category's own icon (uploaded in the admin's category box); a placeholder until one is set.
           icon: <EntityPicture source={group.iconUrl} />,
         }))}
@@ -110,7 +110,7 @@ export function CustomProblemSection({
       {/* The category's main services, picked from a dropdown the same way as the district (no prices). */}
       <OrderSelect
         icon={CheckmarkCircle02Icon}
-        placeholder={problem.mainOptions.length === 0 ? 'এই ক্যাটাগরিতে এখনো কোনো সার্ভিস নেই' : 'সার্ভিস বেছে নিন'}
+        placeholder={problem.mainOptions.length === 0 ? 'This category has no service yet' : 'Choose a service'}
         value={problem.chosenMainServiceId || null}
         options={problem.mainOptions.map((main) => ({ value: main.id, label: main.name }))}
         onChange={(value) => problem.setChosenMainServiceId(value ? String(value) : '')}
@@ -121,7 +121,7 @@ export function CustomProblemSection({
           onChange={(event) => problem.setDescription(event.target.value)}
           maxLength={1000}
           rows={4}
-          placeholder="সমস্যাটা বিস্তারিত লিখুন (যেমন: এসি চালু হয় কিন্তু ঠান্ডা হয় না, আউটডোর থেকে শব্দ হয়)"
+          placeholder="Describe the problem (for example: the AC turns on but does not cool, the outdoor unit makes a noise)"
           className="mt-[14px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
         />
       )}
