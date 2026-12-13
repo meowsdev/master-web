@@ -160,17 +160,17 @@ function ImageViewerScreen({ src, alt, onClose }: { src: string; alt: string; on
   return (
     <div role="dialog" aria-modal="true" aria-label={alt} className="fixed inset-0 z-[200] flex flex-col bg-black/90">
       <div className="flex shrink-0 items-center justify-end gap-[8px] p-[12px]">
-        <button type="button" onClick={() => zoomTo(view.scale / STEP)} disabled={view.scale <= MIN_SCALE} aria-label="ছোট করুন" title="ছোট করুন" className={toolButton}>
+        <button type="button" onClick={() => zoomTo(view.scale / STEP)} disabled={view.scale <= MIN_SCALE} aria-label="Zoom out" title="Zoom out" className={toolButton}>
           <HugeiconsIcon icon={ZoomOutAreaIcon} size={20} />
         </button>
         <span className="min-w-[48px] text-center text-[13px] font-semibold text-white/80">{Math.round(view.scale * 100)}%</span>
-        <button type="button" onClick={() => zoomTo(view.scale * STEP)} disabled={view.scale >= MAX_SCALE} aria-label="বড় করুন" title="বড় করুন" className={toolButton}>
+        <button type="button" onClick={() => zoomTo(view.scale * STEP)} disabled={view.scale >= MAX_SCALE} aria-label="Zoom in" title="Zoom in" className={toolButton}>
           <HugeiconsIcon icon={ZoomInAreaIcon} size={20} />
         </button>
-        <a href={src} download target="_blank" rel="noopener noreferrer" aria-label="ডাউনলোড" title="ডাউনলোড" className={toolButton}>
+        <a href={src} download target="_blank" rel="noopener noreferrer" aria-label="Download" title="Download" className={toolButton}>
           <HugeiconsIcon icon={Download04Icon} size={20} />
         </a>
-        <button type="button" onClick={onClose} autoFocus aria-label="বন্ধ করুন" title="বন্ধ করুন (Esc)" className={toolButton}>
+        <button type="button" onClick={onClose} autoFocus aria-label="Close" title="Close (Esc)" className={toolButton}>
           <HugeiconsIcon icon={Cancel01Icon} size={22} />
         </button>
       </div>

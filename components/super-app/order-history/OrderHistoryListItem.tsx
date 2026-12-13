@@ -46,7 +46,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
   // A held order says so on every role's list, before any other note; then a late one (past its arrival or work deadline).
   const status = heldStatusLabel(order)
     ?? (isOrderLate(order)
-      ? { text: 'লেট', className: 'text-[#d64545]' }
+      ? { text: 'Late', className: 'text-[#d64545]' }
       : statusOverride
         ?? (hasOpenRevision(order)
           ? { text: 'Revision', className: 'text-[#b7791f]' }
@@ -78,7 +78,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
           {inCall ? (
             <span className="flex shrink-0 items-center gap-[4px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">
               <HugeiconsIcon icon={CallIcon} size={13} strokeWidth={2.2} className="animate-pulse" />
-              চলমান কল
+              Call in progress
             </span>
           ) : (
             <span className={`flex shrink-0 items-center gap-[4px] text-[12px] font-semibold ${status.className}`}>
@@ -101,8 +101,8 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
                 <span
                   role="button"
                   tabIndex={0}
-                  title={`কাউন্সেলর: ${staffCounselor.name}`}
-                  aria-label={`কাউন্সেলর ${staffCounselor.name}-এর প্রফাইল`}
+                  title={`Counselor: ${staffCounselor.name}`}
+                  aria-label={`Counselor ${staffCounselor.name}'s profile`}
                   onClick={(event) => {
                     event.stopPropagation();
                     useOrderPanelStore.getState().open(staffCounselor.id, 'userProfile');

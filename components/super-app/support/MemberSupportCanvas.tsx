@@ -99,7 +99,7 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
 
   /*
    * What the Support chat calls itself (owner, 2026-12-12): the picture, head and sub-head an admin sets in
-   * Settings > সাপোর্ট. Each field left empty there falls back to the company profile, as the chat always did.
+   * Settings > Support. Each field left empty there falls back to the company profile, as the chat always did.
    */
   const support = supportIdentity(company);
 
@@ -124,7 +124,7 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
       isViewerSupport={false}
       onBack={onBack}
       onOpenProfile={() => openPanel(null, 'companyProfile')}
-      emptyHint={isGuest ? 'আমাদের টিমকে মেসেজ করতে লগ ইন করুন। শুধু নম্বর আর OTP লাগবে, উত্তর এখানেই পাবেন।' : 'Write to our team. We will reply here.'}
+      emptyHint={isGuest ? 'Log in to message our team. Only a number and an OTP are needed, and the reply comes here.' : 'Write to our team. We will reply here.'}
     />
     {runningOrders && onOpenOrders && (
       <SupportCallGateDialog

@@ -39,12 +39,12 @@ export function formatCallDuration(totalSec: number) {
   return hours > 0 ? `${hours}:${two(minutes)}:${two(seconds)}` : `${minutes}:${two(seconds)}`;
 }
 
-/** "2 মিনিট 35 সেকেন্ড", for the detail line. */
+/** "2 min 35 sec", for the detail line. */
 export function spokenDuration(totalSec: number) {
   const hours = Math.floor(totalSec / 3600);
   const minutes = Math.floor((totalSec % 3600) / 60);
   const seconds = totalSec % 60;
-  const parts = [hours ? `${hours} ঘণ্টা` : '', minutes ? `${minutes} মিনিট` : '', seconds || (!hours && !minutes) ? `${seconds} সেকেন্ড` : ''];
+  const parts = [hours ? `${hours} hr` : '', minutes ? `${minutes} min` : '', seconds || (!hours && !minutes) ? `${seconds} sec` : ''];
   return parts.filter(Boolean).join(' ');
 }
 
@@ -64,33 +64,33 @@ export interface CallLogView {
  * How one person sees a call log. `isCaller`: I (or, in support, my side) made the call. `wasIn`: I was in it.
  */
 export function describeCallLog(log: CallLog, { isCaller, wasIn }: { isCaller: boolean; wasIn: boolean }): CallLogView {
-  const media = log.media === 'VIDEO' ? 'ভিডিও কল' : 'ভয়েস কল';
+  const media = log.media === 'VIDEO' ? 'video call' : 'voice call';
   const isGroup = log.mode === 'GROUP';
   const people = log.joined.length;
 
   if (log.outcome === 'COMPLETED') {
     if (wasIn || isCaller) {
       return {
-        title: isGroup ? `গ্রুপ ${media}` : isCaller ? `আউটগোয়িং ${media}` : `ইনকামিং ${media}`,
-        detail: [spokenDuration(log.durationSec), isGroup ? `${people} জন` : ''].filter(Boolean).join(' · '),
+        title: isGroup ? `Group ${media}` : isCaller ? `Outgoing ${media}` : `Incoming ${media}`,
+        detail: [spokenDuration(log.durationSec), isGroup ? `${people} people` : ''].filter(Boolean).join(' · '),
         direction: isCaller ? 'outgoing' : 'incoming',
         isMissed: false,
-        actionLabel: 'আবার কল করুন',
+        actionLabel: 'Call again',
       };
     }
     // A group call that went on without me (I was busy, or never picked up).
     return {
-      title: `মিসড গ্রুপ ${media}`,
-      detail: `${people} জন কথা বলেছেন · ${formatCallDuration(log.durationSec)}`,
+      title: `Missed group ${media}`,
+      detail: `${people} people talked · ${formatCallDuration(log.durationSec)}`,
       direction: 'missed',
       isMissed: true,
-      actionLabel: 'কল ব্যাক',
+      actionLabel: 'Call back',
     };
   }
 
   if (isCaller) {
-    const why = log.outcome === 'DECLINED' ? 'ধরা হয়নি (কেটে দিয়েছেন)' : log.outcome === 'CANCELLED' ? 'বাতিল করেছেন' : 'কেউ ধরেনি';
-    return { title: `আউটগোয়িং ${media}`, detail: why, direction: 'outgoing', isMissed: false, actionLabel: 'আবার কল করুন' };
+    const why = log.outcome === 'DECLINED' ? 'Not answered (declined)' : log.outcome === 'CANCELLED' ? 'Cancelled' : 'Nobody answered';
+    return { title: `Outgoing ${media}`, detail: why, direction: 'outgoing', isMissed: false, actionLabel: 'Call again' };
   }
-  return { title: `মিসড ${media}`, detail: `${log.caller.name} কল করেছিলেন`, direction: 'missed', isMissed: true, actionLabel: 'কল ব্যাক' };
+  return { title: `Missed ${media}`, detail: `${log.caller.name} called`, direction: 'missed', isMissed: true, actionLabel: 'Call back' };
 }

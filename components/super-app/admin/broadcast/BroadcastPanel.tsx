@@ -15,36 +15,36 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 import { LoadingState } from '@/components/ui/BrandLoader';
 /** The two things an admin can send (owner, 2026-12-10): a notification (the bell) or a Support-chat message. */
 const CHANNELS = [
-  { id: 'NOTIFICATION', label: 'নোটিফিকেশন' },
-  { id: 'MESSAGE', label: 'মেসেজ' },
+  { id: 'NOTIFICATION', label: 'Notification' },
+  { id: 'MESSAGE', label: 'Message' },
 ] as const;
 const MODES = [
-  { id: 'NEW', label: 'নতুন' },
-  { id: 'HISTORY', label: 'আগে পাঠানো' },
+  { id: 'NEW', label: 'New' },
+  { id: 'HISTORY', label: 'Sent before' },
 ] as const;
 const ROLES = [
   { id: 'CLIENT', label: 'Clients' },
   { id: 'PARTNER', label: 'Partners' },
   { id: 'SPECIALIST', label: 'Specialists' },
   { id: 'COUNSELOR', label: 'Counselors' },
-  { id: 'STAFF', label: 'অফিস স্টাফ' },
-  { id: 'ALL', label: 'সব মেম্বার' },
-  { id: 'EVERYONE', label: 'সবাই (স্টাফসহ)' },
+  { id: 'STAFF', label: 'Office staff' },
+  { id: 'ALL', label: 'All members' },
+  { id: 'EVERYONE', label: 'Everyone (staff too)' },
 ] as const;
 const MAX_TITLE = 160;
 const VERIFICATIONS = [
-  { id: 'ALL', label: 'সবাই' },
-  { id: 'VERIFIED', label: 'ভেরিফাইড' },
-  { id: 'UNVERIFIED', label: 'নন-ভেরিফাইড' },
+  { id: 'ALL', label: 'Everyone' },
+  { id: 'VERIFIED', label: 'Verified' },
+  { id: 'UNVERIFIED', label: 'Not verified' },
 ] as const;
 const PICKS = [
-  { id: 'ALL', label: 'সবাইকে' },
-  { id: 'TOP', label: 'টপ কয়েকজন' },
-  { id: 'SELECTED', label: 'বাছাই করে' },
+  { id: 'ALL', label: 'To everyone' },
+  { id: 'TOP', label: 'The top few' },
+  { id: 'SELECTED', label: 'Pick by hand' },
 ] as const;
 const WHEN = [
-  { id: 'NOW', label: 'এখনই' },
-  { id: 'LATER', label: 'সময় ঠিক করে' },
+  { id: 'NOW', label: 'Now' },
+  { id: 'LATER', label: 'At a set time' },
 ] as const;
 const TOP_PRESETS = [5, 7, 10];
 const MAX_MESSAGE = 2000;
@@ -57,19 +57,19 @@ const ROLE_WORD: Record<string, string> = {
   MANAGER: 'Manager',
   SUPPORT: 'Support',
   HR: 'HR',
-  STAFF: 'অফিস স্টাফ',
-  ALL: 'সব মেম্বার',
-  EVERYONE: 'সবাই',
+  STAFF: 'Office staff',
+  ALL: 'All members',
+  EVERYONE: 'Everyone',
 };
 const STATUS: Record<Broadcast['status'], { text: string; className: string }> = {
-  SCHEDULED: { text: 'শিডিউল করা', className: 'text-[#b7791f]' },
-  SENDING: { text: 'পাঠানো হচ্ছে', className: 'text-primary' },
-  SENT: { text: 'পাঠানো হয়েছে', className: 'text-primary' },
-  CANCELLED: { text: 'বাতিল', className: 'text-muted' },
-  FAILED: { text: 'ব্যর্থ', className: 'text-[#d64545]' },
+  SCHEDULED: { text: 'Scheduled', className: 'text-[#b7791f]' },
+  SENDING: { text: 'Sending', className: 'text-primary' },
+  SENT: { text: 'Sent', className: 'text-primary' },
+  CANCELLED: { text: 'Cancelled', className: 'text-muted' },
+  FAILED: { text: 'Failed', className: 'text-[#d64545]' },
 };
 
-const dateTime = (iso: string) => new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const dateTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 /** "2026-12-05T14:30" for a datetime-local input, in the admin's own time. */
 const toLocalInput = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 const apiError = (error: unknown, fallback: string) => {
@@ -97,7 +97,7 @@ export function BroadcastPanel({ adminId, initialRole, onClose }: { adminId: str
   const [channel, setChannel] = useState<BroadcastChannel>('NOTIFICATION');
   const [mode, setMode] = useState<'NEW' | 'HISTORY'>('NEW');
   return (
-    <SidePanelShell title="সবাইকে পাঠান" onClose={onClose}>
+    <SidePanelShell title="Send to everyone" onClose={onClose}>
       {/* Which of the two: the bell, or the Support chat. The sidebar's own "which list" tabs (owner, 2026-12-10):
           full width, equal halves, the chosen one underlined with the brand gradient. */}
       <UnderlineTabs tabs={CHANNELS} activeId={channel} onSelect={setChannel} label="Channel" />
@@ -196,58 +196,62 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
         scheduledAt: scheduleDate ? scheduleDate.toISOString() : undefined,
       }),
     onSuccess: (created) => {
-      toast.success(when === 'NOW' ? `${created.recipientCount} জনের কাছে পাঠানো হচ্ছে।` : `${dateTime(created.scheduledAt)}-এ ${created.recipientCount} জনের কাছে যাবে।`);
+      toast.success(when === 'NOW' ? `Sending to ${created.recipientCount} people.` : `It goes to ${created.recipientCount} people at ${dateTime(created.scheduledAt)}.`);
       setIsConfirming(false);
       setTitle('');
       setMessage('');
       void queryClient.invalidateQueries({ queryKey: ['broadcasts', adminId] });
       onSent();
     },
-    onError: (error) => toast.error(apiError(error, 'পাঠানো যায়নি।')),
+    onError: (error) => toast.error(apiError(error, 'It could not be sent.')),
   });
 
   return (
     <div className="pb-[24px]">
-      <SectionTitle>কারা পাবে</SectionTitle>
+      <SectionTitle>Who gets it</SectionTitle>
       <ChipRow chips={ROLES} activeId={role} onSelect={changeRole} label="Who" rowClassName="px-0 py-[8px]" />
       <ChipRow chips={VERIFICATIONS} activeId={verification} onSelect={changeVerification} label="Verification" rowClassName="px-0 py-[4px]" />
+<<<<<<< Updated upstream
       {verification !== 'ALL' && <p className="text-[12px] font-medium text-muted">পার্টনার: KYC অনুমোদিত হলে ভেরিফাইড। ক্লায়েন্ট ও স্পেশালিস্ট: ফোন নম্বর ভেরিফাই করা থাকলে।</p>}
+=======
+      {verification !== 'ALL' && <p className="text-[12px] font-medium text-muted">Partners count as verified once their KYC is approved. Clients and specialists, once their phone number is verified.</p>}
+>>>>>>> Stashed changes
 
-      <SectionTitle>কতজন</SectionTitle>
+      <SectionTitle>How many</SectionTitle>
       <ChipRow chips={PICKS} activeId={pickMode} onSelect={setPickMode} label="How many" rowClassName="px-0 py-[8px]" />
       {pickMode === 'TOP' && (
         <div className="flex flex-wrap items-center gap-[8px]">
           {TOP_PRESETS.map((value) => (
             <button key={value} type="button" onClick={() => setTopN(value)} className={filterChipClass(topN === value)}>
-              টপ {value}
+              Top {value}
             </button>
           ))}
           <label className="flex h-[36px] items-center gap-[6px] rounded-[20px] border border-chip px-[12px] text-[14px] font-semibold text-muted">
-            অন্য
+            Other
             <input type="number" min={1} max={10000} value={topN} onChange={(event) => setTopN(Math.max(1, Math.min(10000, Number(event.target.value) || 1)))} className="w-[64px] bg-transparent text-ink outline-none" />
           </label>
-          <p className="w-full text-[12px] font-medium text-muted">যাদের সবচেয়ে বেশি অর্ডার সম্পন্ন হয়েছে, তারা আগে।</p>
+          <p className="w-full text-[12px] font-medium text-muted">Whoever completed the most orders comes first.</p>
         </div>
       )}
 
-      {/* The people: tick to pick (বাছাই করে), or untick to leave someone out (otherwise). */}
+      {/* The people: tick to pick (Pick by hand), or untick to leave someone out (otherwise). */}
       <div className="mt-[10px] rounded-[12px] border border-line bg-white">
         {!isPicking && (
           <button type="button" onClick={() => setShowPeople((value) => !value)} className="flex w-full cursor-pointer items-center justify-between px-[12px] py-[10px] text-[14px] font-semibold text-ink">
-            <span>কাউকে বাদ দিতে চান?{excluded.length > 0 && <span className="text-[#d64545]"> ({excluded.length} জন বাদ)</span>}</span>
-            <span className="text-[13px] text-primary">{showPeople ? 'লুকান' : 'লিস্ট দেখুন'}</span>
+            <span>Leave someone out?{excluded.length > 0 && <span className="text-[#d64545]"> ({excluded.length} left out)</span>}</span>
+            <span className="text-[13px] text-primary">{showPeople ? 'Hide' : 'See the list'}</span>
           </button>
         )}
         {(isPicking || showPeople) && (
           <div className={isPicking ? 'p-[12px]' : 'border-t border-line p-[12px]'}>
-            {isPicking && <p className="pb-[8px] text-[13px] font-semibold text-ink">যাদের পাঠাবেন টিক দিন ({included.length} জন)</p>}
+            {isPicking && <p className="pb-[8px] text-[13px] font-semibold text-ink">Tick whoever you send it to ({included.length})</p>}
             <div className="flex items-center gap-[8px] rounded-[10px] border border-line px-[10px] py-[8px]">
               <HugeiconsIcon icon={Search01Icon} size={16} className="text-muted" />
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="নাম বা নম্বর দিয়ে খুঁজুন" className={fieldControlClass} />
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or number" className={fieldControlClass} />
             </div>
             <ul className="mt-[8px] max-h-[280px] overflow-y-auto">
-              {people.isLoading && <li className="p-[12px] text-center text-[13px] font-medium text-muted">লোড হচ্ছে...</li>}
-              {people.data?.length === 0 && <li className="p-[12px] text-center text-[13px] font-medium text-muted">কাউকে পাওয়া যায়নি।</li>}
+              {people.isLoading && <li className="p-[12px] text-center text-[13px] font-medium text-muted">Loading...</li>}
+              {people.data?.length === 0 && <li className="p-[12px] text-center text-[13px] font-medium text-muted">Nobody was found.</li>}
               {people.data?.slice(0, 200).map((person) => {
                 const name = person.name || person.mobileNumber;
                 return (
@@ -258,7 +262,7 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-[14px] font-semibold text-ink">{name}</span>
                         <span className="truncate text-[12px] font-medium text-muted">
-                          {ROLE_WORD[person.role]} · {person.isVerified ? 'ভেরিফাইড' : 'নন-ভেরিফাইড'} · {person.completedOrders} অর্ডার সম্পন্ন
+                          {ROLE_WORD[person.role]} · {person.isVerified ? 'verified' : 'not verified'} · {person.completedOrders} orders completed
                         </span>
                       </span>
                     </label>
@@ -272,7 +276,7 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
 
       {/* Who it reaches, live. */}
       <div className="mt-[12px] rounded-[12px] bg-surface p-[12px]">
-        <p className="text-[15px] font-bold text-ink">{preview.isFetching ? 'গোনা হচ্ছে...' : `${count} জন পাবে`}</p>
+        <p className="text-[15px] font-bold text-ink">{preview.isFetching ? 'Counting...' : `${count} people get it`}</p>
         {preview.data && count > 0 && (
           <>
             {role === 'ALL' && (
@@ -282,20 +286,20 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
             )}
             <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">
               {preview.data.sample.map((person) => person.name || person.mobileNumber).join(', ')}
-              {preview.data.count > preview.data.sample.length && ` এবং আরও ${preview.data.count - preview.data.sample.length} জন`}
+              {preview.data.count > preview.data.sample.length && ` and ${preview.data.count - preview.data.sample.length} more`}
             </p>
           </>
         )}
-        <p className="mt-[4px] text-[12px] font-medium text-muted">Banned অ্যাকাউন্ট কখনো পায় না।</p>
+        <p className="mt-[4px] text-[12px] font-medium text-muted">A banned account never gets it.</p>
       </div>
 
       {isNotification && (
         <>
-          <SectionTitle>নোটিফিকেশনের টাইটেল</SectionTitle>
+          <SectionTitle>Notification title</SectionTitle>
           <input
             value={title}
             onChange={(event) => setTitle(event.target.value.slice(0, MAX_TITLE))}
-            placeholder="যেমন: এই সপ্তাহে এসি সার্ভিসে ২০% ছাড়"
+            placeholder="e.g. 20% off AC servicing this week"
             className={`${fieldControlClass} mt-[8px] h-[40px] w-full rounded-[10px] border border-line px-[12px]`}
           />
           <p className="text-right text-[12px] font-medium text-muted">
@@ -304,27 +308,27 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
         </>
       )}
 
-      <SectionTitle>{isNotification ? 'বিস্তারিত' : 'মেসেজ'}</SectionTitle>
+      <SectionTitle>{isNotification ? 'Details' : 'Message'}</SectionTitle>
       <textarea
         value={message}
         onChange={(event) => setMessage(event.target.value.slice(0, MAX_MESSAGE))}
         rows={5}
-        placeholder={isNotification ? 'টাইটেলের নিচে যা দেখাবে' : 'যেমন: এই সপ্তাহে এসি সার্ভিসে ২০% ছাড়!'}
+        placeholder={isNotification ? 'What shows under the title' : 'e.g. 20% off AC servicing this week!'}
         className={`${fieldControlClass} mt-[8px] w-full resize-y rounded-[10px] border border-line px-[12px] py-[10px] leading-relaxed`}
       />
       <p className="text-right text-[12px] font-medium text-muted">
         {message.length}/{MAX_MESSAGE}
       </p>
 
-      <SectionTitle>কিভাবে যাবে</SectionTitle>
+      <SectionTitle>How it goes out</SectionTitle>
       <label className="mt-[8px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line bg-white p-[12px]">
         <input type="checkbox" checked={viaApp} onChange={(event) => setViaApp(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
         <span>
-          <span className="block text-[14px] font-semibold text-ink">{isNotification ? 'অ্যাপে (নোটিফিকেশনে)' : 'অ্যাপে (Support চ্যাটে)'}</span>
+          <span className="block text-[14px] font-semibold text-ink">{isNotification ? 'In the app (notifications)' : 'In the app (Support chat)'}</span>
           <span className="block text-[12px] font-medium text-muted">
             {isNotification
-              ? 'প্রত্যেকের ঘণ্টায় জমা থাকবে (আনরিড), অ্যাপ খোলা থাকলে সাথে সাথে পপআপ।'
-              : 'প্রত্যেকের Support চ্যাটে মেসেজটা থাকবে, সাথে নোটিফিকেশন।'}
+              ? 'It waits unread under each person’s bell, with a popup right away if their app is open.'
+              : 'The message sits in each person’s Support chat, with a notification.'}
           </span>
         </span>
       </label>
@@ -332,32 +336,32 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
       <label className="mt-[8px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line bg-white p-[12px]">
         <input type="checkbox" checked={viaSms} onChange={(event) => setViaSms(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
         <span>
-          <span className="block text-[14px] font-semibold text-ink">মোবাইলে SMS</span>
-          <span className="block text-[12px] font-medium text-[#b7791f]">SMS গেটওয়ে এখনো সেট করা হয়নি। এখন বেছে নিলে রেকর্ড থাকবে, SMS যাবে না।</span>
+          <span className="block text-[14px] font-semibold text-ink">SMS to their mobile</span>
+          <span className="block text-[12px] font-medium text-[#b7791f]">The SMS gateway is not set up yet. Choosing it now records it, but no SMS goes out.</span>
         </span>
       </label>
       )}
 
-      <SectionTitle>কখন</SectionTitle>
+      <SectionTitle>When</SectionTitle>
       <ChipRow chips={WHEN} activeId={when} onSelect={setWhen} label="When" rowClassName="px-0 py-[8px]" />
       {when === 'LATER' && (
         <div className="rounded-[10px] border border-line bg-white px-[12px] py-[8px]">
           <input type="datetime-local" value={scheduledAt} min={toLocalInput(new Date(nowMs))} onChange={(event) => setScheduledAt(event.target.value)} className={`${fieldControlClass} w-full`} />
         </div>
       )}
-      {when === 'LATER' && !isScheduleValid && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">সামনের কোনো সময় বেছে নিন।</p>}
+      {when === 'LATER' && !isScheduleValid && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">Choose a time in the future.</p>}
 
       <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[12px]">
         {isConfirming ? (
           <>
-            <p className="text-[13px] font-semibold text-ink">{when === 'NOW' ? `এখনই ${count} জনকে পাঠাবেন?` : `${scheduleDate ? dateTime(scheduleDate.toISOString()) : ''}-এ ${count} জনকে পাঠাবেন?`}</p>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">পাঠানো মেসেজ ফেরত আনা যায় না। শিডিউল করা মেসেজ পাঠানোর আগে বাতিল করা যায়।</p>
+            <p className="text-[13px] font-semibold text-ink">{when === 'NOW' ? `Send to ${count} people now?` : `Send to ${count} people at ${scheduleDate ? dateTime(scheduleDate.toISOString()) : ''}?`}</p>
+            <p className="mt-[4px] text-[12px] font-medium text-muted">A sent message cannot be taken back. A scheduled one can be cancelled before it goes out.</p>
             <div className="mt-[10px] flex gap-[8px]">
               <button type="button" disabled={send.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:opacity-50">
-                না
+                No
               </button>
               <button type="button" disabled={send.isPending} onClick={() => send.mutate()} className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-                {send.isPending ? 'পাঠানো হচ্ছে...' : 'হ্যাঁ, পাঠান'}
+                {send.isPending ? 'Sending...' : 'Yes, send it'}
               </button>
             </div>
           </>
@@ -368,7 +372,7 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
             onClick={() => setIsConfirming(true)}
             className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {when === 'NOW' ? 'পাঠান' : 'শিডিউল করুন'}
+            {when === 'NOW' ? 'Send' : 'Schedule it'}
           </button>
         )}
       </div>
@@ -388,10 +392,10 @@ function History({ adminId, channel }: { adminId: string; channel: BroadcastChan
   const cancel = useMutation({
     mutationFn: broadcastService.cancel,
     onSuccess: () => {
-      toast.success('বাতিল করা হয়েছে।');
+      toast.success('It was cancelled.');
       void queryClient.invalidateQueries({ queryKey });
     },
-    onError: (error) => toast.error(apiError(error, 'বাতিল করা যায়নি।')),
+    onError: (error) => toast.error(apiError(error, 'It could not be cancelled.')),
   });
 
   // Each tab shows its own: notifications sent, or Support-chat messages sent. Older rows are messages.
@@ -399,7 +403,7 @@ function History({ adminId, channel }: { adminId: string; channel: BroadcastChan
 
   if (isLoading) return <LoadingState />;
   if (data.length === 0)
-    return <p className="text-[14px] font-medium text-muted">{channel === 'NOTIFICATION' ? 'এখনো কোনো নোটিফিকেশন পাঠানো হয়নি।' : 'এখনো কোনো মেসেজ পাঠানো হয়নি।'}</p>;
+    return <p className="text-[14px] font-medium text-muted">{channel === 'NOTIFICATION' ? 'No notification has been sent yet.' : 'No message has been sent yet.'}</p>;
   return (
     <ul className="flex flex-col gap-[10px] pb-[24px]">
       {data.map((row) => {
@@ -409,22 +413,22 @@ function History({ adminId, channel }: { adminId: string; channel: BroadcastChan
             <div className="flex items-center justify-between gap-[8px]">
               <span className="text-[12px] font-medium text-muted">
                 {row.status === 'SENT' && row.sentAt ? dateTime(row.sentAt) : dateTime(row.scheduledAt)} · {ROLE_WORD[row.audienceRole]}
-                {row.pickMode === 'TOP' && row.topN ? ` · টপ ${row.topN}` : ''}
-                {row.pickMode === 'SELECTED' ? ' · বাছাই করা' : ''}
+                {row.pickMode === 'TOP' && row.topN ? ` · top ${row.topN}` : ''}
+                {row.pickMode === 'SELECTED' ? ' · picked by hand' : ''}
               </span>
               <span className={`shrink-0 text-[12px] font-semibold ${status.className}`}>{status.text}</span>
             </div>
             {row.title && <p className="mt-[6px] text-[14px] font-semibold text-ink">{row.title}</p>}
             <p className={`line-clamp-3 whitespace-pre-wrap text-[14px] font-medium ${row.title ? 'text-muted' : 'mt-[6px] text-ink'}`}>{row.message}</p>
             <p className="mt-[6px] text-[12px] font-medium text-muted">
-              {row.recipientCount} জন
-              {row.viaApp && ` · ${row.channel === 'NOTIFICATION' ? 'নোটিফিকেশন' : 'অ্যাপে'} ${row.appSent} জন পেয়েছেন`}
-              {row.viaSms && (row.smsStatus === 'NO_GATEWAY' ? ' · SMS: গেটওয়ে সেট হয়নি' : ' · SMS')}
+              {row.recipientCount} people
+              {row.viaApp && ` · ${row.channel === 'NOTIFICATION' ? 'notification' : 'in the app'}, ${row.appSent} received it`}
+              {row.viaSms && (row.smsStatus === 'NO_GATEWAY' ? ' · SMS: no gateway set up' : ' · SMS')}
             </p>
             {row.status === 'FAILED' && row.error && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">{row.error}</p>}
             {row.status === 'SCHEDULED' && (
               <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate(row.id)} className="mt-[8px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:opacity-50">
-                বাতিল করুন
+                Cancel it
               </button>
             )}
           </li>

@@ -33,7 +33,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const markArrived = useMutation({
     mutationFn: () => orderTimingService.markArrived(order.id),
     onSuccess: () => {
-      toast.success('পৌঁছানো চিহ্নিত হয়েছে, কাজের সময় শুরু');
+      toast.success('Arrival marked; the work time has started');
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not mark arrival')),
@@ -42,7 +42,11 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const requestExtension = useMutation({
     mutationFn: (body: { kind: TimeExtensionKind; minutes: number; reason: string }) => orderTimingService.requestExtension(order.id, body),
     onSuccess: () => {
+<<<<<<< Updated upstream
       toast.success('ক্লায়েন্টের কাছে অনুরোধ পাঠানো হয়েছে');
+=======
+      toast.success('The request was sent to the client');
+>>>>>>> Stashed changes
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not send the request')),
@@ -51,7 +55,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const respond = useMutation({
     mutationFn: ({ id, accept }: { id: string; accept: boolean }) => orderTimingService.respondExtension(id, accept),
     onSuccess: (_result, { accept }) => {
-      toast.success(accept ? 'সময় বাড়ানো হয়েছে' : 'অনুরোধ ফিরিয়ে দেওয়া হয়েছে');
+      toast.success(accept ? 'The time was extended' : 'The request was declined');
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not answer')),
@@ -60,7 +64,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const disputeArrival = useMutation({
     mutationFn: () => orderTimingService.disputeArrival(order.id),
     onSuccess: () => {
-      toast.success('জানানো হয়েছে, Admin বিষয়টি দেখবেন');
+      toast.success('Reported; an admin will look into it');
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not send')),
@@ -69,7 +73,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const resolveDispute = useMutation({
     mutationFn: (confirmed: boolean) => orderTimingService.resolveArrivalDispute(order.id, confirmed),
     onSuccess: () => {
-      toast.success('সিদ্ধান্ত সেভ হয়েছে');
+      toast.success('The decision was saved');
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not save')),

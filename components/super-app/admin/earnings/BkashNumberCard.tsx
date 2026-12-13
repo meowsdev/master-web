@@ -27,17 +27,21 @@ export function BkashNumberCard() {
     onSuccess: (next) => {
       queryClient.setQueryData(['bkash-number'], next);
       setNumberText(null);
-      toast.success(`বিকাশ নাম্বার এখন ${next}`);
+      toast.success(`The bKash number is now ${next}`);
     },
-    onError: () => toast.error('সেভ করা যায়নি, আবার চেষ্টা করুন।'),
+    onError: () => toast.error('It could not be saved, try again.'),
   });
 
   return (
     <div className="rounded-[12px] border border-line bg-white p-[14px]">
       <p className="text-[14px] font-semibold text-ink">
-        পেমেন্টের বিকাশ নাম্বার <span className="text-[12px] font-semibold" style={{ color: BKASH }}>· Personal</span>
+        bKash number for payments <span className="text-[12px] font-semibold" style={{ color: BKASH }}>· Personal</span>
       </p>
+<<<<<<< Updated upstream
       <p className="mt-[2px] text-[12px] font-medium text-muted">ক্লায়েন্ট ও পার্টনার এই নাম্বারেই Send Money করবে।</p>
+=======
+      <p className="mt-[2px] text-[12px] font-medium text-muted">Clients and partners Send Money to this number.</p>
+>>>>>>> Stashed changes
 
       {isLoading ? (
         <Skeleton className="mt-[12px] h-[40px] w-full" />
@@ -47,7 +51,7 @@ export function BkashNumberCard() {
             inputMode="numeric"
             value={value}
             onChange={(event) => setNumberText(event.target.value.replace(/\D/g, '').slice(0, 11))}
-            aria-label="বিকাশ নাম্বার"
+            aria-label="bKash number"
             placeholder="01XXXXXXXXX"
             className="h-[40px] flex-1 rounded-[10px] border border-line px-[12px] text-[15px] font-semibold tracking-[0.5px] text-ink outline-none focus:border-primary"
           />
@@ -61,7 +65,7 @@ export function BkashNumberCard() {
           </button>
         </div>
       )}
-      {!isValid && value.length > 0 && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">১১ ডিজিটের নাম্বার লিখুন (01 দিয়ে শুরু)।</p>}
+      {!isValid && value.length > 0 && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">Write an 11-digit number, starting with 01.</p>}
     </div>
   );
 }

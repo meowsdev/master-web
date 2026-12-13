@@ -70,7 +70,7 @@ export function useLandingPages(): LandingPageItem[] {
     hasText(about.data) && {
       id: 'about',
       node: (
-        <PageBody eyebrow="আমাদের সম্পর্কে">
+        <PageBody eyebrow="About us">
           {about.data && <SitePageView page={{ ...about.data, contact: null }} />}
         </PageBody>
       ),
@@ -83,7 +83,7 @@ export function useLandingPages(): LandingPageItem[] {
     showcase.stories.items.length > 0 && { id: 'stories', node: <PageBody><ShowcaseStories stories={showcase.stories} /></PageBody> },
     reviews.length > 0 && { id: 'reviews', node: <LandingReviews /> },
     // The last page (owner, 2026-12-08): how to reach us, get the app and call us, together. The contact card brings
-    // its own "যোগাযোগ" label.
+    // its own "Contact" label.
     (hasContact || Boolean(showcase.app.playStoreUrl || showcase.app.appStoreUrl) || Boolean(showcase.hotline.phone)) && {
       id: 'contact-app',
       node: (
@@ -240,7 +240,7 @@ export function NextPageButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      aria-label="নিচে আরও আছে"
+      aria-label="There is more below"
       // A 1px gradient ring (plus-outline draws 2px; the owner wants every border 1px).
       // No glow behind it: plus-outline's drop-shadow is dropped here (owner, 2026-12-10).
       style={{ borderWidth: 1, filter: 'none' }}
@@ -270,7 +270,7 @@ function LandingReviews() {
   return (
     <PageBody>
       <div className="flex items-end justify-between gap-[8px]">
-        <SectionHeading eyebrow="অ্যাপ রিভিউ" />
+        <SectionHeading eyebrow="App reviews" />
         {reviews.length > 0 && (
           <span className="flex items-center gap-[6px] text-[14px] font-semibold text-ink">
             <ReviewStars rating={Math.round(average)} className="text-[14px]" />
@@ -325,13 +325,13 @@ export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTM
     if (area) area.scrollTo({ top: startsOf(area)[index] ?? 0, behavior: 'smooth' });
   };
   return (
-    <nav aria-label="পেজ" className="absolute right-[6px] top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-[6px] sm:right-[12px]">
+    <nav aria-label="Pages" className="absolute right-[6px] top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-[6px] sm:right-[12px]">
       {Array.from({ length: count }, (_, index) => (
         <button
           key={index}
           type="button"
           onClick={() => goTo(index)}
-          aria-label={`পেজ ${index + 1} / ${count}`}
+          aria-label={`Page ${index + 1} of ${count}`}
           aria-current={index === current ? 'true' : undefined}
           className={`w-[6px] cursor-pointer rounded-full transition-all duration-300 ${index === current ? 'h-[22px] bg-primary' : 'h-[6px] bg-muted/40 hover:bg-muted'}`}
         />
@@ -350,7 +350,7 @@ function LandingFooter({ companyName, app }: { companyName: string; app: Company
     <PageBody>
       <footer className="flex w-full flex-col gap-[28px]">
         <Image src="/brand/full-logo.svg" alt={companyName || 'SupeerApp'} width={121} height={24} className="h-[32px] w-auto self-start" />
-        <nav aria-label="ওয়েবসাইটের পেজ" className="grid grid-cols-1 gap-x-[24px] gap-y-[10px] min-[480px]:grid-cols-2">
+        <nav aria-label="Website pages" className="grid grid-cols-1 gap-x-[24px] gap-y-[10px] min-[480px]:grid-cols-2">
           {FOOTER_PAGES.map((page) => (
             <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[14px] font-semibold text-ink hover:text-primary hover:underline">
               {page.label}

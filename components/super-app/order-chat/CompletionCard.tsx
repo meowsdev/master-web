@@ -57,15 +57,19 @@ export function CompletionCard({ order }: { order: Order }) {
   return (
     // Unpaid: a card asking the client to act.
     <article className="w-full max-w-[460px] self-center rounded-[16px] bg-gradient-to-b from-white to-secondary p-[16px] text-ink shadow-sm">
-      <h3 className="text-[14px] font-semibold">সার্ভিস সফলভাবে সম্পন্ন হয়েছে!</h3>
+      <h3 className="text-[14px] font-semibold">The service is complete!</h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <Line icon={Invoice01Icon}>বিল সামারি: সার্ভিস ও পার্টস খরচ: {formatTaka(order.totalPrice)}</Line>
-        {advanceTotal > 0 && <Line icon={Wallet01Icon}>অগ্রিম পরিশোধ: −{formatTaka(advanceTotal)} • বাকি: {formatTaka(order.dueAmount)}</Line>}
-        <Line icon={CreditCardIcon}>পেমেন্ট পদ্ধতি: অনলাইন</Line>
+        <Line icon={Invoice01Icon}>Bill summary: service and parts: {formatTaka(order.totalPrice)}</Line>
+        {advanceTotal > 0 && <Line icon={Wallet01Icon}>Advance paid: −{formatTaka(advanceTotal)} • due: {formatTaka(order.dueAmount)}</Line>}
+        <Line icon={CreditCardIcon}>Paid by: online</Line>
         <li className="flex flex-wrap items-center gap-[8px] text-[14px] font-semibold">
           <HugeiconsIcon icon={UserIcon} size={18} className="shrink-0" />
+<<<<<<< Updated upstream
           <span>স্পেশালিস্টকে টিপস দিন:</span>
+=======
+          <span>Tip the specialist:</span>
+>>>>>>> Stashed changes
           {TIP_PRESETS.map((preset) => (
             <button
               key={preset}
@@ -91,7 +95,7 @@ export function CompletionCard({ order }: { order: Order }) {
               setCustomTip(Number(digits) > MAX_TIP ? String(MAX_TIP) : digits);
               setSelectedPreset(null);
             }}
-            placeholder="৳ ২৫০..."
+            placeholder="৳ 250..."
             className="w-[90px] border-b border-ink bg-transparent text-[13px] outline-none"
           />
         </li>
@@ -111,8 +115,13 @@ export function CompletionCard({ order }: { order: Order }) {
           >
             {hasNothingToPay
               ? settle.isPending
+<<<<<<< Updated upstream
                 ? 'সম্পন্ন করা হচ্ছে...'
                 : 'Accept — পেমেন্ট আগেই হয়েছে'
+=======
+                ? 'Completing...'
+                : 'Accept — already paid'
+>>>>>>> Stashed changes
               : `Accept & Pay- ${formatTaka(payableAmount)}`}
           </button>
         </footer>

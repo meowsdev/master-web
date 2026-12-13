@@ -12,7 +12,7 @@ import { partnerTermsService } from '@/services/partner-terms.service';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { AreaPicker } from '../member/AdminKycFillPanel';
 import {
-  BN_DIGITS,
+  STEP_NUMBERS,
   ContactsStep,
   DocumentsStep,
   KycDraft,
@@ -80,7 +80,11 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
 
   const missingByStep = kycMissingByStep(draft, areas.length > 0);
   // Step 1 also needs the number, which the partner's own form never asks for.
+<<<<<<< Updated upstream
   const stepMissing = (index: number) => (index === 0 && !isBdPhone(draft.contactPhone) ? ['ফোন নম্বর', ...missingByStep[0]] : missingByStep[index]);
+=======
+  const stepMissing = (index: number) => (index === 0 && !isBdPhone(draft.contactPhone) ? ['Phone number', ...missingByStep[0]] : missingByStep[index]);
+>>>>>>> Stashed changes
   const missing = stepMissing(draft.step);
   const isLast = draft.step === STEPS.length - 1;
   const canOpenStep = (index: number) => Array.from({ length: index }, (_, step) => stepMissing(step)).every((items) => items.length === 0);
@@ -99,7 +103,11 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         setHasPartnerSide(true);
         return true;
       } catch (error) {
+<<<<<<< Updated upstream
         toast.error(apiError(error, 'পার্টনার সাইড খোলা যায়নি।'));
+=======
+        toast.error(apiError(error, 'The partner side could not be opened.'));
+>>>>>>> Stashed changes
         return false;
       } finally {
         setIsCreating(false);
@@ -117,10 +125,14 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       setMemberId(created.id);
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
+<<<<<<< Updated upstream
       toast.success('অ্যাকাউন্ট তৈরি হয়েছে। বাকি ধাপগুলো পূরণ করুন।');
+=======
+      toast.success('The account was created. Fill in the remaining steps.');
+>>>>>>> Stashed changes
       return true;
     } catch (error) {
-      toast.error(apiError(error, 'অ্যাকাউন্ট তৈরি করা যায়নি।'));
+      toast.error(apiError(error, 'The account could not be created.'));
       return false;
     } finally {
       setIsCreating(false);
@@ -150,7 +162,11 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
+<<<<<<< Updated upstream
       toast.success(existing ? 'পার্টনার সাইড তৈরি ও ভেরিফাই হয়েছে।' : 'পার্টনার যোগ ও ভেরিফাই হয়েছে। এখন অর্ডার পাবে।');
+=======
+      toast.success(existing ? 'The partner side was created and verified.' : 'The partner was added and verified, and now gets orders.');
+>>>>>>> Stashed changes
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
@@ -163,10 +179,10 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       if ((error as { response?: { status?: number } })?.response?.status === 409) {
         setHasAcceptedTerms(false);
         void termsQuery.refetch();
-        toast.info('শর্তাবলি বদলেছে। নতুনগুলো পড়ে আবার মেনে নিন।');
+        toast.info('The terms have changed. Read the new ones and accept them again.');
         return;
       }
-      toast.error(apiError(error, 'সেভ করা যায়নি।'));
+      toast.error(apiError(error, 'It could not be saved.'));
     },
   });
 
@@ -181,9 +197,15 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
           isSending={verify.isPending}
           onBack={() => setIsReadingTerms(false)}
           onConfirm={() => verify.mutate()}
+<<<<<<< Updated upstream
           confirmLabel="সেভ ও ভেরিফাই করুন"
           intro="পার্টনারকে নিচের শর্তগুলো পড়ে শোনান। তিনি রাজি হলে টিক দিয়ে সেভ করুন।"
           acceptLabel="পার্টনার উপরের সব শর্ত পড়েছেন / শুনেছেন, বুঝেছেন এবং মেনে নিয়েছেন। তার কাজ ও আচরণের সম্পূর্ণ দায়ভার তার নিজের।"
+=======
+          confirmLabel="Save and verify"
+          intro="Read the terms below out to the partner. If they agree, tick the box and save."
+          acceptLabel="The partner has read or heard all the terms above, understood them and accepted them. Full responsibility for their work and conduct is their own."
+>>>>>>> Stashed changes
         />
       </SidePanelShell>
     );
@@ -193,28 +215,33 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       <div className="pb-[24px]">
         <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
           {existing
+<<<<<<< Updated upstream
             ? 'পার্টনার নিজে “Switch to Partner” দিলে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। যা আগে থেকে জানা আছে তা বসানো আছে, বাকিটা পূরণ করুন। শেষে শর্তাবলি মেনে নিলে তার পার্টনার সাইড ভেরিফাইড হয়ে যাবে; সে নিজে Switch Account দিয়ে পার্টনার হিসেবে ঢুকবে।'
             : 'পার্টনার নিজে “Switch to Partner” দিলে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। শুধু ফোন নম্বরটা এখানে আপনি লিখবেন। শেষে শর্তাবলি মেনে নিলে সাথে সাথে ভেরিফাইড হবে।'}
+=======
+            ? 'Fill in here, on their behalf, exactly the four steps a partner fills in when they press “Switch to Partner”. What is already known is filled in; complete the rest. Once the terms are accepted at the end, their partner side is verified, and they enter as a partner themselves through Switch Account.'
+            : 'Fill in here, on their behalf, exactly the four steps a partner fills in when they press “Switch to Partner”. Only the phone number is written by you here. Once the terms are accepted at the end, they are verified at once.'}
+>>>>>>> Stashed changes
         </p>
 
         <StepBar current={draft.step} isDone={(index) => stepMissing(index).length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
         <h3 className="mt-[18px] text-[16px] font-semibold text-ink">
-          ধাপ {BN_DIGITS[draft.step]}: {STEPS[draft.step]}
+          Step {STEP_NUMBERS[draft.step]}: {STEPS[draft.step]}
         </h3>
 
         {draft.step === 0 && (
           <>
             <PersonalStep draft={draft} setDraft={setDraft} editablePhone isPhoneLocked={memberId !== null} />
             <OrderField icon={Store01Icon}>
-              <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} maxLength={120} placeholder="কোম্পানি / দোকানের নাম (থাকলে)" className={fieldControlClass} />
+              <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} maxLength={120} placeholder="Company / shop name (if any)" className={fieldControlClass} />
             </OrderField>
           </>
         )}
         {draft.step === 1 && memberId && hasPartnerSide && <DocumentsStep draft={draft} setDraft={setDraft} upload={(file) => partnerKycService.uploadForMember(memberId, file)} />}
         {draft.step === 2 && (
           <>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">যেসব উপজেলায় গিয়ে কাজ করবেন সেগুলো বেছে নিন। এই এলাকার অর্ডারই তার কাছে যাবে।</p>
+            <p className="mt-[4px] text-[12px] font-medium text-muted">Choose the upazilas they will travel to for work. Only orders in that area go to them.</p>
             <AreaPicker areas={areas} onChange={setAreas} />
           </>
         )}
@@ -223,7 +250,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         <div className="mt-[28px] flex items-center gap-[10px]">
           {draft.step > 0 && (
             <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-              পেছনে
+              Back
             </button>
           )}
           <button
@@ -238,10 +265,10 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
             }}
             className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {isCreating ? 'তৈরি হচ্ছে...' : isLast ? 'শর্তাবলি ও ভেরিফাই' : 'পরবর্তী'}
+            {isCreating ? 'Creating...' : isLast ? 'Terms and verify' : 'Next'}
           </button>
         </div>
-        {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+        {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
       </div>
     </SidePanelShell>
   );

@@ -102,7 +102,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
   });
 
   return (
-    <SidePanelShell title={service ? service.nameBn || service.name : 'New service'} onClose={onClose}>
+    <SidePanelShell title={service ? service.name : 'New service'} onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -116,7 +116,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
             <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Service name" className={fieldControlClass} />
           </OrderField>
           <OrderField icon={Note01Icon}>
-            <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="বাংলা নাম (optional)" className={fieldControlClass} />
+            <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="Bengali name (optional)" className={fieldControlClass} />
           </OrderField>
           <OrderField icon={Alert02Icon}>
             <input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={255} placeholder="Short description" className={fieldControlClass} />
@@ -130,7 +130,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
             </div>
             <div className="min-w-0 flex-1">
               <OrderField icon={Time02Icon}>
-                <input inputMode="decimal" value={durationHours} onChange={(event) => setDurationHours(sanitizeHoursInput(event.target.value))} placeholder="কাজের সময় (ঘণ্টা)" className={fieldControlClass} />
+                <input inputMode="decimal" value={durationHours} onChange={(event) => setDurationHours(sanitizeHoursInput(event.target.value))} placeholder="Work time (hours)" className={fieldControlClass} />
               </OrderField>
             </div>
           </div>
@@ -170,8 +170,13 @@ function ServiceContentSection({ serviceId }: { serviceId: string }) {
     <div className="flex flex-col gap-[16px] pb-[24px]">
       <section className="flex flex-col gap-[10px] rounded-[16px] bg-surface p-[14px]">
         <div>
+<<<<<<< Updated upstream
           <p className="text-[15px] font-semibold text-ink">Options ও দাম</p>
           <p className="text-[12px] text-muted">ক্লায়েন্ট এগুলো থেকে বেছে কার্টে যোগ করে।</p>
+=======
+          <p className="text-[15px] font-semibold text-ink">Options and prices</p>
+          <p className="text-[12px] text-muted">Clients choose from these and add them to the cart.</p>
+>>>>>>> Stashed changes
         </div>
         <VariantsEditor sub={sub} />
       </section>

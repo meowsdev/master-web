@@ -257,7 +257,7 @@ body {
   transition: filter 150ms ease, transform 150ms ease, opacity 150ms ease;
 }
 
-/* Outlined actions (white with a grey border, e.g. "না", "বাদ দিন", "সময় চান"): the gradient border of the brand sheet. */
+/* Outlined actions (white with a grey border, e.g. "No", "Remove", "Ask for time"): the gradient border of the brand sheet. */
 button.border-chip.bg-white,
 button.border-primary.bg-white {
   border-color: transparent;

@@ -27,7 +27,11 @@ export function SpecialistProfileHeader({ user }: { user: User }) {
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-[8px]">
             <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
+<<<<<<< Updated upstream
             {/* Opens "আমার রিভিউ": what clients said about the jobs this specialist did. */}
+=======
+            {/* Opens "My reviews": what clients said about the jobs this specialist did. */}
+>>>>>>> Stashed changes
             <MyRatingButton userId={user.id} role="SPECIALIST" />
           </div>
           {/* Name and role only: the phone number is not shown in the specialist's header. */}

@@ -174,6 +174,7 @@ export function quotationMemoHtml(quotation: QuotationMemo): string {
       .join('');
 
   const statusLines = [
+<<<<<<< Updated upstream
     quotation.partnerApproval ? `${escapeHtml(partnerName)} পাঠিয়েছেন · ${escapeHtml(formatDate(quotation.partnerApproval.at))}` : '',
     quotation.clientApproval
       ? `${escapeHtml(quotation.clientApproval.name || 'ক্লায়েন্ট')} অনুমোদন করেছেন · ${escapeHtml(formatDate(quotation.clientApproval.at))}`
@@ -182,6 +183,16 @@ export function quotationMemoHtml(quotation: QuotationMemo): string {
         : quotation.status === 'REPLACED'
           ? 'এর জায়গায় নতুন দাম পাঠানো হয়েছে'
           : 'ক্লায়েন্টের অনুমোদনের অপেক্ষায়',
+=======
+    quotation.partnerApproval ? `Sent by ${escapeHtml(partnerName)} · ${escapeHtml(formatDate(quotation.partnerApproval.at))}` : '',
+    quotation.clientApproval
+      ? `Approved by ${escapeHtml(quotation.clientApproval.name || 'the client')} · ${escapeHtml(formatDate(quotation.clientApproval.at))}`
+      : quotation.status === 'REJECTED'
+        ? 'The client did not accept this price'
+        : quotation.status === 'REPLACED'
+          ? 'A new price was sent in its place'
+          : "Waiting for the client's approval",
+>>>>>>> Stashed changes
   ].filter(Boolean);
 
   const fact = (label: string, value: string) => `<div><div class="label">${escapeHtml(label)}</div><div class="fact-value">${escapeHtml(value)}</div></div>`;
@@ -236,9 +247,9 @@ ${MEMO_FONT}
 
     <table>
       <thead>
-        <tr><th class="num">#</th><th>বিবরণ</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
+        <tr><th class="num">#</th><th>Description</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Total</th></tr>
       </thead>
-      <tbody>${rows(needed, 1)}${optional.length > 0 ? `<tr class="group-row"><td></td><td colspan="4">যা লাগতে পারে (প্রয়োজন হলে)</td></tr>${rows(optional, needed.length + 1)}` : ''}</tbody>
+      <tbody>${rows(needed, 1)}${optional.length > 0 ? `<tr class="group-row"><td></td><td colspan="4">What may be needed (if required)</td></tr>${rows(optional, needed.length + 1)}` : ''}</tbody>
     </table>
 
     <section class="bottom">
@@ -248,15 +259,19 @@ ${MEMO_FONT}
         ${quotation.note ? `<div class="quote-note">${escapeHtml(quotation.note)}</div>` : ''}
       </div>
       <div class="sums">
-        <div><span class="muted">যা লাগবে</span><span>${escapeHtml(money(quotation.totalAmount))}</span></div>
+        <div><span class="muted">What is needed</span><span>${escapeHtml(money(quotation.totalAmount))}</span></div>
         <div class="total"><span>Total</span><span>${escapeHtml(money(quotation.totalAmount))}</span></div>
-        ${optional.length > 0 ? `<div><span class="muted">প্রয়োজন হলে, আরও</span><span>${escapeHtml(money(quotation.optionalAmount))}</span></div><div class="balance"><span>সব লাগলে সর্বোচ্চ</span><span>${escapeHtml(money(quotation.totalAmount + quotation.optionalAmount))}</span></div>` : ''}
+        ${optional.length > 0 ? `<div><span class="muted">If required, more</span><span>${escapeHtml(money(quotation.optionalAmount))}</span></div><div class="balance"><span>Most, if everything is needed</span><span>${escapeHtml(money(quotation.totalAmount + quotation.optionalAmount))}</span></div>` : ''}
       </div>
     </section>
 
     <footer class="inv-foot">
       <div>
+<<<<<<< Updated upstream
         <div class="thanks">আমাদের সেবা বেছে নেওয়ার জন্য ধন্যবাদ।</div>
+=======
+        <div class="thanks">Thank you for choosing our service.</div>
+>>>>>>> Stashed changes
         <div class="fine">This quotation is an estimate from the service partner above. The final bill may differ if the work changes. ${BRAND_NAME} is the platform that connected the client and the partner.</div>
       </div>
       <div class="signature">
@@ -510,16 +525,16 @@ export function invoiceMemoHtml(invoice: InvoiceMemo): string {
   let lineNumber = invoice.baseLines.length + 1;
   const extraRows = invoice.extras
     .map((extra, index) => {
-      const html = `<tr class="group-row"><td></td><td colspan="4">অতিরিক্ত খরচ ${index + 1} · ${escapeHtml(formatDate(extra.at))}</td></tr>${rows(extra.lines, lineNumber)}`;
+      const html = `<tr class="group-row"><td></td><td colspan="4">Extra charge ${index + 1} · ${escapeHtml(formatDate(extra.at))}</td></tr>${rows(extra.lines, lineNumber)}`;
       lineNumber += extra.lines.length;
       return html;
     })
     .join('');
 
   const payLines = [
-    ...invoice.advances.map((advance) => `অগ্রিম ${escapeHtml(money(advance.amount))} · ${escapeHtml(methodLabel(advance.method))}, ${escapeHtml(formatDate(advance.at))}`),
-    invoice.paidAtCompletion > 0 ? `কাজ শেষে ${escapeHtml(money(invoice.paidAtCompletion))}${invoice.paymentMode ? ` · ${escapeHtml(methodLabel(invoice.paymentMode))}` : ''}` : '',
-    invoice.tip > 0 ? `টিপ ${escapeHtml(money(invoice.tip))} (বিলের বাইরে)` : '',
+    ...invoice.advances.map((advance) => `Advance ${escapeHtml(money(advance.amount))} · ${escapeHtml(methodLabel(advance.method))}, ${escapeHtml(formatDate(advance.at))}`),
+    invoice.paidAtCompletion > 0 ? `On completion ${escapeHtml(money(invoice.paidAtCompletion))}${invoice.paymentMode ? ` · ${escapeHtml(methodLabel(invoice.paymentMode))}` : ''}` : '',
+    invoice.tip > 0 ? `Tip ${escapeHtml(money(invoice.tip))} (outside the bill)` : '',
   ].filter(Boolean);
   const paidTotal = Math.max(0, invoice.grandTotal - invoice.due);
 
@@ -575,7 +590,7 @@ ${MEMO_FONT}
 
     <table>
       <thead>
-        <tr><th class="num">#</th><th>বিবরণ</th><th class="right">পরিমাণ</th><th class="right">দর</th><th class="right">মোট</th></tr>
+        <tr><th class="num">#</th><th>Description</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Total</th></tr>
       </thead>
       <tbody>${rows(invoice.baseLines, 1)}${extraRows}</tbody>
     </table>
@@ -586,18 +601,22 @@ ${MEMO_FONT}
         ${payLines.length > 0 ? `<div class="pay-lines">${payLines.map((line) => `<div>${line}</div>`).join('')}</div>` : ''}
       </div>
       <div class="sums">
-        <div><span class="muted">মূল কাজ</span><span>${escapeHtml(money(invoice.baseTotal))}</span></div>
-        ${invoice.extras.length > 0 ? `<div><span class="muted">অতিরিক্ত খরচ</span><span>${escapeHtml(money(invoice.extrasTotal))}</span></div>` : ''}
-        ${invoice.adjustment !== 0 ? `<div><span class="muted">সমন্বয় (দাম পরিবর্তন / ছাড়)</span><span>${invoice.adjustment < 0 ? '−' : '+'}${escapeHtml(money(Math.abs(invoice.adjustment)))}</span></div>` : ''}
+        <div><span class="muted">The work itself</span><span>${escapeHtml(money(invoice.baseTotal))}</span></div>
+        ${invoice.extras.length > 0 ? `<div><span class="muted">Extra charges</span><span>${escapeHtml(money(invoice.extrasTotal))}</span></div>` : ''}
+        ${invoice.adjustment !== 0 ? `<div><span class="muted">Adjustment (price change / discount)</span><span>${invoice.adjustment < 0 ? '−' : '+'}${escapeHtml(money(Math.abs(invoice.adjustment)))}</span></div>` : ''}
         <div class="total"><span>Total</span><span>${escapeHtml(money(invoice.grandTotal))}</span></div>
-        <div><span class="muted">পরিশোধ হয়েছে</span><span>${escapeHtml(money(paidTotal))}</span></div>
-        <div class="balance"><span>বাকি</span><span>${escapeHtml(money(invoice.due))}</span></div>
+        <div><span class="muted">Paid</span><span>${escapeHtml(money(paidTotal))}</span></div>
+        <div class="balance"><span>Due</span><span>${escapeHtml(money(invoice.due))}</span></div>
       </div>
     </section>
 
     <footer class="inv-foot">
       <div>
+<<<<<<< Updated upstream
         <div class="thanks">সেবা নেওয়ার জন্য ধন্যবাদ।</div>
+=======
+        <div class="thanks">Thank you for taking our service.</div>
+>>>>>>> Stashed changes
         <div class="fine">This invoice is issued by the service partner above. ${BRAND_NAME} is the platform that connected the client and the partner.</div>
       </div>
       <div class="signature">

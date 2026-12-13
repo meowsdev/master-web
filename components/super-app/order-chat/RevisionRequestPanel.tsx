@@ -14,7 +14,7 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
   const isReady = issue.trim().length >= 5 && !request.isPending;
 
   return (
-    <SidePanelShell title="রিভিশনে পাঠান" onClose={onClose}>
+    <SidePanelShell title="Send for revision" onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -22,17 +22,21 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
         }}
       >
         <p className="text-[13px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
           {REVISION_WINDOW_DAYS.toLocaleString('bn-BD-u-nu-latn')} দিনের সার্ভিস ওয়ারেন্টির মধ্যে অর্ডারটি আবার পার্টনারের কাছে যাবে (রি-টাচ / রি-ওয়ার্ক)। এর জন্য নতুন কোনো চার্জ লাগবে না।
+=======
+          Inside the {REVISION_WINDOW_DAYS.toLocaleString('en-GB')}-day service warranty the order goes back to the partner (re-touch / re-work). There is no new charge for it.
+>>>>>>> Stashed changes
         </p>
 
-        <p className="mb-[6px] mt-[16px] text-[14px] font-semibold text-ink">কী সমস্যা হচ্ছে?</p>
+        <p className="mb-[6px] mt-[16px] text-[14px] font-semibold text-ink">What is the problem?</p>
         <div className="rounded-[10px] border border-line bg-white px-[12px] py-[8px]">
           <textarea
             value={issue}
             onChange={(event) => setIssue(event.target.value)}
             rows={5}
             maxLength={1000}
-            placeholder="যেমন: এসি আবার ঠান্ডা হচ্ছে না"
+            placeholder="e.g. the AC is not cooling again"
             className={`${fieldControlClass} resize-none`}
           />
         </div>
@@ -43,7 +47,7 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
             disabled={!isReady}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {request.isPending ? 'পাঠানো হচ্ছে...' : 'রিভিশনে পাঠান'}
+            {request.isPending ? 'Sending...' : 'Send for revision'}
           </button>
         </div>
       </form>

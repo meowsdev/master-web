@@ -12,7 +12,7 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
  * and the exact size is set in `style` (Next.js warns when an image's CSS changes only its width or only its height).
  * `eager`: the badges are small and often the largest thing on screen when a panel opens.
  */
-/** The store links an admin set in the company profile (Company Profile → edit → অ্যাপ ডাউনলোড); guests read it too. */
+/** The store links an admin set in the company profile (Company Profile → edit → App download); guests read it too. */
 function useStoreLink(store: 'playStoreUrl' | 'appStoreUrl'): string | null {
   const { data } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: false });
   return data?.showcase?.app?.[store] ?? null;

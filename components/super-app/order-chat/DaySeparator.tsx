@@ -10,16 +10,16 @@ const dayOf = (at: number) => {
 };
 
 /**
- * "আজ", "গতকাল", or the date itself once it is older (owner, 2026-12-10: like WhatsApp and Messenger). Bangla
+ * "Today", "Yesterday", or the date itself once it is older (owner, 2026-12-10: like WhatsApp and Messenger). Bangla
  * words with English digits, and the year only when it is not this one.
  */
 export function dayLabel(at: number, now = Date.now()): string {
   const today = dayOf(now);
   const day = dayOf(at);
-  if (day === today) return 'আজ';
-  if (day === today - 24 * 60 * 60 * 1000) return 'গতকাল';
+  if (day === today) return 'Today';
+  if (day === today - 24 * 60 * 60 * 1000) return 'Yesterday';
   const sameYear = new Date(day).getFullYear() === new Date(today).getFullYear();
-  return new Date(day).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) });
+  return new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) });
 }
 
 /** The little pill in the middle of a chat that starts a new day. */

@@ -46,23 +46,23 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
   const isCounselor = user.role === 'COUNSELOR';
   const { canCreateOrders, canIssueQuotations, canChangeOrderStatus } = useStaffPermissions();
   /*
-   * Tabs above the search (owner, 2026-12-07): a counselor's own orders, every order, and "রিকোয়েস্ট" (the requests
-   * waiting for an admin, formerly the rail's "অনুমোদন" icon) for staff who approve them. A counselor starts on their own.
+   * Tabs above the search (owner, 2026-12-07): a counselor's own orders, every order, and "Requests" (the requests
+   * waiting for an admin, formerly the rail's "Approvals" icon) for staff who approve them. A counselor starts on their own.
    */
   const storedView = useStaffOrdersViewStore((state) => state.view);
   const setView = useStaffOrdersViewStore((state) => state.setView);
   const { data: requestCounts } = useAdminRequestCounts(user.id, canChangeOrderStatus);
   const myOrders = useMemo(() => allOrders.filter((order) => order.counselorId === user.id), [allOrders, user.id]);
   const viewTabs: ReadonlyArray<{ id: StaffOrdersView; label: string }> = [
-    ...(isCounselor ? [{ id: 'MINE' as const, label: `আমার অর্ডার (${myOrders.length})` }] : []),
-    { id: 'ALL', label: `সব অর্ডার (${allOrders.length})` },
-    ...(canChangeOrderStatus ? [{ id: 'REQUESTS' as const, label: `রিকোয়েস্ট (${requestCounts?.approvals ?? 0})` }] : []),
+    ...(isCounselor ? [{ id: 'MINE' as const, label: `My orders (${myOrders.length})` }] : []),
+    { id: 'ALL', label: `All orders (${allOrders.length})` },
+    ...(canChangeOrderStatus ? [{ id: 'REQUESTS' as const, label: `Requests (${requestCounts?.approvals ?? 0})` }] : []),
   ];
   const view: StaffOrdersView = storedView && viewTabs.some((tab) => tab.id === storedView) ? storedView : isCounselor ? 'MINE' : 'ALL';
-  const tabsSlot = viewTabs.length > 1 ? <UnderlineTabs label="অর্ডার" tabs={viewTabs} activeId={view} onSelect={setView} /> : undefined;
+  const tabsSlot = viewTabs.length > 1 ? <UnderlineTabs label="Orders" tabs={viewTabs} activeId={view} onSelect={setView} /> : undefined;
   // The status chips and counts follow the chosen list.
   const orders = view === 'MINE' ? myOrders : allOrders;
-  const counselorById = useMemo(() => new Map(counselors.map((c) => [c.id, { id: c.id, name: c.name || 'কাউন্সেলর', photo: c.profilePhoto }])), [counselors]);
+  const counselorById = useMemo(() => new Map(counselors.map((c) => [c.id, { id: c.id, name: c.name || 'Counselor', photo: c.profilePhoto }])), [counselors]);
   const counselorName = useMemo(() => new Map(counselors.map((c) => [c.id, c.name ?? ''])), [counselors]);
   const { data: unserved = [], isLoading: isLoadingUnserved } = useUnservedRequests(user.id);
   const openUnservedCount = unserved.filter((request) => request.status === 'OPEN').length;
@@ -109,7 +109,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
 
   const header = <StaffSidebarHeader user={user} action={canCreateOrders ? { label: 'New order or quotation', onClick: () => openPanel(null, 'adminOrder'), menu: newOrderMenu('adminOrder', canIssueQuotations, true), tone: 'warm' } : undefined} />;
 
-  // "রিকোয়েস্ট": the approvals list (its own search and chips), under the same header and tabs.
+  // "Requests": the approvals list (its own search and chips), under the same header and tabs.
   if (view === 'REQUESTS') return <ApprovalsSidebar user={user} onOpened={onOrderOpened} onOpenAuth={onOpenAuth} topSlot={tabsSlot} profileSlot={header} />;
 
   return (
@@ -135,15 +135,15 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {/* Today's follow-ups (due or overdue: Unassigned and running holds) in the list shown (a counselor's own on
-            আমার অর্ডার): one tap shows just them, soonest first; tapped again, back to All. */}
+            My orders): one tap shows just them, soonest first; tapped again, back to All. */}
         {(followUpsToday > 0 || activeFilterChip === FOLLOW_UP_TODAY_FILTER) && (
           <button
             type="button"
             onClick={() => setActiveFilterChip(activeFilterChip === FOLLOW_UP_TODAY_FILTER ? 'All' : FOLLOW_UP_TODAY_FILTER)}
             className="mb-[8px] mt-[4px] flex w-full cursor-pointer items-center justify-between rounded-[12px] bg-[#fff4e5] px-[12px] py-[10px] text-left text-[13px] font-semibold text-[#b7791f]"
           >
-            <span>{activeFilterChip === FOLLOW_UP_TODAY_FILTER ? `আজকের ফলো-আপ (${followUpsToday}টা)` : `আজ ${followUpsToday}টা ফলো-আপ আছে`}</span>
-            <span className="text-[12px] underline">{activeFilterChip === FOLLOW_UP_TODAY_FILTER ? 'সব অর্ডার' : 'দেখুন'}</span>
+            <span>{activeFilterChip === FOLLOW_UP_TODAY_FILTER ? `Today's follow-ups (${followUpsToday})` : `There are ${followUpsToday} follow-ups today`}</span>
+            <span className="text-[12px] underline">{activeFilterChip === FOLLOW_UP_TODAY_FILTER ? 'All orders' : 'View'}</span>
           </button>
         )}
         {activeFilterChip !== UNSERVED_CHIP && isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading orders...</p>}
@@ -162,12 +162,16 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
             // Staff see the service and the order's counselor under the title.
             isStaffList
             staffCounselor={order.counselorId ? counselorById.get(order.counselorId) ?? null : null}
+<<<<<<< Updated upstream
             statusOverride={order.statusRequests?.length ? { text: 'অনুমোদন বাকি', className: 'text-[#b7791f]' } : order.needsAttention ? { text: 'Needs partner', className: 'text-[#d64545]' } : hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : order.hasPendingExpenseClaim ? { text: 'খরচ রিভিউ', className: 'text-[#b7791f]' } : undefined}
+=======
+            statusOverride={order.statusRequests?.length ? { text: 'Approval pending', className: 'text-[#b7791f]' } : order.needsAttention ? { text: 'Needs partner', className: 'text-[#d64545]' } : hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : order.hasPendingExpenseClaim ? { text: 'Expense review', className: 'text-[#b7791f]' } : undefined}
+>>>>>>> Stashed changes
           />
         ))}
         {/* Unserved: the orders above, then the requests kept before such orders became Hold orders. */}
         {activeFilterChip === UNSERVED_CHIP && visibleUnserved.length > 0 && visibleOrders.length > 0 && (
-          <p className="px-[4px] pb-[6px] pt-[12px] text-[12px] font-semibold text-muted">আগের রিকোয়েস্ট</p>
+          <p className="px-[4px] pb-[6px] pt-[12px] text-[12px] font-semibold text-muted">Earlier requests</p>
         )}
         {activeFilterChip === UNSERVED_CHIP && (isLoadingUnserved || visibleUnserved.length > 0 || visibleOrders.length === 0) && (
           <UnservedRequestsList requests={visibleUnserved} isLoading={isLoadingUnserved} selectedId={panelKind === 'adminUnserved' ? panelTarget : null} onSelect={(id) => openPanel(id, 'adminUnserved')} />

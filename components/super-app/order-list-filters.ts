@@ -13,7 +13,7 @@ export const ORDER_STATUS_CHIPS = ['Pending', 'Active', 'Revision', 'Complete', 
  * After the status chips, three views of the running orders by time. Unlike the status chips these overlap (a late
  * order is also Active): Today and Upcoming by the booked day, Late by the arrival / work deadline.
  */
-export const ORDER_TIME_CHIPS = ['আজ', 'সামনে', 'লেট'] as const;
+export const ORDER_TIME_CHIPS = ['Today', 'Upcoming', 'Late'] as const;
 
 export const ORDER_LIST_CHIPS = [...ORDER_STATUS_CHIPS, ...ORDER_TIME_CHIPS] as const;
 
@@ -28,10 +28,10 @@ export const UNASSIGNED_CHIP = 'Unassigned';
 export const UNSERVED_CHIP = 'Unserved';
 
 /**
- * Not a chip: the "আজ Nটা ফলো-আপ" banner's view (owner, 2026-12-08), every held order whose follow-up is due today or
+ * Not a chip: the "N follow-ups today" banner's view (owner, 2026-12-08), every held order whose follow-up is due today or
  * overdue (Unassigned and running holds), the soonest first.
  */
-export const FOLLOW_UP_TODAY_FILTER = 'আজকের ফলো-আপ';
+export const FOLLOW_UP_TODAY_FILTER = "Today's follow-ups";
 
 /**
  * The status word a held order shows instead of its Pending / running status: Unserved, Unassigned (staff's order
@@ -88,7 +88,7 @@ export function compareOrdersForChip(chip: string, bumps: Record<string, string>
   if (chip === UNASSIGNED_CHIP || chip === FOLLOW_UP_TODAY_FILTER) {
     return (a: Order, b: Order) => (a.followUpAt ?? '9999').localeCompare(b.followUpAt ?? '9999');
   }
-  if (chip === 'আজ' || chip === 'সামনে') {
+  if (chip === 'Today' || chip === 'Upcoming') {
     return (a: Order, b: Order) => (a.timing?.slotStart ?? visitDay(a) ?? '').localeCompare(b.timing?.slotStart ?? visitDay(b) ?? '');
   }
   return (a: Order, b: Order) => lastActivityTime(b, bumps) - lastActivityTime(a, bumps) || b.createdAt.localeCompare(a.createdAt);
@@ -151,9 +151,9 @@ export function matchesOrderListFilter(order: Order, chip: string, isStaffList =
     case UNSERVED_CHIP: return isUnservedHold(order);
     case UNASSIGNED_CHIP: return isStaffList && isUnassignedHold(order);
     case FOLLOW_UP_TODAY_FILTER: return followUpState(order) !== null;
-    case 'আজ': return isRunning(order) && visitDay(order) === dhakaToday();
-    case 'সামনে': return isRunning(order) && (visitDay(order) ?? '') > dhakaToday();
-    case 'লেট': return isOrderLate(order);
+    case 'Today': return isRunning(order) && visitDay(order) === dhakaToday();
+    case 'Upcoming': return isRunning(order) && (visitDay(order) ?? '') > dhakaToday();
+    case 'Late': return isOrderLate(order);
     default: return false;
   }
 }

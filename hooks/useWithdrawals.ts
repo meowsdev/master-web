@@ -27,18 +27,18 @@ export function useMyWithdrawals(userId: string) {
     mutationFn: (input: NewWithdrawal) => partnerWalletService.requestWithdrawal(input),
     onSuccess: () => {
       refresh();
-      toast.success('উইথড্র রিকোয়েস্ট পাঠানো হয়েছে');
+      toast.success('The withdrawal request was sent');
     },
-    onError: (error) => toast.error(errorMessage(error, 'রিকোয়েস্ট পাঠানো যায়নি')),
+    onError: (error) => toast.error(errorMessage(error, 'The request could not be sent')),
   });
 
   const cancel = useMutation({
     mutationFn: (id: string) => partnerWalletService.cancelWithdrawal(id),
     onSuccess: () => {
       refresh();
-      toast.success('রিকোয়েস্ট বাতিল হয়েছে, টাকা ব্যালেন্সে ফিরে এসেছে');
+      toast.success('The request was cancelled and the money is back in the balance');
     },
-    onError: (error) => toast.error(errorMessage(error, 'বাতিল করা যায়নি')),
+    onError: (error) => toast.error(errorMessage(error, 'It could not be cancelled')),
   });
 
   return { list, request, cancel };
@@ -55,7 +55,7 @@ export function useAdminWithdrawals(adminId: string, status?: WithdrawalStatus) 
     mutationFn: ({ id, transactionRef, note }: { id: string; transactionRef: string; note?: string }) => adminWithdrawalsService.markPaid(id, transactionRef, note),
     onSuccess: () => {
       refresh();
-      toast.success('Paid হিসেবে মার্ক করা হয়েছে');
+      toast.success('Marked as paid');
     },
     onError: (error) => toast.error(errorMessage(error, 'Could not mark it paid')),
   });
@@ -64,7 +64,7 @@ export function useAdminWithdrawals(adminId: string, status?: WithdrawalStatus) 
     mutationFn: ({ id, reason }: { id: string; reason: string }) => adminWithdrawalsService.reject(id, reason),
     onSuccess: () => {
       refresh();
-      toast.success('রিজেক্ট করা হয়েছে, টাকা পার্টনারের ব্যালেন্সে ফিরে গেছে');
+      toast.success("Rejected; the money went back to the partner's balance");
     },
     onError: (error) => toast.error(errorMessage(error, 'Could not reject it')),
   });

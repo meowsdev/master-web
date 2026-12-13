@@ -9,18 +9,26 @@ import { ChipRow } from '../../ChipRow';
 
 type PayMode = 'ONLINE' | 'CASH';
 const MODES = [
-  { id: 'ONLINE', label: 'অনলাইন' },
-  { id: 'CASH', label: 'ক্যাশ' },
+  { id: 'ONLINE', label: 'Online' },
+  { id: 'CASH', label: 'Cash' },
 ] as const;
 
 const fieldClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white px-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 
 /*
+<<<<<<< Updated upstream
  * "বকেয়া পরিশোধ": what the partner owes the platform (commission on cash jobs) and paying it, at the top of "আয়"
+=======
+ * "Paying the due": what the partner owes the platform (commission on cash jobs) and paying it, at the top of "Earnings"
+>>>>>>> Stashed changes
  * (owner, 2026-12-09: Pay Now opens this panel instead of a pop-up). Nothing shows when nothing is due.
- * - অনলাইন: bKash send money to the company's number, by hand (owner, 2026-12-11): the TrxID and a screenshot go
+ * - Online: bKash send money to the company's number, by hand (owner, 2026-12-11): the TrxID and a screenshot go
  *   to the office, and the due drops once they confirm the money arrived.
+<<<<<<< Updated upstream
  * - ক্যাশ (owner, 2026-12-09, every partner): write how much was paid, any amount up to the due (৳500 due: ৳200 now,
+=======
+ * - Cash (owner, 2026-12-09, every partner): write how much was paid, any amount up to the due (৳500 due: ৳200 now,
+>>>>>>> Stashed changes
  *   the rest later is fine). It goes to the counselor of their latest cash order (or the admins); the due goes down
  *   when they accept it.
  */
@@ -38,19 +46,19 @@ export function PayDueCard({ userId }: { userId: string }) {
 
   return (
     <div className="mb-[12px] rounded-[14px] border border-line bg-white p-[16px]">
-      <p className="text-[13px] font-semibold text-muted">বকেয়া (Due)</p>
+      <p className="text-[13px] font-semibold text-muted">Due</p>
       <p className="text-[26px] font-semibold tracking-[-0.5px] text-[#d64545]">{formatTaka(dueAmount)}</p>
       <p className="text-[12px] font-medium text-muted">
         {isCompanyEmployee
-          ? 'ক্যাশ কাজের টাকা। ডিউ থাকলেও আপনি অর্ডার পাবেন; অনলাইনে বা ক্যাশে কাউন্সিলরকে দিয়ে পরিশোধ করুন।'
-          : 'ক্যাশ কাজের প্ল্যাটফর্ম কমিশন। পরিশোধ না করা পর্যন্ত নতুন অর্ডার নেওয়া যাবে না।'}
+          ? 'Money from cash jobs. You still get orders while you owe it; pay online or in cash to a counselor.'
+          : 'The platform commission on cash jobs. You cannot take new orders until it is paid.'}
       </p>
 
       {pendingCash.length > 0 && (
         <ul className="mt-[10px] flex flex-col gap-[6px]">
           {pendingCash.map((payment) => (
             <li key={payment.id} className="rounded-[10px] bg-[#fff4e5] px-[10px] py-[6px] text-[12px] font-semibold text-[#b7791f]">
-              ক্যাশ {formatTaka(payment.amount)}{payment.referenceCode ? ` · #${payment.referenceCode}` : ''} · গ্রহণের অপেক্ষায়
+              Cash {formatTaka(payment.amount)}{payment.referenceCode ? ` · #${payment.referenceCode}` : ''} · waiting to be accepted
             </li>
           ))}
         </ul>
@@ -59,17 +67,21 @@ export function PayDueCard({ userId }: { userId: string }) {
       {dueAmount > 0 && (
         <>
           <div className="mt-[12px]">
-            <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="কীভাবে পরিশোধ" rowClassName="py-[2px]" />
+            <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="How to pay" rowClassName="py-[2px]" />
           </div>
 
           {mode === 'ONLINE' ? (
             <div className="mt-[12px]">
+<<<<<<< Updated upstream
               <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`${formatTaka(dueAmount)} পাঠিয়েছি`} />
+=======
+              <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`I have sent ${formatTaka(dueAmount)}`} />
+>>>>>>> Stashed changes
             </div>
           ) : (
             <div className="mt-[12px] flex flex-col gap-[8px]">
               <p className="text-[12px] font-medium leading-relaxed text-muted">
-                কত টাকা দিলেন লিখুন: পুরোটা বা যেকোনো অংশ। কাউন্সিলর গ্রহণ করলে ডিউ কমবে।
+                Write how much you handed over: all of it or any part. The due drops once a counselor accepts it.
               </p>
               <input
                 type="number"
@@ -78,15 +90,15 @@ export function PayDueCard({ userId }: { userId: string }) {
                 max={maxAmount || undefined}
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
-                placeholder={isCashLoading ? 'লোড হচ্ছে...' : `সর্বোচ্চ ${formatTaka(maxAmount)}`}
-                aria-label="টাকার পরিমাণ"
+                placeholder={isCashLoading ? 'Loading...' : `At most ${formatTaka(maxAmount)}`}
+                aria-label="Amount"
                 className={fieldClass}
               />
               {cash && (
                 <p className="text-[12px] font-medium text-muted">
-                  রিকোয়েস্ট যাবে: {cash.receiver ? `কাউন্সিলর ${cash.receiver.name ?? ''}`.trim() : 'অ্যাডমিন'}
-                  {cashAmount > maxAmount && <span className="font-semibold text-[#d64545]"> · সর্বোচ্চ {formatTaka(maxAmount)}</span>}
-                  {maxAmount <= 0 && <span className="font-semibold text-[#b7791f]"> · পুরো ডিউর ক্যাশ গ্রহণের অপেক্ষায়</span>}
+                  The request goes to: {cash.receiver ? `counselor ${cash.receiver.name ?? ''}`.trim() : 'an admin'}
+                  {cashAmount > maxAmount && <span className="font-semibold text-[#d64545]"> · at most {formatTaka(maxAmount)}</span>}
+                  {maxAmount <= 0 && <span className="font-semibold text-[#b7791f]"> · the whole due is waiting to be accepted</span>}
                 </p>
               )}
               <button
@@ -95,7 +107,7 @@ export function PayDueCard({ userId }: { userId: string }) {
                 onClick={() => payCash.mutate(cashAmount)}
                 className="btn-solid-ink h-[40px] w-full cursor-pointer rounded-[10px] bg-ink text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {payCash.isPending ? 'পাঠানো হচ্ছে...' : isAmountValid ? `ক্যাশ ${formatTaka(cashAmount)} জমা দিয়েছি` : 'ক্যাশ জমা দিয়েছি'}
+                {payCash.isPending ? 'Sending...' : isAmountValid ? `I handed over ${formatTaka(cashAmount)} in cash` : 'I handed over the cash'}
               </button>
             </div>
           )}

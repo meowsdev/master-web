@@ -27,7 +27,7 @@ Buttons and gradients (all in `app/globals.css`):
   it automatically; elsewhere use `btn-warm`, sparingly, so the two kinds stay distinct.
 - **Pay buttons are solid black** (owner's choice, 2026-12-05): every button that pays (Pay Now, Accept & Pay, Pay ৳…,
   Pay due, Pay & Recharge) is `btn-solid-ink bg-ink text-white`, which opts out of the pink → red highlight.
-- **Outlined action** (the secondary button): every `border-chip bg-white` button (Switch Account, Back, Cancel, না,
+- **Outlined action** (the secondary button): every `border-chip bg-white` button (Switch Account, Back, Cancel,
   Decline) gets the gradient border automatically: white inside, `text-ink`, a yellow → green → blue border. Write a new
   outlined button as `border border-chip bg-white text-ink`, never `border-ink` / `border-line`; elsewhere (not a
   `<button>`) use `btn-outline-gradient`.
@@ -42,8 +42,8 @@ Buttons and gradients (all in `app/globals.css`):
 Typography: `--font-brand` is Noto Sans Bengali, one font for Bangla and English (loaded in `app/layout.tsx`); the
 mobile app uses the same font. Use `var(--font-brand)`, never a font of its own.
 
-Numbers (prices, counts, dates) use English digits so they read at any size: format with the `bn-BD-u-nu-latn` locale
-(`৳86,980`, `5 ডিসেম্বর, 2026`: Bangla words, English digits), never plain `bn-BD`, which writes Bangla digits.
+Every display string in the app is English: there is one language, written straight into the code, with no language
+files. Numbers, prices and dates use the `en-GB` locale (`৳86,980`, `5 December 2026`), never `bn-BD`.
 
 Layout surfaces:
 
@@ -93,7 +93,7 @@ shows while the rest still loads.
   skeleton, and never one that lets a coloured box behind it show through.
 - The page's own start (`app/loading.tsx`, `app/page.tsx` before mount): `AppShellLoading`, the frame with each area
   waiting.
-- A small wait inside a button or field keeps its own small spinner or text (`আপলোড হচ্ছে...`).
+- A small wait inside a button or field keeps its own small spinner or text (`Uploading...`).
 
 # Icons (mandatory)
 
@@ -115,7 +115,11 @@ shows while the rest still loads.
 - Every row of filters or tabs (sidebar filters, Overview · FAQ · How to Order · Review · Details, editor tabs) is
   `ChipRow` / `filterChipClass` (`components/super-app/ChipRow.tsx`). Do not style a new chip or tab by hand.
 - One exception, one level above the chips: a choice of **which list** at the top of a sidebar (the counselor's
+<<<<<<< Updated upstream
   "আমার অর্ডার | সব অর্ডার"; staff's one Support page "ক্লায়েন্ট | পার্টনার | স্পেশালিস্ট",
+=======
+  "My Orders | All Orders"; staff's one Support page "Client | Partner | Specialist",
+>>>>>>> Stashed changes
   `SupportHubTop`; owner, 2026-12-07) is `UnderlineTabs` (`components/super-app/UnderlineTabs.tsx`): full
   width, equal tabs, above the search, the chosen one with the brand gradient underline. The chips below still filter
   inside it.

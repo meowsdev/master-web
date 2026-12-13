@@ -37,7 +37,11 @@ function saveReminded(userId: string, keys: Set<string>) {
 }
 
 /**
+<<<<<<< Updated upstream
  * "আর ২ ঘণ্টা বাকি": within the last 2 hours before a taken order's slot starts, the partner or specialist gets a
+=======
+ * "2 hours left": within the last 2 hours before a taken order's slot starts, the partner or specialist gets a
+>>>>>>> Stashed changes
  * toast and the sound, once per order and slot (a slot moved by an admin reminds again). Read from the order list
  * the app already keeps (`partner-assigned-orders`, shared by both roles), checked every 30 seconds while the app is
  * open. There is no SMS or phone push yet, so a closed app is not reminded.
@@ -60,9 +64,9 @@ export function useArrivalReminders({ isEnabled, userId, playSound }: ArrivalRem
         reminded.add(key);
         changed = true;
         playSound('offer');
-        const service = order.service?.name ?? 'অর্ডার';
+        const service = order.service?.name ?? 'Order';
         toast.warning(
-          `⏰ কাজে যাওয়ার আর ${formatDuration(Math.ceil(countdown.ms / 60_000))} বাকি:${service}${order.referenceCode ? ` (#${order.referenceCode})` : ''}, ${formatDhakaTime(order.timing.slotStart)}`,
+          `⏰ ${formatDuration(Math.ceil(countdown.ms / 60_000))} left before you must leave for the job:${service}${order.referenceCode ? ` (#${order.referenceCode})` : ''}, ${formatDhakaTime(order.timing.slotStart)}`,
           { duration: 20_000 },
         );
       }

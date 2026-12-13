@@ -9,7 +9,7 @@ import { isReviewOpen, ReviewCardShell, ReviewComment, ReviewCommentInput, Revie
 
 const apiErrorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'রিভিউ পাঠানো যায়নি';
+  return (Array.isArray(message) ? message[0] : message) || 'The review could not be sent';
 };
 
 /*
@@ -26,7 +26,7 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
   const submitReview = useMutation({
     mutationFn: () => reviewService.createReview({ orderId: order.id, clientRating: rating, reviewComment: comment.trim() || undefined }),
     onSuccess: () => {
-      toast.success('আপনার রিভিউয়ের জন্য ধন্যবাদ!');
+      toast.success('Thank you for your review!');
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] });
     },
     onError: (error) => toast.error(apiErrorMessage(error)),
@@ -34,27 +34,31 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
 
   if (sentReview) {
     return (
+<<<<<<< Updated upstream
       <ReviewCardShell title="আপনার রিভিউ">
+=======
+      <ReviewCardShell title="Your review">
+>>>>>>> Stashed changes
         <StarRow value={sentReview.clientRating} />
         <ReviewComment text={sentReview.reviewComment} />
-        <ReviewWindowNote order={order} isMineGiven other="সার্ভিস প্রদানকারী" />
+        <ReviewWindowNote order={order} isMineGiven other="the service provider" />
       </ReviewCardShell>
     );
   }
 
   if (!isReviewOpen(order)) {
-    return <ReviewCardShell title="রিভিউ" hint="এই অর্ডারে রিভিউ দেওয়ার সময় শেষ হয়ে গেছে।" />;
+    return <ReviewCardShell title="Review" hint="The time to review this order has passed." />;
   }
 
   return (
     <ReviewCardShell
-      title="আপনার মূল্যবান মতামত দিন"
-      hint={order.counterpartReviewed ? 'সার্ভিস প্রদানকারী আপনাকে রেটিং দিয়েছেন। আপনি রিভিউ দিলেই দুজনেরটা দেখা যাবে।' : 'কাজটা কেমন হয়েছে?'}
-      footer={<ReviewSubmitButton label={submitReview.isPending ? 'পাঠানো হচ্ছে...' : 'রিভিউ পাঠান'} disabled={rating === 0 || submitReview.isPending} onClick={() => submitReview.mutate()} />}
+      title="Tell us what you think"
+      hint={order.counterpartReviewed ? 'The service provider rated you. Both reviews become visible once you give yours.' : 'How was the work?'}
+      footer={<ReviewSubmitButton label={submitReview.isPending ? 'Sending...' : 'Send the review'} disabled={rating === 0 || submitReview.isPending} onClick={() => submitReview.mutate()} />}
     >
       <StarRow value={rating} onChange={setRating} />
       <ReviewCommentInput value={comment} onChange={setComment} maxLength={500} />
-      <ReviewWindowNote order={order} isMineGiven={false} other="সার্ভিস প্রদানকারী" />
+      <ReviewWindowNote order={order} isMineGiven={false} other="the service provider" />
     </ReviewCardShell>
   );
 }

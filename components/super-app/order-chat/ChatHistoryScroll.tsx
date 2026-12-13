@@ -78,7 +78,7 @@ export function ChatHistoryScroll({ firstKey, lastKey, lastIsMine, hasOlder, isL
     >
       {/* Laid over the top, so showing it never moves the messages. */}
       {isLoadingOlder && (
-        <div className="pointer-events-none absolute inset-x-0 top-[8px] z-10 flex justify-center" aria-label="আগের মেসেজ আসছে">
+        <div className="pointer-events-none absolute inset-x-0 top-[8px] z-10 flex justify-center" aria-label="Loading earlier messages">
           <BrandLoader size={24} />
         </div>
       )}

@@ -23,7 +23,7 @@ import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { ServiceKindTabs, kindOf } from '../ServiceKindTabs';
 import type { ServiceKind } from '@/types/catalog.types';
 
-const NO_CATEGORY = 'Category নেই';
+const NO_CATEGORY = 'No category';
 
 /* A main service clients cannot see yet (hidden, or in no category), shaped like a list row. */
 function hiddenEntry(main: AdminMainEntry): Service {

@@ -56,11 +56,11 @@ export function useOrderPlaceFields(
   const isDeadline = scheduleMode === 'deadline';
 
   const missingFields = [
-    !isDeadline && !districtId && 'জেলা',
-    !isDeadline && !upazilaId && 'উপজেলা',
-    !isDeadline && !addressDetail.trim() && 'ঠিকানা',
-    !scheduledDate && (isDeadline ? 'ডেডলাইন' : 'তারিখ'),
-    !isDeadline && !timeSlot && 'টাইম',
+    !isDeadline && !districtId && 'District',
+    !isDeadline && !upazilaId && 'Upazila',
+    !isDeadline && !addressDetail.trim() && 'Address',
+    !scheduledDate && (isDeadline ? 'Deadline' : 'Date'),
+    !isDeadline && !timeSlot && 'Time',
   ].filter((field): field is string => Boolean(field));
 
   const values: OrderPlaceFields | null =

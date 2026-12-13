@@ -12,13 +12,18 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 /*
  * The rail's settings tab (owner, 2026-12-07): the app's own content in one list, each opening its editor on the right.
- * - "সাপোর্ট": the picture, head and sub-head members see on their Support chat (owner, 2026-12-12); each field
+ * - "Support": the picture, head and sub-head members see on their Support chat (owner, 2026-12-12); each field
  *   left empty falls back to the company profile's logo, name and tagline.
  * - "Company Profile": logo, name, tagline (its "about" is the About Us page); moved here from the admin's own profile drawer (owner, 2026-12-07).
  *   Its other parts are rows of their own: App download, the Support page's sections, store reviews; the hotline
  *   and social media are inside "Contact Us" (one contact row). Admin (canEditCompanyProfile).
+<<<<<<< Updated upstream
  * - "পার্টনারের শর্তাবলি": the terms partners accept (admin only).
  * - "লগইনের আগের ব্যানার": the pictures, videos and audio visitors see before they log in (admin).
+=======
+ * - "Partner terms": the terms partners accept (admin only).
+ * - "Banner before login": the pictures, videos and audio visitors see before they log in (admin).
+>>>>>>> Stashed changes
  * - The website's information pages (owner, 2026-12-07; SSLCommerz asks for them): About Us, Contact Us, Terms &
  *   Conditions, Privacy Policy, Return & Refund Policy, Delivery Policy (admin; canEditCompanyProfile).
  * A new item of this kind (app content an admin edits) goes here as one more row.
@@ -57,7 +62,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
             <SettingRow
               icon={Building03Icon}
               title="Company Profile"
-              hint="লোগো, নাম, ট্যাগলাইন"
+              hint="Logo, name, tagline"
               isOpen={openKind === 'adminCompanyProfile'}
               onClick={() => open('adminCompanyProfile')}
             />
@@ -77,8 +82,13 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canEditPartnerTerms && (
             <SettingRow
               icon={LegalDocument01Icon}
+<<<<<<< Updated upstream
               title="পার্টনারের শর্তাবলি"
               hint="যে নিয়ম মেনে পার্টনার কাজ করতে রাজি হন"
+=======
+              title="Partner terms"
+              hint="The rules a partner agrees to work by"
+>>>>>>> Stashed changes
               isOpen={openKind === 'adminPartnerTerms'}
               onClick={() => open('adminPartnerTerms')}
             />
@@ -86,8 +96,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canManageWelcomeBanner && (
             <SettingRow
               icon={Image01Icon}
-              title="লগইনের আগের ব্যানার"
-              hint="লগইনের আগে ভিজিটর যে ছবি, ভিডিও, অডিও দেখেন"
+              title="Banner before login"
+              hint="The pictures, video and audio a visitor sees before logging in"
               isOpen={openKind === 'adminWelcomeBanner'}
               onClick={() => open('adminWelcomeBanner')}
             />

@@ -6,7 +6,7 @@ export interface OrderCounselor {
   profilePhoto: string | null;
   /** false: the account is turned off (their orders move to the others by themselves). */
   isActive: boolean;
-  /** The admin's "নতুন অর্ডার পাবে না" switch: keeps their orders, gets no new ones. */
+  /** The admin's "Gets no new orders" switch: keeps their orders, gets no new ones. */
   isPaused: boolean;
   /** Orders still being worked on (pending, accepted, in progress, on hold). */
   runningOrders: number;

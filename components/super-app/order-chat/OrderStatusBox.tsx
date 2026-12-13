@@ -80,7 +80,7 @@ interface OrderStatusBoxProps {
    */
   onRequestRevision?: () => void;
   /**
-   * Digital work that has been delivered but not accepted yet: "রিভিশনে পাঠান" without waiting for the order to
+   * Digital work that has been delivered but not accepted yet: "Send for revision" without waiting for the order to
    * be completed (owner, 2026-12-12). The backend checks the same thing.
    */
   canAskRevisionNow?: boolean;
@@ -136,10 +136,10 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (isRunning && (canHold || isWorker || canSetAnyStatus) && (isOrderHeld || canHoldOrder(order))) {
     options.push(
       isOrderHeld
-        ? { key: 'resume', label: 'Resume (আবার চালু)', dot: ORDER_STATUS_BOX_LABEL[order.orderStatus].dot, change: { onHold: false } }
+        ? { key: 'resume', label: 'Resume', dot: ORDER_STATUS_BOX_LABEL[order.orderStatus].dot, change: { onHold: false } }
         : {
             key: 'hold',
-            label: asksAdmin ? 'Hold (Admin অনুমোদন লাগবে)' : 'Hold',
+            label: asksAdmin ? 'Hold (needs an admin’s approval)' : 'Hold',
             dot: ORDER_STATUS_BOX_LABEL.HOLD.dot,
             change: { onHold: true },
             needsApproval: asksAdmin,
@@ -150,16 +150,22 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (canSetAnyStatus) {
     for (const status of adminMoves(order, isOrderHeld, isInRevision)) {
       let warning: string | undefined;
+<<<<<<< Updated upstream
       if (status === OrderStatus.COMPLETED) warning = 'Partner-এর commission কাটা হবে, কিন্তু client-এর payment এখানে নেওয়া হবে না। Complete-এর পর আর বদলানো যাবে না।';
       if (status === OrderStatus.CANCELLED) warning = 'Cancel-এর পর order আর কোনো status-এ যাবে না।';
       if (status === OrderStatus.CANCELLED && isPaid) warning = 'Client টাকা দিয়েছেন; cancel করলে refund নিজে থেকে হবে না।';
+=======
+      if (status === OrderStatus.COMPLETED) warning = 'The partner’s commission is taken, but the client’s payment is not collected here. Nothing can be changed after Complete.';
+      if (status === OrderStatus.CANCELLED) warning = 'After Cancel the order cannot move to any other status.';
+      if (status === OrderStatus.CANCELLED && isPaid) warning = 'The client has paid; cancelling does not refund it on its own.';
+>>>>>>> Stashed changes
       options.push({ key: status, label: ORDER_STATUS_BOX_LABEL[status].text, dot: ORDER_STATUS_BOX_LABEL[status].dot, change: { status }, warning });
     }
   } else if (isWorker && isRunning) {
     // A revision is not cancelled: it is finished with Revision Done.
     if (!isInRevision) options.push({
       key: 'CANCELLED',
-      label: 'Cancel (Admin অনুমোদন লাগবে)',
+      label: 'Cancel (needs an admin’s approval)',
       dot: ORDER_STATUS_BOX_LABEL.CANCELLED.dot,
       change: { status: OrderStatus.CANCELLED },
       needsApproval: true,
@@ -175,12 +181,16 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (isClient && !canSetAnyStatus && !isInRevision && (isRunning || order.orderStatus === OrderStatus.PENDING)) {
     options.push({
       key: 'client-cancel',
+<<<<<<< Updated upstream
       label: 'অর্ডার বাতিলের অনুরোধ',
+=======
+      label: 'Ask to cancel the order',
+>>>>>>> Stashed changes
       dot: ORDER_STATUS_BOX_LABEL.CANCELLED.dot,
       change: { status: OrderStatus.CANCELLED },
       needsApproval: true,
       isEnabled: !hasWaitingRequest,
-      warning: isPaid ? 'আপনি টাকা দিয়েছেন; বাতিল হলে রিফান্ড নিজে থেকে হবে না, টিম আপনার সাথে যোগাযোগ করবে।' : undefined,
+      warning: isPaid ? 'You have paid; a cancellation does not refund it on its own, the team will contact you.' : undefined,
     });
   }
 
@@ -189,7 +199,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (onRequestRevision && (warrantyDaysLeft !== null || canAskRevisionNow)) {
     options.push({
       key: 'revision',
-      label: warrantyDaysLeft !== null ? `রিভিশনে পাঠান (আর ${warrantyDaysLeft.toLocaleString('bn-BD-u-nu-latn')} দিন বাকি)` : 'রিভিশনে পাঠান',
+      label: warrantyDaysLeft !== null ? `Send for revision (${warrantyDaysLeft.toLocaleString('en-GB')} days left)` : 'Send for revision',
       dot: ORDER_STATUS_BOX_LABEL.REVISION.dot,
       change: 'revision',
     });

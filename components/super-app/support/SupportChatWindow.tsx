@@ -80,20 +80,20 @@ function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { mes
       {type === 'AUDIO' && isUploadPath(fileUrl, 'voice-messages') && <VoiceMessagePlayer fileUrl={fileUrl} />}
       {/* A photo: up to 260px wide; tap it to see it full screen here, with zoom (ImageViewer). */}
       {type === 'IMAGE' && isUploadPath(fileUrl, 'chat-images') && (
-        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(fileUrl))} title="বড় করে দেখুন" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
+        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(fileUrl))} title="View it larger" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
-          <img src={uploadedFileSrc(fileUrl)} alt="ছবি" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
+          <img src={uploadedFileSrc(fileUrl)} alt="Photo" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
         </button>
       )}
       {/* A PDF: its name in a card; opens in a new tab (the browser's own PDF viewer, with download). */}
       {type === 'FILE' && isUploadPath(fileUrl, 'chat-documents') ? (
-        <a href={uploadedFileSrc(fileUrl)} target="_blank" rel="noopener noreferrer" title="PDF খুলুন" className="flex min-w-[200px] items-center gap-[10px] rounded-[8px] bg-white/70 p-[8px] ring-1 ring-line transition-colors hover:bg-white">
+        <a href={uploadedFileSrc(fileUrl)} target="_blank" rel="noopener noreferrer" title="Open the PDF" className="flex min-w-[200px] items-center gap-[10px] rounded-[8px] bg-white/70 p-[8px] ring-1 ring-line transition-colors hover:bg-white">
           <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-surface text-[#d64545]">
             <HugeiconsIcon icon={Pdf01Icon} size={22} />
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[14px] font-semibold">{message.text || 'ডকুমেন্ট'}</span>
-            <span className="text-[12px] font-medium text-muted">PDF · খুলতে চাপুন</span>
+            <span className="truncate text-[14px] font-semibold">{message.text || 'Document'}</span>
+            <span className="text-[12px] font-medium text-muted">PDF · tap to open</span>
           </span>
         </a>
       ) : (
@@ -144,16 +144,16 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
     void sendFile('AUDIO', async () => {
       const path = await chatService.uploadVoiceMessage(voice.audio, voice.extension);
       return { type: 'AUDIO', fileUrl: voiceFileUrl(path, voice.seconds) };
-    }, 'ভয়েস মেসেজ পাঠানো যায়নি');
+    }, 'The voice message could not be sent');
 
   const handleSendImage = (file: File, caption: string) =>
     void sendFile('IMAGE', async () => {
       const image = await compressImage(file).catch(() => {
-        throw new Error('ছবিটা খোলা যায়নি। JPG বা PNG ছবি দিন।');
+        throw new Error('The picture could not be opened. Use a JPG or PNG.');
       });
       const path = await chatService.uploadChatImage(image.blob, image.extension);
       return { type: 'IMAGE', fileUrl: path, text: caption.trim() || undefined };
-    }, 'ছবি পাঠানো যায়নি').then((sent) => {
+    }, 'The picture could not be sent').then((sent) => {
       if (sent && caption.trim()) setDraft('');
     });
 
@@ -161,7 +161,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
     void sendFile('FILE', async () => {
       const path = await supportChatService.uploadDocument(file, file.name || 'document.pdf');
       return { type: 'FILE', fileUrl: path, text: (file.name || 'document.pdf').slice(0, 200) };
-    }, 'PDF পাঠানো যায়নি');
+    }, 'The PDF could not be sent');
 
   const handleSend = () => {
     const text = draft.trim();
@@ -205,11 +205,11 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
       {support.isLockedByOther && (
         <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-line bg-[#fff4e5] px-[16px] py-[8px]">
           <p className="min-w-0 text-[13px] font-medium text-[#b7791f]">
-            <span className="font-semibold">{support.lock?.handler?.name ?? 'অন্য একজন স্টাফ'}</span> এখন সাপোর্ট দিচ্ছেন। আপনি শুধু মেসেজ দেখতে পারবেন।
+            <span className="font-semibold">{support.lock?.handler?.name ?? 'Another staff member'}</span> is handling support now. You can only read the messages.
           </p>
           {canTakeOver && (
             <button type="button" onClick={support.takeOver} className="h-[34px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[13px] font-semibold text-ink hover:bg-surface">
-              আমি নিচ্ছি
+              I will take it
             </button>
           )}
         </div>
@@ -240,9 +240,9 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
 
       {onRequireAuth ? (
         <div className="relative">
-          <OrderChatComposer draft="" onDraftChange={() => {}} onSubmit={() => {}} canSend={false} isDisabled disabledHint="মেসেজ লিখতে লগ ইন করুন" />
+          <OrderChatComposer draft="" onDraftChange={() => {}} onSubmit={() => {}} canSend={false} isDisabled disabledHint="Log in to write a message" />
           {/* Covers the whole box, so any tap (text, attach, voice, send) asks for the login. */}
-          <button type="button" onClick={onRequireAuth} aria-label="মেসেজ লিখতে লগ ইন করুন" className="absolute inset-0 cursor-pointer" />
+          <button type="button" onClick={onRequireAuth} aria-label="Log in to write a message" className="absolute inset-0 cursor-pointer" />
         </div>
       ) : (
         <OrderChatComposer
@@ -254,7 +254,7 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
           onSubmit={handleSend}
           canSend={draft.trim().length > 0 && threadId !== null && !sendMessage.isPending && !isReadOnly}
           isDisabled={threadId === null || isReadOnly}
-          disabledHint={support.isLockedByOther ? `${support.lock?.handler?.name ?? 'অন্য একজন'} সাপোর্ট দিচ্ছেন` : undefined}
+          disabledHint={support.isLockedByOther ? `${support.lock?.handler?.name ?? 'Someone else'} is handling support` : undefined}
           onSendVoice={handleSendVoice}
           isSendingVoice={sendingFile === 'AUDIO'}
           onSendImage={handleSendImage}

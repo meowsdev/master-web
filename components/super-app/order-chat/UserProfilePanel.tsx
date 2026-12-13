@@ -44,12 +44,12 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
     staleTime: 30_000,
   });
   const { districts, upazilas } = useLocationOptions(data?.districtId ?? null);
-  const place = [upazilas.find((upazila) => upazila.id === data?.upazilaId)?.bnName, districts.find((district) => district.id === data?.districtId)?.bnName]
+  const place = [upazilas.find((upazila) => upazila.id === data?.upazilaId)?.name, districts.find((district) => district.id === data?.districtId)?.name]
     .filter(Boolean)
     .join(', ');
 
   const offered = useMemo(
-    () => (data?.services ?? []).map((service) => ({ id: service.id, label: service.nameBn || service.name, mainServiceId: service.mainServiceId, mainServiceName: service.mainServiceName })),
+    () => (data?.services ?? []).map((service) => ({ id: service.id, label: service.name, mainServiceId: service.mainServiceId, mainServiceName: service.mainServiceName })),
     [data],
   );
   const offersWork = data?.role === 'PARTNER' || data?.role === 'SPECIALIST';
@@ -57,13 +57,17 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
   return (
     <SidePanelShell title="Profile" onClose={onClose}>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">এই প্রোফাইল দেখা যাচ্ছে না।</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">This profile cannot be shown.</p>}
       {data && (
         <div className="flex w-full flex-col gap-[24px] pb-[24px]">
           <div className="flex flex-col items-center gap-[8px] text-center">
             <ProfilePhoto photoUrl={data.profilePhoto} />
             <h3 className="text-[20px] font-semibold tracking-[-0.4px] text-ink">{data.name || 'Unnamed'}</h3>
+<<<<<<< Updated upstream
             {/* A partner shows their level ("টপ রেটেড পার্টনার", "নতুন পার্টনার"...), which already says "partner". */}
+=======
+            {/* A partner shows their level ("Top Rated Partner", "New Partner"...), which already says "partner". */}
+>>>>>>> Stashed changes
             {data.role === 'PARTNER' && data.level ? (
               <LevelPill level={data.level} />
             ) : (
@@ -74,8 +78,8 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
 
           {data.stats && (
             <div className="grid grid-cols-2 gap-[8px]">
-              <Stat value={data.stats.rating > 0 ? `★ ${data.stats.rating.toFixed(1)}` : 'New'} label={`রেটিং (${data.stats.count})`} />
-              <Stat value={String(data.stats.completedOrders)} label="সম্পন্ন অর্ডার" />
+              <Stat value={data.stats.rating > 0 ? `★ ${data.stats.rating.toFixed(1)}` : 'New'} label={`Rating (${data.stats.count})`} />
+              <Stat value={String(data.stats.completedOrders)} label="Completed orders" />
             </div>
           )}
 
@@ -84,8 +88,8 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
 
           {data.stats && (
             <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">
-              <h4 className="text-[16px] font-semibold text-ink">রিভিউ</h4>
-              <ReviewList reviews={data.stats.reviews} emptyText="এখনো কোনো রিভিউ নেই।" />
+              <h4 className="text-[16px] font-semibold text-ink">Reviews</h4>
+              <ReviewList reviews={data.stats.reviews} emptyText="No reviews yet." />
             </section>
           )}
         </div>

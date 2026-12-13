@@ -24,18 +24,18 @@ import { TermsText } from './TermsText';
 import { LoadingState } from '@/components/ui/BrandLoader';
 export const myKycQueryKey = (userId: string) => ['partner-kyc', userId];
 
-const RELATIONS = ['বাবা', 'মা', 'ভাই', 'বোন', 'স্ত্রী', 'স্বামী', 'ছেলে', 'মেয়ে', 'আত্মীয়', 'বন্ধু'];
+const RELATIONS = ['Father', 'Mother', 'Brother', 'Sister', 'Wife', 'Husband', 'Son', 'Daughter', 'Relative', 'Friend'];
 const GENDERS: Array<{ value: KycGender; label: string }> = [
-  { value: 'MALE', label: 'পুরুষ' },
-  { value: 'FEMALE', label: 'মহিলা' },
-  { value: 'OTHER', label: 'অন্যান্য' },
+  { value: 'MALE', label: 'Male' },
+  { value: 'FEMALE', label: 'Female' },
+  { value: 'OTHER', label: 'Other' },
 ];
-export const STEPS = ['ব্যক্তিগত তথ্য', 'NID ও ছবি', 'কাজের এলাকা', 'জরুরি যোগাযোগ'] as const;
+export const STEPS = ['Personal details', 'NID and photos', 'Service areas', 'Emergency contacts'] as const;
 /**
  * A digital partner works online, so step 3 asks what they are good at instead of where they go
  * (docs/digital-service.md). Everything else is the same form.
  */
-export const DIGITAL_STEPS = ['ব্যক্তিগত তথ্য', 'NID ও ছবি', 'দক্ষতা ও পরিচিতি', 'জরুরি যোগাযোগ'] as const;
+export const DIGITAL_STEPS = ['Personal details', 'NID and photos', 'Skills and profile', 'Emergency contacts'] as const;
 export const stepsFor = (kind?: ServiceKind): readonly string[] => (kind === 'DIGITAL' ? DIGITAL_STEPS : STEPS);
 
 const isBdMobile = (phone: string) => /^(?:\+?880|0)?1[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ''));
@@ -48,7 +48,7 @@ const isNid = (nid: string) => /^(\d{10}|\d{13}|\d{17})$/.test(nid.replace(/\s/g
 /** "+8801712345678" → "01712345678", the way people type it. */
 export const localPhone = (phone: string | null) => (phone ? phone.replace(/^\+?880/, '0') : '');
 const EMPTY_CONTACT: EmergencyContact = { name: '', relation: '', phone: '' };
-export const BN_DIGITS = ['১', '২', '৩', '৪'];
+export const STEP_NUMBERS = ['1', '2', '3', '4'];
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -131,9 +131,9 @@ export function PartnerKycPanel({ userId, onClose }: { userId: string; onClose: 
   const { data, isLoading, isError } = useQuery({ queryKey: myKycQueryKey(userId), queryFn: partnerKycService.getMine });
 
   return (
-    <SidePanelShell title="ভেরিফিকেশন (KYC)" onClose={onClose}>
+    <SidePanelShell title="Verification (KYC)" onClose={onClose}>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">তথ্য আনা যায়নি, একটু পরে আবার চেষ্টা করুন।</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">The details could not be loaded, please try again in a little while.</p>}
       {data && (
         <div className="pb-[24px]">
           <KycStatusCard info={data} />
@@ -148,10 +148,10 @@ function ApprovedSummary({ info }: { info: MyKyc }) {
   const kyc = info.kyc!;
   return (
     <div className="mt-[16px] flex flex-col gap-[6px] text-[14px] font-medium text-ink">
-      <p>নাম: {kyc.fullName}</p>
+      <p>Name: {kyc.fullName}</p>
       <p>NID: {kyc.nidNumber}</p>
-      <p>জরুরি যোগাযোগ: {kyc.emergencyContacts.map((contact) => `${contact.name} (${contact.relation})`).join(', ')}</p>
-      <p className="mt-[8px] text-[12px] text-muted">তথ্য বদলাতে হলে সাপোর্টে যোগাযোগ করুন।</p>
+      <p>Emergency contacts: {kyc.emergencyContacts.map((contact) => `${contact.name} (${contact.relation})`).join(', ')}</p>
+      <p className="mt-[8px] text-[12px] text-muted">Contact support if you need to change these details.</p>
     </div>
   );
 }
@@ -227,7 +227,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
     onSuccess: (result) => {
       queryClient.setQueryData(myKycQueryKey(userId), result);
       useKycDraftStore.getState().clear();
-      toast.success('ভেরিফিকেশন জমা হয়েছে। এডমিন যাচাই করে জানাবে।');
+      toast.success('Your verification was submitted. An admin will check it and let you know.');
       onSent();
     },
     onError: (error) => {
@@ -235,10 +235,10 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       if ((error as { response?: { status?: number } })?.response?.status === 409) {
         setHasAcceptedTerms(false);
         void termsQuery.refetch();
-        toast.info('শর্তাবলি বদলেছে। নতুনগুলো পড়ে আবার মেনে নিন।');
+        toast.info('The terms have changed. Read the new ones and accept them again.');
         return;
       }
-      toast.error(apiError(error, 'জমা দেওয়া যায়নি।'));
+      toast.error(apiError(error, 'It could not be submitted.'));
     },
   });
 
@@ -265,7 +265,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       <StepBar steps={steps} current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
       <h3 className="mt-[18px] text-[16px] font-semibold text-ink">
-        ধাপ {BN_DIGITS[draft.step]}: {steps[draft.step]}
+        Step {STEP_NUMBERS[draft.step]}: {steps[draft.step]}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
       {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} />}
@@ -274,7 +274,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
           <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} />
         ) : (
           <>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">যেসব উপজেলায় গিয়ে কাজ করতে পারবেন সেগুলো বেছে নিন। এই এলাকার অর্ডারই আপনার কাছে আসবে।</p>
+            <p className="mt-[4px] text-[12px] font-medium text-muted">Choose the upazilas you can travel to and work in. Only orders from those areas come to you.</p>
             <div className="mt-[8px]">
               <PartnerAreasSection userId={userId} />
             </div>
@@ -288,7 +288,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       <div className="mt-[28px] flex items-center gap-[10px]">
         {draft.step > 0 && (
           <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-            পেছনে
+            Back
           </button>
         )}
         <button
@@ -302,10 +302,10 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
           }}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {isLast ? (info.kyc ? 'আবার জমা দিন' : 'জমা দিন') : 'পরবর্তী'}
+          {isLast ? (info.kyc ? 'Submit again' : 'Submit') : 'Next'}
         </button>
       </div>
-      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
     </>
   );
 }
@@ -319,8 +319,8 @@ export function PartnerTermsView({
   isSending,
   onBack,
   onConfirm,
-  intro = 'জমা দেওয়ার আগে নিচের শর্তগুলো মন দিয়ে পড়ুন।',
-  acceptLabel = 'আমি উপরের সব শর্ত পড়েছি, বুঝেছি এবং মেনে নিচ্ছি। আমার কাজ ও আচরণের সম্পূর্ণ দায়ভার আমার নিজের।',
+  intro = 'Read the terms below carefully before you submit.',
+  acceptLabel = 'I have read, understood and accept all the terms above. The work I do and the way I behave are entirely my own responsibility.',
   confirmLabel = 'Submit & Confirm',
 }: {
   terms: PartnerTerms | null;
@@ -338,8 +338,8 @@ export function PartnerTermsView({
   return (
     <div className="mt-[16px]">
       <p className="mb-[10px] text-[12px] font-medium text-muted">{intro}</p>
-      {isLoadingTerms && <p className="text-[14px] font-medium text-muted">শর্তাবলি আনা হচ্ছে...</p>}
-      {!isLoadingTerms && !terms && <p className="text-[14px] font-medium text-[#d64545]">শর্তাবলি আনা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>}
+      {isLoadingTerms && <p className="text-[14px] font-medium text-muted">Loading the terms...</p>}
+      {!isLoadingTerms && !terms && <p className="text-[14px] font-medium text-[#d64545]">The terms could not be loaded. Please try again in a little while.</p>}
       {terms && <TermsText terms={terms} />}
 
       <label className="mt-[16px] flex cursor-pointer items-start gap-[10px] rounded-[12px] bg-surface p-[12px]">
@@ -349,7 +349,7 @@ export function PartnerTermsView({
 
       <div className="mt-[20px] flex items-center gap-[10px]">
         <button type="button" disabled={isSending} onClick={onBack} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">
-          পেছনে
+          Back
         </button>
         <button
           type="button"
@@ -357,10 +357,10 @@ export function PartnerTermsView({
           onClick={onConfirm}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {isSending ? 'জমা হচ্ছে...' : confirmLabel}
+          {isSending ? 'Submitting...' : confirmLabel}
         </button>
       </div>
-      {!hasAccepted && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">জমা দিতে আগে শর্তগুলো মেনে নেওয়ার ঘরে টিক দিন।</p>}
+      {!hasAccepted && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Tick the box accepting the terms before you submit.</p>}
     </div>
   );
 }
@@ -395,12 +395,12 @@ export function StepBar({
                 disabled={!isOpenable}
                 onClick={() => onOpen(index)}
                 aria-current={isCurrent ? 'step' : undefined}
-                aria-label={`ধাপ ${BN_DIGITS[index]}: ${label}`}
+                aria-label={`Step ${STEP_NUMBERS[index]}: ${label}`}
                 className={`flex size-[30px] shrink-0 items-center justify-center rounded-full text-[13px] font-semibold transition-colors ${
                   isCurrent ? 'bg-primary text-white ring-4 ring-secondary' : done ? 'bg-secondary text-ink' : 'border border-chip bg-white text-muted'
                 } ${isOpenable ? 'cursor-pointer' : 'cursor-default'}`}
               >
-                {done ? '✓' : BN_DIGITS[index]}
+                {done ? '✓' : STEP_NUMBERS[index]}
               </button>
               <span className={`h-[2px] flex-1 ${index === steps.length - 1 ? 'opacity-0' : index < current ? 'bg-primary' : 'bg-line'}`} />
             </div>
@@ -422,28 +422,34 @@ export function kycMissingByStep(draft: KycDraft, hasServiceAreas: boolean, kind
     kind === 'DIGITAL'
       ? [
           // Saved with the picker's own button, like a Home & Field partner's areas.
+<<<<<<< Updated upstream
           !hasSkills && 'অন্তত একটি স্কিল (Save services চাপুন)',
           draft.bio.trim().length < 20 && 'নিজের সম্পর্কে (অন্তত ২০ অক্ষর)',
           !/^\d{1,2}$/.test(draft.experienceYears.trim()) && 'অভিজ্ঞতার বছর',
+=======
+          !hasSkills && 'at least one skill (tap Save services)',
+          draft.bio.trim().length < 20 && 'about yourself (at least 20 characters)',
+          !/^\d{1,2}$/.test(draft.experienceYears.trim()) && 'years of experience',
+>>>>>>> Stashed changes
           // Every link is optional; only what was typed has to be a real link.
-          draft.links.some((link) => link.trim() && !isWebLink(link)) && 'লিঙ্কগুলো http:// বা https:// দিয়ে শুরু হতে হবে',
-          !draft.cvLink.trim() && !draft.cvFileKey && 'CV লিঙ্ক বা CV ফাইল',
-          draft.cvLink.trim() && !isWebLink(draft.cvLink) && 'সঠিক CV লিঙ্ক',
+          draft.links.some((link) => link.trim() && !isWebLink(link)) && 'the links have to start with http:// or https://',
+          !draft.cvLink.trim() && !draft.cvFileKey && 'a CV link or a CV file',
+          draft.cvLink.trim() && !isWebLink(draft.cvLink) && 'a valid CV link',
         ]
-      : [!hasServiceAreas && 'অন্তত একটি কাজের এলাকা'];
+      : [!hasServiceAreas && 'at least one service area'];
   return [
     [
-      draft.fullName.trim().length < 2 && 'নাম',
-      draft.fatherName.trim().length < 2 && 'বাবার নাম',
-      draft.motherName.trim().length < 2 && 'মায়ের নাম',
-      !draft.gender && 'লিঙ্গ',
-      (!draft.districtId || !draft.upazilaId) && 'জেলা ও উপজেলা',
-      !/^\d{4}$/.test(draft.postCode) && 'পোস্ট কোড',
-      draft.addressDetail.trim().length < 3 && 'বিস্তারিত ঠিকানা',
+      draft.fullName.trim().length < 2 && 'name',
+      draft.fatherName.trim().length < 2 && "father's name",
+      draft.motherName.trim().length < 2 && "mother's name",
+      !draft.gender && 'gender',
+      (!draft.districtId || !draft.upazilaId) && 'district and upazila',
+      !/^\d{4}$/.test(draft.postCode) && 'post code',
+      draft.addressDetail.trim().length < 3 && 'full address',
     ],
-    [!isNid(draft.nidNumber) && 'NID নম্বর', !draft.nidFrontKey && 'NID সামনের ছবি', !draft.nidBackKey && 'NID পেছনের ছবি', !draft.selfieKey && 'নিজের ছবি'],
+    [!isNid(draft.nidNumber) && 'NID number', !draft.nidFrontKey && 'photo of the NID front', !draft.nidBackKey && 'photo of the NID back', !draft.selfieKey && 'your own photo'],
     thirdStep,
-    [draft.contacts.some((contact) => contact.name.trim().length < 2 || !contact.relation || !isBdMobile(contact.phone)) && 'জরুরি যোগাযোগ'],
+    [draft.contacts.some((contact) => contact.name.trim().length < 2 || !contact.relation || !isBdMobile(contact.phone)) && 'emergency contacts'],
   ].map((items) => items.filter((item): item is string => Boolean(item)));
 }
 
@@ -492,7 +498,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
 
   const pickCv = async (file: File) => {
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('ফাইল 5MB-এর বেশি হতে পারবে না');
+      toast.error('The file cannot be more than 5MB');
       return;
     }
     setIsUploadingCv(true);
@@ -500,7 +506,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
       const { key } = await partnerKycService.uploadCv(file);
       setDraft({ cvFileKey: key });
     } catch (error) {
-      toast.error(apiError(error, 'CV আপলোড হয়নি, আবার চেষ্টা করুন'));
+      toast.error(apiError(error, 'The CV was not uploaded, please try again'));
     } finally {
       setIsUploadingCv(false);
     }
@@ -515,17 +521,17 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
   return (
     <>
       <p className="mt-[4px] text-[12px] font-medium text-muted">
-        আপনি অনলাইনে কাজ ডেলিভারি করবেন, তাই কোনো কাজের এলাকা লাগবে না। নিজের কাজ, অভিজ্ঞতা, কাজের লিঙ্ক আর CV দিন; এডমিন এগুলো দেখে যাচাই করবে।
+        You deliver your work online, so no service area is needed. Give your work, your experience, links to your work and your CV; an admin checks them.
       </p>
 
       <label className="mt-[14px] block">
-        <span className="text-[13px] font-semibold text-ink">নিজের সম্পর্কে</span>
+        <span className="text-[13px] font-semibold text-ink">About yourself</span>
         <textarea
           value={draft.bio}
           onChange={(event) => setDraft({ bio: event.target.value })}
           rows={4}
           maxLength={600}
-          placeholder="কী ধরনের কাজ করেন, কোন টুল বা স্কিলে দক্ষ, আগে কী কাজ করেছেন"
+          placeholder="What kind of work you do, which tools or skills you are good at, what you have done before"
           className="mt-[6px] w-full rounded-[10px] border border-line bg-white p-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary"
         />
       </label>
@@ -540,15 +546,15 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
           value={draft.experienceYears}
           onChange={(event) => setDraft({ experienceYears: event.target.value.replace(/\D/g, '').slice(0, 2) })}
           inputMode="numeric"
-          aria-label="অভিজ্ঞতার বছর"
-          placeholder="অভিজ্ঞতা কত বছরের"
+          aria-label="Years of experience"
+          placeholder="How many years of experience"
           className={fieldControlClass}
         />
       </OrderField>
 
       {/* Every link is optional: a box at a time, added with the button (owner, 2026-12-12). */}
-      <p className="mt-[20px] text-[13px] font-semibold text-ink">কাজের লিঙ্ক (ঐচ্ছিক)</p>
-      <p className="mt-[2px] text-[12px] font-medium text-muted">পোর্টফোলিও, LinkedIn, Behance, GitHub — যা আছে দিন। লিঙ্ক https:// দিয়ে শুরু হতে হবে।</p>
+      <p className="mt-[20px] text-[13px] font-semibold text-ink">Links to your work (optional)</p>
+      <p className="mt-[2px] text-[12px] font-medium text-muted">Portfolio, LinkedIn, Behance, GitHub — give whatever you have. A link has to start with https://.</p>
       {draft.links.map((link, index) => (
         <div key={`link-${index}`} className="flex items-center gap-[8px]">
           <div className="min-w-0 flex-1">
@@ -558,7 +564,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
                 onChange={(event) => setLink(index, event.target.value)}
                 maxLength={300}
                 inputMode="url"
-                aria-label={`লিঙ্ক ${index + 1}`}
+                aria-label={`Link ${index + 1}`}
                 placeholder="https://..."
                 className={fieldControlClass}
               />
@@ -568,7 +574,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
             <button
               type="button"
               onClick={() => removeLink(index)}
-              aria-label={`লিঙ্ক ${index + 1} সরান`}
+              aria-label={`Remove link ${index + 1}`}
               className="mt-[10px] shrink-0 cursor-pointer rounded-full p-[6px] text-[#d64545] hover:bg-[#fdecec]"
             >
               <HugeiconsIcon icon={Delete02Icon} size={16} />
@@ -583,27 +589,27 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
           className="mt-[10px] flex h-[40px] w-fit cursor-pointer items-center gap-[6px] rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={16} />
-          লিঙ্ক যোগ করুন
+          Add a link
         </button>
       )}
 
       <p className="mt-[20px] text-[13px] font-semibold text-ink">CV</p>
-      <p className="mt-[2px] text-[12px] font-medium text-muted">CV-র লিঙ্ক দিন, অথবা ফাইল আপলোড করুন (PDF বা ছবি, সর্বোচ্চ 5MB)। যেকোনো একটি হলেই হবে।</p>
+      <p className="mt-[2px] text-[12px] font-medium text-muted">Give a link to your CV, or upload a file (PDF or image, at most 5MB). Either one is enough.</p>
       <OrderField icon={Link01Icon}>
         <input
           value={draft.cvLink}
           onChange={(event) => setDraft({ cvLink: event.target.value })}
           maxLength={300}
           inputMode="url"
-          aria-label="CV লিঙ্ক"
-          placeholder="CV লিঙ্ক (Google Drive, Dropbox ইত্যাদি)"
+          aria-label="CV link"
+          placeholder="CV link (Google Drive, Dropbox and so on)"
           className={fieldControlClass}
         />
       </OrderField>
       <label className="mt-[10px] flex h-[44px] w-full cursor-pointer items-center gap-[8px] rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink hover:bg-surface">
         <HugeiconsIcon icon={File01Icon} size={18} className="shrink-0" />
         <span className="min-w-0 truncate">
-          {isUploadingCv ? 'আপলোড হচ্ছে...' : draft.cvFileKey ? 'CV ফাইল আপলোড হয়েছে — বদলাতে চাপ দিন' : 'CV ফাইল আপলোড করুন'}
+          {isUploadingCv ? 'Uploading...' : draft.cvFileKey ? 'CV file uploaded — tap to change it' : 'Upload a CV file'}
         </span>
         <input
           type="file"
@@ -618,11 +624,11 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
       </label>
       {draft.cvFileKey && (
         <button type="button" onClick={() => setDraft({ cvFileKey: '' })} className="mt-[6px] cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline">
-          আপলোড করা CV সরান
+          Remove the uploaded CV
         </button>
       )}
 
-      <p className="mt-[16px] text-[12px] font-medium text-muted">কোন কোন সার্ভিসের কাজ নেবেন সেটা অ্যাপ্রুভের পরে প্রোফাইলের “Services I offer” থেকে বেছে নেবেন।</p>
+      <p className="mt-[16px] text-[12px] font-medium text-muted">Once you are approved, choose which services you take from “Services I offer” on your profile.</p>
     </>
   );
 }
@@ -633,13 +639,13 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
   return (
     <>
       <OrderField icon={UserIcon}>
-        <input value={draft.fullName} onChange={(event) => setDraft({ fullName: event.target.value })} maxLength={100} placeholder="আপনার নাম (NID অনুযায়ী)" className={fieldControlClass} />
+        <input value={draft.fullName} onChange={(event) => setDraft({ fullName: event.target.value })} maxLength={100} placeholder="Your name (as on the NID)" className={fieldControlClass} />
       </OrderField>
       <OrderField icon={UserIcon}>
-        <input value={draft.fatherName} onChange={(event) => setDraft({ fatherName: event.target.value })} maxLength={100} placeholder="বাবার নাম" className={fieldControlClass} />
+        <input value={draft.fatherName} onChange={(event) => setDraft({ fatherName: event.target.value })} maxLength={100} placeholder="Father's name" className={fieldControlClass} />
       </OrderField>
       <OrderField icon={UserIcon}>
-        <input value={draft.motherName} onChange={(event) => setDraft({ motherName: event.target.value })} maxLength={100} placeholder="মায়ের নাম" className={fieldControlClass} />
+        <input value={draft.motherName} onChange={(event) => setDraft({ motherName: event.target.value })} maxLength={100} placeholder="Mother's name" className={fieldControlClass} />
       </OrderField>
       {editablePhone ? (
         <>
@@ -652,29 +658,33 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
               onChange={(event) => setDraft({ contactPhone: event.target.value.replace(/\D/g, '').slice(0, 11) })}
               readOnly={isPhoneLocked}
               inputMode="numeric"
-              aria-label="ফোন নম্বর"
+              aria-label="Phone number"
               placeholder="01XXXXXXXXX"
               className={`${fieldControlClass} ${isPhoneLocked ? 'cursor-not-allowed text-muted' : ''}`}
             />
             {isPhoneLocked && <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />}
           </OrderField>
           <p className="mt-[4px] text-[12px] font-medium text-muted">
+<<<<<<< Updated upstream
             {isPhoneLocked ? 'অ্যাকাউন্ট এই নম্বরে তৈরি হয়ে গেছে, এখন আর বদলানো যাবে না।' : 'এই নম্বরেই পার্টনার OTP দিয়ে লগইন করবে।'}
+=======
+            {isPhoneLocked ? 'The account was created with this number, so it can no longer be changed.' : 'The partner logs in with an OTP on this number.'}
+>>>>>>> Stashed changes
           </p>
         </>
       ) : (
         <>
           <OrderField icon={Call02Icon}>
             {/* The login number: it identifies the account (and every role on it), so it cannot be changed here. */}
-            <input value={draft.contactPhone} readOnly aria-readonly="true" aria-label="ফোন নম্বর" className={`${fieldControlClass} cursor-not-allowed text-muted`} />
+            <input value={draft.contactPhone} readOnly aria-readonly="true" aria-label="Phone number" className={`${fieldControlClass} cursor-not-allowed text-muted`} />
             <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />
           </OrderField>
-          <p className="mt-[4px] text-[12px] font-medium text-muted">লগইনের নম্বর, বদলানো যাবে না।</p>
+          <p className="mt-[4px] text-[12px] font-medium text-muted">The login number; it cannot be changed.</p>
         </>
       )}
 
-      <p className="mt-[20px] text-[13px] font-semibold text-ink">লিঙ্গ</p>
-      <div className="mt-[8px] flex gap-[8px]" role="radiogroup" aria-label="লিঙ্গ">
+      <p className="mt-[20px] text-[13px] font-semibold text-ink">Gender</p>
+      <div className="mt-[8px] flex gap-[8px]" role="radiogroup" aria-label="Gender">
         {GENDERS.map((gender) => (
           <button
             key={gender.value}
@@ -689,27 +699,27 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
         ))}
       </div>
 
-      <p className="mt-[20px] text-[13px] font-semibold text-ink">ঠিকানা (NID অনুযায়ী)</p>
+      <p className="mt-[20px] text-[13px] font-semibold text-ink">Address (as on the NID)</p>
       <OrderSelect
         icon={Location01Icon}
-        placeholder="জেলা"
+        placeholder="District"
         value={draft.districtId ? String(draft.districtId) : ''}
-        options={districts.map((item) => ({ value: String(item.id), label: item.bnName || item.name }))}
+        options={districts.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => setDraft({ districtId: value ? Number(value) : null, upazilaId: null })}
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="উপজেলা"
+        placeholder="Upazila"
         value={draft.upazilaId ? String(draft.upazilaId) : ''}
         disabled={!draft.districtId}
-        options={upazilas.map((item) => ({ value: String(item.id), label: item.bnName || item.name }))}
+        options={upazilas.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => setDraft({ upazilaId: value ? Number(value) : null })}
       />
       <OrderField icon={Location01Icon}>
-        <input value={draft.postCode} onChange={(event) => setDraft({ postCode: event.target.value.replace(/\D/g, '').slice(0, 4) })} inputMode="numeric" placeholder="পোস্ট কোড (৪ সংখ্যা)" className={fieldControlClass} />
+        <input value={draft.postCode} onChange={(event) => setDraft({ postCode: event.target.value.replace(/\D/g, '').slice(0, 4) })} inputMode="numeric" placeholder="Post code (4 digits)" className={fieldControlClass} />
       </OrderField>
       <OrderField icon={Home01Icon}>
-        <input value={draft.addressDetail} onChange={(event) => setDraft({ addressDetail: event.target.value })} maxLength={300} placeholder="গ্রাম / রোড / বাসা নম্বর" className={fieldControlClass} />
+        <input value={draft.addressDetail} onChange={(event) => setDraft({ addressDetail: event.target.value })} maxLength={300} placeholder="Village / road / house number" className={fieldControlClass} />
       </OrderField>
     </>
   );
@@ -720,18 +730,18 @@ export function DocumentsStep({ draft, setDraft, upload = partnerKycService.uplo
   return (
     <>
       <OrderField icon={IdentityCardIcon}>
-        <input value={draft.nidNumber} onChange={(event) => setDraft({ nidNumber: event.target.value.replace(/[^\d\s]/g, '') })} inputMode="numeric" maxLength={20} placeholder="NID নম্বর (১০, ১৩ বা ১৭ সংখ্যা)" className={fieldControlClass} />
+        <input value={draft.nidNumber} onChange={(event) => setDraft({ nidNumber: event.target.value.replace(/[^\d\s]/g, '') })} inputMode="numeric" maxLength={20} placeholder="NID number (10, 13 or 17 digits)" className={fieldControlClass} />
       </OrderField>
-      {draft.nidNumber.trim() !== '' && !isNid(draft.nidNumber) && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">NID নম্বর ১০, ১৩ বা ১৭ সংখ্যার হয়।</p>}
+      {draft.nidNumber.trim() !== '' && !isNid(draft.nidNumber) && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">An NID number has 10, 13 or 17 digits.</p>}
       <OrderField icon={IdentityCardIcon}>
-        <input value={draft.tradeLicenseNo} onChange={(event) => setDraft({ tradeLicenseNo: event.target.value })} maxLength={40} placeholder="ট্রেড লাইসেন্স নম্বর (থাকলে)" className={fieldControlClass} />
+        <input value={draft.tradeLicenseNo} onChange={(event) => setDraft({ tradeLicenseNo: event.target.value })} maxLength={40} placeholder="Trade licence number (if you have one)" className={fieldControlClass} />
       </OrderField>
       <div className="mt-[18px] grid grid-cols-3 gap-[8px]">
-        <DocumentUpload label="NID সামনে" fileKey={draft.nidFrontKey} upload={upload} onUploaded={(nidFrontKey) => setDraft({ nidFrontKey })} />
-        <DocumentUpload label="NID পেছনে" fileKey={draft.nidBackKey} upload={upload} onUploaded={(nidBackKey) => setDraft({ nidBackKey })} />
-        <DocumentUpload label="নিজের ছবি" fileKey={draft.selfieKey} upload={upload} onUploaded={(selfieKey) => setDraft({ selfieKey })} isPhoto />
+        <DocumentUpload label="NID front" fileKey={draft.nidFrontKey} upload={upload} onUploaded={(nidFrontKey) => setDraft({ nidFrontKey })} />
+        <DocumentUpload label="NID back" fileKey={draft.nidBackKey} upload={upload} onUploaded={(nidBackKey) => setDraft({ nidBackKey })} />
+        <DocumentUpload label="Your photo" fileKey={draft.selfieKey} upload={upload} onUploaded={(selfieKey) => setDraft({ selfieKey })} isPhoto />
       </div>
-      <p className="mt-[8px] text-[12px] font-medium text-muted">ছবি স্পষ্ট হতে হবে, লেখা পড়া যায় এমন। শুধু আপনি আর এডমিন এই ছবি দেখতে পারবে।</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">The photos have to be clear enough to read. Only you and an admin can see them.</p>
     </>
   );
 }
@@ -745,41 +755,41 @@ export function ContactsStep({ draft, setDraft }: StepProps) {
 
   return (
     <>
-      <p className="mt-[4px] text-[12px] font-medium text-muted">আপনার নম্বরে না পেলে পরিবারের এই নম্বরগুলোতে যোগাযোগ করা হবে। নিজের নম্বর দেবেন না। ({draft.contacts.length}/৩)</p>
+      <p className="mt-[4px] text-[12px] font-medium text-muted">If you cannot be reached on your own number, these family numbers are called. Do not give your own number. ({draft.contacts.length}/3)</p>
       {draft.contacts.map((contact, index) => (
         <div key={index} className="mt-[10px] rounded-[12px] border border-line bg-white px-[12px] pb-[12px]">
           <div className="flex items-center justify-between pt-[10px]">
-            <span className="text-[13px] font-semibold text-ink">যোগাযোগ {BN_DIGITS[index]}</span>
+            <span className="text-[13px] font-semibold text-ink">Contact {STEP_NUMBERS[index]}</span>
             {draft.contacts.length > 2 && (
-              <button type="button" onClick={() => setDraft({ contacts: draft.contacts.filter((_, i) => i !== index) })} aria-label="মুছুন" className="cursor-pointer text-muted hover:text-[#d64545]">
+              <button type="button" onClick={() => setDraft({ contacts: draft.contacts.filter((_, i) => i !== index) })} aria-label="Delete" className="cursor-pointer text-muted hover:text-[#d64545]">
                 <HugeiconsIcon icon={Delete02Icon} size={18} />
               </button>
             )}
           </div>
           <OrderField icon={UserIcon}>
-            <input value={contact.name} onChange={(event) => setContact(index, { name: event.target.value })} maxLength={60} placeholder="নাম" className={fieldControlClass} />
+            <input value={contact.name} onChange={(event) => setContact(index, { name: event.target.value })} maxLength={60} placeholder="Name" className={fieldControlClass} />
           </OrderField>
-          <OrderSelect icon={UserIcon} placeholder="সম্পর্ক" value={contact.relation} options={RELATIONS.map((relation) => ({ value: relation, label: relation }))} onChange={(value) => setContact(index, { relation: value })} />
+          <OrderSelect icon={UserIcon} placeholder="Relation" value={contact.relation} options={RELATIONS.map((relation) => ({ value: relation, label: relation }))} onChange={(value) => setContact(index, { relation: value })} />
           <OrderField icon={Call02Icon}>
-            <input value={contact.phone} onChange={(event) => setContact(index, { phone: event.target.value })} inputMode="tel" maxLength={16} placeholder="মোবাইল নম্বর (01XXXXXXXXX)" className={fieldControlClass} />
+            <input value={contact.phone} onChange={(event) => setContact(index, { phone: event.target.value })} inputMode="tel" maxLength={16} placeholder="Mobile number (01XXXXXXXXX)" className={fieldControlClass} />
           </OrderField>
-          {contact.phone.trim() !== '' && !isBdMobile(contact.phone) && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">সঠিক মোবাইল নম্বর লিখুন।</p>}
+          {contact.phone.trim() !== '' && !isBdMobile(contact.phone) && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">Write a valid mobile number.</p>}
         </div>
       ))}
       {draft.contacts.length < 3 && (
         <button type="button" onClick={() => setDraft({ contacts: [...draft.contacts, EMPTY_CONTACT] })} className="mt-[10px] flex cursor-pointer items-center gap-[6px] text-[14px] font-semibold text-primary">
           <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2.5} />
-          আরেকটি নম্বর যোগ করুন
+          Add another number
         </button>
       )}
 
       {/* A last look before sending. */}
       <div className="mt-[20px] rounded-[12px] bg-surface p-[12px] text-[13px] font-medium text-ink">
-        <p className="mb-[6px] text-[13px] font-semibold">জমা দেওয়ার আগে মিলিয়ে নিন</p>
+        <p className="mb-[6px] text-[13px] font-semibold">Check these before you submit</p>
         <p>{draft.fullName} · {gender}</p>
-        <p className="text-muted">বাবা: {draft.fatherName} · মা: {draft.motherName}</p>
-        <p className="text-muted">ফোন: {draft.contactPhone} · NID: {draft.nidNumber}</p>
-        <p className="text-muted">ঠিকানা: {[draft.addressDetail, homeArea, draft.postCode].filter(Boolean).join(', ')}</p>
+        <p className="text-muted">Father: {draft.fatherName} · Mother: {draft.motherName}</p>
+        <p className="text-muted">Phone: {draft.contactPhone} · NID: {draft.nidNumber}</p>
+        <p className="text-muted">Address: {[draft.addressDetail, homeArea, draft.postCode].filter(Boolean).join(', ')}</p>
       </div>
     </>
   );
@@ -790,14 +800,14 @@ function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, upload: u
   const upload = useMutation({
     mutationFn: uploadFile,
     onSuccess: (result) => onUploaded(result.key),
-    onError: (error) => toast.error(apiError(error, 'ছবি আপলোড হয়নি।')),
+    onError: (error) => toast.error(apiError(error, 'The photo was not uploaded.')),
   });
 
   return (
     <label className="flex cursor-pointer flex-col items-center gap-[6px]">
       <span className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[10px] border ${fileKey ? 'border-primary' : 'border-dashed border-chip'} bg-surface`}>
         {fileKey ? <KycImage key={fileKey} fileKey={fileKey} alt={label} className="size-full" /> : <HugeiconsIcon icon={isPhoto ? Camera01Icon : IdentityCardIcon} size={26} className="text-muted" />}
-        {upload.isPending && <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-[12px] font-semibold text-ink">আপলোড...</span>}
+        {upload.isPending && <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-[12px] font-semibold text-ink">Uploading...</span>}
       </span>
       <span className="text-center text-[12px] font-semibold text-ink">{fileKey ? `${label} ✓` : label}</span>
       <input
@@ -812,7 +822,7 @@ function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, upload: u
           if (!file) return;
           // Shrunk before upload (lib/image-compress), so a camera photo of up to 20MB is fine.
           if (file.size > 20 * 1024 * 1024) {
-            toast.error('ছবি 20MB-এর কম হতে হবে।');
+            toast.error('The photo has to be under 20MB.');
             return;
           }
           upload.mutate(file);

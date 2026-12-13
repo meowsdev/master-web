@@ -22,6 +22,7 @@ import { PunctualityWatchList } from './PunctualityWatchList';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
+<<<<<<< Updated upstream
   responseRate: { title: '⚡ রেসপন্স রেট', hint: 'গত ৬০ দিনে কত অফারের সময়মতো উত্তর দিয়েছে' },
   responseSpeed: { title: '⏱ রেসপন্সের গতি', hint: 'অফার পেয়ে কত দ্রুত উত্তর দেয়' },
   successScore: { title: '✅ কাজের মান', hint: 'ঠিকমতো শেষ, কোয়ালিটি রিভিশন নেই, বাতিল কম (Success Score)' },
@@ -32,14 +33,26 @@ const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
   workload: { title: '⚖️ কাজের চাপ', hint: 'এখন কম চলমান অর্ডার থাকলে আগে পায়, কাজ সবার মধ্যে ছড়ায়' },
   newcomer: { title: '🌱 নতুনদের সুযোগ', hint: '৫টির কম অর্ডার করা নতুন পার্টনারকে একটু এগিয়ে রাখে' },
   punctuality: { title: '⏰ সময়মতো কাজ', hint: 'সময়মতো পৌঁছানো ও কাজ শেষ করা (গত ৬০ দিন); বারবার লেট করলে কম অর্ডার পায়' },
+=======
+  responseRate: { title: '⚡ Response rate', hint: 'How many offers they answered in time over the last 60 days' },
+  responseSpeed: { title: '⏱ Response speed', hint: 'How fast they answer after getting an offer' },
+  successScore: { title: '✅ Quality of work', hint: 'Finished properly, no quality revision, few cancellations (success score)' },
+  rating: { title: '⭐ Client rating', hint: 'The average of public reviews' },
+  behaviour: { title: '🤝 Behaviour with the platform', hint: 'Pays dues on time; a negative wallet or reminders lower it' },
+  level: { title: '🏅 Level', hint: 'From new partner to top rated' },
+  experience: { title: '📦 Experience', hint: 'Total finished orders (full marks at 50)' },
+  workload: { title: '⚖️ Workload', hint: 'Fewer running orders means they come first, so work spreads around' },
+  newcomer: { title: '🌱 A chance for newcomers', hint: 'Puts a new partner with fewer than 5 orders slightly ahead' },
+  punctuality: { title: '⏰ Punctuality', hint: 'Arriving and finishing on time (last 60 days); repeated lateness brings fewer orders' },
+>>>>>>> Stashed changes
 };
 
 const PRESETS: ReadonlyArray<{ id: RankingPresetId | 'CUSTOM'; label: string }> = [
-  { id: 'BALANCED', label: 'ভারসাম্য' },
-  { id: 'RESPONSE_FIRST', label: 'রেসপন্স আগে' },
-  { id: 'QUALITY_FIRST', label: 'মান আগে' },
-  { id: 'FAIR_SHARE', label: 'সবাইকে সুযোগ' },
-  { id: 'CUSTOM', label: 'নিজের মতো' },
+  { id: 'BALANCED', label: 'Balanced' },
+  { id: 'RESPONSE_FIRST', label: 'Response first' },
+  { id: 'QUALITY_FIRST', label: 'Quality first' },
+  { id: 'FAIR_SHARE', label: 'A chance for all' },
+  { id: 'CUSTOM', label: 'My own' },
 ];
 
 const primaryButton = 'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
@@ -61,9 +74,9 @@ export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; on
   const { data, isLoading, isError } = useQuery({ queryKey: ['admin-dispatch-ranking', adminId], queryFn: dispatchRankingService.get });
 
   return (
-    <SidePanelShell title="অর্ডার বণ্টনের নিয়ম" onClose={onClose}>
+    <SidePanelShell title="How orders are shared out" onClose={onClose}>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">সেটিং লোড করা যায়নি।</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">The setting could not be loaded.</p>}
       {/* Keyed by the saved values, so the form starts from them again after every save. */}
       {data && <RankingForm key={JSON.stringify([data.isEnabled, data.weights])} adminId={adminId} saved={data} />}
       {/* Partners often late: who to look at (warn, fewer orders, suspend: the admin decides). */}
@@ -83,15 +96,20 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
   const save = useMutation({
     mutationFn: () => dispatchRankingService.update({ isEnabled, weights }),
     onSuccess: (result) => {
-      toast.success(result.isEnabled ? 'সেভ হয়েছে। নতুন অর্ডার এখন স্কোর অনুযায়ী যাবে।' : 'সেভ হয়েছে। নতুন অর্ডার রেটিং অনুযায়ী যাবে (আগের নিয়ম)।');
+      toast.success(result.isEnabled ? 'Saved. New orders now go by score.' : 'Saved. New orders go by rating (the old rule).');
       void queryClient.invalidateQueries({ queryKey: ['admin-dispatch-ranking', adminId] });
     },
-    onError: (error) => toast.error(apiError(error, 'সেভ করা যায়নি।')),
+    onError: (error) => toast.error(apiError(error, 'It could not be saved.')),
   });
   const refresh = useMutation({
     mutationFn: dispatchRankingService.refresh,
+<<<<<<< Updated upstream
     onSuccess: (result) => toast.success(`${result.refreshed} জন পার্টনারের হিসাব হালনাগাদ হয়েছে${result.failed ? `, ${result.failed} জনের হয়নি` : ''}।`),
     onError: (error) => toast.error(apiError(error, 'হালনাগাদ করা যায়নি।')),
+=======
+    onSuccess: (result) => toast.success(`The figures for ${result.refreshed} partners were refreshed${result.failed ? `, and ${result.failed} failed` : ''}.`),
+    onError: (error) => toast.error(apiError(error, 'It could not be refreshed.')),
+>>>>>>> Stashed changes
   });
 
   return (
@@ -100,9 +118,13 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
       <section className={`rounded-[14px] p-[14px] ${isEnabled ? 'bg-secondary/50' : 'bg-surface'}`}>
         <div className="flex items-center justify-between gap-[12px]">
           <span className="flex flex-col">
-            <span className="text-[15px] font-semibold text-ink">স্কোর অনুযায়ী বণ্টন</span>
+            <span className="text-[15px] font-semibold text-ink">Share out by score</span>
             <span className="text-[12px] font-medium text-muted">
+<<<<<<< Updated upstream
               {isEnabled ? 'চালু: সেরা স্কোরের পার্টনার আগে অফার পায়' : 'বন্ধ: রেটিং অনুযায়ী আগের নিয়মে যাচ্ছে'}
+=======
+              {isEnabled ? 'On: the best-scoring partner gets the offer first' : 'Off: it goes by rating, the old rule'}
+>>>>>>> Stashed changes
             </span>
           </span>
           <button
@@ -111,18 +133,18 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
             aria-checked={isEnabled}
             onClick={() => setIsEnabled((value) => !value)}
             className="relative h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full"
-            title={isEnabled ? 'চাপলে বন্ধ হবে (সেভ করতে হবে)' : 'চাপলে চালু হবে (সেভ করতে হবে)'}
+            title={isEnabled ? 'Tap to turn it off (then save)' : 'Tap to turn it on (then save)'}
           >
             <span className={`absolute inset-0 rounded-full transition-colors ${isEnabled ? 'bg-primary' : 'bg-muted/40'}`} />
             <span className={`absolute top-[3px] size-[16px] rounded-full bg-white shadow transition-all ${isEnabled ? 'left-[21px]' : 'left-[3px]'}`} />
           </button>
         </div>
         <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-          এলাকা, সার্ভিস আর একাউন্টের নিয়ম আগের মতোই; শুধু কে আগে অফার পাবে সেই ক্রম বদলায়। একবারে ৫ জন অফার পায়, কেউ না নিলে পরের ৫ জন।
+          The area, service and account rules stay as they were; only the order of who gets the offer first changes. Five people get the offer at a time, and if nobody takes it, the next five.
         </p>
       </section>
 
-      <p className={sectionTitle}>কোন বিষয়ে কতটা গুরুত্ব</p>
+      <p className={sectionTitle}>How much each thing counts</p>
       <ChipRow
         chips={PRESETS}
         activeId={activePreset}
@@ -143,7 +165,7 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block text-[16px] font-semibold text-ink">{weights[factor]}</span>
-                  <span className="block text-[11px] font-medium text-muted">{weights[factor] === 0 ? 'বাদ' : `${share}%`}</span>
+                  <span className="block text-[11px] font-medium text-muted">{weights[factor] === 0 ? 'Off' : `${share}%`}</span>
                 </span>
               </div>
               <input
@@ -160,19 +182,26 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
           );
         })}
       </ul>
-      {totalWeight === 0 && <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">সব গুরুত্ব ০: সবার স্কোর সমান হবে, ক্রম রেটিং অনুযায়ী থাকবে।</p>}
+      {totalWeight === 0 && <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">Everything set to 0: every score is equal, and the order stays by rating.</p>}
 
       <div className="mt-[16px] flex flex-wrap gap-[8px]">
         <button type="button" disabled={!isChanged || save.isPending} onClick={() => save.mutate()} className={primaryButton}>
-          {save.isPending ? 'সেভ হচ্ছে...' : 'সেভ করুন'}
+          {save.isPending ? 'Saving...' : 'Save'}
         </button>
         <button type="button" disabled={refresh.isPending} onClick={() => refresh.mutate()} className={secondaryButton}>
+<<<<<<< Updated upstream
           {refresh.isPending ? 'হিসাব হচ্ছে...' : 'পার্টনারদের হিসাব এখনই হালনাগাদ'}
         </button>
       </div>
       <p className="mt-[8px] text-[12px] font-medium text-muted">পার্টনারদের সংখ্যাগুলো (রেসপন্স, মান, আচরণ…) চালু থাকলে প্রতি ১৫ মিনিটে নিজে থেকে হালনাগাদ হয়।</p>
+=======
+          {refresh.isPending ? 'Working it out...' : "Refresh the partners' figures now"}
+        </button>
+      </div>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">While this is on, the partner figures (response, quality, behaviour and so on) refresh by themselves every 15 minutes.</p>
+>>>>>>> Stashed changes
 
-      <p className={sectionTitle}>প্রিভিউ: কে আগে অফার পাবে</p>
+      <p className={sectionTitle}>Preview: who gets the offer first</p>
       <RankingPreview weights={weights} />
     </div>
   );
@@ -191,14 +220,14 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
   const preview = useMutation({
     mutationFn: () =>
       dispatchRankingService.preview({ serviceId, weights, ...(districtId && upazilaId ? { districtId, upazilaId } : {}) }),
-    onError: (error) => toast.error(apiError(error, 'প্রিভিউ আনা যায়নি।')),
+    onError: (error) => toast.error(apiError(error, 'The preview could not be fetched.')),
   });
 
   return (
     <div className="rounded-[12px] border border-line bg-white p-[12px]">
       <OrderSelect
         icon={Wrench01Icon}
-        placeholder="মেইন সার্ভিস"
+        placeholder="Main service"
         value={categoryId}
         options={(catalog?.categories ?? []).map((item) => ({ value: item.id, label: item.name }))}
         onChange={(value) => {
@@ -208,17 +237,17 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
       />
       <OrderSelect
         icon={Wrench01Icon}
-        placeholder="সাব-সার্ভিস"
+        placeholder="Sub-service"
         value={serviceId}
         disabled={!category}
-        options={(category?.services ?? []).map((item) => ({ value: item.id, label: item.nameBn || item.name }))}
+        options={(category?.services ?? []).map((item) => ({ value: item.id, label: item.name }))}
         onChange={setServiceId}
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="জেলা (ঐচ্ছিক)"
+        placeholder="District (optional)"
         value={districtId ? String(districtId) : ''}
-        options={districts.map((item) => ({ value: String(item.id), label: item.bnName || item.name }))}
+        options={districts.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => {
           setDistrictId(value ? Number(value) : null);
           setUpazilaId(null);
@@ -226,14 +255,14 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="উপজেলা (ঐচ্ছিক)"
+        placeholder="Upazila (optional)"
         value={upazilaId ? String(upazilaId) : ''}
         disabled={!districtId}
-        options={upazilas.map((item) => ({ value: String(item.id), label: item.bnName || item.name }))}
+        options={upazilas.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => setUpazilaId(value ? Number(value) : null)}
       />
       <button type="button" disabled={!serviceId || preview.isPending} onClick={() => preview.mutate()} className={`${primaryButton} mt-[12px] w-full`}>
-        {preview.isPending ? 'হিসাব হচ্ছে...' : 'প্রিভিউ দেখুন'}
+        {preview.isPending ? 'Working it out...' : 'Show the preview'}
       </button>
       {preview.data && <PreviewList preview={preview.data} />}
     </div>
@@ -242,11 +271,19 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
 
 function PreviewList({ preview }: { preview: DispatchPreview }) {
   if (preview.partners.length === 0) {
+<<<<<<< Updated upstream
     return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">এই সার্ভিস আর এলাকায় অফার পাওয়ার মতো কোনো পার্টনার নেই।</p>;
   }
   return (
     <div className="mt-[12px]">
       {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">উপজেলায় কেউ নেই, তাই জেলার পার্টনাররা দেখানো হচ্ছে।</p>}
+=======
+    return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">No partner in this service and area can get an offer.</p>;
+  }
+  return (
+    <div className="mt-[12px]">
+      {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">Nobody is in the upazila, so the district&apos;s partners are shown.</p>}
+>>>>>>> Stashed changes
       <ol className="flex flex-col gap-[8px]">
         {preview.partners.map((partner) => {
           const top = partner.parts
@@ -267,8 +304,13 @@ function PreviewList({ preview }: { preview: DispatchPreview }) {
                 <div className="h-full rounded-full bg-primary" style={{ width: `${partner.score ?? 50}%` }} />
               </div>
               <p className="mt-[6px] text-[11px] font-medium text-muted">
+<<<<<<< Updated upstream
                 {partner.wave === 1 ? 'প্রথম দলে অফার পাবে' : `${partner.wave} নম্বর দলে`}
                 {partner.score === null && ' · এখনো হিসাব হয়নি (মাঝামাঝি ধরা হয়েছে)'}
+=======
+                {partner.wave === 1 ? 'Gets the offer in the first group' : `In group ${partner.wave}`}
+                {partner.score === null && ' · not worked out yet (taken as middling)'}
+>>>>>>> Stashed changes
                 {top.length > 0 && ` · ${top.map((factor) => `${FACTOR_TEXT[factor].title.split(' ').slice(1).join(' ')} ${Math.round(partner.parts?.[factor] ?? 0)}`).join(', ')}`}
               </p>
             </li>

@@ -11,8 +11,13 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 import { AddSpecialistForm } from './AddSpecialistForm';
 
 /*
+<<<<<<< Updated upstream
  * The team icon in the partner's profile header. Opens "আমার টিম": every specialist working under this
  * partner, how many jobs each has running, a form to add a new one, and "সরান" to take one out (owner,
+=======
+ * The team icon in the partner's profile header. Opens "My team": every specialist working under this
+ * partner, how many jobs each has running, a form to add a new one, and "Remove" to take one out (owner,
+>>>>>>> Stashed changes
  * 2026-12-09; refused while they have a job running).
  */
 export function TeamButton({ userId, variant }: { userId: string; /** rail: the left bar on wide screens; header: the profile header on phones, where the rail is hidden. */ variant: 'rail' | 'header' }) {
@@ -21,7 +26,11 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
   const { data: team = [], isLoading, isError } = usePartnerTeam(userId);
   const remove = useRemoveTeamSpecialist(userId);
   const askRemove = (specialistId: string, name: string) => {
+<<<<<<< Updated upstream
     if (window.confirm(`${name}-কে আপনার টিম থেকে সরাবেন? চলমান কাজ থাকলে আগে সেগুলো অন্য কাউকে দিন বা শেষ করুন।`)) remove.mutate(specialistId);
+=======
+    if (window.confirm(`Remove ${name} from your team? If they have running jobs, give those to someone else or finish them first.`)) remove.mutate(specialistId);
+>>>>>>> Stashed changes
   };
 
   const close = () => {
@@ -34,8 +43,8 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        title="আমার টিম"
-        aria-label="আমার টিম"
+        title="My team"
+        aria-label="My team"
         className={
           variant === 'rail'
             ? railIconClass(isOpen)
@@ -47,7 +56,7 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
       </button>
 
       {isOpen && (
-        <SidePanelShell title="আমার টিম" onClose={close}>
+        <SidePanelShell title="My team" onClose={close}>
           <div className="pb-[24px]">
             {isAdding ? (
               <AddSpecialistForm userId={userId} onDone={() => setIsAdding(false)} onCancel={() => setIsAdding(false)} />
@@ -65,12 +74,20 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
             )}
 
             <p className="mb-[8px] mt-[20px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted">
+<<<<<<< Updated upstream
               স্পেশালিস্ট ({team.length})
+=======
+              Specialists ({team.length})
+>>>>>>> Stashed changes
             </p>
             {isLoading && <p className="text-[14px] font-medium text-muted">Loading your team...</p>}
-            {isError && <p className="text-[14px] font-medium text-[#d64545]">টিম লোড করা যায়নি।</p>}
+            {isError && <p className="text-[14px] font-medium text-[#d64545]">The team could not be loaded.</p>}
             {!isLoading && !isError && team.length === 0 && (
+<<<<<<< Updated upstream
               <p className="rounded-[12px] bg-surface p-[14px] text-[13px] font-medium text-muted">এখনো কোনো স্পেশালিস্ট নেই। উপরের &ldquo;Add worker&rdquo; দিয়ে যোগ করুন।</p>
+=======
+              <p className="rounded-[12px] bg-surface p-[14px] text-[13px] font-medium text-muted">No specialist yet. Add one with &ldquo;Add worker&rdquo; above.</p>
+>>>>>>> Stashed changes
             )}
 
             <ul className="flex flex-col gap-[8px]">
@@ -91,10 +108,14 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
                         type="button"
                         disabled={remove.isPending || specialist.activeJobs > 0}
                         onClick={() => askRemove(specialist.id, name)}
+<<<<<<< Updated upstream
                         title={specialist.activeJobs > 0 ? 'চলমান কাজ শেষ হলে সরানো যাবে' : 'টিম থেকে সরান'}
+=======
+                        title={specialist.activeJobs > 0 ? 'They can be removed once the running jobs are finished' : 'Remove from the team'}
+>>>>>>> Stashed changes
                         className="cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:cursor-not-allowed disabled:text-faint disabled:no-underline"
                       >
-                        সরান
+                        Remove
                       </button>
                     </span>
                   </li>

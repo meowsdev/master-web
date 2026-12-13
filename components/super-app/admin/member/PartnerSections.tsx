@@ -27,7 +27,11 @@ export function PartnerSections({
   const { data: duePayments = [] } = usePartnerDuePayments(adminId, partnerUserId);
   const decideCash = useDecideDueCash(adminId, null);
   const askRemove = (profileId: string, name: string) => {
+<<<<<<< Updated upstream
     if (window.confirm(`${name}-কে এই পার্টনারের টিম থেকে সরাবেন? অ্যাকাউন্ট থাকবে, শুধু এই পার্টনারের অধীনে আর থাকবে না।`)) removeSpecialist.mutate(profileId);
+=======
+    if (window.confirm(`Remove ${name} from this partner's team? The account stays; they are just no longer under this partner.`)) removeSpecialist.mutate(profileId);
+>>>>>>> Stashed changes
   };
   return (
     <>
@@ -45,7 +49,11 @@ export function PartnerSections({
       </Section>
 
       {duePayments.length > 0 && (
+<<<<<<< Updated upstream
         <Section title={`পে হিস্ট্রি (ডিউ পরিশোধ) · ${duePayments.length}`}>
+=======
+        <Section title={`Payment history (dues paid) · ${duePayments.length}`}>
+>>>>>>> Stashed changes
           <DuePaymentHistory payments={duePayments} onDecide={(id, isReceived) => decideCash.mutate({ id, isReceived })} isDeciding={decideCash.isPending} />
         </Section>
       )}
@@ -80,7 +88,11 @@ export function PartnerSections({
               onClick={() => setIsAdding(true)}
               className="mb-[10px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink"
             >
+<<<<<<< Updated upstream
               + স্পেশালিস্ট যোগ করুন
+=======
+              + Add a specialist
+>>>>>>> Stashed changes
             </button>
           ))}
         {partner.specialists.length === 0 && <p className="text-[14px] font-medium text-muted">No specialists yet.</p>}
@@ -101,7 +113,11 @@ export function PartnerSections({
                       onClick={() => askRemove(specialist.profileId!, specialist.name || specialist.mobileNumber)}
                       className="cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                     >
+<<<<<<< Updated upstream
                       সরান
+=======
+                      Remove
+>>>>>>> Stashed changes
                     </button>
                   )}
                 </span>

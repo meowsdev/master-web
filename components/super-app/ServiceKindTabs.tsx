@@ -19,7 +19,7 @@ export const SERVICE_KIND_TABS: ReadonlyArray<{ id: ServiceKind; label: string }
 export function ServiceKindTabs({ activeKind, onSelect }: { activeKind: ServiceKind; onSelect: (kind: ServiceKind) => void }) {
   return (
     <div className="-mx-[16px] px-[16px]">
-      <UnderlineTabs tabs={SERVICE_KIND_TABS} activeId={activeKind} onSelect={onSelect} label="সার্ভিসের ধরন" />
+      <UnderlineTabs tabs={SERVICE_KIND_TABS} activeId={activeKind} onSelect={onSelect} label="Service kind" />
     </div>
   );
 }

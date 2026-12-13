@@ -9,7 +9,7 @@ export const myManualPaymentsKey = (orderId?: string) => ['manual-payments-mine'
 
 const apiErrorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'পেমেন্টটি পাঠানো যায়নি।';
+  return (Array.isArray(message) ? message[0] : message) || 'The payment could not be sent.';
 };
 
 /** The company's bKash number. It changes almost never, so it is kept for the session. */
@@ -21,7 +21,7 @@ export function useBkashNumber() {
   });
 }
 
-/** What I have sent and where it stands ("যাচাই হচ্ছে" until the office answers). */
+/** What I have sent and where it stands ("Being checked" until the office answers). */
 export function useMyManualPayments(orderId?: string, enabled = true) {
   return useQuery({
     queryKey: myManualPaymentsKey(orderId),
@@ -50,7 +50,7 @@ export function useSubmitManualPayment(orderId?: string, onDone?: () => void) {
   return useMutation({
     mutationFn: (proof: ManualPaymentProof) => manualPaymentService.submit(proof),
     onSuccess: () => {
-      toast.success('পেমেন্টের তথ্য পাঠানো হয়েছে। অফিস যাচাই করে নিশ্চিত করবে।');
+      toast.success('The payment details were sent. The office will check and confirm them.');
       void queryClient.invalidateQueries({ queryKey: myManualPaymentsKey(orderId) });
       void queryClient.invalidateQueries({ queryKey: myManualPaymentsKey(undefined) });
       onDone?.();
@@ -66,7 +66,7 @@ export function useDecideManualPayment(staffId: string | undefined) {
     mutationFn: ({ id, isReceived, reviewNote }: { id: string; isReceived: boolean; reviewNote?: string }) =>
       isReceived ? manualPaymentService.approve(id) : manualPaymentService.reject(id, reviewNote),
     onSuccess: (_result, variables) => {
-      toast.success(variables.isReceived ? 'পেমেন্ট গ্রহণ করা হয়েছে।' : 'পেমেন্টটি বাতিল করা হয়েছে।');
+      toast.success(variables.isReceived ? 'The payment was accepted.' : 'The payment was rejected.');
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });

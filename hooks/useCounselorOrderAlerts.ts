@@ -16,7 +16,7 @@ interface CounselorOrderNotice {
 
 /**
  * A counselor's open app hears at once when an order becomes theirs (`counselor:order-assigned`): the sound, a popup
- * with "দেখুন", and the order list is read again. An order handed away from them only refreshes the list with a note.
+ * with "View", and the order list is read again. An order handed away from them only refreshes the list with a note.
  * If the socket is down, the list's own refresh still brings the change in.
  */
 export function useCounselorOrderAlerts({ isCounselor, userId, playSound }: { isCounselor: boolean; userId?: string | null; playSound: (type: 'offer') => void }) {
@@ -36,15 +36,15 @@ export function useCounselorOrderAlerts({ isCounselor, userId, playSound }: { is
       refresh();
       const label = notice.referenceCode ? ` #${notice.referenceCode}` : '';
       if (notice.removed) {
-        toast.info(`অর্ডার${label} অন্য কাউন্সেলরের কাছে গেছে`, { duration: 6000 });
+        toast.info(`Order${label} went to another counselor`, { duration: 6000 });
         return;
       }
       // Their own new order needs no popup: they just made it.
       if (notice.kind === 'OWN') return;
       playSound('offer');
-      toast.success(notice.kind === 'HANDOVER' ? `আপনাকে একটি অর্ডার হ্যান্ডওভার করা হয়েছে${label}` : `আপনি নতুন অর্ডার পেয়েছেন${label}`, {
+      toast.success(notice.kind === 'HANDOVER' ? `An order was handed over to you${label}` : `You have a new order${label}`, {
         duration: 10000,
-        action: { label: 'দেখুন', onClick: () => selectOrder(userId, notice.orderId) },
+        action: { label: 'View', onClick: () => selectOrder(userId, notice.orderId) },
       });
     };
 

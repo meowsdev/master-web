@@ -42,7 +42,7 @@ export interface BubbleUnread {
 /*
  * A chat message (typed, or a voice message): mine on the right (mint), theirs on the left (white) with the sender's
  * name on top. Unread (not read yet by me): a red-gradient bar on its edge and a soft red ring, and above the first one
- * a red-gradient "N টি নতুন মেসেজ" line, like WhatsApp and Messenger; it stays while the chat is open.
+ * a red-gradient "N new messages" line, like WhatsApp and Messenger; it stays while the chat is open.
  */
 export function MessageBubble({ message, isMine, unread, senderPhoto, readState }: {
   message: Message;
@@ -57,7 +57,7 @@ export function MessageBubble({ message, isMine, unread, senderPhoto, readState 
   const unreadLine = unread?.firstOfCount ? (
     <div role="separator" className="flex shrink-0 items-center gap-[10px] py-[2px]">
       <span className="h-px flex-1 bg-brand-red/25" />
-      <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} টি নতুন মেসেজ</span>
+      <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} new messages</span>
       <span className="h-px flex-1 bg-brand-red/25" />
     </div>
   ) : null;
@@ -113,9 +113,9 @@ export function MessageBubble({ message, isMine, unread, senderPhoto, readState 
       )}
       {/* A photo: up to 260px wide in the chat; tap it to see it full screen here, with zoom (ImageViewer). */}
       {message.type === MessageType.IMAGE && isChatImagePath(message.fileUrl) && (
-        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(message.fileUrl!))} title="বড় করে দেখুন" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
+        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(message.fileUrl!))} title="View larger" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
-          <img src={uploadedFileSrc(message.fileUrl)} alt="ছবি" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
+          <img src={uploadedFileSrc(message.fileUrl)} alt="Photo" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
         </button>
       )}
       {message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>}

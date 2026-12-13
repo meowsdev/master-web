@@ -11,16 +11,16 @@ import { ClientSidebarTop } from '../ClientSidebarTop';
 import { SupportAvatar } from '../support/SupportAvatar';
 
 const ALL = 'All';
-const UNREAD = 'আনরিড';
-const READ = 'পড়া';
+const UNREAD = 'Unread';
+const READ = 'Read';
 const FILTERS = [UNREAD, READ];
 
 const shortTime = (iso: string) =>
-  new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /*
  * The bell's list, in the middle column like every other rail tab (owner, 2026-12-10): everything the platform has
- * told this person, newest first, with All / আনরিড / পড়া chips and the search. A row opens what it is about — the
+ * told this person, newest first, with All / Unread / Read chips and the search. A row opens what it is about — the
  * order, with its details on the right, exactly as the request list does — and is marked read.
  */
 export function NotificationsSidebar({
@@ -85,12 +85,12 @@ export function NotificationsSidebar({
         categoryNames={FILTERS}
         chipCounts={chipCounts}
         isSearchCollapsed={false}
-        searchPlaceholder="নোটিফিকেশন খুঁজুন..."
+        searchPlaceholder="Search notifications..."
         profileSlot={profileSlot}
       />
 
       <div className="flex items-center justify-between gap-[8px] px-[16px] pb-[6px]">
-        <p className="text-[13px] font-semibold text-ink">নোটিফিকেশন</p>
+        <p className="text-[13px] font-semibold text-ink">Notifications</p>
         {chipCounts[UNREAD] > 0 && (
           <button
             type="button"
@@ -98,7 +98,7 @@ export function NotificationsSidebar({
             disabled={markAllRead.isPending}
             className="cursor-pointer text-[12px] font-semibold text-primary disabled:text-faint"
           >
-            সব পড়া হয়েছে
+            Mark all read
           </button>
         )}
       </div>
@@ -107,7 +107,7 @@ export function NotificationsSidebar({
         {isLoading && <LoadingState />}
         {!isLoading && visible.length === 0 && (
           <p className="p-[24px] text-center text-[14px] font-medium leading-relaxed text-muted">
-            {items.length === 0 ? 'এখনো কোনো নোটিফিকেশন নেই। নতুন রিকোয়েস্ট, অনুমোদন বা অর্ডারের খবর এলে এখানে জমা থাকবে।' : 'কিছু মেলেনি।'}
+            {items.length === 0 ? 'No notification yet. New requests, approvals and order news are kept here.' : 'Nothing matched.'}
           </p>
         )}
         {visible.map((item) => (
@@ -124,7 +124,7 @@ export function NotificationsSidebar({
             <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
               <span className="flex items-start justify-between gap-[8px]">
                 <span className={`min-w-0 text-[14px] leading-snug tracking-[-0.3px] text-ink ${item.readAt ? 'font-medium' : 'font-semibold'}`}>{item.title}</span>
-                {!item.readAt && <span aria-label="আনরিড" className="mt-[6px] size-[8px] shrink-0 rounded-full bg-primary" />}
+                {!item.readAt && <span aria-label="Unread" className="mt-[6px] size-[8px] shrink-0 rounded-full bg-primary" />}
               </span>
               {item.body && <span className="text-[13px] font-medium leading-snug text-muted">{item.body}</span>}
               <span className="text-[12px] font-medium text-faint">

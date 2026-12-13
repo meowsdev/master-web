@@ -50,13 +50,13 @@ const FALLBACK_ICE: RTCIceServer[] = [{ urls: ['stun:stun.l.google.com:19302', '
 
 type FinishReason = CallEndReason | 'failed' | 'disconnected';
 const END_TEXT: Record<FinishReason, string> = {
-  ended: 'কল শেষ',
-  cancelled: 'কল বাতিল',
-  'no-answer': 'কেউ ধরেননি',
-  declined: 'কল কেটে দিয়েছেন',
-  moved: 'কলটি অন্য ট্যাবে চলছে',
-  failed: 'কল করা যায়নি',
-  disconnected: 'সংযোগ বিচ্ছিন্ন, কল শেষ',
+  ended: 'Call ended',
+  cancelled: 'Call cancelled',
+  'no-answer': 'Nobody answered',
+  declined: 'The call was declined',
+  moved: 'The call is running in another tab',
+  failed: 'The call could not be made',
+  disconnected: 'Disconnected, call ended',
 };
 
 interface PeerLink {
@@ -107,7 +107,7 @@ class CallEngine {
 
   /** Call from a place: an order's chat (group) or a support thread (1-to-1). Throws a Bangla message on failure. */
   async start(target: CallTarget) {
-    if (this.isBusy()) throw new Error('আপনি এখন একটি কলে আছেন');
+    if (this.isBusy()) throw new Error('You are already on a call');
     const kind = target.kind ?? 'AUDIO';
     set({ status: 'connecting', endedReason: null, minimized: false });
     try {
@@ -123,7 +123,7 @@ class CallEngine {
   /** Answer a ringing call, or join a group call that is running (also a call missed earlier). */
   async join(call: Pick<CallSummary, 'id' | 'kind'>) {
     if (get().call?.id === call.id && this.isBusy()) return;
-    if (this.isBusy()) throw new Error('আগে চলমান কলটি শেষ করুন');
+    if (this.isBusy()) throw new Error('End the call you are on first');
     set((state) => ({ status: 'connecting', endedReason: null, minimized: false, incoming: state.incoming.filter((c) => c.id !== call.id) }));
     try {
       await Promise.all([this.openMedia(call.kind === 'VIDEO'), this.loadIceServers()]);
@@ -186,7 +186,7 @@ class CallEngine {
     return calls;
   }
 
-  /** The person tapped "শব্দ চালু করুন" after the browser blocked the call's sound. */
+  /** The person tapped "Turn on sound" after the browser blocked the call's sound. */
   resumeAudio() {
     set({ audioBlocked: false });
     document.querySelectorAll<HTMLAudioElement>('audio[data-call-audio]').forEach((audio) => {
@@ -207,8 +207,8 @@ class CallEngine {
     set((state) => ({ incoming: state.incoming.filter((c) => c.id !== callId) }));
     // Did not pick up in time, but the group call goes on: offer to join (the chat shows the same in its bar).
     if (reason === 'timeout' && missed?.mode === 'GROUP' && get().call?.id !== callId) {
-      toast('মিসড কল', {
-        description: `${missed.title}: কল এখনো চলছে`,
+      toast('Missed call', {
+        description: `${missed.title}: the call is still running`,
         duration: 15_000,
         action: { label: 'Join', onClick: () => void this.join(missed).catch((err: Error) => toast.error(err.message)) },
       });
@@ -498,7 +498,7 @@ class CallEngine {
   /** Microphone (and camera for a video call). A camera that cannot start leaves a working audio call. */
   private async openMedia(withVideo: boolean) {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      throw new Error('এই ব্রাউজারে কল করা যায় না (HTTPS লাগবে)');
+      throw new Error('This browser cannot make calls (HTTPS is needed)');
     }
     const audio: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
     if (withVideo) {
@@ -507,7 +507,7 @@ class CallEngine {
         set({ localStream: stream, muted: false, cameraOff: false, noCamera: false });
         return;
       } catch {
-        toast.info('ক্যামেরা চালু করা যায়নি, অডিওতে কল হচ্ছে');
+        toast.info('The camera could not start; the call is audio only');
       }
     }
     try {
@@ -515,9 +515,9 @@ class CallEngine {
       set({ localStream: stream, muted: false, cameraOff: true, noCamera: withVideo });
     } catch (err) {
       const name = err instanceof DOMException ? err.name : '';
-      if (name === 'NotFoundError') throw new Error('কোনো মাইক্রোফোন পাওয়া যায়নি');
-      if (name === 'NotReadableError') throw new Error('মাইক্রোফোন অন্য কোনো অ্যাপ ব্যবহার করছে');
-      throw new Error('মাইক্রোফোনের অনুমতি দিন (ব্রাউজারের ঠিকানার পাশের তালা চিহ্নে)');
+      if (name === 'NotFoundError') throw new Error('No microphone was found');
+      if (name === 'NotReadableError') throw new Error('Another app is using the microphone');
+      throw new Error('Allow microphone access (the padlock next to the browser address bar)');
     }
   }
 
@@ -556,12 +556,12 @@ class CallEngine {
 
   private async request<T extends object>(event: string, payload: unknown): Promise<T> {
     const socket = this.socket ?? getChatSocket();
-    if (!socket) throw new Error('লগ ইন করে আবার চেষ্টা করুন');
+    if (!socket) throw new Error('Log in and try again');
     let ack: CallAck<T>;
     try {
       ack = (await socket.timeout(ACK_TIMEOUT_MS).emitWithAck(event, payload)) as CallAck<T>;
     } catch {
-      throw new Error('সার্ভারে পৌঁছানো যায়নি, আবার চেষ্টা করুন');
+      throw new Error('The server could not be reached, try again');
     }
     if (!ack?.ok) throw new Error((ack as { error?: string })?.error || END_TEXT.failed);
     return ack;

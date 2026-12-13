@@ -93,7 +93,7 @@ export function useSupportLock(userId: string, threadId: string | null, enabled:
     supportChatService
       .claimLock(threadId, true)
       .then(apply)
-      .catch(() => toast.error('নেওয়া যায়নি, আবার চেষ্টা করুন'));
+      .catch(() => toast.error('It could not be taken, please try again'));
   }, [threadId, apply]);
 
   /** A message was sent: the server made it ours. */

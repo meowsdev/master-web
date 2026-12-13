@@ -8,8 +8,8 @@ import { useBookingTimeSlots } from '@/hooks/useBookingTimeSlots';
 
 export type HoldFollowUp = { date: string; slot: string } | null;
 
-/** "2026-12-10" → "10 ডিসেম্বর" (English digits). */
-const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long' });
+/** "2026-12-10" → "10 December" (English digits). */
+const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
 /*
  * Holding a running order asks when to follow up with the client (owner, 2026-12-08), in the same day / time picker
@@ -23,15 +23,20 @@ export function HoldFollowUpField({ value, onChange }: { value: HoldFollowUp; on
 
   return (
     <div>
+<<<<<<< Updated upstream
       <p className="text-[14px] font-semibold text-ink">কবে ক্লায়েন্টের সাথে ফলো-আপ করবেন?</p>
       <p className="mt-[2px] text-[12px] font-medium text-muted">ওই সময়ে ক্লায়েন্টের সাথে কথা বলতে হবে। মিস করলে র‍্যাংকিং কমবে, আর কাউন্সেলর বিষয়টা দেখবেন। ক্লায়েন্ট এই সময় দেখবেন না।</p>
+=======
+      <p className="text-[14px] font-semibold text-ink">When will you follow up with the client?</p>
+      <p className="mt-[2px] text-[12px] font-medium text-muted">You have to talk to the client at that time. Missing it lowers your ranking and a counselor takes it over. The client does not see this time.</p>
+>>>>>>> Stashed changes
       <button
         type="button"
         onClick={() => setIsPicking(true)}
         className="mt-[8px] flex h-[40px] w-full cursor-pointer items-center gap-[8px] rounded-[10px] border border-chip bg-white px-[12px] text-left text-[14px] font-semibold text-ink"
       >
         <HugeiconsIcon icon={Calendar03Icon} size={18} className="shrink-0" />
-        <span className={`min-w-0 truncate ${value ? '' : 'text-muted'}`}>{value ? `${dayLabel(value.date)} · ${value.slot}` : 'দিন ও সময় বেছে নিন'}</span>
+        <span className={`min-w-0 truncate ${value ? '' : 'text-muted'}`}>{value ? `${dayLabel(value.date)} · ${value.slot}` : 'Choose a day and a time'}</span>
       </button>
       {isPicking && (
         <SchedulePickerDialog

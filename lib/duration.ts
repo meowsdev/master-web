@@ -31,11 +31,11 @@ export const formatDhakaTime = (iso: string, withDay = true) =>
     hour12: true,
   });
 
-/** Minutes in words, e.g. 150 → "2 ঘণ্টা 30 মিনিট", 45 → "45 মিনিট". */
+/** Minutes in words, e.g. 150 → "2 hr 30 min", 45 → "45 min". */
 export const formatDuration = (minutes: number) => {
   const total = Math.max(0, Math.round(minutes));
   const hours = Math.floor(total / 60);
   const rest = total % 60;
-  if (hours === 0) return `${rest} মিনিট`;
-  return rest === 0 ? `${hours} ঘণ্টা` : `${hours} ঘণ্টা ${rest} মিনিট`;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`;
 };

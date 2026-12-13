@@ -19,13 +19,13 @@ export function PlatformCommissionCard() {
     mutationFn: platformSettingsService.setPlatformOrderCommission,
     onSuccess: (saved) => {
       queryClient.setQueryData(QUERY_KEY, saved);
-      toast.success(`প্ল্যাটফর্মের অর্ডারে গ্লোবাল কমিশন এখন ${saved.rate}%`);
+      toast.success(`The global commission on platform orders is now ${saved.rate}%`);
     },
-    onError: () => toast.error('সেভ করা যায়নি, আবার চেষ্টা করুন।'),
+    onError: () => toast.error('It could not be saved, try again.'),
   });
 
   if (isLoading) return null;
-  if (isError || !data) return <p className="mt-[8px] text-[12px] font-medium text-[#d64545]">গ্লোবাল কমিশন লোড করা যায়নি।</p>;
+  if (isError || !data) return <p className="mt-[8px] text-[12px] font-medium text-[#d64545]">The global commission could not be loaded.</p>;
   return <RateForm key={data.rate} saved={data.rate} isSaving={save.isPending} onSave={(rate) => save.mutate(rate)} />;
 }
 
@@ -37,8 +37,8 @@ function RateForm({ saved, isSaving, onSave }: { saved: number; isSaving: boolea
   return (
     <div className="rounded-[12px] border border-line bg-white p-[14px]">
       <span className="flex flex-col">
-        <span className="text-[14px] font-semibold text-ink">প্ল্যাটফর্মের অর্ডারে কমিশন</span>
-        <span className="text-[12px] font-medium text-muted">এখন {saved}% · প্ল্যাটফর্ম থেকে পাওয়া প্রতিটি অর্ডারে প্ল্যাটফর্মের ভাগ</span>
+        <span className="text-[14px] font-semibold text-ink">Commission on platform orders</span>
+        <span className="text-[12px] font-medium text-muted">Now {saved}% · the platform&apos;s share of every order that comes from the platform</span>
       </span>
       <div className="mt-[12px] flex items-center gap-[8px]">
         <input
@@ -62,9 +62,13 @@ function RateForm({ saved, isSaving, onSave }: { saved: number; isSaving: boolea
           {isSaving ? 'Saving...' : 'Save'}
         </button>
       </div>
-      {!isValid && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">০ থেকে ১০০-এর মধ্যে লিখুন।</p>}
+      {!isValid && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">Write a number between 0 and 100.</p>}
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
         যে পার্টনারের নিজের আলাদা হার নেই (নতুন সব পার্টনার) সে এটা পাবে। কারো জন্য আলাদা হার দিতে তার প্রোফাইলের Commission অংশে যান। বদলালে নতুন অর্ডারে লাগবে, চলমান অর্ডারে না।
+=======
+        Any partner without a rate of their own (every new partner) gets this one. To give someone a different rate, go to the Commission section of their profile. A change applies to new orders, not running ones.
+>>>>>>> Stashed changes
       </p>
     </div>
   );

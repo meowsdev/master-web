@@ -26,10 +26,10 @@ export function PartnerTermsGate({ userId }: { userId: string }) {
     mutationFn: () => partnerTermsService.accept(data!.terms.version),
     onSuccess: (result) => {
       queryClient.setQueryData(queryKey, result);
-      toast.success('নতুন শর্তাবলি মেনে নিয়েছেন। ধন্যবাদ।');
+      toast.success('You accepted the new terms. Thank you.');
     },
     onError: (error) => {
-      toast.error(apiError(error, 'মেনে নেওয়া যায়নি, আবার চেষ্টা করুন।'));
+      toast.error(apiError(error, 'They could not be accepted, please try again.'));
       // Most likely an even newer version: show it.
       setHasAccepted(false);
       void queryClient.invalidateQueries({ queryKey });
@@ -42,14 +42,14 @@ export function PartnerTermsGate({ userId }: { userId: string }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-[16px]">
       <div role="dialog" aria-modal="true" aria-label={data.terms.title} className="flex max-h-[90vh] w-full max-w-[560px] flex-col rounded-[16px] bg-white text-ink shadow-xl">
         <div className="shrink-0 border-b border-line px-[20px] py-[14px]">
-          <p className="text-[13px] font-semibold text-primary">শর্তাবলি হালনাগাদ হয়েছে</p>
-          <p className="mt-[2px] text-[12px] font-medium text-muted">কাজ চালিয়ে যেতে নতুন শর্তগুলো পড়ে মেনে নিন।</p>
+          <p className="text-[13px] font-semibold text-primary">The terms have been updated</p>
+          <p className="mt-[2px] text-[12px] font-medium text-muted">Read and accept the new terms to carry on working.</p>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-[20px] py-[16px]">
           <TermsText terms={data.terms} />
           <label className="mt-[16px] flex cursor-pointer items-start gap-[10px] rounded-[12px] bg-surface p-[12px]">
             <input type="checkbox" checked={hasAccepted} onChange={(event) => setHasAccepted(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
-            <span className="text-[13px] font-semibold leading-relaxed text-ink">আমি উপরের সব শর্ত পড়েছি, বুঝেছি এবং মেনে নিচ্ছি। আমার কাজ ও আচরণের সম্পূর্ণ দায়ভার আমার নিজের।</span>
+            <span className="text-[13px] font-semibold leading-relaxed text-ink">I have read, understood and accept all the terms above. The work I do and the way I behave are entirely my own responsibility.</span>
           </label>
         </div>
         <div className="shrink-0 border-t border-line px-[20px] py-[14px]">
@@ -59,7 +59,7 @@ export function PartnerTermsGate({ userId }: { userId: string }) {
             onClick={() => accept.mutate()}
             className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {accept.isPending ? 'একটু অপেক্ষা...' : 'মেনে নিচ্ছি'}
+            {accept.isPending ? 'One moment...' : 'I accept'}
           </button>
         </div>
       </div>

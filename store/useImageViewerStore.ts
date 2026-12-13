@@ -9,6 +9,6 @@ interface ImageViewerState {
 /** The one full-screen picture viewer of the page (components/ui/ImageViewer.tsx): any picture opens it here. */
 export const useImageViewerStore = create<ImageViewerState>((set) => ({
   image: null,
-  open: (src, alt = 'ছবি') => set({ image: { src, alt } }),
+  open: (src, alt = 'Photo') => set({ image: { src, alt } }),
   close: () => set({ image: null }),
 }));

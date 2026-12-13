@@ -72,10 +72,14 @@ export function PartnerOrderWorkspace({ order, userId, onBack, onUpdateStatus, i
   const openPanel = useOrderPanelStore((state) => state.open);
   // The status box: the order's partner and specialist hold / resume, cancel, and complete (through Work Complete).
   const workComplete = workCompleteState(order);
-  // "পৌঁছেছি, কাজ শুরু" from the + menu (the timing card has the same button).
+  // "I have arrived, start the work" from the + menu (the timing card has the same button).
   const { markArrived } = useOrderTiming(order, userId);
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
+<<<<<<< Updated upstream
   // "শিডিউল চেঞ্জ" in the + menu: the new day / hour waits for the client's approval.
+=======
+  // "Change schedule" in the + menu: the new day / hour waits for the client's approval.
+>>>>>>> Stashed changes
   const schedule = useOrderScheduleChange(order, userId);
   // A digital order's delivered links: the card sits at the moment the work was handed over.
   const delivery = useOrderDelivery(order, userId);

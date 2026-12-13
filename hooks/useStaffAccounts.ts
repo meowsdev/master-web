@@ -12,10 +12,10 @@ const apiErrorMessage = (error: unknown, fallback: string) => {
 /** Bengali names of the positions, used on every staff screen. */
 export const STAFF_ROLE_LABEL: Record<string, string> = {
   ADMIN: 'Admin',
-  MANAGER: 'ম্যানেজার',
-  SUPPORT: 'সাপোর্ট',
-  HR: 'এইচআর',
-  COUNSELOR: 'কাউন্সেলর',
+  MANAGER: 'Manager',
+  SUPPORT: 'Support',
+  HR: 'HR',
+  COUNSELOR: 'Counselor',
 };
 
 export const GRANTABLE_STAFF_ROLES: StaffRole[] = ['MANAGER', 'SUPPORT', 'HR', 'COUNSELOR'];
@@ -37,19 +37,19 @@ export function useStaffAccounts(adminId: string | undefined) {
   const create = useMutation({
     mutationFn: adminStaffService.create,
     onSuccess: (created) => {
-      toast.success(`${created.name ?? 'স্টাফ'} যোগ হয়েছে। তিনি এই নম্বরে OTP দিয়ে লগইন করবেন।`);
+      toast.success(`${created.name ?? 'The staff member'} was added. They log in with an OTP on this number.`);
       void queryClient.invalidateQueries({ queryKey: key });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'স্টাফ যোগ করা যায়নি।')),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The staff member could not be added.')),
   });
 
   const update = useMutation({
     mutationFn: ({ staffId, change }: { staffId: string; change: { role?: AssignableRole; status?: 'ACTIVE' | 'SUSPENDED' } }) => adminStaffService.update(staffId, change),
     onSuccess: () => {
-      toast.success('পরিবর্তন সেভ হয়েছে।');
+      toast.success('The changes were saved.');
       void queryClient.invalidateQueries({ queryKey: key });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'পরিবর্তন সেভ করা যায়নি।')),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The changes could not be saved.')),
   });
 
   return { staff, isLoading, create, update };

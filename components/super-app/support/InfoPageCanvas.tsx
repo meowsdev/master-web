@@ -18,7 +18,7 @@ export function InfoPageCanvas({ pageKey, onClose, onBack }: { pageKey: CompanyP
           <HugeiconsIcon icon={ArrowLeft01Icon} size={20} />
         </button>
         <h2 className="min-w-0 flex-1 truncate text-[16px] font-semibold text-ink">{companyPageTitle(pageKey)}</h2>
-        <button type="button" onClick={onClose} aria-label="বন্ধ করুন" title="বন্ধ করুন" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-surface">
+        <button type="button" onClick={onClose} aria-label="Close" title="Close" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-surface">
           <HugeiconsIcon icon={Cancel01Icon} size={20} />
         </button>
       </header>

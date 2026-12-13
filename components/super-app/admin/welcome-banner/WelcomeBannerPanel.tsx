@@ -10,8 +10,8 @@ import { MobileAppPromoCard } from '../../MobileAppPromoCard';
  */
 export function WelcomeBannerPanel({ onClose }: { onClose: () => void }) {
   return (
-    <SidePanelShell title="লগইনের আগের ব্যানার" onClose={onClose}>
-      <p className="text-[13px] font-semibold text-muted">দর্শকরা যা দেখছেন</p>
+    <SidePanelShell title="Banner before login" onClose={onClose}>
+      <p className="text-[13px] font-semibold text-muted">What visitors see</p>
       {/* The real 500px card, shrunk to fit the panel. */}
       <div className="mt-[8px] flex justify-center">
         <div style={{ zoom: 0.9 }}>

@@ -9,9 +9,15 @@ import { reviewService } from '@/services/review.service';
 import { ReviewList } from './ReviewList';
 
 const EMPTY_TEXT = {
+<<<<<<< Updated upstream
   CLIENT: 'এখনো কোনো পার্টনার আপনাকে রেটিং দেননি।',
   PARTNER: 'এখনো কোনো ক্লায়েন্ট রিভিউ দেননি।',
   SPECIALIST: 'আপনার করা কাজে এখনো কোনো ক্লায়েন্ট রিভিউ দেননি।',
+=======
+  CLIENT: 'No partner has rated you yet.',
+  PARTNER: 'No client has reviewed you yet.',
+  SPECIALIST: 'No client has reviewed a job you did yet.',
+>>>>>>> Stashed changes
 } as const;
 
 type Role = keyof typeof EMPTY_TEXT;
@@ -21,7 +27,7 @@ export const useMyReviews = (userId: string) =>
   useQuery({ queryKey: ['my-reviews', userId], queryFn: () => reviewService.getMyReviews(), staleTime: 30000 });
 
 /*
- * The star next to a signed-in person's name. Pressing it opens "আমার রিভিউ": their average and every recent
+ * The star next to a signed-in person's name. Pressing it opens "My reviews": their average and every recent
  * review about them, with who wrote it and on which order. Falls back to the stored rating until the list loads.
  */
 export function MyRatingButton({ userId, role, storedRating }: { userId: string; role: Role; storedRating?: number }) {
@@ -35,7 +41,7 @@ export function MyRatingButton({ userId, role, storedRating }: { userId: string;
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        title="আমার রিভিউ দেখুন"
+        title="See my reviews"
         className="flex shrink-0 cursor-pointer items-center gap-[3px] rounded-full text-[13px] font-semibold text-ink underline-offset-2 hover:underline"
       >
         <HugeiconsIcon icon={StarIcon} size={13} className="shrink-0 fill-[#f5a524] text-[#f5a524]" />
@@ -44,9 +50,9 @@ export function MyRatingButton({ userId, role, storedRating }: { userId: string;
       </button>
 
       {isOpen && (
-        <SidePanelShell title="আমার রিভিউ" onClose={() => setIsOpen(false)}>
+        <SidePanelShell title="My reviews" onClose={() => setIsOpen(false)}>
           {isLoading && <p className="text-[14px] font-medium text-muted">Loading reviews...</p>}
-          {isError && <p className="text-[14px] font-medium text-[#d64545]">রিভিউ লোড করা যায়নি।</p>}
+          {isError && <p className="text-[14px] font-medium text-[#d64545]">The reviews could not be loaded.</p>}
           {data && (
             <>
               <div className="mb-[16px] flex items-center gap-[12px] rounded-[16px] bg-gradient-to-b from-white to-secondary p-[16px]">
@@ -56,12 +62,12 @@ export function MyRatingButton({ userId, role, storedRating }: { userId: string;
                     {'★'.repeat(Math.round(data.rating))}
                     <span className="text-muted">{'★'.repeat(5 - Math.round(data.rating))}</span>
                   </span>
-                  <span className="text-[13px] font-medium text-muted">মোট {data.count}টি রিভিউ</span>
+                  <span className="text-[13px] font-medium text-muted">{data.count} reviews in total</span>
                 </div>
               </div>
               <ReviewList reviews={data.reviews} emptyText={EMPTY_TEXT[role]} />
               {data.count > data.reviews.length && (
-                <p className="mt-[10px] text-center text-[12px] font-medium text-muted">সর্বশেষ {data.reviews.length}টি রিভিউ দেখানো হচ্ছে</p>
+                <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Showing the latest {data.reviews.length} reviews</p>
               )}
             </>
           )}

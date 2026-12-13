@@ -41,17 +41,21 @@ function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; ro
     <>
       <OrderSelect
         icon={CheckmarkCircle02Icon}
+<<<<<<< Updated upstream
         placeholder={isSpecialist ? 'জেলা' : 'জেলা (optional)'}
+=======
+        placeholder={isSpecialist ? 'District' : 'District (optional)'}
+>>>>>>> Stashed changes
         value={form.districtId}
-        options={locations.districts.map((district) => ({ value: district.id, label: district.bnName || district.name }))}
+        options={locations.districts.map((district) => ({ value: district.id, label: district.name }))}
         onChange={(value) => form.selectDistrict(value ? Number(value) : null)}
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="উপজেলা"
+        placeholder="Upazila"
         value={form.upazilaId}
         disabled={form.districtId === null}
-        options={locations.upazilas.map((upazila) => ({ value: upazila.id, label: upazila.bnName || upazila.name }))}
+        options={locations.upazilas.map((upazila) => ({ value: upazila.id, label: upazila.name }))}
         onChange={(value) => form.setUpazilaId(value ? Number(value) : null)}
       />
     </>
@@ -91,7 +95,11 @@ function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; ro
               value={form.address}
               onChange={(event) => form.setAddress(event.target.value)}
               maxLength={300}
+<<<<<<< Updated upstream
               placeholder={isSpecialist ? 'ওয়ার্কশপ / বাসার ঠিকানা' : 'বাসার ঠিকানা'}
+=======
+              placeholder={isSpecialist ? 'Workshop / home address' : 'Home address'}
+>>>>>>> Stashed changes
               className={fieldControlClass}
             />
           </OrderField>
@@ -110,7 +118,7 @@ function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; ro
             {form.isSaving ? 'Adding...' : TITLE[role]}
           </button>
         </div>
-        {form.missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {form.missing.join(', ')}</p>}
+        {form.missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {form.missing.join(', ')}</p>}
       </div>
     </SidePanelShell>
   );

@@ -54,14 +54,14 @@ export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
     if (recorderRef.current) return;
     const format = pickVoiceFormat();
     if (!format || !navigator.mediaDevices?.getUserMedia) {
-      toast.error('এই ব্রাউজারে ভয়েস রেকর্ড করা যায় না।');
+      toast.error('This browser cannot record voice.');
       return;
     }
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      toast.error('মাইক্রোফোন ব্যবহারের অনুমতি দিন, তারপর আবার চেষ্টা করুন।');
+      toast.error('Allow microphone access, then try again.');
       return;
     }
     const recorder = new MediaRecorder(stream, { mimeType: format.mimeType });
@@ -80,7 +80,7 @@ export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
       // Under a second is a slip of the finger, as in WhatsApp.
       if (!keep) return;
       if (length < 1 || audio.size === 0) {
-        toast.info('ভয়েস মেসেজ খুব ছোট, আবার রেকর্ড করুন।');
+        toast.info('The voice message is too short, record it again.');
         return;
       }
       onFinishedRef.current({ audio, extension: format.extension, seconds: Math.min(length, VOICE_MAX_SECONDS) });

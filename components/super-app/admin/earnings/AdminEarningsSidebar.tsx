@@ -15,18 +15,22 @@ import { PartnerOrderChargeCard } from './PartnerOrderChargeCard';
 import { BkashNumberCard } from './BkashNumberCard';
 import { PlatformCommissionCard } from './PlatformCommissionCard';
 import { StatTile } from '../../partner/earnings/StatTile';
+<<<<<<< Updated upstream
 import { bnMonth, bnNumber } from '../../partner/earnings/earnings-format';
+=======
+import { formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-format';
+>>>>>>> Stashed changes
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 type Tab = 'SUMMARY' | 'MONTHLY' | 'PARTNERS';
 const TABS = [
-  { id: 'SUMMARY', label: 'সারাংশ' },
-  { id: 'MONTHLY', label: 'মাসিক' },
-  { id: 'PARTNERS', label: 'পার্টনার অনুযায়ী' },
+  { id: 'SUMMARY', label: 'Summary' },
+  { id: 'MONTHLY', label: 'Monthly' },
+  { id: 'PARTNERS', label: 'By partner' },
 ] as const;
 
 const sectionTitleClass = 'mb-[8px] mt-[20px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted';
-const percent = (value: number) => `${bnNumber(value, 2)}%`;
+const percent = (value: number) => `${formatNumber(value, 2)}%`;
 
 /*
  * Admin's Earnings tab: the platform's commission income (after approved parts / costs), the last six months,
@@ -42,12 +46,12 @@ export function AdminEarningsSidebar({ user, onPartnerOpened }: { user: User; on
       <SidebarHeaderBar>
         <StaffSidebarHeader user={user} />
       </SidebarHeaderBar>
-      <h2 className="shrink-0 px-[16px] pt-[14px] text-[18px] font-semibold tracking-[-0.36px] text-ink">আয়ের হিসাব</h2>
+      <h2 className="shrink-0 px-[16px] pt-[14px] text-[18px] font-semibold tracking-[-0.36px] text-ink">Earnings</h2>
       <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label="Earnings" />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[24px]">
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">আয়ের হিসাব লোড করা যায়নি।</p>}
+        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">The earnings could not be loaded.</p>}
         {data && tab === 'SUMMARY' && <Summary report={data} />}
         {data && tab === 'MONTHLY' && <Monthly report={data} />}
         {data && tab === 'PARTNERS' && <Partners report={data} onPartnerOpened={onPartnerOpened} />}
@@ -63,37 +67,41 @@ function Summary({ report }: { report: AdminEarningsReport }) {
   return (
     <>
       <div className="rounded-[14px] bg-secondary p-[16px]">
-        <p className="text-[13px] font-semibold text-ink">মোট কমিশন আয়</p>
+        <p className="text-[13px] font-semibold text-ink">Total commission income</p>
         <p className="mt-[2px] text-[28px] font-semibold tracking-[-0.6px] text-ink">{formatTaka(summary.commissionTotal)}</p>
         <p className="mt-[4px] text-[12px] font-medium text-ink">
-          {bnNumber(summary.completedOrders)}টি সম্পন্ন অর্ডার থেকে · মোট বিলের গড় {percent(summary.averageCommissionPercent)}
+          From {formatNumber(summary.completedOrders)} finished orders · {percent(summary.averageCommissionPercent)} of the billed total on average
         </p>
       </div>
 
       <div className="mt-[12px] grid grid-cols-2 gap-[8px]">
-        <StatTile label="এই মাসে" value={formatTaka(summary.thisMonth)} hint={`গত মাসের চেয়ে ${change >= 0 ? '+' : ''}${formatTaka(change)}`} />
-        <StatTile label="আসন্ন কমিশন" value={formatTaka(summary.expectedCommission)} hint={`${bnNumber(summary.activeOrders)}টি চলমান অর্ডার`} />
-        <StatTile label="মোট বিল (GMV)" value={formatTaka(summary.billedTotal)} />
-        <StatTile label="পার্টনারদের টিপস" value={formatTaka(summary.partnerTips)} hint="পুরোটা পার্টনার পায়" />
-        <StatTile label="ক্যাশ কাজের কমিশন" value={formatTaka(summary.cashCommission)} hint="পার্টনার Due দিলে আসে" />
-        <StatTile label="অনলাইন কাজের কমিশন" value={formatTaka(summary.onlineCommission)} hint="পেমেন্ট থেকেই রাখা" />
-        <StatTile label="অনুমোদিত পার্টস / খরচ" value={formatTaka(summary.approvedCosts)} />
-        <StatTile label="খরচের জন্য কমিশন কমেছে" value={formatTaka(summary.commissionReducedByCosts)} />
+        <StatTile label="This month" value={formatTaka(summary.thisMonth)} hint={`${change >= 0 ? '+' : ''}${formatTaka(change)} against last month`} />
+        <StatTile label="Expected commission" value={formatTaka(summary.expectedCommission)} hint={`${formatNumber(summary.activeOrders)} running orders`} />
+        <StatTile label="Total billed (GMV)" value={formatTaka(summary.billedTotal)} />
+        <StatTile label="Partner tips" value={formatTaka(summary.partnerTips)} hint="The partner keeps all of it" />
+        <StatTile label="Commission on cash jobs" value={formatTaka(summary.cashCommission)} hint="It arrives when the partner pays the due" />
+        <StatTile label="Commission on online jobs" value={formatTaka(summary.onlineCommission)} hint="Kept straight from the payment" />
+        <StatTile label="Approved parts / costs" value={formatTaka(summary.approvedCosts)} />
+        <StatTile label="Commission lost to costs" value={formatTaka(summary.commissionReducedByCosts)} />
       </div>
 
-      <p className={sectionTitleClass}>পার্টনারদের সাথে লেনদেন</p>
+      <p className={sectionTitleClass}>Money with partners</p>
       <div className="grid grid-cols-2 gap-[8px]">
-        <StatTile label="পাওনা (Due)" value={formatTaka(wallets.duesReceivable)} hint={`${bnNumber(wallets.partnersWithDue)} জন পার্টনারের কাছে`} tone={wallets.duesReceivable > 0 ? 'danger' : 'normal'} />
-        <StatTile label="পার্টনারদের ব্যালেন্স" value={formatTaka(wallets.partnerBalances)} hint={`${bnNumber(wallets.partnersWithBalance)} জনকে দিতে হবে`} />
-        <StatTile label="অপেক্ষমাণ উইথড্র" value={formatTaka(wallets.pendingWithdrawals)} hint={`${bnNumber(wallets.pendingWithdrawalCount)}টি রিকোয়েস্ট`} />
-        <StatTile label="মোট পেআউট" value={formatTaka(wallets.paidOut)} />
+        <StatTile label="Owed to us" value={formatTaka(wallets.duesReceivable)} hint={`by ${formatNumber(wallets.partnersWithDue)} partners`} tone={wallets.duesReceivable > 0 ? 'danger' : 'normal'} />
+        <StatTile label="Partner balances" value={formatTaka(wallets.partnerBalances)} hint={`owed to ${formatNumber(wallets.partnersWithBalance)} people`} />
+        <StatTile label="Withdrawals pending" value={formatTaka(wallets.pendingWithdrawals)} hint={`${formatNumber(wallets.pendingWithdrawalCount)} requests`} />
+        <StatTile label="Paid out in total" value={formatTaka(wallets.paidOut)} />
       </div>
       <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
-        কমিশন ধরা হয় সম্পন্ন অর্ডার থেকে, অনুমোদিত পার্টস / খরচ বাদ দিয়ে, প্রতিটা অর্ডারের পার্টনার রেটে। রিভিশনের বাড়তি বিলের কমিশনও এতে আছে।
+        Commission is taken from finished orders, after approved parts and costs, at each order&apos;s partner rate. Commission on extra billing from revisions is included.
       </p>
 
       {/* Both global rates in one place; a partner's own rates are set on their details. */}
+<<<<<<< Updated upstream
       <p className={sectionTitleClass}>গ্লোবাল কমিশন</p>
+=======
+      <p className={sectionTitleClass}>Global commission</p>
+>>>>>>> Stashed changes
       <div className="flex flex-col gap-[10px]">
         <PlatformCommissionCard />
         <PartnerOrderChargeCard />
@@ -109,9 +117,9 @@ function Monthly({ report }: { report: AdminEarningsReport }) {
       {[...report.monthly].reverse().map((row) => (
         <li key={row.month} className="flex items-center justify-between gap-[12px] px-[12px] py-[10px]">
           <span className="flex flex-col">
-            <span className="text-[14px] font-semibold text-ink">{bnMonth(row.month)}</span>
+            <span className="text-[14px] font-semibold text-ink">{formatMonthLabel(row.month)}</span>
             <span className="text-[12px] font-medium text-muted">
-              {bnNumber(row.orders)}টি অর্ডার · বিল {formatTaka(row.billed)}
+              {formatNumber(row.orders)} orders · billed {formatTaka(row.billed)}
             </span>
           </span>
           <span className={`text-[15px] font-semibold ${row.commission > 0 ? 'text-primary' : 'text-muted'}`}>{formatTaka(row.commission)}</span>
@@ -123,7 +131,7 @@ function Monthly({ report }: { report: AdminEarningsReport }) {
 
 function Partners({ report, onPartnerOpened }: { report: AdminEarningsReport; onPartnerOpened: () => void }) {
   const openPanel = useOrderPanelStore((state) => state.open);
-  if (report.partners.length === 0) return <p className="p-[24px] text-center text-[14px] font-medium text-muted">এখনো কোনো অর্ডার সম্পন্ন হয়নি।</p>;
+  if (report.partners.length === 0) return <p className="p-[24px] text-center text-[14px] font-medium text-muted">No order is finished yet.</p>;
 
   return (
     <div className="mt-[4px] flex flex-col">
@@ -146,13 +154,13 @@ function Partners({ report, onPartnerOpened }: { report: AdminEarningsReport; on
             </span>
             <span className="flex items-center justify-between gap-[8px] text-[12px] font-medium text-muted">
               <span className="truncate">
-                রেট {percent(partner.commissionRate)} · {bnNumber(partner.orders)}টি অর্ডার · বিল {formatTaka(partner.billed)}
+                Rate {percent(partner.commissionRate)} · {formatNumber(partner.orders)} orders · billed {formatTaka(partner.billed)}
               </span>
-              <span className="shrink-0">এ মাসে {formatTaka(partner.thisMonth)}</span>
+              <span className="shrink-0">{formatTaka(partner.thisMonth)} this month</span>
             </span>
             {partner.walletBalance !== 0 && (
               <span className={`text-[12px] font-semibold ${partner.walletBalance < 0 ? 'text-[#d64545]' : 'text-ink'}`}>
-                {partner.walletBalance < 0 ? `Due ${formatTaka(-partner.walletBalance)}` : `ব্যালেন্স ${formatTaka(partner.walletBalance)}`}
+                {partner.walletBalance < 0 ? `Due ${formatTaka(-partner.walletBalance)}` : `Balance ${formatTaka(partner.walletBalance)}`}
               </span>
             )}
           </span>

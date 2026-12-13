@@ -40,7 +40,7 @@ export function usePartnerOfferAlerts({ isPartner, userId, pendingCount, playSou
     // An admin gave one of this partner's orders to someone else (they had not arrived): it leaves their list.
     const handleRemoved = (info: { referenceCode?: string | null }) => {
       refreshOrders();
-      toast.warning(`অর্ডার${info.referenceCode ? ` #${info.referenceCode}` : ''} অন্য পার্টনারকে দেওয়া হয়েছে। এটি আর আপনার তালিকায় থাকবে না।`, { duration: 10000 });
+      toast.warning(`Order${info.referenceCode ? ` #${info.referenceCode}` : ''} went to another partner. It will no longer be in your list.`, { duration: 10000 });
     };
     socket.on('orderOffer', refreshOrders);
     socket.on('orderAssigned', handleAssigned);

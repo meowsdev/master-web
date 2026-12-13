@@ -21,7 +21,7 @@ export function PartnerLevelSection({ adminId, partnerUserId, level, canEdit }: 
   const setLevel = useSetPartnerLevel(adminId, partnerUserId);
 
   return (
-    <Section title="লেভেল">
+    <Section title="Level">
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
@@ -30,7 +30,7 @@ export function PartnerLevelSection({ adminId, partnerUserId, level, canEdit }: 
       >
         {LEVEL_LABEL[level as PartnerLevel] ?? level}
         <span className="flex items-center gap-[4px] text-[13px] text-primary">
-          {isOpen ? 'বন্ধ করুন' : canEdit ? 'দেখুন ও এডিট করুন' : 'বিস্তারিত দেখুন'}
+          {isOpen ? 'Close' : canEdit ? 'View and edit' : 'See the details'}
           <HugeiconsIcon icon={isOpen ? ArrowUp01Icon : ArrowDown01Icon} size={16} />
         </span>
       </button>
@@ -38,7 +38,7 @@ export function PartnerLevelSection({ adminId, partnerUserId, level, canEdit }: 
       {isOpen && (
         <div className="mt-[16px]">
           {isLoading && <LoadingState />}
-          {isError && <p className="text-[14px] font-medium text-[#d64545]">লেভেল লোড করা যায়নি।</p>}
+          {isError && <p className="text-[14px] font-medium text-[#d64545]">The level could not be loaded.</p>}
           {data && (
             <LevelView
               data={data}

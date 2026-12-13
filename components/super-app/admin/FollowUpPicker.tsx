@@ -13,7 +13,11 @@ import { Order } from '@/types/order.types';
 /** "2026-12-10T04:00:00Z" → its Dhaka day (YYYY-MM-DD), to open the picker on the current follow-up's day. */
 const dhakaDay = (iso: string) => new Date(new Date(iso).getTime() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
+<<<<<<< Updated upstream
 /** Every role's order list: each refetches, so its row and the "আজ Nটা ফলো-আপ" count follow at once. */
+=======
+/** Every role's order list: each refetches, so its row and the "N follow-ups today" count follow at once. */
+>>>>>>> Stashed changes
 const KEYS_TO_REFRESH = ['admin-orders', 'partner-assigned-orders', 'my-orders-drawer'];
 
 /*
@@ -33,11 +37,11 @@ export function FollowUpPicker({ order, onClose }: { order: Order; onClose: () =
       if (isUnassignedHold(order)) await adminOrdersService.setFollowUp(order.id, date, slot);
       else await ordersService.setHoldFollowUp(order.id, date, slot);
       await Promise.all(KEYS_TO_REFRESH.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
-      toast.success('ফলো-আপের সময় বদলানো হয়েছে');
+      toast.success('The follow-up time was changed');
       onClose();
     } catch (error) {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'ফলো-আপের সময় বদলানো যায়নি');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'The follow-up time could not be changed');
     } finally {
       setIsSaving(false);
     }

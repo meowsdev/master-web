@@ -11,15 +11,26 @@ import type { PartnerLevel } from '@/types/partner-earnings.types';
 import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
+<<<<<<< Updated upstream
 import { LEVEL_SHORT_LABEL as LEVEL_LABEL, bnNumber } from '../../partner/earnings/earnings-format';
+=======
+import { LEVEL_SHORT_LABEL as LEVEL_LABEL, formatNumber } from '../../partner/earnings/earnings-format';
+>>>>>>> Stashed changes
 import { LevelChip } from '../../partner/earnings/LevelTab';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const LEVELS: PartnerLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
+<<<<<<< Updated upstream
 const LOCKED_FILTER = 'লক করা';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = [...LEVELS.map((level) => LEVEL_LABEL[level]), LOCKED_FILTER];
 // Chips and the select use the short names ("নতুন", "লেভেল ১"...): the tab already says these are partners.
+=======
+const LOCKED_FILTER = 'Locked';
+/** The sidebar adds its own "All" chip first. */
+const FILTERS = [...LEVELS.map((level) => LEVEL_LABEL[level]), LOCKED_FILTER];
+// Chips and the select use the short names ("New", "Level 1"...): the tab already says these are partners.
+>>>>>>> Stashed changes
 
 const primaryButton =
   'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
@@ -31,8 +42,13 @@ const inputClass = 'h-[40px] w-full rounded-[8px] border border-chip bg-white px
  * 1. Settings, one row each with a line saying what it is for (targets, who gets orders first, partner terms).
  * 2. When levels change (the 1st of every month) and a confirmed "work them out now".
  * 3. The list, filtered by the chips (with counts). A row opens that partner's Level page on the right.
+<<<<<<< Updated upstream
  *    "একসাথে লেভেল দিন" turns on checkboxes to give many partners one level at once.
  * Shown in the partners tab ("চ্যাট | লেভেল"), or as its own rail tab for staff who cannot chat with partners.
+=======
+ *    "Set levels together" turns on checkboxes to give many partners one level at once.
+ * Shown in the partners tab ("Chat | Level"), or as its own rail tab for staff who cannot chat with partners.
+>>>>>>> Stashed changes
  */
 export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode }) {
   const { canManageLevels, canReviewKyc } = useStaffPermissions();
@@ -49,7 +65,11 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
   const [isBulkMode, setIsBulkMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
+<<<<<<< Updated upstream
   // How many partners each chip holds, shown on the chip ("লেভেল ০ (3)").
+=======
+  // How many partners each chip holds, shown on the chip ("Level 0 (3)").
+>>>>>>> Stashed changes
   const chipCounts = useMemo(() => {
     const counts: Record<string, number> = { All: partners.length, [LOCKED_FILTER]: 0 };
     LEVELS.forEach((level) => (counts[LEVEL_LABEL[level]] = 0));
@@ -118,18 +138,26 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         chipCounts={chipCounts}
         topSlot={topSlot}
         isSearchCollapsed={false}
+<<<<<<< Updated upstream
         searchPlaceholder="পার্টনার বা নম্বর দিয়ে খুঁজুন..."
+=======
+        searchPlaceholder="Search by partner or number..."
+>>>>>>> Stashed changes
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {/* Settings: one row per page, each saying in one line what it is for. */}
         <section className="mt-[4px] overflow-hidden rounded-[14px] border border-line bg-white">
+<<<<<<< Updated upstream
           <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">সেটিংস (সব পার্টনারের জন্য একটাই)</p>
+=======
+          <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">Settings (one set for every partner)</p>
+>>>>>>> Stashed changes
           <SettingRow
             icon={Target02Icon}
-            title={canManageLevels ? 'লেভেলের টার্গেট' : 'লেভেলের টার্গেট (দেখুন)'}
-            hint="কোন লেভেলে উঠতে কত কাজ, রেটিং ইত্যাদি লাগবে"
+            title={canManageLevels ? 'Level targets' : 'Level targets (view)'}
+            hint="How many jobs, what rating and so on each level needs"
             isOpen={openKind === 'adminLevelTargets'}
             onClick={() => open('targets', 'adminLevelTargets')}
           />
@@ -137,8 +165,13 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
           {canManageLevels && (
             <SettingRow
               icon={RankingIcon}
+<<<<<<< Updated upstream
               title="অর্ডার বণ্টনের নিয়ম"
               hint="নতুন অর্ডার কোন পার্টনার আগে পাবেন"
+=======
+              title="How orders are shared out"
+              hint="Which partner gets a new order first"
+>>>>>>> Stashed changes
               isOpen={openKind === 'adminDispatchRanking'}
               onClick={() => open(null, 'adminDispatchRanking')}
             />
@@ -147,8 +180,13 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
           {canReviewKyc && (
             <SettingRow
               icon={LegalDocument01Icon}
+<<<<<<< Updated upstream
               title="পার্টনারের শর্তাবলি"
               hint="যে নিয়ম মেনে পার্টনার কাজ করতে রাজি হন"
+=======
+              title="Partner terms"
+              hint="The rules a partner agrees to work by"
+>>>>>>> Stashed changes
               isOpen={openKind === 'adminPartnerTerms'}
               onClick={() => open(null, 'adminPartnerTerms')}
             />
@@ -159,18 +197,22 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         <div className="mt-[8px] flex items-center gap-[10px] rounded-[14px] bg-secondary/30 px-[14px] py-[10px]">
           <HugeiconsIcon icon={Calculator01Icon} size={20} strokeWidth={1.8} className="shrink-0 text-primary" />
           <p className="min-w-0 flex-1 text-[12px] font-medium leading-[1.45] text-muted">
-            প্রতি মাসের ১ তারিখে লেভেল নিজে থেকে হিসাব হয়। লক করা লেভেল বদলায় না।
+            Levels are worked out by themselves on the 1st of each month. A locked level does not change.
           </p>
           {canManageLevels && (
             <button
               type="button"
               disabled={run.isPending}
               onClick={() => {
+<<<<<<< Updated upstream
                 if (window.confirm('টার্গেট অনুযায়ী এখনই সব পার্টনারের লেভেল আবার হিসাব হবে (লক করাগুলো বাদে)। চালাবেন?')) run.mutate();
+=======
+                if (window.confirm('Every partner\'s level will be worked out again now against the targets (locked ones excepted). Run it?')) run.mutate();
+>>>>>>> Stashed changes
               }}
               className="h-[32px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[10px] text-[12px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed"
             >
-              {run.isPending ? 'হিসাব হচ্ছে...' : 'এখনই হিসাব'}
+              {run.isPending ? 'Working it out...' : 'Work it out now'}
             </button>
           )}
         </div>
@@ -178,7 +220,11 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         {/* The list: who is where. A row opens that partner's level page; bulk change only on request. */}
         <div className="mt-[12px] flex items-center justify-between gap-[8px] px-[4px]">
           <p className="text-[13px] font-semibold text-ink">
+<<<<<<< Updated upstream
             পার্টনার ({bnNumber(visible.length)})
+=======
+            Partners ({formatNumber(visible.length)})
+>>>>>>> Stashed changes
           </p>
           {canManageLevels && partners.length > 0 && (
             <button
@@ -189,24 +235,29 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
               }}
               className="h-[32px] cursor-pointer rounded-[10px] px-[10px] text-[12px] font-semibold text-primary hover:bg-surface"
             >
-              {isBulkMode ? 'বাতিল' : 'একসাথে লেভেল দিন'}
+              {isBulkMode ? 'Cancel' : 'Set levels together'}
             </button>
           )}
         </div>
         <p className="px-[4px] pb-[4px] text-[12px] font-medium text-muted">
-          {isBulkMode ? 'যাদের লেভেল বদলাবেন, টিক দিন। নিচে লেভেল বেছে সেভ করুন।' : 'কারো নামে চাপুন: ডানে তার লেভেল, অগ্রগতি আর লেভেল বদলানোর অপশন খুলবে।'}
+          {isBulkMode ? 'Tick whose level you are changing. Pick a level below and save.' : 'Tap a name: their level, their progress and the option to change it open on the right.'}
         </p>
 
         {isBulkMode && visible.length > 0 && (
           <label className="flex cursor-pointer items-center gap-[8px] px-[10px] py-[8px] text-[13px] font-semibold text-ink">
             <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="size-[16px] cursor-pointer accent-primary" />
-            দেখানো সবাইকে নির্বাচন ({bnNumber(visible.length)})
+            Select everyone shown ({formatNumber(visible.length)})
           </label>
         )}
 
         {isLoading && <LoadingState />}
+<<<<<<< Updated upstream
         {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">পার্টনার লিস্ট লোড করা যায়নি।</p>}
         {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">এই ফিল্টারে কেউ নেই।</p>}
+=======
+        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">The partner list could not be loaded.</p>}
+        {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">Nobody matches this filter.</p>}
+>>>>>>> Stashed changes
 
         {visible.map((row) => {
           const isOpen = openKind === 'adminPartnerLevel' && openTarget === row.userId;
@@ -217,7 +268,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
                   type="checkbox"
                   checked={selected.has(row.userId)}
                   onChange={() => toggle(row.userId)}
-                  aria-label={`${row.name} নির্বাচন`}
+                  aria-label={`Select ${row.name}`}
                   className="size-[16px] shrink-0 cursor-pointer accent-primary"
                 />
               )}
@@ -237,11 +288,11 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
                   </span>
                   <span className="flex min-w-0 items-center gap-[6px]">
                     <span className="truncate text-[12px] font-medium text-muted">
-                      {row.mobileNumber} · {bnNumber(row.totalCompletedOrders)} কাজ{row.rating > 0 ? ` · ★ ${bnNumber(row.rating, 1)}` : ''}
+                      {row.mobileNumber} · {formatNumber(row.totalCompletedOrders)} jobs{row.rating > 0 ? ` · ★ ${formatNumber(row.rating, 1)}` : ''}
                     </span>
                     {/* Working from before KYC, still in the grace period: they get orders but must verify. */}
                     {row.isKycApproved === false && (
-                      <span className="shrink-0 rounded-full bg-[#fff4e5] px-[6px] py-[1px] text-[11px] font-semibold text-[#b7791f]">KYC বাকি</span>
+                      <span className="shrink-0 rounded-full bg-[#fff4e5] px-[6px] py-[1px] text-[11px] font-semibold text-[#b7791f]">KYC pending</span>
                     )}
                   </span>
                 </span>
@@ -253,9 +304,13 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
 
       {isBulkMode && selected.size > 0 && (
         <div className="shrink-0 border-t border-line bg-white px-[16px] py-[12px]">
-          <p className="text-[13px] font-semibold text-ink">{bnNumber(selected.size)} জন নির্বাচিত: একসাথে লেভেল দিন</p>
+          <p className="text-[13px] font-semibold text-ink">{formatNumber(selected.size)} selected: set their level together</p>
           <div className="mt-[8px] flex gap-[8px]">
+<<<<<<< Updated upstream
             <select value={bulkLevel} onChange={(event) => setBulkLevel(event.target.value as PartnerLevel)} className={`${inputClass} cursor-pointer`} aria-label="লেভেল">
+=======
+            <select value={bulkLevel} onChange={(event) => setBulkLevel(event.target.value as PartnerLevel)} className={`${inputClass} cursor-pointer`} aria-label="Level">
+>>>>>>> Stashed changes
               {LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {LEVEL_LABEL[level]}
@@ -264,21 +319,25 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
             </select>
             <label className="flex shrink-0 cursor-pointer items-center gap-[6px] text-[13px] font-medium text-ink">
               <input type="checkbox" checked={bulkLocked} onChange={(event) => setBulkLocked(event.target.checked)} className="size-[16px] cursor-pointer accent-primary" />
-              লক
+              Lock
             </label>
           </div>
           {bulkLocked && (
+<<<<<<< Updated upstream
             <input value={bulkReason} maxLength={300} onChange={(event) => setBulkReason(event.target.value)} placeholder="কারণ (পার্টনার দেখবেন, ঐচ্ছিক)" className={`${inputClass} mt-[8px]`} />
+=======
+            <input value={bulkReason} maxLength={300} onChange={(event) => setBulkReason(event.target.value)} placeholder="Reason (the partner sees it, optional)" className={`${inputClass} mt-[8px]`} />
+>>>>>>> Stashed changes
           )}
           <p className="mt-[6px] text-[12px] font-medium text-muted">
-            {bulkLocked ? 'লক থাকলে মাসিক হিসাবে এই লেভেল বদলাবে না।' : 'লক ছাড়া দিলে পরবর্তী মূল্যায়নে আবার হিসাব হবে (আগের লকও খুলে যাবে)।'}
+            {bulkLocked ? 'While it is locked the monthly review does not change this level.' : 'Set without a lock, it is worked out again at the next review (and any earlier lock is released).'}
           </p>
           <div className="mt-[8px] flex gap-[8px]">
             <button type="button" disabled={setMany.isPending} onClick={applyBulk} className={primaryButton}>
-              {setMany.isPending ? 'সেভ হচ্ছে...' : 'সেভ করুন'}
+              {setMany.isPending ? 'Saving...' : 'Save'}
             </button>
             <button type="button" onClick={() => setSelected(new Set())} className={secondaryButton}>
-              বাতিল
+              Cancel
             </button>
           </div>
         </div>

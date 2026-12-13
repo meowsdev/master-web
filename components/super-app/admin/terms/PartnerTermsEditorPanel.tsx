@@ -20,9 +20,9 @@ interface DraftSection {
 
 type Mode = 'EDIT' | 'PREVIEW' | 'HISTORY';
 const MODES = [
-  { id: 'EDIT', label: 'এডিট' },
-  { id: 'PREVIEW', label: 'প্রিভিউ' },
-  { id: 'HISTORY', label: 'আগের সংস্করণ' },
+  { id: 'EDIT', label: 'Edit' },
+  { id: 'PREVIEW', label: 'Preview' },
+  { id: 'HISTORY', label: 'Earlier versions' },
 ] as const;
 
 const toDraft = (terms: PartnerTerms): DraftSection[] => terms.sections.map((section) => ({ heading: section.heading, pointsText: section.points.join('\n') }));
@@ -30,7 +30,7 @@ const toSections = (draft: DraftSection[]) =>
   draft
     .map((section) => ({ heading: section.heading.trim(), points: section.pointsText.split('\n').map((line) => line.trim()).filter(Boolean) }))
     .filter((section) => section.heading && section.points.length > 0);
-const formatDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }) : 'শুরুর লেখা');
+const formatDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'the original text');
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -47,9 +47,13 @@ export function PartnerTermsEditorPanel({ adminId, onClose }: { adminId: string;
   const { data: versions, isLoading, isError } = useQuery({ queryKey, queryFn: partnerTermsService.versions });
 
   return (
+<<<<<<< Updated upstream
     <SidePanelShell title="পার্টনারের শর্তাবলি" onClose={onClose}>
+=======
+    <SidePanelShell title="Partner terms" onClose={onClose}>
+>>>>>>> Stashed changes
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">শর্তাবলি আনা যায়নি।</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">The terms could not be fetched.</p>}
       {/* Keyed by the newest version: after a publish the editor starts again from it. */}
       {versions && versions.length > 0 && <Editor key={versions[0].version} adminId={adminId} versions={versions} />}
     </SidePanelShell>
@@ -70,12 +74,16 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
   const publish = useMutation({
     mutationFn: () => partnerTermsService.publish({ title: title.trim(), sections: cleaned }),
     onSuccess: (published) => {
+<<<<<<< Updated upstream
       toast.success(`সংস্করণ ${published.version} প্রকাশ হয়েছে। অনুমোদিত পার্টনারদের পরের বার মেনে নিতে বলা হবে।`);
+=======
+      toast.success(`Version ${published.version} was published. Approved partners will be asked to accept it next time.`);
+>>>>>>> Stashed changes
       setIsConfirming(false);
       void queryClient.invalidateQueries({ queryKey: ['admin-partner-terms', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['partner-terms-current'] });
     },
-    onError: (error) => toast.error(apiError(error, 'প্রকাশ করা যায়নি।')),
+    onError: (error) => toast.error(apiError(error, 'It could not be published.')),
   });
 
   const setSection = (index: number, change: Partial<DraftSection>) => setSections((list) => list.map((section, i) => (i === index ? { ...section, ...change } : section)));
@@ -83,20 +91,20 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
   return (
     <div className="pb-[24px]">
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
-        এখন চালু আছে <span className="font-semibold text-ink">সংস্করণ {current.version}</span> ({formatDate(current.publishedAt)})। এখানে বদলে প্রকাশ করলে নতুন সংস্করণ হবে; আগেরগুলো মুছবে না, যাতে কে কোন লেখায় রাজি হয়েছিল সবসময় দেখানো যায়।
+        <span className="font-semibold text-ink">Version {current.version}</span> is in force ({formatDate(current.publishedAt)}). Changing and publishing here makes a new version; the earlier ones are not deleted, so who agreed to which text can always be shown.
       </p>
       <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="Terms editor" rowClassName="px-0 py-[12px]" />
 
       {mode === 'EDIT' && (
         <>
           <div className="rounded-[10px] border border-line bg-white px-[12px] py-[8px]">
-            <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} placeholder="শিরোনাম" className={`${fieldControlClass} font-semibold`} />
+            <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} placeholder="Title" className={`${fieldControlClass} font-semibold`} />
           </div>
           {sections.map((section, index) => (
             <div key={index} className="mt-[12px] rounded-[12px] border border-line bg-white p-[12px]">
               <div className="flex items-center gap-[8px]">
-                <input value={section.heading} onChange={(event) => setSection(index, { heading: event.target.value })} maxLength={200} placeholder="অংশের শিরোনাম" className={`${fieldControlClass} font-semibold`} />
-                <button type="button" onClick={() => setSections((list) => list.filter((_, i) => i !== index))} aria-label="অংশ মুছুন" className="shrink-0 cursor-pointer text-muted hover:text-[#d64545]">
+                <input value={section.heading} onChange={(event) => setSection(index, { heading: event.target.value })} maxLength={200} placeholder="Section heading" className={`${fieldControlClass} font-semibold`} />
+                <button type="button" onClick={() => setSections((list) => list.filter((_, i) => i !== index))} aria-label="Delete the section" className="shrink-0 cursor-pointer text-muted hover:text-[#d64545]">
                   <HugeiconsIcon icon={Delete02Icon} size={18} />
                 </button>
               </div>
@@ -104,20 +112,20 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
                 value={section.pointsText}
                 onChange={(event) => setSection(index, { pointsText: event.target.value })}
                 rows={Math.min(10, Math.max(3, section.pointsText.split('\n').length + 1))}
-                placeholder="প্রতি লাইনে একটি পয়েন্ট"
+                placeholder="One point per line"
                 className={`${fieldControlClass} mt-[8px] w-full resize-y rounded-[8px] border border-line px-[10px] py-[8px] text-[13px] leading-relaxed`}
               />
             </div>
           ))}
           <button type="button" onClick={() => setSections((list) => [...list, { heading: '', pointsText: '' }])} className="mt-[12px] flex cursor-pointer items-center gap-[6px] text-[14px] font-semibold text-primary">
             <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2.5} />
-            নতুন অংশ যোগ করুন
+            Add a new section
           </button>
-          <p className="mt-[8px] text-[12px] font-medium text-muted">প্রতিটি পয়েন্ট আলাদা লাইনে লিখুন। খালি অংশ বা খালি লাইন বাদ পড়বে।</p>
+          <p className="mt-[8px] text-[12px] font-medium text-muted">Write each point on its own line. Empty sections and empty lines are dropped.</p>
         </>
       )}
 
-      {mode === 'PREVIEW' && <TermsText terms={{ title: title.trim() || '(শিরোনাম নেই)', sections: cleaned }} />}
+      {mode === 'PREVIEW' && <TermsText terms={{ title: title.trim() || '(no title)', sections: cleaned }} />}
 
       {mode === 'HISTORY' && (
         <ul className="flex flex-col gap-[12px]">
@@ -125,7 +133,7 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
             <li key={version.version}>
               <details className="rounded-[12px] border border-line bg-white p-[12px]">
                 <summary className="cursor-pointer text-[14px] font-semibold text-ink">
-                  সংস্করণ {version.version} · {formatDate(version.publishedAt)} {version.version === current.version && <span className="text-primary">(চালু)</span>}
+                  Version {version.version} · {formatDate(version.publishedAt)} {version.version === current.version && <span className="text-primary">(in force)</span>}
                 </summary>
                 <div className="mt-[10px]">
                   <TermsText terms={version} />
@@ -140,16 +148,20 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
         <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[12px]">
           {isConfirming ? (
             <>
-              <p className="text-[13px] font-semibold text-ink">প্রকাশ করবেন?</p>
+              <p className="text-[13px] font-semibold text-ink">Publish it?</p>
               <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
                 এটা সংস্করণ {current.version + 1} হবে। সব অনুমোদিত পার্টনারকে পরের বার অ্যাপ খুললে নতুন শর্ত পড়ে মেনে নিতে বলা হবে; নতুন আবেদনকারীরা KYC জমার সময় এটাই দেখবে।
+=======
+                This becomes version {current.version + 1}. Every approved partner is asked to read and accept the new terms the next time they open the app; new applicants see these when they submit their KYC.
+>>>>>>> Stashed changes
               </p>
               <div className="mt-[10px] flex gap-[8px]">
                 <button type="button" disabled={publish.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">
-                  থাক
+                  Not now
                 </button>
                 <button type="button" disabled={publish.isPending} onClick={() => publish.mutate()} className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-                  {publish.isPending ? 'প্রকাশ হচ্ছে...' : 'হ্যাঁ, প্রকাশ করুন'}
+                  {publish.isPending ? 'Publishing...' : 'Yes, publish it'}
                 </button>
               </div>
             </>
@@ -160,10 +172,10 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
               onClick={() => setIsConfirming(true)}
               className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
-              নতুন সংস্করণ হিসেবে প্রকাশ করুন
+              Publish as a new version
             </button>
           )}
-          {!isChanged && !isConfirming && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">কিছু বদলালে তবেই প্রকাশ করা যাবে।</p>}
+          {!isChanged && !isConfirming && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">It can only be published once something changes.</p>}
         </div>
       )}
     </div>

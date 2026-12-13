@@ -29,7 +29,7 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
   if (!isOpen) {
     return (
       <button type="button" onClick={() => setIsOpen(true)} className={`${chatActionClass} mt-[12px] w-full`}>
-        কাজের লিঙ্ক পাঠান
+        Send the work link
       </button>
     );
   }
@@ -40,7 +40,7 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
         value={link}
         onChange={(event) => setLink(event.target.value.slice(0, 500))}
         placeholder="https://drive.google.com/..."
-        aria-label="কাজের লিঙ্ক"
+        aria-label="Work link"
         className="w-full rounded-[10px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       {/* What was done, in the partner's own words: the client reads it whether the link is open or not. */}
@@ -48,8 +48,8 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
         value={note}
         onChange={(event) => setNote(event.target.value.slice(0, 500))}
         rows={4}
-        placeholder={'কী কী কাজ করেছেন, পয়েন্ট আকারে লিখুন\n- লগইন পেজ\n- অ্যাডমিন প্যানেল'}
-        aria-label="কাজের বিবরণ"
+        placeholder={'What you did, as bullet points\n- Login page\n- Admin panel'}
+        aria-label="What the work was"
         className="mt-[8px] w-full resize-y rounded-[10px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       <div className="mt-[10px] flex gap-[10px]">
@@ -64,14 +64,18 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
           }}
           className={`${chatActionClass} flex-1`}
         >
-          {isSending ? 'পাঠানো হচ্ছে...' : 'পাঠান'}
+          {isSending ? 'Sending...' : 'Send'}
         </button>
         <button type="button" onClick={() => setIsOpen(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-line bg-white text-[14px] font-medium text-muted">
-          বাতিল
+          Cancel
         </button>
       </div>
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
         পেমেন্ট সম্পন্ন না হলে ক্লায়েন্ট লিঙ্কটি দেখতে পাবেন, কিন্তু খুলতে পারবেন না।
+=======
+        Until the payment is complete the client can see the link but cannot open it.
+>>>>>>> Stashed changes
       </p>
     </div>
   );
@@ -90,11 +94,11 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
 
   return (
     <article className="w-full max-w-[460px] rounded-[16px] bg-white p-[16px] text-ink shadow-sm">
-      <h3 className="text-[14px] font-semibold">কাজের ডেলিভারি</h3>
+      <h3 className="text-[14px] font-semibold">Work delivery</h3>
 
       {items.length === 0 ? (
         <p className="mt-[8px] text-[13px] font-medium leading-relaxed text-muted">
-          কাজ শেষ হলে ড্রাইভ বা ডকুমেন্টের লিঙ্ক এখান থেকে পাঠান।
+          Once the work is done, send the Drive or document link from here.
         </p>
       ) : (
         <ul className="mt-[12px] flex flex-col gap-[12px]">
@@ -112,12 +116,12 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
                   className="mt-[8px] flex items-center gap-[8px] text-[14px] font-semibold text-primary [overflow-wrap:anywhere]"
                 >
                   <HugeiconsIcon icon={Link01Icon} size={18} className="shrink-0" />
-                  <span className="min-w-0">লিঙ্কটি খুলুন</span>
+                  <span className="min-w-0">Open the link</span>
                 </a>
               ) : (
                 <p className="mt-[8px] flex items-center gap-[8px] text-[13px] font-medium text-muted">
                   <HugeiconsIcon icon={LockIcon} size={18} className="shrink-0" />
-                  <span className="min-w-0">লিঙ্ক পাঠানো হয়েছে — পেমেন্ট সম্পন্ন হলে খুলবে</span>
+                  <span className="min-w-0">The link was sent — it opens once the payment is complete</span>
                 </p>
               )}
               <time className="mt-[8px] block text-[12px] font-medium text-muted">{formatTime(item.createdAt)}</time>
@@ -129,7 +133,7 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
       {isLocked && items.length > 0 && (
         <>
           <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-            বাকি {formatTaka(dueAmount)} পেমেন্ট সম্পন্ন করলে লিঙ্কটি খুলে যাবে এবং অর্ডারটি কমপ্লিট হয়ে যাবে।
+            Pay the remaining {formatTaka(dueAmount)} and the link opens and the order completes.
           </p>
         </>
       )}

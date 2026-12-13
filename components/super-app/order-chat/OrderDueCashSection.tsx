@@ -6,16 +6,20 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { Section } from '../admin/member/MemberParts';
 import { chatActionClass } from './chat-action';
 
-const STATUS_TEXT = { PENDING: 'অপেক্ষায়', CONFIRMED: 'গ্রহণ করা হয়েছে', REJECTED: 'বাতিল' } as const;
+const STATUS_TEXT = { PENDING: 'Waiting', CONFIRMED: 'Accepted', REJECTED: 'Rejected' } as const;
 const STATUS_CLASS = { PENDING: 'text-[#b7791f]', CONFIRMED: 'text-primary', REJECTED: 'text-[#d64545]' } as const;
-const ROLE_TEXT: Record<string, string> = { ADMIN: 'অ্যাডমিন', COUNSELOR: 'কাউন্সিলর' };
+const ROLE_TEXT: Record<string, string> = { ADMIN: 'Admin', COUNSELOR: 'Counselor' };
 
 const formatWhen = (iso: string) =>
-  new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /*
  * Staff, in an order's details (owner, 2026-12-09): cash the partner paid for this order's due. A waiting one has
+<<<<<<< Updated upstream
  * "টাকা পেয়েছি" / "পাইনি" for the order's counselor (or an admin); an accepted one says who took it and when.
+=======
+ * "I received the money" / "I did not get it" for the order's counselor (or an admin); an accepted one says who took it and when.
+>>>>>>> Stashed changes
  * Nothing shows for an order with none.
  */
 export function OrderDueCashSection({ orderId }: { orderId: string }) {
@@ -25,7 +29,11 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
   if (payments.length === 0) return null;
 
   return (
+<<<<<<< Updated upstream
     <Section title="ক্যাশ জমা (পার্টনারের ডিউ)">
+=======
+    <Section title="Cash deposit (the partner’s due)">
+>>>>>>> Stashed changes
       <ul className="flex flex-col gap-[8px]">
         {payments.map((payment) => (
           <li key={payment.id} className="rounded-[10px] border border-line bg-white p-[10px]">
@@ -33,13 +41,17 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
               <span className="text-[15px] font-semibold text-ink">{formatTaka(payment.amount)}</span>
               <span className={`text-[12px] font-semibold ${STATUS_CLASS[payment.status]}`}>{STATUS_TEXT[payment.status]}</span>
             </div>
+<<<<<<< Updated upstream
             <p className="mt-[2px] text-[12px] font-medium text-muted">পার্টনার দিয়েছেন: {formatWhen(payment.createdAt)}</p>
+=======
+            <p className="mt-[2px] text-[12px] font-medium text-muted">Paid by the partner: {formatWhen(payment.createdAt)}</p>
+>>>>>>> Stashed changes
             {payment.status === 'PENDING' && (
-              <p className="text-[12px] font-medium text-muted">যাবে: {payment.receiver ? `${ROLE_TEXT[payment.receiver.role] ?? ''} ${payment.receiver.name ?? ''}`.trim() : 'অ্যাডমিন'}</p>
+              <p className="text-[12px] font-medium text-muted">Goes to: {payment.receiver ? `${ROLE_TEXT[payment.receiver.role] ?? ''} ${payment.receiver.name ?? ''}`.trim() : 'Admin'}</p>
             )}
             {payment.reviewedBy && payment.reviewedAt && (
               <p className="text-[12px] font-semibold text-ink">
-                {payment.status === 'CONFIRMED' ? 'গ্রহণ করেছেন' : 'বাতিল করেছেন'}: {ROLE_TEXT[payment.reviewedBy.role] ?? ''} {payment.reviewedBy.name ?? ''} · {formatWhen(payment.reviewedAt)}
+                {payment.status === 'CONFIRMED' ? 'Accepted by' : 'Rejected by'}: {ROLE_TEXT[payment.reviewedBy.role] ?? ''} {payment.reviewedBy.name ?? ''} · {formatWhen(payment.reviewedAt)}
               </p>
             )}
             {payment.canDecide && (
@@ -50,17 +62,17 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
                   onClick={() => decide.mutate({ id: payment.id, isReceived: true })}
                   className={`flex-1 ${chatActionClass}`}
                 >
-                  টাকা পেয়েছি
+                  Money received
                 </button>
                 <button
                   type="button"
                   disabled={decide.isPending}
                   onClick={() => {
-                    if (window.confirm(`${formatTaka(payment.amount)} পাননি? রিকোয়েস্ট বাতিল হবে, ডিউ যেমন আছে থাকবে।`)) decide.mutate({ id: payment.id, isReceived: false });
+                    if (window.confirm(`Did you not receive ${formatTaka(payment.amount)}? The request is rejected and the due stays as it is.`)) decide.mutate({ id: payment.id, isReceived: false });
                   }}
                   className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  পাইনি
+                  Not received
                 </button>
               </div>
             )}

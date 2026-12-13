@@ -46,7 +46,7 @@ export function MainServiceIdentityEditor({ main, onClose }: { main: Pick<AdminM
       </OrderField>
       <div className="mt-[14px] flex gap-[8px]">
         <button type="button" onClick={onClose} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-          বাতিল
+          Cancel
         </button>
         <button
           type="submit"

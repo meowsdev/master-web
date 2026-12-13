@@ -35,7 +35,7 @@ export function StarRow({ value, onChange, label = 'Rating' }: { value: number; 
   );
 }
 
-/** A small amber tag, e.g. "প্রকাশ হয়নি" on what staff see before the reviews are published. */
+/** A small amber tag, e.g. "Not published" on what staff see before the reviews are published. */
 export function ReviewTag({ children }: { children: ReactNode }) {
   return <span className="shrink-0 rounded-full bg-[#fff4e5] px-[8px] py-[2px] text-[11px] font-semibold text-[#b7791f]">{children}</span>;
 }
@@ -60,7 +60,7 @@ export function ReviewComment({ text }: { text?: string | null }) {
   return text?.trim() ? (
     <p className="mt-[10px] rounded-[10px] bg-surface px-[12px] py-[10px] text-[14px] font-medium leading-relaxed text-ink">{text}</p>
   ) : (
-    <p className="mt-[10px] text-[13px] font-medium text-muted">কোনো মন্তব্য লেখা হয়নি।</p>
+    <p className="mt-[10px] text-[13px] font-medium text-muted">No comment was written.</p>
   );
 }
 
@@ -72,7 +72,7 @@ export function ReviewCommentInput({ value, onChange, maxLength }: { value: stri
       onChange={(event) => onChange(event.target.value)}
       maxLength={maxLength}
       rows={2}
-      placeholder="মতামত লিখুন (ঐচ্ছিক)"
+      placeholder="Write a comment (optional)"
       className="mt-[14px] w-full resize-none rounded-[10px] border border-line px-[12px] py-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
     />
   );
@@ -106,14 +106,14 @@ export function ReviewWindowNote({ order, isMineGiven, other }: { order: Order; 
   let icon = Clock01Icon;
   let text: string;
   if (order.reviewsPublishedAt) {
-    text = 'দুজনের রিভিউ প্রকাশিত হয়েছে।';
+    text = 'Both reviews are published.';
   } else if (isMineGiven) {
     icon = LockIcon;
     text = order.reviewWindowEndsAt
-      ? `${other} রিভিউ দিলে, বা ${endsText(order.reviewWindowEndsAt)}-এ, দুজনেরটা একসাথে প্রকাশ হবে। তার আগে কেউ কারোটা দেখবে না।`
-      : `${other} রিভিউ দিলে দুজনেরটা একসাথে প্রকাশ হবে।`;
+      ? `Both are published together once ${other} reviews, or at ${endsText(order.reviewWindowEndsAt)}. Until then neither side sees the other’s.`
+      : `Both are published together once ${other} reviews.`;
   } else {
-    text = order.reviewWindowEndsAt ? `${endsText(order.reviewWindowEndsAt)} পর্যন্ত দেওয়া যাবে। দুজনের রিভিউ একসাথে প্রকাশ হবে।` : 'দুজনের রিভিউ একসাথে প্রকাশ হবে।';
+    text = order.reviewWindowEndsAt ? `It can be given until ${endsText(order.reviewWindowEndsAt)}. Both reviews are published together.` : 'Both reviews are published together.';
   }
   return (
     <p className="mt-[10px] flex items-start gap-[6px] text-[12px] font-medium leading-relaxed text-muted">

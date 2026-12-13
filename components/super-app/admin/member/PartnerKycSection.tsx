@@ -12,17 +12,17 @@ import { KycStatusCard } from '../../kyc/KycStatusCard';
 import { Fact, Section, formatDate } from './MemberParts';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
-const GENDER_LABEL: Record<string, string> = { MALE: 'পুরুষ', FEMALE: 'মহিলা', OTHER: 'অন্যান্য' };
+const GENDER_LABEL: Record<string, string> = { MALE: 'Male', FEMALE: 'Female', OTHER: 'Other' };
 
 /** Common reasons to send a verification back, one tap each. */
 const REJECT_REASONS = [
-  'NID-এর ছবি অস্পষ্ট।',
-  'NID-এর দুই পাশের ছবি লাগবে।',
-  'নিজের ছবি স্পষ্ট নয় বা NID-এর সাথে মেলে না।',
-  'নাম NID-এর সাথে মেলে না।',
-  'NID নম্বর ভুল।',
-  'ঠিকানা অসম্পূর্ণ।',
-  'জরুরি যোগাযোগের নম্বরে পাওয়া যায়নি।',
+  'The NID picture is unclear.',
+  'Pictures of both sides of the NID are needed.',
+  'The selfie is unclear or does not match the NID.',
+  'The name does not match the NID.',
+  'The NID number is wrong.',
+  'The address is incomplete.',
+  'The emergency contact number could not be reached.',
 ];
 
 const apiError = (error: unknown, fallback: string) => {
@@ -48,7 +48,11 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
   const review = useMutation({
     mutationFn: (status: 'APPROVED' | 'REJECTED') => partnerKycService.review(kyc!.id, status, reason.trim() || undefined),
     onSuccess: (_result, status) => {
+<<<<<<< Updated upstream
       toast.success(status === 'APPROVED' ? 'ভেরিফিকেশন অনুমোদিত। পার্টনার এখন অর্ডার পাবে।' : 'ফেরত পাঠানো হয়েছে, পার্টনার কারণ দেখবে।');
+=======
+      toast.success(status === 'APPROVED' ? 'Verification approved. The partner now gets orders.' : 'Sent back; the partner sees the reason.');
+>>>>>>> Stashed changes
       setReason('');
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
@@ -58,7 +62,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
       // Approved: they now have a level (Level 0) and show in the Levels list.
       void queryClient.invalidateQueries({ queryKey: ['level-partners'] });
     },
-    onError: (error) => toast.error(apiError(error, 'করা যায়নি।')),
+    onError: (error) => toast.error(apiError(error, 'It could not be done.')),
   });
 
   return (
@@ -66,7 +70,11 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">Could not load the verification.</p>}
       {data && <KycStatusCard info={data} />}
+<<<<<<< Updated upstream
       {data && !kyc && <p className="mt-[8px] text-[13px] font-medium text-muted">এখনো জমা দেয়নি।</p>}
+=======
+      {data && !kyc && <p className="mt-[8px] text-[13px] font-medium text-muted">Nothing has been submitted yet.</p>}
+>>>>>>> Stashed changes
       {/* Admin: enter the whole KYC for them and verify at once (e.g. a partner who has not opened the app yet). */}
       {data && canReview && kyc?.status !== 'APPROVED' && (
         <button
@@ -74,7 +82,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
           onClick={() => openPanel(memberId, 'adminKycFill')}
           className="mt-[10px] h-[40px] w-full cursor-pointer rounded-[10px] border border-primary bg-white text-[14px] font-semibold text-primary hover:bg-secondary/40"
         >
-          {kyc ? 'তথ্য ঠিক করে নিজে ভেরিফাই করুন' : 'KYC পূরণ করে ভেরিফাই করুন'}
+          {kyc ? 'Correct the details and verify it yourself' : 'Fill in the KYC and verify'}
         </button>
       )}
 
@@ -82,15 +90,15 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
         <>
           <div className="mt-[12px] grid grid-cols-3 gap-[8px]">
             {[
-              { key: kyc.nidFrontUrl, label: 'NID সামনে' },
-              { key: kyc.nidBackUrl, label: 'NID পেছনে' },
-              { key: kyc.selfieUrl, label: 'ছবি' },
+              { key: kyc.nidFrontUrl, label: 'NID front' },
+              { key: kyc.nidBackUrl, label: 'NID back' },
+              { key: kyc.selfieUrl, label: 'Selfie' },
             ].map((picture) => (
               <figure key={picture.label} className="flex flex-col gap-[4px]">
                 {picture.key ? (
                   <KycImage key={picture.key} fileKey={picture.key} alt={picture.label} className="aspect-[4/3] w-full rounded-[8px]" zoomable />
                 ) : (
-                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[8px] bg-surface text-[11px] text-muted">নেই</div>
+                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[8px] bg-surface text-[11px] text-muted">None</div>
                 )}
                 <figcaption className="text-center text-[11px] font-semibold text-muted">{picture.label}</figcaption>
               </figure>
@@ -115,7 +123,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
             {kyc.reviewedAt && <Fact label="Reviewed">{formatDate(kyc.reviewedAt)}</Fact>}
           </div>
 
-          <p className="mb-[6px] mt-[12px] text-[13px] font-semibold text-ink">জরুরি যোগাযোগ</p>
+          <p className="mb-[6px] mt-[12px] text-[13px] font-semibold text-ink">Emergency contact</p>
           <ul className="flex flex-col gap-[6px]">
             {kyc.emergencyContacts.map((contact) => (
               <li key={contact.phone} className="flex items-center justify-between gap-[8px] rounded-[10px] bg-surface px-[10px] py-[8px] text-[13px]">
@@ -129,7 +137,11 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
 
           {canReview && kyc.status === 'PENDING' && (
             <div className="mt-[14px]">
+<<<<<<< Updated upstream
               <p className="mb-[6px] text-[13px] font-semibold text-ink">ফেরত পাঠালে কারণ (পার্টনার দেখবে)</p>
+=======
+              <p className="mb-[6px] text-[13px] font-semibold text-ink">Reason for sending it back (the partner sees it)</p>
+>>>>>>> Stashed changes
               {/* One tap fills a common reason; it can still be edited or added to. */}
               <div className="mb-[8px] flex flex-wrap gap-[6px]">
                 {REJECT_REASONS.map((preset) => (
@@ -156,11 +168,11 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
                   }}
                   rows={2}
                   maxLength={300}
-                  placeholder="কী ঠিক করতে হবে লিখুন"
+                  placeholder="Write what has to be corrected"
                   className={`${fieldControlClass} resize-none`}
                 />
               </div>
-              {needsReason && <p className="mt-[4px] text-[12px] font-semibold text-[#d64545]">ফেরত পাঠাতে কারণ লিখুন বা উপরের একটি বেছে নিন।</p>}
+              {needsReason && <p className="mt-[4px] text-[12px] font-semibold text-[#d64545]">To send it back, write a reason or pick one above.</p>}
               <div className="mt-[10px] flex gap-[8px]">
                 <button
                   type="button"
@@ -176,7 +188,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
                   }}
                   className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  ফেরত পাঠান
+                  Send it back
                 </button>
                 <button
                   type="button"

@@ -6,7 +6,7 @@ import { isDeadlineOrder } from '@/lib/schedule-change';
 import { Order } from '@/types/order.types';
 
 /*
- * "শিডিউল চেঞ্জ" from the chat's + menu (owner, 2026-12-10): the very dialog the order was booked with, so it
+ * "Change schedule" from the chat's + menu (owner, 2026-12-10): the very dialog the order was booked with, so it
  * looks the same everywhere, but clock-wise — one hour at a time, 8 AM to 8 PM. The day and hour it opens on are
  * the order's own. Confirm only asks; the backend decides whether it applies at once (staff) or waits for the
  * other side's approval.

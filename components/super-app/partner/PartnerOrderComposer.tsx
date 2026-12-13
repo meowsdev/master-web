@@ -35,9 +35,13 @@ interface PartnerOrderComposerProps {
   canAssignWorker?: boolean;
   /** The completed job's invoice: shown in the + menu when given, enabled once the order is completed. */
   invoice?: { canGenerate: boolean; generate: () => void };
-  /** "পৌঁছেছি, কাজ শুরু" in the + menu (same action as the timing card's button). */
+  /** "I have arrived, start the work" in the + menu (same action as the timing card's button). */
   arrival?: { canMark: boolean; isPending: boolean; mark: () => void };
+<<<<<<< Updated upstream
   /** "শিডিউল চেঞ্জ": opens the day / hour picker; the client approves the new time (owner, 2026-12-10). */
+=======
+  /** "Change schedule": opens the day / hour picker; the client approves the new time (owner, 2026-12-10). */
+>>>>>>> Stashed changes
   schedule?: { canChange: boolean; isWaiting: boolean; change: () => void };
 }
 
@@ -63,11 +67,11 @@ export function workCompleteState(order: Order): { label: string; isEnabled: boo
     label: isWaitingForOnlinePayment
       ? 'Waiting for payment...'
       : isWaitingForApproval
-        ? 'অনুমোদনের অপেক্ষায়...'
+        ? 'Waiting for approval...'
         : isInRevision
           ? 'Revision Done'
           : order.isPricePending
-            ? 'আগে দাম ঠিক করুন'
+            ? 'Set the price first'
             : 'Work Complete',
     isEnabled: order.orderStatus === OrderStatus.IN_PROGRESS && !isWaitingForOnlinePayment && !isWaitingForApproval && !order.isPricePending && !order.isOnHold,
   };
@@ -108,12 +112,16 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
   // A client's custom order has no price yet: the partner sends one after the visit, and the job cannot be
   // completed until the client accepts it.
   const isPricePending = Boolean(order.isPricePending);
-  // A timed order is priced after the visit: "পৌঁছেছি" first (the backend refuses a price before it, too).
+  // A timed order is priced after the visit: "I have arrived" first (the backend refuses a price before it, too).
   const mustArriveFirst = mustArriveBeforePricing(order);
-  const priceLabel = isQuotationOrder(order) ? 'Quotation edit' : 'দাম ঠিক করুন';
+  const priceLabel = isQuotationOrder(order) ? 'Quotation edit' : 'Set the price';
   const actions: PlusAction[] = [
     // "Arrived, work started": while the order waits for the partner (greyed until 12 hours before the slot).
+<<<<<<< Updated upstream
     ...(arrival && awaitsArrival(order) ? [{ id: 'arrived' as const, label: 'পৌঁছেছি, কাজ শুরু', icon: Location01Icon, isEnabled: arrival.canMark && !arrival.isPending }] : []),
+=======
+    ...(arrival && awaitsArrival(order) ? [{ id: 'arrived' as const, label: 'I have arrived, start the work', icon: Location01Icon, isEnabled: arrival.canMark && !arrival.isPending }] : []),
+>>>>>>> Stashed changes
     // A quotation order (the + button's Quotation) is edited here: raise or lower its price after talking it over.
     ...(isPricePending
       ? [{ id: 'quote' as const, label: priceLabel, icon: Invoice01Icon, isEnabled: isRunning && !mustArriveFirst }]
@@ -121,12 +129,16 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
     // A digital order's finished work: in the + menu as well, so it is there when the chat card has scrolled away
     // (owner, 2026-12-12). The card and this panel are the same delivery.
     ...(isDigitalOrder(order) && isDeliverable(order)
-      ? [{ id: 'delivery' as const, label: 'কাজের লিঙ্ক পাঠান', icon: Link01Icon, isEnabled: true }]
+      ? [{ id: 'delivery' as const, label: 'Send the work link', icon: Link01Icon, isEnabled: true }]
       : []),
     // The visit day / hour: the client approves the new time (3 hours unanswered and it stands).
     ...(schedule?.canChange ? [{ id: 'schedule' as const, label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.isWaiting }] : []),
     // On hold: move the follow-up with the client (owner, 2026-12-08); it is theirs to keep.
+<<<<<<< Updated upstream
     ...(isRunningHold(order) ? [{ id: 'followUp' as const, label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true }] : []),
+=======
+    ...(isRunningHold(order) ? [{ id: 'followUp' as const, label: 'Change the follow-up time', icon: Calendar03Icon, isEnabled: true }] : []),
+>>>>>>> Stashed changes
     ...(canAssignWorker ? [{ id: 'assign' as const, label: 'Assign Worker', icon: UserAdd01Icon, isEnabled: isRunning }] : []),
     { id: 'extraCharge', label: 'Extra Charge', icon: Wallet01Icon, isEnabled: isInProgress && !isWaitingForOnlinePayment },
     // After the job: parts bought and other costs, for the admin to review (the backend refuses a second claim).
@@ -147,7 +159,7 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
       onSendImage={onSendImage}
       isSendingImage={isSendingImage}
       isDisabled={order.isChatOpen === false}
-      disabledHint={order.orderStatus === OrderStatus.PENDING ? 'অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
+      disabledHint={order.orderStatus === OrderStatus.PENDING ? 'The chat opens once you accept the order' : undefined}
       hasOwnPlusMenu
       onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}
       actions={

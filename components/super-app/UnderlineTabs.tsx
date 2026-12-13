@@ -1,7 +1,7 @@
 'use client';
 
 /*
- * Full-width tabs at the top of a sidebar, above its search: a choice of WHICH list (e.g. "আমার অর্ডার | সব অর্ডার"),
+ * Full-width tabs at the top of a sidebar, above its search: a choice of WHICH list (e.g. "My orders | All orders"),
  * one level above the filter chips (ChipRow), which narrow that list. Each tab takes an equal share of the width; the
  * chosen one is ink text with the brand gradient underline (yellow → green → blue), the others muted.
  */

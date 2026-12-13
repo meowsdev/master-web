@@ -98,7 +98,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
   const panelOrderId = useOrderPanelStore((state) => state.orderId);
   const closePanel = useOrderPanelStore((state) => state.close);
   const cardAt = useOrderCardTimes(order, userId, { withExpenses: true, withStatusRequests: true });
-  // Staff's "শিডিউল চেঞ্জ": their change is the order's new visit time at once.
+  // Staff's "Change schedule": their change is the order's new visit time at once.
   const schedule = useOrderScheduleChange(order, userId);
   // A digital order's delivered links: the card sits at the moment the work was handed over.
   const delivery = useOrderDelivery(order, userId);
@@ -186,7 +186,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       {/* A partner's / specialist's Hold or Cancel: an admin approves or rejects it here. */}
       <OrderStatusRequestBar order={order} canAnswer={canChangeOrderStatus} />
 
-      {/* Running, nobody arrived yet: a late warning or a waiting offer (পার্টনার বদলান itself is in the + menu). */}
+      {/* Running, nobody arrived yet: a late warning or a waiting offer (changing the partner itself is in the + menu). */}
       {canAssignOrders && <OrderReassignBar order={order} adminId={userId} />}
 
       {/* A Hold order says so in its hold banner; it waits for staff to send it to a partner (+ menu). */}
@@ -228,12 +228,12 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
           ...(canEditQuotation ? [{ id: 'quote', label: 'Quotation edit', icon: Invoice02Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'quote') }] : []),
           ...(canAssignOrders && isWaitingForPartner ? [{ id: 'assign', label: 'Send to a partner', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
           // A digital order's delivery link: staff send it too, and the + keeps it reachable (owner, 2026-12-12).
-          ...(delivery.isDigital && delivery.canAdd && isDeliverable(order) ? [{ id: 'delivery', label: 'কাজের লিঙ্ক পাঠান', icon: Link01Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'delivery') }] : []),
-          ...(canMoveFollowUp ? [{ id: 'follow-up', label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),
+          ...(delivery.isDigital && delivery.canAdd && isDeliverable(order) ? [{ id: 'delivery', label: 'Send the work link', icon: Link01Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'delivery') }] : []),
+          ...(canMoveFollowUp ? [{ id: 'follow-up', label: 'Change the follow-up time', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),
           // Staff change the visit day / hour straight away, and answer either side's request (owner, 2026-12-10).
           ...(canChangeSchedule(order) ? [{ id: 'schedule', label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }] : []),
-          ...(canAssignOrders && canReassign(order) ? [{ id: 'reassign', label: 'পার্টনার বদলান', icon: UserSwitchIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminReassign') }] : []),
-          ...(canHandoverOrders && counselors.length > 0 ? [{ id: 'handover', label: 'কাউন্সেলর হ্যান্ডওভার', icon: UserArrowLeftRightIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'counselorHandover') }] : []),
+          ...(canAssignOrders && canReassign(order) ? [{ id: 'reassign', label: 'Change the partner', icon: UserSwitchIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminReassign') }] : []),
+          ...(canHandoverOrders && counselors.length > 0 ? [{ id: 'handover', label: 'Hand over to a counselor', icon: UserArrowLeftRightIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'counselorHandover') }] : []),
           { id: 'invoice', label: 'Invoice (PDF)', icon: Invoice03Icon, isEnabled: invoice.canGenerate, onSelect: invoice.generate },
         ]}
         onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}

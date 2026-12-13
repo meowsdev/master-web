@@ -53,7 +53,11 @@ export interface StaffPermissions {
   canChangeOrderStatus: boolean;
   /** The + button's Quotation, and editing a quotation order's price (backend: order-placement admin/quotation, order-quote, ADMIN). */
   canIssueQuotations: boolean;
+<<<<<<< Updated upstream
   /** "সবাইকে মেসেজ": offers and notices to many clients / partners / specialists (backend: broadcasts, ADMIN). */
+=======
+  /** "Message everyone": offers and notices to many clients / partners / specialists (backend: broadcasts, ADMIN). */
+>>>>>>> Stashed changes
   canSendBroadcasts: boolean;
   /** The logged-out welcome banner's slides (backend: admin/welcome-banners, ADMIN). */
   canManageWelcomeBanner: boolean;

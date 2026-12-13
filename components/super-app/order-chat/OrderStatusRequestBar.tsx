@@ -30,7 +30,11 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
   const tip = Number(request.tipAmount ?? 0);
   // Work Complete: the bill and tip as sent; Hold / Cancel: whether the client paid.
   const paid = isCompletion
+<<<<<<< Updated upstream
     ? `বিল ${formatTaka(Number(request.billAmount ?? 0))}${tip > 0 ? ` · টিপস ${formatTaka(tip)}` : ''}`
+=======
+    ? `Bill ${formatTaka(Number(request.billAmount ?? 0))}${tip > 0 ? ` · tip ${formatTaka(tip)}` : ''}`
+>>>>>>> Stashed changes
     : paidText(request.clientPaid, request.clientPaidAmount);
 
   return (
@@ -39,18 +43,18 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
         <HugeiconsIcon icon={Clock01Icon} size={18} strokeWidth={1.8} className="mt-[1px] shrink-0" />
         <span className="min-w-0">
           <span className="font-semibold">
-            {isOwnRequest ? `আপনি অর্ডারটি ${asked} করতে চেয়েছেন` : `${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole}) ${asked} করতে চায়`}
+            {isOwnRequest ? `You asked to ${asked} the order` : `${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole}) wants to ${asked} it`}
           </span>
           {` · ${request.reason}`}
           {paid && <span className="block text-[12px] font-semibold">{paid}</span>}
           {request.expenseItems && request.expenseItems.length > 0 && (
             <span className="block text-[12px]">
-              খরচ: {formatTaka(request.expenseItems.reduce((sum, item) => sum + Number(item.amount), 0))} ({request.expenseItems.length}টি)
+              Costs: {formatTaka(request.expenseItems.reduce((sum, item) => sum + Number(item.amount), 0))} ({request.expenseItems.length} items)
             </span>
           )}
           {!canAnswer && (
             <span className="block text-[12px]">
-              {isOwnRequest ? 'আমাদের টিমের অনুমোদনের অপেক্ষায়; ততক্ষণ অর্ডার আগের মতোই চলবে।' : 'Admin-এর অনুমোদনের অপেক্ষায়; ততক্ষণ order আগের মতোই চলবে।'}
+              {isOwnRequest ? 'Waiting for our team’s approval; until then the order runs as before.' : 'Waiting for an admin’s approval; until then the order runs as before.'}
             </span>
           )}
           {/* A client's request is never auto-approved: staff always decide it. */}
@@ -60,7 +64,7 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
       {/* Nothing is approved from here: the panel shows everything first, and the answer is given there. */}
       {canAnswer && (
         <button type="button" onClick={() => openPanel(order.id, 'statusRequestReview')} className={`${barButtonClass} bg-primary text-white hover:bg-primary/90`}>
-          রিভিউ করুন
+          Review
         </button>
       )}
     </div>

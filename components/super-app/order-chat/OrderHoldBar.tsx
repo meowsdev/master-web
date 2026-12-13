@@ -17,10 +17,17 @@ export function OrderHoldBanner({ order }: { order: Order }) {
     <div className="flex shrink-0 items-center gap-[6px] border-b border-line bg-[#fff4e5] px-[16px] py-[10px] text-[13px] font-medium text-[#b7791f]">
       <HugeiconsIcon icon={PauseCircleIcon} size={18} strokeWidth={1.8} className="shrink-0" />
       <span className="min-w-0 truncate">
+<<<<<<< Updated upstream
         <span className="font-semibold">{isUnservedHold(order) ? 'Unserved' : isUnassignedHold(order) ? 'Unassigned · পার্টনার দেওয়া হয়নি' : 'Hold-এ আছে'}</span>
         {order.holdReason ? ` · ${order.holdReason}` : ''}
         {/* The follow-up with the client: staff and the partner / specialist have it; the client never does. */}
         {isRunningHold(order) && order.followUpAt && <span className="font-semibold"> · ফলো-আপ: {formatFollowUpAt(order.followUpAt)}</span>}
+=======
+        <span className="font-semibold">{isUnservedHold(order) ? 'Unserved' : isUnassignedHold(order) ? 'Unassigned · no partner yet' : 'On hold'}</span>
+        {order.holdReason ? ` · ${order.holdReason}` : ''}
+        {/* The follow-up with the client: staff and the partner / specialist have it; the client never does. */}
+        {isRunningHold(order) && order.followUpAt && <span className="font-semibold"> · follow-up: {formatFollowUpAt(order.followUpAt)}</span>}
+>>>>>>> Stashed changes
       </span>
     </div>
   );
@@ -36,7 +43,7 @@ export function OrderCompletionCheckBanner({ order }: { order: Order }) {
     <div className="flex shrink-0 items-center gap-[6px] border-b border-line bg-secondary/60 px-[16px] py-[10px] text-[13px] font-medium text-ink">
       <HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} strokeWidth={1.8} className="shrink-0 text-primary" />
       <span className="min-w-0">
-        <span className="font-semibold">কাজ শেষ, যাচাই চলছে</span> · হিসাব মিলিয়ে দেখা হলে অর্ডার সম্পন্ন হবে।
+        <span className="font-semibold">Work done, being checked</span> · the order completes once the amounts are checked.
       </span>
     </div>
   );

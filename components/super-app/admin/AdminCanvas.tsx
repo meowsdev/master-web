@@ -73,7 +73,7 @@ function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean;
       {mainServiceId ? (
         <ServicesTab key={`services-${mainServiceId}`} mainServiceId={mainServiceId} isAuthenticated onRequireAuth={() => {}} canEdit={canEdit} />
       ) : (
-        <div className="flex flex-1 items-center justify-center bg-white text-[15px] font-medium text-muted">বাম পাশ থেকে একটা সার্ভিস বাছুন</div>
+        <div className="flex flex-1 items-center justify-center bg-white text-[15px] font-medium text-muted">Choose a service on the left</div>
       )}
     </>
   );

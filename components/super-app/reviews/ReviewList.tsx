@@ -36,14 +36,18 @@ export function ReviewList({
             {review.fromName && <p className="mt-[2px] text-[12px] font-medium text-muted">— {review.fromName}</p>}
             {onToggleVisibility && review.reviewId && (
               <div className="mt-[8px] flex items-center justify-between gap-[8px] border-t border-line pt-[8px]">
+<<<<<<< Updated upstream
                 <span className={`text-[12px] font-semibold ${isHidden ? 'text-[#b7791f]' : 'text-primary'}`}>{isHidden ? 'লুকানো: ক্লায়েন্ট দেখে না' : 'পাবলিক'}</span>
+=======
+                <span className={`text-[12px] font-semibold ${isHidden ? 'text-[#b7791f]' : 'text-primary'}`}>{isHidden ? 'Hidden: clients do not see it' : 'Public'}</span>
+>>>>>>> Stashed changes
                 <button
                   type="button"
                   disabled={busyReviewId === review.reviewId}
                   onClick={() => onToggleVisibility(review)}
                   className="h-[30px] cursor-pointer rounded-[8px] border border-chip bg-white px-[12px] text-[12px] font-semibold text-ink hover:bg-white/70 disabled:opacity-50"
                 >
-                  {isHidden ? 'পাবলিক করুন' : 'লুকান'}
+                  {isHidden ? 'Make it public' : 'Hide it'}
                 </button>
               </div>
             )}

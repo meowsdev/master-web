@@ -32,12 +32,12 @@ export function useReassignOrder(adminId: string, orderId: string, onSent: () =>
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-reassignments', adminId, orderId] });
       void queryClient.invalidateQueries({ queryKey: ['order-status-log', orderId] });
-      toast.success(mode === 'OFFER' ? 'নতুন পার্টনারকে অফার পাঠানো হয়েছে। গ্রহণ করলে অর্ডার তার কাছে যাবে।' : 'পার্টনার বদল হয়েছে। আগের পার্টনার সরে গেছেন।');
+      toast.success(mode === 'OFFER' ? 'The offer was sent to the new partner. If they accept, the order goes to them.' : 'The partner was changed. The previous partner has been removed.');
       onSent();
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'পার্টনার বদল করা যায়নি');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'The partner could not be changed');
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
     },
   });
@@ -50,7 +50,11 @@ export function useAssignOrder(adminId: string, orderId: string, onSent: () => v
       adminOrdersService.assign(orderId, partnerId, mode, visit),
     onSuccess: (result, { mode }) => {
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
+<<<<<<< Updated upstream
       toast.success(mode === 'OFFER' ? `${result.offeredCount ?? ''} জন পার্টনারকে অফার পাঠানো হয়েছে। কেউ না নিলে পরের দলের কাছে যাবে।` : 'Order assigned to the partner');
+=======
+      toast.success(mode === 'OFFER' ? `The offer was sent to ${result.offeredCount ?? ''} partners. If nobody takes it, it goes to the next group.` : 'Order assigned to the partner');
+>>>>>>> Stashed changes
       onSent();
     },
     onError: (error: unknown) => {

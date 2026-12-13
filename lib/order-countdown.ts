@@ -5,7 +5,7 @@ import { Order, OrderStatus } from '@/types/order.types';
  *   before the slot starts      → time left until the slot starts (when to go)
  *   slot started, not arrived   → time left until the arrival deadline
  *   past it, still not arrived  → how late (counting up)
- *   arrived ("পৌঁছেছি")          → time left of the work time
+ *   arrived ("I have arrived")          → time left of the work time
  *   past the work time          → how late (counting up)
  * Nothing for an order not taken yet, on hold (its clock is stopped), finished or cancelled, or without timing.
  */
@@ -27,13 +27,13 @@ export interface OrderCountdown {
 export const REMIND_BEFORE_MS = 2 * 60 * 60 * 1000;
 
 const LABEL: Record<CountdownKind, string> = {
-  TO_SLOT: 'কাজে যেতে বাকি',
-  TO_ARRIVE: 'পৌঁছাতে বাকি',
-  ARRIVAL_LATE: 'আসতে লেট',
-  TO_FINISH: 'কাজ শেষ করতে বাকি',
-  WORK_LATE: 'কাজে লেট',
-  TO_DEADLINE: 'ডেলিভারির বাকি',
-  DELIVERY_LATE: 'ডেলিভারিতে লেট',
+  TO_SLOT: 'Left before leaving for the job',
+  TO_ARRIVE: 'Left to arrive',
+  ARRIVAL_LATE: 'Late arriving',
+  TO_FINISH: 'Left to finish the work',
+  WORK_LATE: 'Late finishing',
+  TO_DEADLINE: 'Left to deliver',
+  DELIVERY_LATE: 'Late delivering',
 };
 
 /** A digital order's deadline turns amber inside its last day. */
@@ -95,24 +95,28 @@ export function orderCountdown(order: Order, now: number): OrderCountdown | null
   return now < finishBy ? make('TO_FINISH', finishBy - now) : make('WORK_LATE', now - finishBy);
 }
 
-/** "পৌঁছেছি" can be pressed from this long before the slot starts (backend EARLY_ARRIVAL_MIN). */
+/** "I have arrived" can be pressed from this long before the slot starts (backend EARLY_ARRIVAL_MIN). */
 const EARLY_ARRIVAL_MS = 12 * 60 * 60 * 1000;
 
-/** When "পৌঁছেছি" becomes pressable, as an ISO time. */
+/** When "I have arrived" becomes pressable, as an ISO time. */
 export const arrivalOpensAt = (slotStart: string) => new Date(new Date(slotStart).getTime() - EARLY_ARRIVAL_MS).toISOString();
 
 /**
+<<<<<<< Updated upstream
  * The partner must press "পৌঁছেছি" before sending a price: a timed order (it has timing) not arrived at yet.
+=======
+ * The partner must press "I have arrived" before sending a price: a timed order (it has timing) not arrived at yet.
+>>>>>>> Stashed changes
  * Same rule as the backend (mustArriveBeforePricing); orders without timing are not held.
  */
 export const mustArriveBeforePricing = (order: Order) => Boolean(order.timing) && !order.timing?.arrivedAt;
 
-/** "পৌঁছেছি" is worth showing: a running, timed order not arrived at, not on hold. */
+/** "I have arrived" is worth showing: a running, timed order not arrived at, not on hold. */
 export const awaitsArrival = (order: Order) => Boolean(order.timing) && !order.timing?.arrivedAt && order.timing?.phase !== 'DONE' && isRunning(order) && !order.isOnHold;
 
 const two = (value: number) => String(value).padStart(2, '0');
 
-/** 93784000 → "1 দিন 02:03:04"; 3723000 → "01:02:03". */
+/** 93784000 → "1d 02:03:04"; 3723000 → "01:02:03". */
 export function formatCountdown(ms: number): string {
   const totalSeconds = Math.floor(Math.max(0, ms) / 1000);
   const days = Math.floor(totalSeconds / 86_400);
@@ -120,5 +124,5 @@ export function formatCountdown(ms: number): string {
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
   const clock = `${two(hours)}:${two(minutes)}:${two(seconds)}`;
-  return days > 0 ? `${days} দিন ${clock}` : clock;
+  return days > 0 ? `${days}d ${clock}` : clock;
 }

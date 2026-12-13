@@ -2,8 +2,7 @@ import { isDigital } from '@/lib/digital-order';
 import { Order } from '@/types/order.types';
 
 /*
- * The example wording the order forms show (owner, 2026-12-12). A placeholder has to fit the work: "ক্যাপাসিটর
- * পরিবর্তন" means nothing on a website, and "বাড়তি একটি পেজ" means nothing on an air conditioner. Each form reads
+ * The example wording the order forms show (owner, 2026-12-12). A placeholder has to fit the work: "replacing a capacitor" means nothing on a website, and "one more page" means nothing on an air conditioner. Each form reads
  * its example from here, so the two kinds stay right in one place.
  */
 export interface WorkExamples {
@@ -16,15 +15,15 @@ export interface WorkExamples {
 }
 
 const HOME_EXAMPLES: WorkExamples = {
-  extraCharge: 'যেমন: ক্যাপাসিটর পরিবর্তন',
-  expense: 'যেমন: ক্যাপাসিটর কেনা',
-  workNote: 'যেমন: কম্প্রেসার ক্যাপাসিটর বদলানো হয়েছে, এসি ঠান্ডা হচ্ছে। (সবাই দেখতে পাবে)',
+  extraCharge: 'For example: replacing a capacitor',
+  expense: 'For example: buying a capacitor',
+  workNote: 'For example: the compressor capacitor was replaced and the AC is cooling. (Everyone can see this)',
 };
 
 const DIGITAL_EXAMPLES: WorkExamples = {
-  extraCharge: 'যেমন: বাড়তি একটি পেজ যোগ করা',
-  expense: 'যেমন: ডোমেইন বা হোস্টিং কেনা',
-  workNote: 'যেমন: সব পেজ তৈরি করে হোস্টিংয়ে আপলোড করা হয়েছে। (সবাই দেখতে পাবে)',
+  extraCharge: 'For example: adding one more page',
+  expense: 'For example: buying a domain or hosting',
+  workNote: 'For example: every page was built and uploaded to the hosting. (Everyone can see this)',
 };
 
 export const workExamples = (order: Pick<Order, 'serviceKind'>): WorkExamples => (isDigital(order) ? DIGITAL_EXAMPLES : HOME_EXAMPLES);

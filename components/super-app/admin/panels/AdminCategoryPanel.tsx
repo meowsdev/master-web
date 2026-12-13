@@ -97,8 +97,8 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
       ['admin-categories', 'order-catalog', 'admin-catalog-tree', 'super-app-services', 'admin-catalog-ungrouped', 'catalog-main-service'].forEach((key) =>
         queryClient.invalidateQueries({ queryKey: [key] }),
       );
-      if (failed.length) toast.error(`${category.name} তৈরি হয়েছে, কিন্তু এগুলো save হয়নি: ${failed.join(', ')}। ডান পাশ থেকে আবার দিন।`);
-      else toast.success(`${category.name} created. মাঝখানের "Add New Package" দিয়ে package যোগ করুন।`);
+      if (failed.length) toast.error(`${category.name} was created, but these were not saved: ${failed.join(', ')}. Add them again on the right.`);
+      else toast.success(`${category.name} created. Add a package with "Add New Package" in the middle.`);
       // The new main service opens in the middle, with its details (Overview, FAQ, ...) on the right.
       selectMainService(category.id);
       onClose();
@@ -138,33 +138,33 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
         </OrderField>
 
         <section className="mt-[28px] flex flex-col gap-[10px]">
-          <TabHeading title="Overview" hint="কী কী কাজ থাকছে আর কী থাকছে না। প্রতি লাইনে একটা। এটা এর সব package-এ দেখাবে।" />
+          <TabHeading title="Overview" hint="What is included and what is not, one per line. It shows on every package of this service." />
           <label className="flex flex-col gap-[4px]">
             <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> যা থাকছে (Included)
+              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> Included
             </span>
-            <textarea value={includedText} onChange={(event) => setIncludedText(event.target.value)} rows={3} placeholder={'যেমন:\nফিল্টার পরিষ্কার\nগ্যাস প্রেশার চেক'} className={inputClass} />
+            <textarea value={includedText} onChange={(event) => setIncludedText(event.target.value)} rows={3} placeholder={'For example:\nfilter cleaning\ngas pressure check'} className={inputClass} />
           </label>
           <label className="flex flex-col gap-[4px]">
             <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
-              <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> যা থাকছে না (Excluded)
+              <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> Excluded
             </span>
-            <textarea value={excludedText} onChange={(event) => setExcludedText(event.target.value)} rows={2} placeholder={'যেমন:\nপার্টস-এর দাম'} className={inputClass} />
+            <textarea value={excludedText} onChange={(event) => setExcludedText(event.target.value)} rows={2} placeholder={'For example:\nthe price of parts'} className={inputClass} />
           </label>
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="How to Order" hint="অর্ডার করার ধাপ, প্রতি লাইনে একটা (সর্বোচ্চ ১০টা)। খালি রাখলে অ্যাপের ডিফল্ট ৩ ধাপ দেখাবে।" />
-          <textarea value={howToOrderText} onChange={(event) => setHowToOrderText(event.target.value)} rows={3} placeholder={'যেমন:\nসার্ভিস ও অপশন বাছুন\nঠিকানা ও সময় দিন\nঅর্ডার কনফার্ম করুন'} className={inputClass} />
+          <TabHeading title="How to Order" hint="The steps to order, one per line (at most 10). Left empty, the app's default 3 steps show." />
+          <textarea value={howToOrderText} onChange={(event) => setHowToOrderText(event.target.value)} rows={3} placeholder={'For example:\nchoose the service and an option\ngive the address and time\nconfirm the order'} className={inputClass} />
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="Details" hint="সার্ভিসের বিস্তারিত বর্ণনা। এটা এর সব package-এ দেখাবে।" />
-          <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={5} maxLength={10000} placeholder="সার্ভিসটা কী, কীভাবে কাজ হয়, কত সময় লাগে..." className={inputClass} />
+          <TabHeading title="Details" hint="A full description of the service. It shows on every package of this service." />
+          <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={5} maxLength={10000} placeholder="What the service is, how it is done, how long it takes..." className={inputClass} />
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="FAQ" hint="প্রশ্ন-উত্তর। এগুলো এর সব package-এ দেখাবে।" />
+          <TabHeading title="FAQ" hint="Questions and answers. They show on every package of this service." />
           {faqs.map((faq, index) => (
             <div key={index} className="flex items-start gap-[8px] rounded-[8px] bg-surface p-[10px]">
               <div className="min-w-0 flex-1">
@@ -181,8 +181,8 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
               </button>
             </div>
           ))}
-          <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={300} placeholder="প্রশ্ন" className={inputClass} />
-          <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} rows={2} maxLength={5000} placeholder="উত্তর" className={inputClass} />
+          <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={300} placeholder="Question" className={inputClass} />
+          <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} rows={2} maxLength={5000} placeholder="Answer" className={inputClass} />
           <button
             type="button"
             onClick={addFaq}

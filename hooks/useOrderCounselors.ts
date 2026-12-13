@@ -17,16 +17,16 @@ export function useOrderCounselors(userId?: string | null) {
   });
 }
 
-/** Admin: the "নতুন অর্ডার পাবে না" switch for one counselor. */
+/** Admin: the "Gets no new orders" switch for one counselor. */
 export function useSetCounselorPaused(userId?: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ counselorId, isPaused }: { counselorId: string; isPaused: boolean }) => orderCounselorService.setPaused(counselorId, isPaused),
     onSuccess: (_saved, { isPaused }) => {
       void queryClient.invalidateQueries({ queryKey: listKey(userId) });
-      toast.success(isPaused ? 'এখন থেকে নতুন অর্ডার পাবেন না' : 'আবার নতুন অর্ডার পাবেন');
+      toast.success(isPaused ? 'You will not get new orders from now on' : 'You will get new orders again');
     },
-    onError: () => toast.error('সেভ হয়নি, আবার চেষ্টা করুন'),
+    onError: () => toast.error('Not saved, please try again'),
   });
 }
 
@@ -39,8 +39,8 @@ export function useHandoverOrder(userId?: string | null) {
       void queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       void queryClient.invalidateQueries({ queryKey: listKey(userId) });
       void queryClient.invalidateQueries({ queryKey: ['order-counselor-history', orderId] });
-      toast.success('অর্ডার হ্যান্ডওভার হয়েছে');
+      toast.success('The order was handed over');
     },
-    onError: (error: { response?: { data?: { message?: string } } }) => toast.error(error.response?.data?.message ?? 'হ্যান্ডওভার হয়নি, আবার চেষ্টা করুন'),
+    onError: (error: { response?: { data?: { message?: string } } }) => toast.error(error.response?.data?.message ?? 'The handover failed, please try again'),
   });
 }

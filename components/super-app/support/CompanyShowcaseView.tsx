@@ -38,7 +38,7 @@ export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
   if (stats.length === 0) return null;
   const isOdd = stats.length % 2 === 1;
   return (
-    <section aria-label="আমাদের সংখ্যা" className="grid grid-cols-2 gap-[8px]">
+    <section aria-label="Our numbers" className="grid grid-cols-2 gap-[8px]">
       {stats.map((stat, index) => (
         <div
           key={index}
@@ -57,7 +57,7 @@ export function ShowcaseWhyUs({ whyUs }: { whyUs: CompanyShowcase['whyUs'] }) {
   if (whyUs.items.length === 0 && !whyUs.imageUrl) return null;
   return (
     <section className="flex flex-col gap-[14px]">
-      <SectionHeading eyebrow="কেন আমরা" title={whyUs.title || undefined} />
+      <SectionHeading eyebrow="Why us" title={whyUs.title || undefined} />
       {whyUs.items.length > 0 && (
         <ul className="grid grid-cols-2 gap-[8px]">
           {whyUs.items.map((item, index) => (
@@ -72,7 +72,7 @@ export function ShowcaseWhyUs({ whyUs }: { whyUs: CompanyShowcase['whyUs'] }) {
       )}
       {whyUs.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- the picture comes from the admin's upload host
-        <img src={whyUs.imageUrl} alt={whyUs.title || 'কেন আমরা'} className="aspect-[16/9] w-full rounded-[14px] bg-surface object-cover" />
+        <img src={whyUs.imageUrl} alt={whyUs.title || 'Why us'} className="aspect-[16/9] w-full rounded-[14px] bg-surface object-cover" />
       )}
     </section>
   );
@@ -110,7 +110,7 @@ export function VideoCard({ url, label, className = 'aspect-[16/9]' }: { url: st
 
   if (id) {
     return (
-      <button type="button" onClick={() => setIsPlaying(true)} aria-label={`${label}: ভিডিও চালান`} className={`group relative block w-full cursor-pointer overflow-hidden rounded-[14px] bg-surface ${className}`}>
+      <button type="button" onClick={() => setIsPlaying(true)} aria-label={`${label}: play the video`} className={`group relative block w-full cursor-pointer overflow-hidden rounded-[14px] bg-surface ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail */}
         <img src={thumbnail ?? ''} alt="" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
         {playButton}
@@ -123,7 +123,7 @@ export function VideoCard({ url, label, className = 'aspect-[16/9]' }: { url: st
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${label}: ভিডিও দেখুন`}
+      aria-label={`${label}: watch the video`}
       className={`group relative block w-full overflow-hidden rounded-[14px] bg-surface ${className}`}
     >
       <span className="block size-full chip-soft" aria-hidden />
@@ -137,7 +137,7 @@ export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase
   if (howItWorks.steps.length === 0 && !howItWorks.videoUrl) return null;
   return (
     <section className="flex flex-col gap-[14px]">
-      <SectionHeading eyebrow="কিভাবে কাজ করে" title={howItWorks.title || undefined} />
+      <SectionHeading eyebrow="How it works" title={howItWorks.title || undefined} />
       {howItWorks.steps.length > 0 && (
         <ol className="flex flex-col">
           {howItWorks.steps.map((step, index) => {
@@ -156,7 +156,7 @@ export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase
           })}
         </ol>
       )}
-      {howItWorks.videoUrl && <VideoCard url={howItWorks.videoUrl} label={howItWorks.title || 'কিভাবে কাজ করে'} />}
+      {howItWorks.videoUrl && <VideoCard url={howItWorks.videoUrl} label={howItWorks.title || 'How it works'} />}
     </section>
   );
 }
@@ -192,13 +192,13 @@ export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories
   return (
     <section className="flex flex-col gap-[14px]">
       <div className="flex items-end justify-between gap-[8px]">
-        <SectionHeading eyebrow="গ্রাহকের কথা" title={stories.title || undefined} />
+        <SectionHeading eyebrow="What clients say" title={stories.title || undefined} />
         {hasMany && (
           <span className="flex shrink-0 gap-[6px]">
-            <button type="button" aria-label="আগের গল্প" disabled={current === 0} onClick={() => setIndex(current - 1)} className={arrowClass}>
+            <button type="button" aria-label="Previous story" disabled={current === 0} onClick={() => setIndex(current - 1)} className={arrowClass}>
               <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2} />
             </button>
-            <button type="button" aria-label="পরের গল্প" disabled={current === stories.items.length - 1} onClick={() => setIndex(current + 1)} className={arrowClass}>
+            <button type="button" aria-label="Next story" disabled={current === stories.items.length - 1} onClick={() => setIndex(current + 1)} className={arrowClass}>
               <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
             </button>
           </span>
@@ -221,7 +221,7 @@ export function ShowcaseApp({ app }: { app: CompanyShowcase['app'] }) {
   if (!app.playStoreUrl && !app.appStoreUrl) return null;
   return (
     <section className="flex flex-col gap-[12px] rounded-[16px] chip-soft p-[16px]">
-      <SectionHeading eyebrow="অ্যাপ ডাউনলোড করুন" title={app.title || undefined} />
+      <SectionHeading eyebrow="Download the app" title={app.title || undefined} />
       {app.text && <p className="text-[13px] leading-[1.5] text-ink/80">{app.text}</p>}
       <div className="flex flex-wrap items-center gap-[8px]">
         {app.playStoreUrl && <GooglePlayBadge />}
@@ -239,7 +239,7 @@ function whatsappNumber(phone: string | null): string | null {
   return null;
 }
 
-/** WhatsApp's address: the link an admin saved (Settings → Contact Us → WhatsApp নম্বর), or else a chat with the phone. */
+/** WhatsApp's address: the link an admin saved (Settings → Contact Us → WhatsApp number), or else a chat with the phone. */
 export function whatsappHref(whatsapp: string | null | undefined, phone: string | null): string | null {
   const number = whatsappNumber(phone);
   return whatsapp?.trim() || (number ? `https://wa.me/${number}` : null);
@@ -261,7 +261,7 @@ export function WhatsAppButton({ href }: { href: string }) {
   );
 }
 
-/** "কল করুন": the one call button of Company Info (under the name and in the hotline), in the brand gradient. */
+/** "Call us": the one call button of Company Info (under the name and in the hotline), in the brand gradient. */
 export function CallButton({ phone, className = '' }: { phone: string; className?: string }) {
   return (
     <a
@@ -269,7 +269,7 @@ export function CallButton({ phone, className = '' }: { phone: string; className
       className={`flex h-[44px] min-w-0 flex-1 items-center justify-center gap-[8px] rounded-[10px] bg-primary px-[12px] text-[14px] font-semibold text-white hover:bg-primary/90 ${className}`}
     >
       <HugeiconsIcon icon={Call02Icon} size={18} className="shrink-0" />
-      <span className="truncate">কল করুন</span>
+      <span className="truncate">Call us</span>
     </a>
   );
 }
@@ -280,7 +280,7 @@ export function ShowcaseHotline({ hotline, whatsapp, footer }: { hotline: Compan
   const whatsappLink = whatsappHref(whatsapp, hotline.phone);
   return (
     <section className="flex flex-col gap-[12px] rounded-[16px] border border-line bg-white p-[16px] text-center">
-      <p className="text-[15px] font-semibold leading-[1.45] text-ink">{hotline.text || 'যেকোনো দরকারে আমাদের কল করুন'}</p>
+      <p className="text-[15px] font-semibold leading-[1.45] text-ink">{hotline.text || 'Call us whenever you need anything'}</p>
       {/* The same call and WhatsApp buttons as under the name, side by side (owner, 2026-12-08). */}
       <div className="flex w-full gap-[8px]">
         <CallButton phone={hotline.phone} />

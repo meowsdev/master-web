@@ -8,7 +8,7 @@ import { locationsService } from '@/services/locations.service';
 import { DistrictOption } from '@/types/location.types';
 import { SupportDirectoryEntry } from '@/types/support-chat.types';
 
-/** The Support page's place filter: বিভাগ → জেলা → উপজেলা, each narrower one optional. */
+/** The Support page's place filter: division → district → upazila, each narrower one optional. */
 export interface LocationFilterValue {
   divisionId: number | null;
   districtId: number | null;
@@ -54,13 +54,13 @@ export function SupportLocationFilter({ value, onChange }: { value: LocationFilt
   return (
     <div className="grid min-w-0 flex-1 grid-cols-3 gap-[6px]">
       <LocationSelect
-        label="বিভাগ"
+        label="Division"
         value={value.divisionId}
         options={divisions}
         onChange={(raw) => onChange({ divisionId: toId(raw), districtId: null, upazilaId: null })}
       />
       <LocationSelect
-        label="জেলা"
+        label="District"
         value={value.districtId}
         options={districtChoices}
         onChange={(raw) => {
@@ -70,7 +70,7 @@ export function SupportLocationFilter({ value, onChange }: { value: LocationFilt
         }}
       />
       <LocationSelect
-        label="উপজেলা"
+        label="Upazila"
         value={value.upazilaId}
         options={upazilas}
         disabled={value.districtId === null}
@@ -89,7 +89,7 @@ function LocationSelect({
 }: {
   label: string;
   value: number | null;
-  options: { id: number; bnName: string }[];
+  options: { id: number; name: string }[];
   disabled?: boolean;
   onChange: (raw: string) => void;
 }) {
@@ -108,7 +108,7 @@ function LocationSelect({
         <option value="">{label}</option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>
-            {option.bnName}
+            {option.name}
           </option>
         ))}
       </select>

@@ -49,7 +49,11 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
             <ProfileTrigger className="min-w-0 truncate text-[16px] font-semibold tracking-[-0.32px] text-ink">
               {user.name || 'My account'}
             </ProfileTrigger>
+<<<<<<< Updated upstream
             {/* Opens "আমার রিভিউ": what each partner said about this client. */}
+=======
+            {/* Opens "My reviews": what each partner said about this client. */}
+>>>>>>> Stashed changes
             <MyRatingButton userId={user.id} role="CLIENT" storedRating={storedRating} />
           </div>
           <span className="flex items-center gap-[6px] text-[12px] font-medium text-muted">
@@ -59,7 +63,7 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
             </span>
             {/* The same white pill a partner has: what the platform is still owed for their orders. */}
             {isDueLoaded && hasDue && (
-              <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title="আপনার অর্ডারের বাকি টাকা">
+              <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title="What is still due on your orders">
                 {formatTaka(dueAmount)}
                 <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">Due</span>
               </span>

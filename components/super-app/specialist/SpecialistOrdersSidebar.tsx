@@ -94,7 +94,11 @@ export function SpecialistOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
             }}
             title={partnerOrderTitle(order)}
             avatar={<ClientAvatar order={order} />}
+<<<<<<< Updated upstream
             statusOverride={order.statusRequests?.length ? { text: 'অনুমোদনের অপেক্ষায়', className: 'text-[#b7791f]' } : undefined}
+=======
+            statusOverride={order.statusRequests?.length ? { text: 'Waiting for approval', className: 'text-[#b7791f]' } : undefined}
+>>>>>>> Stashed changes
           />
         ))}
       </div>

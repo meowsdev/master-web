@@ -30,7 +30,7 @@ function Ticking({ order, variant }: { order: Order; variant: 'header' | 'row' }
     return (
       <span title={countdown.label} className={`flex shrink-0 items-center gap-[3px] rounded-full px-[6px] py-[1px] text-[11px] font-semibold tabular-nums ${toneClass(countdown)}`}>
         <HugeiconsIcon icon={Clock01Icon} size={11} />
-        {countdown.isLate && 'লেট '}
+        {countdown.isLate && 'Late '}
         {time}
       </span>
     );
@@ -46,7 +46,7 @@ function Ticking({ order, variant }: { order: Order; variant: 'header' | 'row' }
 
 /*
  * The order's live countdown, to the second (rules in lib/order-countdown.ts): until it is time to go, until the
- * arrival deadline, of the work time after "পৌঁছেছি", or how late. Starts once the order is taken; hidden on hold
+ * arrival deadline, of the work time after "I have arrived", or how late. Starts once the order is taken; hidden on hold
  * and when done. `header` sits in the order's top bar, `row` in its sidebar row.
  */
 export function OrderCountdown({ order, variant }: { order: Order; variant: 'header' | 'row' }) {

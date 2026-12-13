@@ -9,12 +9,16 @@ import { EarningsTab } from './EarningsTab';
 import { LevelTab } from './LevelTab';
 import { useEarningsPanelStore } from '@/store/useEarningsPanelStore';
 const TABS = [
-  { id: 'EARNINGS', label: 'আয়' },
-  { id: 'LEVEL', label: 'লেভেল' },
+  { id: 'EARNINGS', label: 'Earnings' },
+  { id: 'LEVEL', label: 'Level' },
 ] as const;
 
 /*
+<<<<<<< Updated upstream
  * The partner's "আয় ও লেভেল" button: on the left rail on wide screens, in the profile header on phones.
+=======
+ * The partner's "Earnings and level" button: on the left rail on wide screens, in the profile header on phones.
+>>>>>>> Stashed changes
  * Opens the right panel with two tabs: earnings and level. Pay Now (profile header) opens the same panel through the
  * shared store (useEarningsPanelStore).
  */
@@ -26,8 +30,8 @@ export function EarningsButton({ userId, variant }: { userId: string; /** rail: 
       <button
         type="button"
         onClick={() => open()}
-        title="আয় ও লেভেল"
-        aria-label="আয় ও লেভেল"
+        title="Earnings and level"
+        aria-label="Earnings and level"
         className={
           variant === 'rail'
             ? railIconClass(isOpen)
@@ -38,9 +42,9 @@ export function EarningsButton({ userId, variant }: { userId: string; /** rail: 
       </button>
 
       {isOpen && (
-        <SidePanelShell title="আয় ও লেভেল" onClose={close}>
+        <SidePanelShell title="Earnings and level" onClose={close}>
           <div className="mb-[8px]">
-            <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label="আয় ও লেভেল" rowClassName="pb-[12px]" />
+            <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label="Earnings and level" rowClassName="pb-[12px]" />
           </div>
           {tab === 'EARNINGS' ? <EarningsTab userId={userId} /> : <LevelTab userId={userId} />}
         </SidePanelShell>

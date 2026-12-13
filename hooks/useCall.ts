@@ -32,7 +32,7 @@ export function useCall() {
       await callEngine.start(target);
       return true;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'কল করা যায়নি');
+      toast.error(err instanceof Error ? err.message : 'The call could not be made');
       return false;
     }
   }, []);
@@ -42,7 +42,7 @@ export function useCall() {
       await callEngine.join(summary);
       return true;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'কলে যোগ দেওয়া যায়নি');
+      toast.error(err instanceof Error ? err.message : 'You could not join the call');
       return false;
     }
   }, []);
@@ -106,7 +106,7 @@ export function useCallSignals(userId: string | null | undefined) {
       void queryClient.invalidateQueries({ queryKey: chatUnreadKey(userId) });
     };
     socket.on(CALL_EVENTS.logged, handleLogged);
-    // The order calls running now, for the "চলমান কল" badge on the order cards; again after every reconnect
+    // The order calls running now, for the "Call in progress" badge on the order cards; again after every reconnect
     // (calls may have started or ended while the socket was away). Staff see every order's call without ringing.
     const loadOrderCalls = () => void callEngine.activeList('ORDER').catch(() => undefined);
     if (socket.connected) loadOrderCalls();

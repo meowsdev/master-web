@@ -59,7 +59,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
   const isSettingsSelected = selection === 'SETTINGS';
   const isBroadcastOpen = openKind === 'adminBroadcast';
   const isMessagesSelected = selection === 'CHATS' && !openKind?.startsWith('admin');
-  // Requests waiting for an admin: counts on All orders (its "রিকোয়েস্ট" tab) and Withdrawals, live through the socket
+  // Requests waiting for an admin: counts on All orders (its "Requests" tab) and Withdrawals, live through the socket
   // (with a popup).
   const canSeeRequests = canChangeOrderStatus || canManagePayouts;
   const { data: requestCounts } = useAdminRequestCounts(staffId, canSeeRequests);
@@ -78,7 +78,11 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
     openPanel(alert.orderId, alert.kind === 'EXPENSE' ? 'expenseReview' : 'statusRequestReview');
   });
   // A partner paid cash to this person (the counselor of their latest cash order, or an admin): a popup opening the
+<<<<<<< Updated upstream
   // "রিকোয়েস্ট" list, where the row has "টাকা পেয়েছি" / "পাইনি", and the order's details (owner, 2026-12-09).
+=======
+  // "Requests" list, where the row has "I received the money" / "I did not get it", and the order's details (owner, 2026-12-09).
+>>>>>>> Stashed changes
   useDueCashRequestSocket(staffId, (orderId) => {
     if (!staffId) return;
     onSelectTab('CHATS');
@@ -115,7 +119,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         >
           <HugeiconsIcon icon={BubbleChatIcon} size={22} strokeWidth={isMessagesSelected ? 2 : 1.7} />
           <RailUnreadBadge count={orderUnread} />
-          {/* Requests waiting for an admin (the "রিকোয়েস্ট" tab): the top corner, or the bottom one when unread
+          {/* Requests waiting for an admin (the "Requests" tab): the top corner, or the bottom one when unread
               messages hold the top. */}
           {approvalCount > 0 && (
             <span aria-label={` requests waiting`} className={`absolute -right-[6px] ${orderUnread > 0 ? '-bottom-[4px]' : '-top-[4px]'} flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#d64545] px-[4px] text-[11px] font-bold leading-none text-white ring-2 ring-surface`}>
@@ -213,7 +217,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
               closePanel();
               onSelectTab('SETTINGS');
             }}
-            title="সেটিংস: শর্তাবলি ও ব্যানার"
+            title="Settings: terms and banner"
             aria-label="Settings"
             aria-current={isSettingsSelected ? 'page' : undefined}
             className={railIconClass(isSettingsSelected)}
@@ -254,14 +258,23 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         </button>
       )}
 
+<<<<<<< Updated upstream
       {/* "সবাইকে মেসেজ পাঠান": an offer or notice to many people, now or at a set time (owner, 2026-12-07: moved here,
+=======
+      {/* "Message everyone": an offer or notice to many people, now or at a set time (owner, 2026-12-07: moved here,
+>>>>>>> Stashed changes
           just above the profile photo). The open support list is the first audience; clients otherwise. */}
       {canSendBroadcasts && (
         <button
           type="button"
           onClick={() => (isBroadcastOpen ? closePanel() : openPanel(supportRoleForTab(selection as RailTab) ?? 'CLIENT', 'adminBroadcast'))}
+<<<<<<< Updated upstream
           title="সবাইকে পাঠান: নোটিফিকেশন বা মেসেজ"
           aria-label="সবাইকে পাঠান"
+=======
+          title="Send to everyone: a notification or a message"
+          aria-label="Send to everyone"
+>>>>>>> Stashed changes
           aria-current={isBroadcastOpen ? 'page' : undefined}
           className={`${railIconClass(isBroadcastOpen)}`}
         >
@@ -269,7 +282,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         </button>
       )}
 
-      {/* A counselor's আয়-ব্যয়ের হিসাব, just above their profile (owner, 2026-12-08). */}
+      {/* A counselor's income and expenses, just above their profile (owner, 2026-12-08). */}
       {isCounselor && staffId && <CounselorReportButton userId={staffId} />}
 
       <button type="button" onClick={onOpenAccount} title="Profile" aria-label="Profile" className={profilePhoto ? `size-[40px] cursor-pointer overflow-hidden rounded-full border-2 ${selection === 'ACCOUNT' ? 'border-white ring-2 ring-secondary' : 'border-transparent'}` : railIconClass(selection === 'ACCOUNT')}>

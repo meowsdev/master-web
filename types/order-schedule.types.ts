@@ -29,6 +29,6 @@ export interface OrderScheduleChange {
   createdAt: string;
   /** This viewer asked for it. */
   isMine: boolean;
-  /** This viewer is the one it waits for (or staff): they see হ্যাঁ / না. */
+  /** This viewer is the one it waits for (or staff): they see Yes / No. */
   canAnswer: boolean;
 }

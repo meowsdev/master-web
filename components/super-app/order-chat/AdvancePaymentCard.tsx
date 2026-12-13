@@ -35,19 +35,23 @@ export function AdvancePaymentCard({ order, index, viewer }: { order: Order; ind
 
   return (
     <article className={`w-full max-w-[460px] rounded-[16px] p-[16px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white shadow-sm'}`}>
+<<<<<<< Updated upstream
       <h3 className="text-[14px] font-semibold">{isMine ? 'অগ্রিম পেমেন্ট সম্পন্ন হয়েছে' : 'ক্লায়েন্ট অগ্রিম পেমেন্ট করেছেন'}</h3>
+=======
+      <h3 className="text-[14px] font-semibold">{isMine ? 'Advance payment complete' : 'The client paid an advance'}</h3>
+>>>>>>> Stashed changes
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <Line icon={Money01Icon}>এই পেমেন্ট: {formatTaka(paidNow)}</Line>
-        <Line icon={CreditCardIcon}>পেমেন্ট পদ্ধতি: অনলাইন ({METHOD_LABEL[payment.method] ?? payment.method})</Line>
-        <Line icon={Invoice01Icon}>মোট বিল: {formatTaka(billAtPayment)}</Line>
-        <Line icon={Wallet01Icon}>এ পর্যন্ত পরিশোধ: {formatTaka(paidSoFar)}</Line>
+        <Line icon={Money01Icon}>This payment: {formatTaka(paidNow)}</Line>
+        <Line icon={CreditCardIcon}>Paid by: online ({METHOD_LABEL[payment.method] ?? payment.method})</Line>
+        <Line icon={Invoice01Icon}>Total bill: {formatTaka(billAtPayment)}</Line>
+        <Line icon={Wallet01Icon}>Paid so far: {formatTaka(paidSoFar)}</Line>
       </ul>
 
       <footer className="mt-[16px] flex items-end justify-between">
         <time className="text-[12px] font-medium text-muted">{formatTime(payment.createdAt)}</time>
         <span className={`rounded-[10px] px-[16px] py-[8px] text-[15px] font-semibold text-muted ${isMine ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]' : 'bg-surface'}`}>
-          বাকি- {formatTaka(dueAfter)}
+          Due: {formatTaka(dueAfter)}
         </span>
       </footer>
     </article>

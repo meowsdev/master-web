@@ -135,7 +135,11 @@ export default function SuperAppPage() {
   useSpecialistJobAlerts({ isSpecialist: Boolean(isAuthenticated && activeRole === 'SPECIALIST'), userId: user?.id, playSound });
   // A counselor hears at once when an order is given or handed to them (popup + sound).
   useCounselorOrderAlerts({ isCounselor: Boolean(isAuthenticated && user?.role === 'COUNSELOR'), userId: user?.id, playSound });
+<<<<<<< Updated upstream
   // Partner or specialist: "আর ২ ঘণ্টা বাকি" before a taken order's slot starts.
+=======
+  // Partner or specialist: "2 hours left" before a taken order's slot starts.
+>>>>>>> Stashed changes
   useArrivalReminders({ isEnabled: Boolean(isAuthenticated && (isPartner || activeRole === 'SPECIALIST')), userId: user?.id, playSound });
 
   const activeService = useMemo(() => {
@@ -279,7 +283,7 @@ export default function SuperAppPage() {
   });
   const kycPanelOpen = useOrderPanelStore((state) => state.kind === 'partnerKyc');
   const profileUserId = useOrderPanelStore((state) => (state.kind === 'userProfile' ? state.orderId : null));
-  // "কে কে দেখেছেন" for one of my chat messages (the message itself is in useMessageSeenStore).
+  // "Who has seen it" for one of my chat messages (the message itself is in useMessageSeenStore).
   const isMessageSeenOpen = useOrderPanelStore((state) => state.kind === 'messageSeen');
 
   if (!isMounted) {
@@ -290,7 +294,11 @@ export default function SuperAppPage() {
   }
 
   const bgMain = isDarkMode ? 'bg-[#0b141a] text-muted' : 'bg-surface text-[#111b21]';
+<<<<<<< Updated upstream
   // The + buttons and the Place Order card open the custom request form (the same one as the "লিস্টে নেই?" card);
+=======
+  // The + buttons and the Place Order card open the custom request form (the same one as the "Not in the list?" card);
+>>>>>>> Stashed changes
   // the client picks the category and main service inside it. A visitor who is not signed in fills it too and
   // verifies their number by OTP at the end, which signs them in and places the order.
   const handleStartNewOrder = () => {

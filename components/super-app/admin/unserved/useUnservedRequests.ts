@@ -15,7 +15,7 @@ export function useUnservedRequests(staffId: string | undefined) {
 
 export const UNSERVED_STATUS_LABEL = {
   OPEN: { text: 'Open', className: 'text-[#b7791f]' },
-  NOTIFIED: { text: 'জানানো হয়েছে', className: 'text-primary' },
+  NOTIFIED: { text: 'Told them', className: 'text-primary' },
   CLOSED: { text: 'Closed', className: 'text-muted' },
 } as const;
 

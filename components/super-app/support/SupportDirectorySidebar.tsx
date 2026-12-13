@@ -16,7 +16,11 @@ import { ClientSidebarTop } from '../ClientSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { PermanentTag } from '../PermanentTag';
 import { SupportAvatar } from './SupportAvatar';
+<<<<<<< Updated upstream
 import { bnNumber } from '../partner/earnings/earnings-format';
+=======
+import { formatNumber } from '../partner/earnings/earnings-format';
+>>>>>>> Stashed changes
 import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PARTNER_STATUS_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
@@ -40,11 +44,11 @@ interface SupportDirectorySidebarProps {
   onSwitchRole?: (role: SupportMemberRole) => void;
 }
 
-/** "আজ", "১ দিন", "৫ দিন": how long a verification has waited. */
+/** "today", "1 day", "5 days": how long a verification has waited. */
 const waitedLabel = (submittedAt: string | null | undefined) => {
-  if (!submittedAt) return 'অপেক্ষমান';
+  if (!submittedAt) return 'Waiting';
   const days = Math.floor((Date.now() - new Date(submittedAt).getTime()) / (24 * 60 * 60 * 1000));
-  return days < 1 ? 'আজ আবেদন করেছেন' : `${bnNumber(days)} দিন ধরে অপেক্ষা করছেন`;
+  return days < 1 ? 'Applied today' : `Waiting for ${formatNumber(days)} days`;
 };
 
 const LABELS: Record<SupportMemberRole, { plural: string; placeholder: string }> = {
@@ -62,7 +66,11 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const setSearchQuery = onSearchChange ?? setOwnSearch;
   const [activeFilterChip, setActiveFilterChip] = useState('All');
   /*
+<<<<<<< Updated upstream
    * Place filter (owner, 2026-12-07): বিভাগ → জেলা → উপজেলা beside the search icon. Partners by their work areas,
+=======
+   * Place filter (owner, 2026-12-07): division → district → upazila beside the search icon. Partners by their work areas,
+>>>>>>> Stashed changes
    * clients and specialists by where they live. Works together with the chips and the search.
    */
   const [location, setLocation] = useState(EMPTY_LOCATION_FILTER);
@@ -79,7 +87,11 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const openPanel = useOrderPanelStore((state) => state.open);
   const { canAddMembers, canManageSpecialists, canViewMemberDetails, canViewKyc, canManageDues, canViewLevels } = useStaffPermissions();
   /*
+<<<<<<< Updated upstream
    * Partners' level chips (owner, 2026-12-07): নিউ সেলার, লেভেল ১, লেভেল ২, টপ রেটেড, each with how many are in it, for
+=======
+   * Partners' level chips (owner, 2026-12-07): New seller, Level 1, Level 2, Top rated, each with how many are in it, for
+>>>>>>> Stashed changes
    * staff who may see levels. The levels come from the server as saved (they are not edited from the app).
    */
   const hasLevelChips = role === 'PARTNER' && canViewLevels;
@@ -88,7 +100,11 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const activeLevel = hasLevelChips ? LEVEL_KEYS.find((level) => LEVEL_FILTERS[level] === activeFilterChip) : undefined;
   /*
    * Partners' last chips (owner, 2026-12-07: the rail's Dues tab moved here), for staff with dues access:
+<<<<<<< Updated upstream
    * - "অর্ডার বন্ধ": partners whose wallet went below zero, so the system stopped sending them new orders (not the
+=======
+   * - "Orders blocked": partners whose wallet went below zero, so the system stopped sending them new orders (not the
+>>>>>>> Stashed changes
    *   same as "Blocked", which is an account an admin blocked).
    * - "Due": everyone who owes the platform, largest first, the total and a reminder to all on top. Each card shows the
    *   amount; a card opens that partner's chat (and details), where the + sends a due reminder.
@@ -101,7 +117,11 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const blockedCount = (dues?.partners ?? []).filter((row) => row.isBlocked).length;
   /*
    * Partners' "Verification request" chip is where waiting applications are handled (owner, 2026-12-07: the separate
+<<<<<<< Updated upstream
    * "অপেক্ষমান" view was merged into it): oldest first, how long each has waited, a short how-to, and a row opens the
+=======
+   * "Waiting" view was merged into it): oldest first, how long each has waited, a short how-to, and a row opens the
+>>>>>>> Stashed changes
    * documents on the right to Approve / Reject.
    */
   const isRequestsView = role === 'PARTNER' && activeFilterChip === KYC_REQUEST_FILTER;
@@ -170,7 +190,11 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         {isDueView && <DuesListBody userId={user.id} searchQuery={searchQuery} summaryOnly />}
         {!isLoading && isRequestsView && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[12px] font-medium leading-[1.45] text-muted">
+<<<<<<< Updated upstream
             যারা পার্টনার হতে ভেরিফিকেশন পাঠিয়েছেন। কারো নামে চাপুন, ডানে তার কাগজপত্র খুলবে; Approve করলে তিনি পার্টনার হয়ে যাবেন।
+=======
+            People who sent verification to become a partner. Tap a name and their papers open on the right; approving makes them a partner.
+>>>>>>> Stashed changes
           </p>
         )}
         {!isLoading && !isRequestsView && !isDueView && (
@@ -180,7 +204,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         )}
         {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading {labels.plural}...</p>}
         {!isLoading && visibleMembers.length === 0 && (
-          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{isRequestsView ? 'কোনো আবেদন অপেক্ষায় নেই।' : isDueView ? 'কোনো পার্টনারের বকেয়া নেই।' : isOrderBlockedView ? 'কারো অর্ডার বন্ধ নেই।' : `No ${labels.plural} found.`}</p>
+          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{isRequestsView ? 'No application is waiting.' : isDueView ? 'No partner owes anything.' : isOrderBlockedView ? 'Nobody has orders blocked.' : `No ${labels.plural} found.`}</p>
         )}
         {visibleMembers.map((member) => {
           const due = isDueView || isOrderBlockedView ? dueByUserId.get(member.id) : undefined;
@@ -215,9 +239,9 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                   <span className="truncate text-[13px] font-medium text-muted">
                     {/* Support lock: who is handling this thread now (shown to the other staff). */}
                     {member.handler && member.handler.id !== user.id ? (
-                      <span className="font-semibold text-[#b7791f]">{member.handler.name ?? 'একজন স্টাফ'} সাপোর্ট দিচ্ছেন</span>
+                      <span className="font-semibold text-[#b7791f]">{member.handler.name ?? 'A staff member'} is handling support</span>
                     ) : due ? (
-                      `${member.mobileNumber ?? ''}${due.isBlocked ? ' · অর্ডার বন্ধ' : ''}`
+                      `${member.mobileNumber ?? ''}${due.isBlocked ? ' · orders blocked' : ''}`
                     ) : isRequestsView ? (
                       `${member.mobileNumber ?? ''} · ${waitedLabel(member.kycSubmittedAt)}`
                     ) : (

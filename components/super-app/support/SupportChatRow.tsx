@@ -32,7 +32,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
   const lastMessage = support?.lastMessage ?? null;
   // A call as the last message: its own arrow (outgoing / incoming / missed), as in the chat. I made it when I am the caller.
   const lastCall = lastMessage?.type === 'CALL' ? parseCallLog(lastMessage.text) : null;
-  // The picture and head an admin sets in Settings > সাপোর্ট (falling back to the Company Profile, as before);
+  // The picture and head an admin sets in Settings > Support (falling back to the Company Profile, as before);
   // until they have loaded, a skeleton.
   const { data: company } = useQuery({
     queryKey: COMPANY_PROFILE_QUERY_KEY,

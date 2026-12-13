@@ -60,7 +60,7 @@ export function AdvancePaymentPanel({ order, onClose }: { order: Order; onClose:
           <BkashManualPay purpose="ORDER_ADVANCE" orderId={order.id} amount={amount} onDone={onClose} />
         </div>
       ) : (
-        <p className="mt-[10px] text-[12px] font-medium text-muted">কত টাকা দেবেন লিখুন, তারপর বিকাশে পাঠানোর তথ্য দেখতে পাবেন।</p>
+        <p className="mt-[10px] text-[12px] font-medium text-muted">Write how much you will pay, then you see where to send it on bKash.</p>
       )}
 
       <p className="mt-[16px] text-[12px] font-medium text-muted">The final payment will ask only for what is left after this advance.</p>

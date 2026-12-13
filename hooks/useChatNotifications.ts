@@ -84,7 +84,7 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
 
       const who = [alert.senderName, alert.senderRole ? ROLE_LABEL[alert.senderRole] : null].filter(Boolean).join(' · ');
       const where = [alert.orderRef ? `#${alert.orderRef}` : null, alert.serviceName].filter(Boolean).join(' · ');
-      const title = `💬 ${who || 'নতুন মেসেজ'}`;
+      const title = `💬 ${who || 'New message'}`;
       playSound('receive');
       toast(title, { description: where ? `${where}: ${alert.preview}` : alert.preview, duration: 8000 });
       showSystemNotification(where ? `${title} (${where})` : title, alert.preview, alert.orderId ?? alert.conversationId);
@@ -102,7 +102,7 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       if (useOpenChatStore.getState().supportThreadId === alert.threadId && isWatching()) return;
 
       // Staff see who wrote and from which list; members only ever see "Support".
-      const who = alert.fromSupport ? 'Support' : [alert.memberName, alert.memberRole ? ROLE_LABEL[alert.memberRole] : null].filter(Boolean).join(' · ') || 'নতুন মেসেজ';
+      const who = alert.fromSupport ? 'Support' : [alert.memberName, alert.memberRole ? ROLE_LABEL[alert.memberRole] : null].filter(Boolean).join(' · ') || 'New message';
       const title = `💬 ${who}`;
       const description = alert.fromSupport ? alert.preview : `Support chat: ${alert.preview}`;
       playSound('receive');

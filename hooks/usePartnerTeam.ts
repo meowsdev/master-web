@@ -21,12 +21,20 @@ export function useAddTeamSpecialist(userId: string, onAdded?: () => void) {
       void queryClient.invalidateQueries({ queryKey: ['partner-team', userId] });
       // Every order's Assign Worker list shows the new specialist too.
       void queryClient.invalidateQueries({ queryKey: ['order-specialists', userId] });
+<<<<<<< Updated upstream
       toast.success(`${specialist.name} আপনার টিমে যোগ হয়েছে।`);
+=======
+      toast.success(`${specialist.name} joined your team.`);
+>>>>>>> Stashed changes
       onAdded?.();
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+<<<<<<< Updated upstream
       toast.error((Array.isArray(message) ? message[0] : message) ?? 'স্পেশালিস্ট যোগ করা যায়নি।');
+=======
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'The specialist could not be added.');
+>>>>>>> Stashed changes
     },
   });
 }
@@ -39,11 +47,19 @@ export function useRemoveTeamSpecialist(userId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['partner-team', userId] });
       void queryClient.invalidateQueries({ queryKey: ['order-specialists', userId] });
+<<<<<<< Updated upstream
       toast.success('স্পেশালিস্টকে টিম থেকে সরানো হয়েছে।');
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
       toast.error((Array.isArray(message) ? message[0] : message) ?? 'সরানো যায়নি।');
+=======
+      toast.success('The specialist was removed from the team.');
+    },
+    onError: (error: unknown) => {
+      const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'It could not be removed.');
+>>>>>>> Stashed changes
     },
   });
 }

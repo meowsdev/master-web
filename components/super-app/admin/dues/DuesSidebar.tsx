@@ -13,27 +13,31 @@ import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { ChipRow } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
+<<<<<<< Updated upstream
 import { bnNumber } from '../../partner/earnings/earnings-format';
+=======
+import { formatNumber } from '../../partner/earnings/earnings-format';
+>>>>>>> Stashed changes
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 /** The sidebar adds its own "All" chip first. */
-const FILTERS = ['রিমাইন্ডার দরকার', 'অর্ডার বন্ধ'] as const;
+const FILTERS = ['Reminder needed', 'Orders blocked'] as const;
 const DUE_SUB_CHIPS = ['All', ...FILTERS].map((id) => ({ id, label: id }));
 const primaryButton = 'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
 
 const errorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) ?? 'রিমাইন্ডার পাঠানো যায়নি';
+  return (Array.isArray(message) ? message[0] : message) ?? 'The reminder could not be sent';
 };
 
 /** Not reminded yet, or not within the automatic interval. */
 const needsReminder = (lastReminderAt: string | null, intervalDays: number) =>
   !lastReminderAt || Date.now() - new Date(lastReminderAt).getTime() > intervalDays * 24 * 60 * 60 * 1000;
 
-/** "আজ", "গতকাল", "৩ দিন আগে". */
+/** "today", "yesterday", "3 days ago". */
 const daysAgo = (iso: string) => {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / (24 * 60 * 60 * 1000));
-  return days <= 0 ? 'আজ' : days === 1 ? 'গতকাল' : `${bnNumber(days)} দিন আগে`;
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${formatNumber(days)} days ago`;
 };
 
 /*
@@ -59,7 +63,7 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
         onSelectFilterChip={setFilter}
         categoryNames={[...FILTERS]}
         isSearchCollapsed={false}
-        searchPlaceholder="পার্টনার বা নম্বর দিয়ে খুঁজুন..."
+        searchPlaceholder="Search by partner or number..."
         profileSlot={<StaffSidebarHeader user={user} />}
       />
       <DuesListBody userId={user.id} searchQuery={searchQuery} filter={filter} onPartnerOpened={() => onPartnerOpened()} />
@@ -79,7 +83,7 @@ export function useDueReminder(userId: string) {
     mutationFn: adminDuesService.remind,
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: duesQueryKey(userId) });
-      toast.success(`${bnNumber(result.sent)} জনকে রিমাইন্ডার পাঠানো হয়েছে`);
+      toast.success(`A reminder was sent to ${formatNumber(result.sent)} people`);
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -87,7 +91,11 @@ export function useDueReminder(userId: string) {
 /**
  * The dues list itself (total, reminders, one row per partner who owes), under any header: the old Dues tab, and the
  * partners' "Due" chip on the Support page (owner, 2026-12-07). With no 'filter' it shows its own sub-filters
+<<<<<<< Updated upstream
  * (রিমাইন্ডার দরকার, অর্ডার বন্ধ) as a chip row of its own.
+=======
+ * (Reminder needed, Orders blocked) as a chip row of its own.
+>>>>>>> Stashed changes
  */
 export function DuesListBody({
   userId,
@@ -115,7 +123,7 @@ export function DuesListBody({
     mutationFn: adminDuesService.remind,
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: duesQueryKey(userId) });
-      toast.success(`${bnNumber(result.sent)} জনকে রিমাইন্ডার পাঠানো হয়েছে`);
+      toast.success(`A reminder was sent to ${formatNumber(result.sent)} people`);
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -125,7 +133,11 @@ export function DuesListBody({
   const visible = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return (data?.partners ?? [])
+<<<<<<< Updated upstream
       .filter((row) => (filter === 'All' ? true : filter === 'অর্ডার বন্ধ' ? row.isBlocked : needsReminder(row.lastReminderAt, intervalDays)))
+=======
+      .filter((row) => (filter === 'All' ? true : filter === 'Orders blocked' ? row.isBlocked : needsReminder(row.lastReminderAt, intervalDays)))
+>>>>>>> Stashed changes
       .filter((row) => !query || `${row.name} ${row.mobileNumber}`.toLowerCase().includes(query));
   }, [data, filter, searchQuery, intervalDays]);
   const visibleDue = visible.reduce((sum, row) => sum + row.dueAmount, 0);
@@ -144,23 +156,23 @@ export function DuesListBody({
   return (
       <div className={summaryOnly ? '' : 'min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]'}>
         {outerFilter === undefined && !summaryOnly && (
-          <ChipRow label="ডিউ ফিল্টার" chips={DUE_SUB_CHIPS} activeId={innerFilter} onSelect={setInnerFilter} rowClassName="pb-[6px] pt-[2px]" />
+          <ChipRow label="Due filter" chips={DUE_SUB_CHIPS} activeId={innerFilter} onSelect={setInnerFilter} rowClassName="pb-[6px] pt-[2px]" />
         )}
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">ডিউ লিস্ট লোড করা যায়নি।</p>}
+        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">The due list could not be loaded.</p>}
 
         {data && (
           <div className="mb-[8px] mt-[4px] rounded-[14px] bg-[#fdecec] p-[14px]">
-            <p className="text-[13px] font-semibold text-ink">মোট পাওনা (Due)</p>
+            <p className="text-[13px] font-semibold text-ink">Total owed</p>
             <p className="text-[24px] font-semibold tracking-[-0.5px] text-[#d64545]">{formatTaka(data.totalDue)}</p>
             <p className="text-[12px] font-medium text-ink">
-              {bnNumber(data.count)} জন পার্টনারের কাছে ·{' '}
-              {data.isAutoReminderOn ? `${bnNumber(intervalDays)} দিন পরপর নিজে থেকে রিমাইন্ডার যায় (সকাল ১০টা)` : 'অটো রিমাইন্ডার বন্ধ'}
+              Owed by {formatNumber(data.count)} partners ·{' '}
+              {data.isAutoReminderOn ? `A reminder goes out by itself every ${formatNumber(intervalDays)} days (at 10am)` : 'Automatic reminders are off'}
             </p>
 
             {!isComposing ? (
               <button type="button" disabled={visible.length === 0 || remind.isPending} onClick={() => setIsComposing(true)} className={`${primaryButton} mt-[10px]`}>
-                {filter === 'All' && !searchQuery ? 'সবাইকে রিমাইন্ডার পাঠান' : `দেখানো ${bnNumber(visible.length)} জনকে রিমাইন্ডার`}
+                {filter === 'All' && !searchQuery ? 'Send everyone a reminder' : `Remind the ${formatNumber(visible.length)} shown`}
               </button>
             ) : (
               <div className="mt-[10px]">
@@ -169,19 +181,19 @@ export function DuesListBody({
                   onChange={(event) => setMessage(event.target.value)}
                   maxLength={500}
                   rows={3}
-                  placeholder="নিজের কথা লিখতে পারেন (ঐচ্ছিক)। খালি রাখলে সাধারণ মেসেজ যাবে। বকেয়ার অঙ্ক নিজে থেকেই যোগ হবে।"
+                  placeholder="You can write your own words (optional). Left empty, the standard message goes out. The amount owed is added by itself."
                   className="w-full rounded-[8px] border border-line bg-white p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
                   aria-label="Reminder message"
                 />
                 <p className="mt-[4px] text-[12px] font-medium text-muted">
-                  {bnNumber(visible.length)} জন · মোট {formatTaka(visibleDue)} · তাদের সাপোর্ট চ্যাটে যাবে, অ্যাপ খোলা থাকলে সাথে সাথে দেখবে।
+                  {formatNumber(visible.length)} people · {formatTaka(visibleDue)} in total · it goes to their support chat, and they see it at once if the app is open.
                 </p>
                 <div className="mt-[8px] flex gap-[8px]">
                   <button type="button" disabled={remind.isPending} onClick={sendToVisible} className={primaryButton}>
-                    {remind.isPending ? 'পাঠানো হচ্ছে...' : 'পাঠান'}
+                    {remind.isPending ? 'Sending...' : 'Send'}
                   </button>
                   <button type="button" onClick={() => setIsComposing(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
-                    বাদ দিন
+                    Discard
                   </button>
                 </div>
               </div>
@@ -189,7 +201,7 @@ export function DuesListBody({
           </div>
         )}
 
-        {!summaryOnly && data && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{data.count === 0 ? 'কোনো পার্টনারের বকেয়া নেই।' : 'এই ফিল্টারে কেউ নেই।'}</p>}
+        {!summaryOnly && data && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{data.count === 0 ? 'No partner owes anything.' : 'Nobody matches this filter.'}</p>}
 
         {!summaryOnly && visible.map((row) => (
           <div key={row.partnerId} className={`flex items-center gap-[8px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${openMemberId === row.userId ? 'bg-surface' : ''}`}>
@@ -209,12 +221,12 @@ export function DuesListBody({
                 </span>
                 <span className="truncate text-[12px] font-medium text-muted">
                   {row.mobileNumber}
-                  {row.isBlocked && ' · অর্ডার বন্ধ'}
+                  {row.isBlocked && ' · orders blocked'}
                 </span>
                 <span className="truncate text-[12px] font-medium text-muted">
                   {row.lastReminderAt
-                    ? `শেষ রিমাইন্ডার ${daysAgo(row.lastReminderAt)}${row.lastReminderWasAutomatic ? ' (অটো)' : ''} · মোট ${bnNumber(row.reminderCount)} বার`
-                    : 'এখনো রিমাইন্ডার যায়নি'}
+                    ? `Last reminder ${daysAgo(row.lastReminderAt)}${row.lastReminderWasAutomatic ? ' (automatic)' : ''} · ${formatNumber(row.reminderCount)} times in all`
+                    : 'No reminder has gone out yet'}
                 </span>
               </span>
             </button>
@@ -222,8 +234,13 @@ export function DuesListBody({
               type="button"
               disabled={remind.isPending}
               onClick={() => remind.mutate({ partnerIds: [row.partnerId] })}
+<<<<<<< Updated upstream
               title="রিমাইন্ডার পাঠান"
               aria-label={`${row.name}-কে রিমাইন্ডার পাঠান`}
+=======
+              title="Send a reminder"
+              aria-label={`Send ${row.name} a reminder`}
+>>>>>>> Stashed changes
               className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full text-primary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
             >
               <HugeiconsIcon icon={Notification03Icon} size={20} />

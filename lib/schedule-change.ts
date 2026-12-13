@@ -4,7 +4,7 @@ import { Order, OrderStatus } from '@/types/order.types';
 const CHANGEABLE: OrderStatus[] = [OrderStatus.PENDING, OrderStatus.ACCEPTED, OrderStatus.IN_PROGRESS];
 
 /**
- * Whether "শিডিউল চেঞ্জ" belongs in this order's + menu (owner, 2026-12-10): while the order is still running and
+ * Whether "Change schedule" belongs in this order's + menu (owner, 2026-12-10): while the order is still running and
  * nobody has arrived yet. The backend checks the same thing again.
  */
 export const canChangeSchedule = (order: Pick<Order, 'orderStatus' | 'bookingDetail' | 'timing' | 'serviceKind'>) =>
@@ -20,4 +20,4 @@ export const canChangeSchedule = (order: Pick<Order, 'orderStatus' | 'bookingDet
 export const isDeadlineOrder = (order: Pick<Order, 'serviceKind'>) => order.serviceKind === 'DIGITAL';
 
 /** What the + menu's entry is called on this order. */
-export const scheduleChangeLabel = (order: Pick<Order, 'serviceKind'>) => (isDeadlineOrder(order) ? 'ডেডলাইন চেঞ্জ' : 'শিডিউল চেঞ্জ');
+export const scheduleChangeLabel = (order: Pick<Order, 'serviceKind'>) => (isDeadlineOrder(order) ? 'Change deadline' : 'Change schedule');

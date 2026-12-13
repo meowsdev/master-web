@@ -32,8 +32,13 @@ const OPTION_LABEL: Partial<Record<UserRole, string>> = {
 
 /** No partner side yet: the two kinds of partner they may become (docs/digital-service.md). */
 const BECOME_PARTNER_OPTIONS: SwitchOption[] = [
+<<<<<<< Updated upstream
   { role: UserRole.PARTNER, kind: 'HOME', label: 'Home & Field পার্টনার হন' },
   { role: UserRole.PARTNER, kind: 'DIGITAL', label: 'Digital পার্টনার হন' },
+=======
+  { role: UserRole.PARTNER, kind: 'HOME', label: 'Become a Home & Field partner' },
+  { role: UserRole.PARTNER, kind: 'DIGITAL', label: 'Become a Digital partner' },
+>>>>>>> Stashed changes
 ];
 
 /** The dropdown's React key: the two partner choices share a role, so the kind is part of it. */
@@ -92,7 +97,11 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
   };
 
   /*
+<<<<<<< Updated upstream
    * "Home & Field পার্টনার হন" / "Digital পার্টনার হন": nothing is asked, the verification form opens on that
+=======
+   * "Become a Home & Field partner" / "Become a Digital partner": nothing is asked, the verification form opens on that
+>>>>>>> Stashed changes
    * path. Already a partner: the switch question instead. A form already sent: where it stands.
    */
   const becomePartner = async (me: User, kind: ServiceKind) => {
@@ -116,7 +125,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       if (me.role === UserRole.PARTNER) setPrompt('TO_CLIENT');
       else if (me.role === UserRole.CLIENT) await towardPartner(me);
     } catch (error) {
-      toast.error(apiError(error, 'এখন সুইচ করা যাচ্ছে না, একটু পরে চেষ্টা করুন।'));
+      toast.error(apiError(error, 'The switch is not possible right now, try again shortly.'));
     } finally {
       setIsBusy(false);
     }
@@ -132,7 +141,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       else if (role === UserRole.PARTNER) await towardPartner(me);
       else setPrompt(role === UserRole.SPECIALIST ? 'TO_SPECIALIST' : 'TO_CLIENT');
     } catch (error) {
-      toast.error(apiError(error, 'এখন সুইচ করা যাচ্ছে না, একটু পরে চেষ্টা করুন।'));
+      toast.error(apiError(error, 'The switch is not possible right now, try again shortly.'));
     } finally {
       setIsBusy(false);
     }
@@ -156,9 +165,13 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       // Every list and screen belongs to the side just left: start them all again on the new side.
       await queryClient.invalidateQueries();
       onSwitched(me);
+<<<<<<< Updated upstream
       toast.success(me.role === UserRole.PARTNER ? 'পার্টনার অ্যাকাউন্টে আছেন।' : me.role === UserRole.SPECIALIST ? 'স্পেশালিস্ট অ্যাকাউন্টে আছেন।' : 'ক্লায়েন্ট অ্যাকাউন্টে আছেন।');
+=======
+      toast.success(me.role === UserRole.PARTNER ? 'You are in the partner account.' : me.role === UserRole.SPECIALIST ? 'You are in the specialist account.' : 'You are in the client account.');
+>>>>>>> Stashed changes
     } catch (error) {
-      toast.error(apiError(error, 'সুইচ করা যায়নি।'));
+      toast.error(apiError(error, 'The switch did not work.'));
     } finally {
       setIsBusy(false);
     }

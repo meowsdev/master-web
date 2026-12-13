@@ -94,7 +94,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
         {/* An Unassigned order (staff's, on hold) has no visit day yet: staff set it with the client. */}
         {detail && (
           <OrderDetailLine icon={Calendar03Icon}>
-            {isUnassignedHold(order) ? 'ভিজিটের দিন পরে ঠিক করা হবে' : formatScheduleLine(detail)}
+            {isUnassignedHold(order) ? 'The visit day is set later' : formatScheduleLine(detail)}
           </OrderDetailLine>
         )}
       </ul>

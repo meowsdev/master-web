@@ -18,11 +18,19 @@ const ROLE_OPTIONS = GRANTABLE_STAFF_ROLES.map((role) => ({ value: role, label: 
 const CHANGE_ROLE_OPTIONS = ASSIGNABLE_ROLES.map((role) => ({ value: role, label: STAFF_ROLE_LABEL[role] }));
 
 const ROLE_NOTE: Record<AssignableRole, string> = {
+<<<<<<< Updated upstream
   ADMIN: 'অ্যাপের সব কিছু পরিচালনা করতে পারবেন, অন্য স্টাফ ও অ্যাডমিনের পদ বদলানো সহ।',
   MANAGER: 'সব অর্ডার, সার্ভিস, পার্টনার ও ক্লায়েন্ট পরিচালনা করতে পারবেন। ব্যান ও স্পেশালিস্ট পরিচালনা পারবেন না।',
   SUPPORT: 'সব অর্ডার দেখবেন এবং পার্টনার, স্পেশালিস্ট ও ক্লায়েন্টের সাথে চ্যাট করবেন।',
   HR: 'সব অর্ডার ও তার চ্যাট দেখবেন।',
   COUNSELOR: 'সব অর্ডার ও তার চ্যাট দেখবেন; বাকি কাজ Staff ট্যাবের "কাউন্সেলরের পারমিশন" থেকে আপনি যা চালু করবেন।',
+=======
+  ADMIN: 'Can manage everything in the app, including changing the role of other staff and admins.',
+  MANAGER: 'Can manage every order, service, partner and client. Cannot ban anyone or manage specialists.',
+  SUPPORT: 'Sees every order and chats with partners, specialists and clients.',
+  HR: 'Sees every order and its chat.',
+  COUNSELOR: 'Sees every order and its chat; the rest is whatever you turn on in "Counselor permissions" on the Staff tab.',
+>>>>>>> Stashed changes
 };
 
 const primaryButton = 'cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
@@ -36,20 +44,24 @@ export function AddStaffPanel({ adminId, onClose }: { adminId: string; onClose: 
   const isReady = phone !== '' && isValidPhoneNumber(phone) && name.trim().length >= 2 && role !== '' && !create.isPending;
 
   return (
-    <SidePanelShell title="নতুন স্টাফ যোগ করুন" onClose={onClose}>
+    <SidePanelShell title="Add a new staff member" onClose={onClose}>
       <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
         এই নম্বরে তিনি OTP দিয়ে লগইন করবেন এবং তার পদ অনুযায়ী স্ক্রিন পাবেন। ক্লায়েন্ট বা পার্টনারের নম্বর স্টাফ হতে পারবে না।
+=======
+        They log in with an OTP on this number and get the screens their role allows. A client&apos;s or partner&apos;s number cannot become staff.
+>>>>>>> Stashed changes
       </p>
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="নাম" className={fieldControlClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name" className={fieldControlClass} />
       </OrderField>
-      <OrderSelect icon={Briefcase01Icon} placeholder="পদ সিলেক্ট করুন" value={role || null} options={ROLE_OPTIONS} onChange={(value) => setRole(value as StaffRole | '')} />
+      <OrderSelect icon={Briefcase01Icon} placeholder="Choose a role" value={role || null} options={ROLE_OPTIONS} onChange={(value) => setRole(value as StaffRole | '')} />
       {role && <p className="mt-[8px] text-[12px] font-medium text-muted">{ROLE_NOTE[role]}</p>}
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" disabled={!isReady} onClick={() => role && create.mutate({ mobileNumber: phone, name: name.trim(), role }, { onSuccess: onClose })} className={primaryButton}>
-          {create.isPending ? 'যোগ হচ্ছে...' : 'স্টাফ যোগ করুন'}
+          {create.isPending ? 'Adding...' : 'Add the staff member'}
         </button>
       </div>
     </SidePanelShell>
@@ -69,47 +81,47 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
   const isOff = person.status !== 'ACTIVE';
   const chosenRole = role ?? person.role;
   const canEdit = !isSelf && person.status !== 'BANNED';
-  // A counselor's আয়-ব্যয়ের হিসাব (owner, 2026-12-08): admins only, as the report's route is.
+  // A counselor's Income and expenses (owner, 2026-12-08): admins only, as the report's route is.
   const canSeeReport = isViewerAdmin && person.role === 'COUNSELOR';
 
   return (
     <SidePanelShell title={person.name || person.mobileNumber} onClose={onClose}>
       <dl className="flex flex-col gap-[10px] text-[14px] font-medium text-ink">
-        <div className="flex justify-between gap-[12px]"><dt className="text-muted">ফোন</dt><dd className="inline-flex items-center gap-[2px]">{person.mobileNumber}<PhoneCopyButton number={person.mobileNumber} /></dd></div>
-        <div className="flex justify-between gap-[12px]"><dt className="text-muted">পদ</dt><dd>{STAFF_ROLE_LABEL[person.role] ?? person.role}</dd></div>
-        <div className="flex justify-between gap-[12px]"><dt className="text-muted">অবস্থা</dt><dd className={isOff ? 'text-[#d64545]' : 'text-primary'}>{isOff ? 'বন্ধ' : 'চালু'}</dd></div>
-        <div className="flex justify-between gap-[12px]"><dt className="text-muted">লগইন</dt><dd>{person.isVerified ? 'করেছেন' : 'এখনো করেননি'}</dd></div>
-        <div className="flex justify-between gap-[12px]"><dt className="text-muted">যোগ হয়েছেন</dt><dd>{new Date(person.createdAt).toLocaleDateString('bn-BD-u-nu-latn')}</dd></div>
+        <div className="flex justify-between gap-[12px]"><dt className="text-muted">Phone</dt><dd className="inline-flex items-center gap-[2px]">{person.mobileNumber}<PhoneCopyButton number={person.mobileNumber} /></dd></div>
+        <div className="flex justify-between gap-[12px]"><dt className="text-muted">Role</dt><dd>{STAFF_ROLE_LABEL[person.role] ?? person.role}</dd></div>
+        <div className="flex justify-between gap-[12px]"><dt className="text-muted">Status</dt><dd className={isOff ? 'text-[#d64545]' : 'text-primary'}>{isOff ? 'Closed' : 'Active'}</dd></div>
+        <div className="flex justify-between gap-[12px]"><dt className="text-muted">Login</dt><dd>{person.isVerified ? 'Done' : 'Not yet'}</dd></div>
+        <div className="flex justify-between gap-[12px]"><dt className="text-muted">Added</dt><dd>{new Date(person.createdAt).toLocaleDateString('en-GB')}</dd></div>
       </dl>
 
       {!canEdit && (
-        <p className="mt-[20px] text-[13px] font-medium text-muted">{isSelf ? 'নিজের অ্যাকাউন্ট এখান থেকে বদলানো যায় না।' : 'ব্যান করা অ্যাকাউন্ট এখান থেকে বদলানো যায় না।'}</p>
+        <p className="mt-[20px] text-[13px] font-medium text-muted">{isSelf ? 'Your own account cannot be changed here.' : 'A banned account cannot be changed here.'}</p>
       )}
 
       {canEdit && (
         <>
-          <p className="mb-[4px] mt-[24px] text-[14px] font-semibold text-ink">পদ বদলান</p>
-          <OrderSelect icon={Briefcase01Icon} placeholder="পদ" value={chosenRole} options={CHANGE_ROLE_OPTIONS} onChange={(value) => value && setRole(value as AssignableRole)} />
-          <p className="mt-[8px] text-[12px] font-medium text-muted">{ROLE_NOTE[chosenRole]} পদ বদলালে তাকে আবার লগইন করতে হবে।</p>
+          <p className="mb-[4px] mt-[24px] text-[14px] font-semibold text-ink">Change the role</p>
+          <OrderSelect icon={Briefcase01Icon} placeholder="Role" value={chosenRole} options={CHANGE_ROLE_OPTIONS} onChange={(value) => value && setRole(value as AssignableRole)} />
+          <p className="mt-[8px] text-[12px] font-medium text-muted">{ROLE_NOTE[chosenRole]} After a role change they have to log in again.</p>
           <div className="mt-[16px] flex justify-center">
             <button type="button" disabled={chosenRole === person.role || update.isPending} onClick={() => update.mutate({ staffId, change: { role: chosenRole } }, { onSuccess: () => setRole(null) })} className={primaryButton}>
-              পদ সেভ করুন
+              Save the role
             </button>
           </div>
 
           {person.role === 'COUNSELOR' && <CounselorOrdersSwitch adminId={adminId} counselorId={person.id} />}
 
           <div className="mt-[28px] border-t border-line pt-[16px]">
-            <p className="text-[14px] font-semibold text-ink">{isOff ? 'অ্যাকাউন্ট চালু করুন' : 'অ্যাকাউন্ট বন্ধ করুন'}</p>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">{isOff ? 'আবার লগইন করতে পারবেন।' : 'সাথে সাথে লগআউট হবেন এবং আর লগইন করতে পারবেন না, যতক্ষণ না আবার চালু করা হয়।'}
-              {!isOff && person.role === 'COUNSELOR' ? ' তার চলমান অর্ডারগুলো এক মিনিটের মধ্যে বাকি কাউন্সেলরদের মধ্যে সমান ভাগ হয়ে যাবে।' : ''}</p>
+            <p className="text-[14px] font-semibold text-ink">{isOff ? 'Reopen the account' : 'Close the account'}</p>
+            <p className="mt-[4px] text-[12px] font-medium text-muted">{isOff ? 'They can log in again.' : 'They are logged out at once and cannot log in until the account is reopened.'}
+              {!isOff && person.role === 'COUNSELOR' ? ' Their running orders are shared out evenly among the other counselors within a minute.' : ''}</p>
             <button
               type="button"
               disabled={update.isPending}
               onClick={() => update.mutate({ staffId, change: { status: isOff ? 'ACTIVE' : 'SUSPENDED' } })}
               className={`mt-[10px] h-[36px] cursor-pointer rounded-[8px] px-[16px] text-[14px] font-semibold text-white disabled:opacity-50 ${isOff ? 'bg-primary hover:bg-primary/90' : 'bg-[#d64545] hover:bg-[#bd3b3b]'}`}
             >
-              {isOff ? 'চালু করুন' : 'বন্ধ করুন'}
+              {isOff ? 'Reopen' : 'Close'}
             </button>
           </div>
         </>
@@ -118,7 +130,7 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
       {canSeeReport && (
         <div className="mt-[28px] border-t border-line pt-[16px]">
           <button type="button" onClick={() => setIsReportOpen((open) => !open)} aria-expanded={isReportOpen} className="h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink">
-            {isReportOpen ? 'আয়-ব্যয়ের হিসাব বন্ধ করুন' : 'আয়-ব্যয়ের হিসাব দেখুন'}
+            {isReportOpen ? 'Close the income and expenses' : 'See the income and expenses'}
           </button>
           {isReportOpen && (
             <div className="mt-[16px]">
@@ -132,7 +144,7 @@ export function StaffDetailsPanel({ adminId, staffId, onClose }: { adminId: stri
 }
 
 /*
- * A counselor's orders: how many are running, and the admin's "নতুন অর্ডার পাবে না" switch (leave, training...).
+ * A counselor's orders: how many are running, and the admin's "Gets no new orders" switch (leave, training...).
  * Paused: they keep their orders and get no new ones. Turning the account off instead shares their orders out.
  */
 function CounselorOrdersSwitch({ adminId, counselorId }: { adminId: string; counselorId: string }) {
@@ -146,16 +158,16 @@ function CounselorOrdersSwitch({ adminId, counselorId }: { adminId: string; coun
     <div className="mt-[28px] border-t border-line pt-[16px]">
       <div className="flex items-center gap-[12px]">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[14px] font-semibold text-ink">নতুন অর্ডার পাবে</span>
+          <span className="text-[14px] font-semibold text-ink">Gets new orders</span>
           <span className="text-[12px] font-medium text-muted">
-            চলমান অর্ডার: {counselor.runningOrders}টি। বন্ধ করলে তার অর্ডার তার কাছেই থাকবে, শুধু নতুন অর্ডার পাবে না।
+            Running orders: {counselor.runningOrders}. Turned off, they keep their orders and only stop getting new ones.
           </span>
         </span>
         <button
           type="button"
           role="switch"
           aria-checked={isReceiving}
-          aria-label="নতুন অর্ডার পাবে"
+          aria-label="Gets new orders"
           disabled={setPaused.isPending}
           onClick={() => setPaused.mutate({ counselorId, isPaused: isReceiving })}
           className={`relative h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full transition-colors ${isReceiving ? 'bg-primary' : 'bg-muted/40'}`}

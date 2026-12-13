@@ -13,10 +13,10 @@ export function OrderCounselorTag({ order, userId }: { order: Order; userId: str
   const { data: counselors = [] } = useOrderCounselors(userId);
   const counselor = order.counselorId ? counselors.find((c) => c.id === order.counselorId) : undefined;
   if (!counselor) return null;
-  const name = counselor.name || 'কাউন্সেলর';
+  const name = counselor.name || 'Counselor';
 
   return (
-    <span title={`কাউন্সেলর: ${name}`} className="flex min-w-0 shrink items-center gap-[8px]">
+    <span title={`Counselor: ${name}`} className="flex min-w-0 shrink items-center gap-[8px]">
       <SupportAvatar name={name} photo={counselor.profilePhoto} sizeClass="size-[28px]" />
       {/* Phones: the photo only (the title needs the room); the name is in its tooltip. */}
       <span className="hidden max-w-[160px] truncate text-[14px] font-semibold text-ink sm:inline">{name}</span>

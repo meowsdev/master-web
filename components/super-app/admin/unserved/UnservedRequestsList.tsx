@@ -13,7 +13,7 @@ const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { d
  */
 export function UnservedRequestsList({ requests, isLoading, selectedId, onSelect }: { requests: UnservedOrderRequest[]; isLoading: boolean; selectedId: string | null; onSelect: (id: string) => void }) {
   if (isLoading) return <LoadingState />;
-  if (requests.length === 0) return <p className="p-[24px] text-center text-[14px] font-medium text-muted">কভার না হওয়া এলাকার কোনো অর্ডার নেই।</p>;
+  if (requests.length === 0) return <p className="p-[24px] text-center text-[14px] font-medium text-muted">There is no order from an uncovered area.</p>;
 
   return (
     <>

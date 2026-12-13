@@ -88,7 +88,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'P
       useOrderActivityStore.getState().bump(order.id);
       queryClient.invalidateQueries({ queryKey: messagesKey });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'ভয়েস মেসেজ পাঠানো যায়নি')),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The voice message could not be sent')),
   });
 
   // A photo: shrink it in the browser (about 200-400 KB), upload it, then send its path as an IMAGE message, with what
@@ -96,7 +96,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'P
   const sendImage = useMutation({
     mutationFn: async ({ file, caption }: { file: File; caption: string }) => {
       const image = await compressImage(file).catch(() => {
-        throw new Error('ছবিটা খোলা যায়নি। JPG বা PNG ছবি দিন।');
+        throw new Error('The picture could not be opened. Use a JPG or PNG.');
       });
       const path = await chatService.uploadChatImage(image.blob, image.extension);
       return chatService.sendMessage({ conversationId: conversation!.id, orderId: order.id, type: MessageType.IMAGE, fileUrl: path, text: caption.trim() || undefined });
@@ -106,7 +106,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'P
       useOrderActivityStore.getState().bump(order.id);
       queryClient.invalidateQueries({ queryKey: messagesKey });
     },
-    onError: (error) => toast.error(error instanceof Error && !('response' in error) ? error.message : apiErrorMessage(error, 'ছবি পাঠানো যায়নি')),
+    onError: (error) => toast.error(error instanceof Error && !('response' in error) ? error.message : apiErrorMessage(error, 'The picture could not be sent')),
   });
 
   const unread = useUnreadMarker(order.id, userId, conversation?.id, messages);

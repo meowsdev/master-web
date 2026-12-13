@@ -6,10 +6,10 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { OrderQuoteItem, QuoteItemType } from '@/types/catalog.types';
 
 export const QUOTE_ITEM_TYPE_LABEL: Record<QuoteItemType, string> = {
-  PARTS: 'পার্টস',
-  TOOLS: 'যন্ত্রপাতি',
-  LABOUR: 'কাজ / মজুরি',
-  OTHER: 'অন্যান্য',
+  PARTS: 'Parts',
+  TOOLS: 'Tools',
+  LABOUR: 'Work / labour',
+  OTHER: 'Other',
 };
 const ITEM_TYPES = Object.keys(QUOTE_ITEM_TYPE_LABEL) as QuoteItemType[];
 
@@ -36,7 +36,7 @@ export const quoteRowsTotals = (rows: QuoteItemRow[]) => ({
 });
 
 /**
- * Work (মজুরি) needs no name: the kind already says what it is, so only its amount is asked for (owner, 2026-12-10).
+ * Work (labour) needs no name: the kind already says what it is, so only its amount is asked for (owner, 2026-12-10).
  * Every other kind (parts, tools, other) is named.
  */
 export const quoteRowNeedsName = (row: QuoteItemRow) => row.type !== 'LABOUR';
@@ -45,9 +45,9 @@ export const quoteRowLabel = (row: QuoteItemRow) => (quoteRowNeedsName(row) ? ro
 
 /** What is wrong with the lines, in the words the form uses, or null when they can be sent. */
 export function quoteRowsProblem(rows: QuoteItemRow[]): string | null {
-  if (rows.some((row) => quoteRowNeedsName(row) && row.name.trim().length < 2)) return 'প্রতিটি লাইনে কী লাগবে লিখুন (অন্তত ২ অক্ষর)।';
-  if (rows.some((row) => !(toNumber(row.quantity) > 0) || row.unitPrice.trim() === '' || quoteRowAmount(row) < 1)) return 'প্রতিটি লাইনে পরিমাণ ও দর দিন (মোট অন্তত ৳1)।';
-  if (quoteRowsTotals(rows).total <= 0) return 'অন্তত একটি লাইন "লাগবে" হিসেবে রাখুন।';
+  if (rows.some((row) => quoteRowNeedsName(row) && row.name.trim().length < 2)) return 'Write what is needed on every line (at least 2 characters).';
+  if (rows.some((row) => !(toNumber(row.quantity) > 0) || row.unitPrice.trim() === '' || quoteRowAmount(row) < 1)) return 'Give a quantity and a rate on every line (at least ৳1 in total).';
+  if (quoteRowsTotals(rows).total <= 0) return 'Keep at least one line marked as needed.';
   return null;
 }
 
@@ -79,7 +79,7 @@ const inputClass = 'w-full rounded-[8px] border border-line bg-white px-[10px] p
 /*
  * A quotation's lines: what kind (parts, tools, work, other), what is needed, how many at what price, and whether it
  * may not be needed (kept out of the total). Used for a new Quotation and for editing its price.
- * Work (মজুরি) is only an amount: its kind already says what it is, so it is asked for no name (owner, 2026-12-10).
+ * Work (labour) is only an amount: its kind already says what it is, so it is asked for no name (owner, 2026-12-10).
  */
 export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onChange: (rows: QuoteItemRow[]) => void }) {
   const updateRow = (index: number, changes: Partial<QuoteItemRow>) => onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
@@ -123,13 +123,13 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               value={row.name}
               onChange={(event) => updateRow(index, { name: event.target.value })}
               maxLength={100}
-              placeholder={row.type === 'PARTS' ? 'পার্টসের নাম (যেমন: কম্প্রেসর ক্যাপাসিটর)' : row.type === 'TOOLS' ? 'যন্ত্রপাতির নাম' : 'কী লাগবে'}
+              placeholder={row.type === 'PARTS' ? 'Name of the part (e.g. compressor capacitor)' : row.type === 'TOOLS' ? 'Name of the tool' : 'What is needed'}
               className={inputClass}
             />
           )}
           <div className={`grid items-center gap-[8px] ${needsName ? 'grid-cols-[1fr_1fr_auto]' : 'grid-cols-[1fr_auto]'}`}>
             {needsName && (
-              <input type="number" inputMode="decimal" min="0.01" step="any" value={row.quantity} onChange={(event) => updateRow(index, { quantity: event.target.value })} placeholder="পরিমাণ" aria-label="Quantity" className={inputClass} />
+              <input type="number" inputMode="decimal" min="0.01" step="any" value={row.quantity} onChange={(event) => updateRow(index, { quantity: event.target.value })} placeholder="Quantity" aria-label="Quantity" className={inputClass} />
             )}
             <input
               type="number"
@@ -138,7 +138,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               step="any"
               value={row.unitPrice}
               onChange={(event) => updateRow(index, { unitPrice: event.target.value })}
-              placeholder={needsName ? 'দর (৳)' : 'মজুরি (৳)'}
+              placeholder={needsName ? 'Rate (৳)' : 'Labour (৳)'}
               aria-label={needsName ? 'Unit price' : 'Amount'}
               className={inputClass}
             />
@@ -146,7 +146,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
           </div>
           <label className="flex w-fit cursor-pointer items-center gap-[8px] text-[13px] font-medium text-ink">
             <input type="checkbox" checked={row.isOptional} onChange={(event) => updateRow(index, { isOptional: event.target.checked })} className="size-[16px] cursor-pointer accent-primary" />
-            লাগতে পারে, না-ও লাগতে পারে (মোটে ধরা হবে না)
+            May or may not be needed (not counted in the total)
           </label>
         </div>
         );
@@ -159,7 +159,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
           className="flex h-[40px] w-full cursor-pointer items-center justify-center gap-[6px] rounded-[10px] border border-dashed border-chip text-[14px] font-semibold text-primary hover:bg-surface"
         >
           <HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={2} />
-          আরেকটি লাইন যোগ করুন
+          Add another line
         </button>
       )}
 
@@ -170,7 +170,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
         </div>
         {optional > 0 && (
           <div className="flex justify-between text-[13px] font-medium text-muted">
-            <span>প্রয়োজন হলে আরও</span>
+            <span>More if needed</span>
             <span>{formatTaka(optional)}</span>
           </div>
         )}

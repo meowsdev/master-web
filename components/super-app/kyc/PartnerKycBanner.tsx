@@ -42,7 +42,11 @@ export function PartnerKycBanner({ userId }: { userId: string }) {
       <p className={`text-[14px] font-semibold ${isWaiting ? 'text-[#b7791f]' : 'text-[#d64545]'}`}>{view.title}</p>
       <p className="mt-[2px] text-[12px] font-medium leading-relaxed text-ink">{view.text}</p>
       <button type="button" onClick={openPartnerKyc} className="mt-[8px] h-[32px] cursor-pointer rounded-[8px] bg-primary px-[12px] text-[13px] font-semibold text-white hover:bg-primary/90">
+<<<<<<< Updated upstream
         {isWaiting ? 'জমা দেওয়া তথ্য দেখুন' : 'এখনই ভেরিফাই করুন'}
+=======
+        {isWaiting ? 'See what you submitted' : 'Verify now'}
+>>>>>>> Stashed changes
       </button>
     </div>
   );

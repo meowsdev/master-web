@@ -13,8 +13,8 @@ import { Tick02Icon, TickDouble02Icon } from '@hugeicons/core-free-icons';
  */
 export function SupportMessageTicks({ messageAt, otherReadAt, isFromSupport }: { messageAt: string; otherReadAt: string | null; isFromSupport: boolean }) {
   const isRead = otherReadAt !== null && new Date(otherReadAt).getTime() >= new Date(messageAt).getTime();
-  const who = isFromSupport ? 'তিনি' : 'সাপোর্ট';
-  const label = isRead ? `${who} দেখেছেন` : 'পাঠানো হয়েছে';
+  const who = isFromSupport ? 'They' : 'Support';
+  const label = isRead ? `${who} saw it` : 'Sent';
   return (
     <span title={label} aria-label={label} className="flex shrink-0 items-center">
       <HugeiconsIcon

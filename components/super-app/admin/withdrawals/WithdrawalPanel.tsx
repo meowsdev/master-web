@@ -27,8 +27,8 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
 
   if (!item) {
     return (
-      <SidePanelShell title="উইথড্র রিকোয়েস্ট" onClose={onClose}>
-        {list.isLoading ? <LoadingState /> : <p className="text-[14px] font-medium text-muted">রিকোয়েস্টটি পাওয়া যায়নি।</p>}
+      <SidePanelShell title="Withdrawal request" onClose={onClose}>
+        {list.isLoading ? <LoadingState /> : <p className="text-[14px] font-medium text-muted">The request was not found.</p>}
       </SidePanelShell>
     );
   }
@@ -37,7 +37,7 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
   const isBusy = markPaid.isPending || reject.isPending;
 
   return (
-    <SidePanelShell title="উইথড্র রিকোয়েস্ট" onClose={onClose}>
+    <SidePanelShell title="Withdrawal request" onClose={onClose}>
       <div className="mb-[16px] flex items-center justify-between gap-[12px] rounded-[14px] bg-secondary p-[16px]">
         <span className="flex flex-col">
           <span className="text-[13px] font-semibold text-ink">{partnerDisplayName(item.partner)}</span>
@@ -46,16 +46,17 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
         <span className={`rounded-full px-[10px] py-[2px] text-[12px] font-semibold ${WITHDRAWAL_STATUS_CLASS[item.status]}`}>{WITHDRAWAL_STATUS_LABEL[item.status]}</span>
       </div>
 
-      <Section title="কোথায় পাঠাবেন">
-        <Fact label="মাধ্যম">{PAYOUT_METHOD_LABEL[item.method]}</Fact>
-        {item.bankName && <Fact label="ব্যাংক">{item.bankName}</Fact>}
-        {item.branchName && <Fact label="ব্রাঞ্চ">{item.branchName}</Fact>}
-        <Fact label={item.method === 'BANK' ? 'অ্যাকাউন্ট নম্বর' : 'নম্বর'}>
+      <Section title="Where to send it">
+        <Fact label="Method">{PAYOUT_METHOD_LABEL[item.method]}</Fact>
+        {item.bankName && <Fact label="Bank">{item.bankName}</Fact>}
+        {item.branchName && <Fact label="Branch">{item.branchName}</Fact>}
+        <Fact label={item.method === 'BANK' ? 'Account number' : 'Number'}>
           <span className="select-all font-semibold">{item.accountNumber}</span>
         </Fact>
-        <Fact label="অ্যাকাউন্টের নাম">{item.accountName}</Fact>
+        <Fact label="Account name">{item.accountName}</Fact>
       </Section>
 
+<<<<<<< Updated upstream
       <Section title="পার্টনার">
         {item.partner && <Fact label="ফোন">{item.partner.user.mobileNumber}</Fact>}
         {item.partner && <Fact label="বর্তমান ব্যালেন্স">{formatTaka(item.partner.walletBalance)}</Fact>}
@@ -63,15 +64,24 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
         {item.reviewedAt && <Fact label="উত্তরের সময়">{formatDate(item.reviewedAt)}</Fact>}
         {item.transactionRef && <Fact label="ট্রানজেকশন আইডি">{item.transactionRef}</Fact>}
         {item.reviewNote && <Fact label={item.status === 'REJECTED' ? 'রিজেক্টের কারণ' : 'নোট'}>{item.reviewNote}</Fact>}
+=======
+      <Section title="Partner">
+        {item.partner && <Fact label="Phone">{item.partner.user.mobileNumber}</Fact>}
+        {item.partner && <Fact label="Current balance">{formatTaka(item.partner.walletBalance)}</Fact>}
+        <Fact label="Requested at">{formatDate(item.createdAt)}</Fact>
+        {item.reviewedAt && <Fact label="Answered at">{formatDate(item.reviewedAt)}</Fact>}
+        {item.transactionRef && <Fact label="Transaction ID">{item.transactionRef}</Fact>}
+        {item.reviewNote && <Fact label={item.status === 'REJECTED' ? 'Reason for rejection' : 'Note'}>{item.reviewNote}</Fact>}
+>>>>>>> Stashed changes
       </Section>
 
       {isPending && mode === 'idle' && (
         <div className="mt-[16px] flex gap-[8px]">
           <button type="button" onClick={() => setMode('pay')} className={primaryButton}>
-            পাঠিয়েছি, Paid করুন
+            I have sent it, mark it Paid
           </button>
           <button type="button" onClick={() => setMode('reject')} className={dangerButton}>
-            রিজেক্ট
+            Reject
           </button>
         </div>
       )}
@@ -79,10 +89,10 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
       {isPending && mode === 'pay' && (
         <div className="mt-[16px]">
           <p className="mb-[8px] text-[13px] font-medium text-muted">
-            আগে {PAYOUT_METHOD_LABEL[item.method]}-এ {formatTaka(item.amount)} পাঠান, তারপর সেই ট্রানজেকশন আইডি লিখুন। পার্টনার এটা দেখতে পাবেন।
+            First send {formatTaka(item.amount)} by {PAYOUT_METHOD_LABEL[item.method]}, then write that transaction ID. The partner can see it.
           </p>
-          <input value={transactionRef} onChange={(event) => setTransactionRef(event.target.value)} maxLength={100} placeholder="ট্রানজেকশন আইডি" className={inputClass} aria-label="Transaction id" />
-          <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="নোট (ঐচ্ছিক)" className={`${inputClass} mt-[8px]`} aria-label="Note" />
+          <input value={transactionRef} onChange={(event) => setTransactionRef(event.target.value)} maxLength={100} placeholder="Transaction ID" className={inputClass} aria-label="Transaction id" />
+          <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="Note (optional)" className={`${inputClass} mt-[8px]`} aria-label="Note" />
           <div className="mt-[10px] flex gap-[8px]">
             <button
               type="button"
@@ -90,10 +100,10 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
               onClick={() => markPaid.mutate({ id: item.id, transactionRef: transactionRef.trim(), note }, { onSuccess: () => setMode('idle') })}
               className={primaryButton}
             >
-              {markPaid.isPending ? 'সেভ হচ্ছে...' : 'Paid হিসেবে সেভ করুন'}
+              {markPaid.isPending ? 'Saving...' : 'Save it as Paid'}
             </button>
             <button type="button" onClick={() => setMode('idle')} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
-              বাদ দিন
+              Discard
             </button>
           </div>
         </div>
@@ -101,13 +111,13 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
 
       {isPending && mode === 'reject' && (
         <div className="mt-[16px]">
-          <p className="mb-[8px] text-[13px] font-medium text-muted">টাকা পার্টনারের ব্যালেন্সে ফিরে যাবে। কারণটা পার্টনার দেখতে পাবেন।</p>
+          <p className="mb-[8px] text-[13px] font-medium text-muted">The money goes back into the partner&apos;s balance. The partner can see the reason.</p>
           <textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="কারণ, যেমন: নম্বরটা ভুল"
+            placeholder="Reason, for example: the number is wrong"
             className="w-full rounded-[8px] border border-line bg-white p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
             aria-label="Reason"
           />
@@ -118,10 +128,10 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
               onClick={() => reject.mutate({ id: item.id, reason: reason.trim() }, { onSuccess: () => setMode('idle') })}
               className={dangerButton}
             >
-              {reject.isPending ? 'রিজেক্ট হচ্ছে...' : 'রিজেক্ট করুন'}
+              {reject.isPending ? 'Rejecting...' : 'Reject it'}
             </button>
             <button type="button" onClick={() => setMode('idle')} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
-              বাদ দিন
+              Discard
             </button>
           </div>
         </div>

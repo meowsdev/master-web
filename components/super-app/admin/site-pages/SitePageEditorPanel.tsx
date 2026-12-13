@@ -17,8 +17,8 @@ import { SitePageView } from './SitePageView';
 
 type Mode = 'EDIT' | 'PREVIEW';
 const MODES = [
-  { id: 'EDIT', label: 'এডিট' },
-  { id: 'PREVIEW', label: 'প্রিভিউ' },
+  { id: 'EDIT', label: 'Edit' },
+  { id: 'PREVIEW', label: 'Preview' },
 ] as const;
 
 const EMPTY_CONTACT: SitePageContact = { address: '', phone: '', email: '', hours: '' };
@@ -30,7 +30,7 @@ const apiError = (error: unknown, fallback: string) => {
   return (Array.isArray(message) ? message[0] : message) || fallback;
 };
 
-const formatDate = (iso: string) => new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+const formatDate = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /*
  * Admin, Settings → one of the website's information pages (About Us, Contact Us, Terms, Privacy, Refund, Delivery;
@@ -46,20 +46,20 @@ function PublicLink({ pageKey }: { pageKey: SitePageKey }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(sitePageUrl(pageKey));
-      toast.success('লিংক কপি হয়েছে');
+      toast.success('The link was copied');
     } catch {
-      toast.error('কপি করা যায়নি');
+      toast.error('It could not be copied');
     }
   };
   return (
     <div className="mt-[8px] flex items-center gap-[8px] rounded-[10px] border border-line bg-white px-[12px] py-[8px]">
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[11px] font-medium text-muted">পাবলিক লিংক (থার্ড পার্টির ফর্মে দিন)</span>
+        <span className="text-[11px] font-medium text-muted">Public link (give it on third-party forms)</span>
         <a href={SITE_PAGE_PATH[pageKey]} target="_blank" rel="noreferrer" className="truncate text-[13px] font-semibold text-primary hover:underline">
           {sitePageUrl(pageKey)}
         </a>
       </span>
-      <button type="button" onClick={() => void copy()} title="লিংক কপি করুন" aria-label="লিংক কপি করুন" className="flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-surface">
+      <button type="button" onClick={() => void copy()} title="Copy the link" aria-label="Copy the link" className="flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-surface">
         <HugeiconsIcon icon={Copy01Icon} size={18} />
       </button>
     </div>
@@ -71,9 +71,9 @@ export function SitePageEditorPanel({ pageKey, onClose }: { pageKey: SitePageKey
   const { data: page, isLoading, isError } = useQuery({ queryKey: sitePageQueryKey(pageKey), queryFn: () => sitePagesService.get(pageKey) });
 
   return (
-    <SidePanelShell title={info?.name ?? 'পেজ'} onClose={onClose}>
+    <SidePanelShell title={info?.name ?? 'Page'} onClose={onClose}>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">পেজটা আনা যায়নি।</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">The page could not be fetched.</p>}
       {/* Keyed by the last save, so the form starts again from what was saved. */}
       {!isLoading && !isError && <Editor key={page?.updatedAt ?? 'new'} pageKey={pageKey} page={page ?? null} />}
       {/* One contact row in Settings (owner, 2026-12-07): the Support drawer's hotline and social media live here too. */}
@@ -103,11 +103,11 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
     onSuccess: (result) => {
       queryClient.setQueryData(sitePageQueryKey(pageKey), result);
       void queryClient.invalidateQueries({ queryKey: ['admin-site-pages'] });
-      // Support's "আমাদের সম্পর্কে" reads the About Us page.
+      // Support's "About us" reads the About Us page.
       void queryClient.invalidateQueries({ queryKey: ['site-page', pageKey] });
-      toast.success(`${info?.name ?? 'পেজ'} সেভ হয়েছে`);
+      toast.success(`${info?.name ?? 'The page'} was saved`);
     },
-    onError: (error) => toast.error(apiError(error, 'সেভ হয়নি')),
+    onError: (error) => toast.error(apiError(error, 'It was not saved')),
   });
 
   const setSection = (index: number, change: Partial<SitePageSection>) => setSections((list) => list.map((section, i) => (i === index ? { ...section, ...change } : section)));
@@ -119,10 +119,10 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
         {page?.updatedAt ? (
           <>
-            শেষ সেভ: <span className="font-semibold text-ink">{formatDate(page.updatedAt)}</span>। সাপোর্টের Company Info আর ওয়েবসাইটের নিচের লিংকে সবাই দেখতে পায়।
+            Last saved: <span className="font-semibold text-ink">{formatDate(page.updatedAt)}</span>. Everyone can see it in Support&apos;s Company Info and at the website link below.
           </>
         ) : (
-          'এই পেজটা এখনো লেখা হয়নি। লিখে সেভ করুন; সেভ করলেই সাপোর্টের Company Info আর নিচের লিংকে দেখা যাবে।'
+          'This page has not been written yet. Write it and save; once saved it appears in Support\'s Company Info and at the link below.'
         )}
       </p>
       <PublicLink pageKey={pageKey} />
@@ -130,12 +130,12 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
 
       {mode === 'EDIT' && (
         <>
-          <label className="mb-[4px] block text-[12px] font-semibold text-muted">শিরোনাম</label>
+          <label className="mb-[4px] block text-[12px] font-semibold text-muted">Title</label>
           <div className={boxClass}>
-            <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} placeholder={info?.defaultTitle ?? 'শিরোনাম'} className={`${fieldControlClass} font-semibold`} />
+            <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} placeholder={info?.defaultTitle ?? 'Title'} className={`${fieldControlClass} font-semibold`} />
           </div>
 
-          <label className="mb-[4px] mt-[12px] block text-[12px] font-semibold text-muted">শুরুর লেখা</label>
+          <label className="mb-[4px] mt-[12px] block text-[12px] font-semibold text-muted">Opening text</label>
           <textarea
             value={intro}
             onChange={(event) => setIntro(event.target.value)}
@@ -147,20 +147,20 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
 
           {isContact && (
             <div className="mt-[12px] flex flex-col gap-[8px] rounded-[12px] border border-line bg-white p-[12px]">
-              <p className="text-[13px] font-semibold text-ink">যোগাযোগের তথ্য</p>
-              <ContactField label="অফিসের ঠিকানা (ট্রেড লাইসেন্সের মতো হুবহু)" value={contact.address} maxLength={500} onChange={(address) => setContact((value) => ({ ...value, address }))} placeholder="House, Road, Area, Thana, District" />
-              <ContactField label="ফোন" value={contact.phone} maxLength={50} onChange={(phone) => setContact((value) => ({ ...value, phone }))} placeholder="+8801XXXXXXXXX" />
-              <ContactField label="ইমেইল" value={contact.email} maxLength={200} onChange={(email) => setContact((value) => ({ ...value, email }))} placeholder="support@yourdomain.com" />
-              <ContactField label="সাপোর্টের সময়" value={contact.hours} maxLength={300} onChange={(hours) => setContact((value) => ({ ...value, hours }))} placeholder="Saturday to Thursday, 10:00 AM – 8:00 PM" />
+              <p className="text-[13px] font-semibold text-ink">Contact details</p>
+              <ContactField label="Office address (exactly as on the trade licence)" value={contact.address} maxLength={500} onChange={(address) => setContact((value) => ({ ...value, address }))} placeholder="House, Road, Area, Thana, District" />
+              <ContactField label="Phone" value={contact.phone} maxLength={50} onChange={(phone) => setContact((value) => ({ ...value, phone }))} placeholder="+8801XXXXXXXXX" />
+              <ContactField label="Email" value={contact.email} maxLength={200} onChange={(email) => setContact((value) => ({ ...value, email }))} placeholder="support@yourdomain.com" />
+              <ContactField label="Support hours" value={contact.hours} maxLength={300} onChange={(hours) => setContact((value) => ({ ...value, hours }))} placeholder="Saturday to Thursday, 10:00 AM – 8:00 PM" />
             </div>
           )}
 
-          <p className="mb-[4px] mt-[16px] text-[12px] font-semibold text-muted">অংশগুলো</p>
+          <p className="mb-[4px] mt-[16px] text-[12px] font-semibold text-muted">Sections</p>
           {sections.map((section, index) => (
             <div key={index} className="mb-[12px] rounded-[12px] border border-line bg-white p-[12px]">
               <div className="flex items-center gap-[8px]">
-                <input value={section.heading} onChange={(event) => setSection(index, { heading: event.target.value })} maxLength={200} placeholder="অংশের শিরোনাম (যেমন Information We Collect)" className={`${fieldControlClass} font-semibold`} />
-                <button type="button" onClick={() => setSections((list) => list.filter((_, i) => i !== index))} aria-label="অংশ মুছুন" title="অংশ মুছুন" className="shrink-0 cursor-pointer text-muted hover:text-[#d64545]">
+                <input value={section.heading} onChange={(event) => setSection(index, { heading: event.target.value })} maxLength={200} placeholder="Section heading (for example Information We Collect)" className={`${fieldControlClass} font-semibold`} />
+                <button type="button" onClick={() => setSections((list) => list.filter((_, i) => i !== index))} aria-label="Delete the section" title="Delete the section" className="shrink-0 cursor-pointer text-muted hover:text-[#d64545]">
                   <HugeiconsIcon icon={Delete02Icon} size={18} />
                 </button>
               </div>
@@ -169,14 +169,14 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
                 onChange={(event) => setSection(index, { body: event.target.value })}
                 maxLength={10000}
                 rows={Math.min(12, Math.max(3, section.body.split('\n').length + 1))}
-                placeholder="এই অংশের লেখা। নতুন লাইন যেমন লিখবেন তেমনই দেখাবে।"
+                placeholder="The text of this section. Line breaks show exactly as you write them."
                 className={`${textareaClass} mt-[8px]`}
               />
             </div>
           ))}
           <button type="button" onClick={() => setSections((list) => [...list, { heading: '', body: '' }])} className="flex cursor-pointer items-center gap-[6px] text-[14px] font-semibold text-primary">
             <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2.5} />
-            নতুন অংশ যোগ করুন
+            Add a new section
           </button>
         </>
       )}
@@ -190,10 +190,10 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
           onClick={() => save.mutate()}
           className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {save.isPending ? 'সেভ হচ্ছে...' : 'সেভ করুন'}
+          {save.isPending ? 'Saving...' : 'Save'}
         </button>
-        {!isChanged && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">কিছু বদলালে তবেই সেভ করা যাবে।</p>}
-        {isChanged && !draft.title && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">শিরোনাম লিখুন।</p>}
+        {!isChanged && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">It can only be saved once something changes.</p>}
+        {isChanged && !draft.title && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">Write a title.</p>}
       </div>
     </div>
   );

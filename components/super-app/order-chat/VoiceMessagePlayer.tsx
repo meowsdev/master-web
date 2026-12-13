@@ -93,7 +93,7 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
   };
 
   if (hasFailed) {
-    return <p className="text-[13px] font-medium text-muted">ভয়েস মেসেজটি চালানো যাচ্ছে না।</p>;
+    return <p className="text-[13px] font-medium text-muted">This voice message cannot be played.</p>;
   }
 
   const initial = (senderName || '?').trim().charAt(0).toUpperCase() || '?';

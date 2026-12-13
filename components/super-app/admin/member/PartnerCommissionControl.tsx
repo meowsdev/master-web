@@ -56,7 +56,11 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
       {canChange && (
         <>
           {/* 1. Orders the platform sends this partner. */}
+<<<<<<< Updated upstream
           <p className="mb-[6px] mt-[14px] text-[13px] font-semibold text-ink">প্ল্যাটফর্মের অর্ডারে কমিশন (%)</p>
+=======
+          <p className="mb-[6px] mt-[14px] text-[13px] font-semibold text-ink">Commission on platform orders (%)</p>
+>>>>>>> Stashed changes
           <input
             type="number"
             inputMode="decimal"
@@ -64,13 +68,18 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
             max={100}
             step={0.5}
             value={commissionText}
-            placeholder={`খালি = গ্লোবাল হার (${globalCommissionRate}%)`}
+            placeholder={`Empty = the global rate (${globalCommissionRate}%)`}
             onChange={(event) => setCommissionDraft(event.target.value)}
             className={inputClass}
             aria-label="Commission on platform orders"
           />
+<<<<<<< Updated upstream
           {commissionText.trim() !== '' && !isPercent(commissionText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">০ থেকে ১০০-এর মধ্যে লিখুন, অথবা খালি রাখুন।</p>}
           <p className="mt-[6px] text-[12px] font-medium text-muted">ক্লায়েন্ট বা প্ল্যাটফর্ম থেকে যে অর্ডার এই পার্টনার পায়। খালি রাখলে গ্লোবাল হার চলবে (এখন {globalCommissionRate}%)।</p>
+=======
+          {commissionText.trim() !== '' && !isPercent(commissionText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">Write a number between 0 and 100, or leave it empty.</p>}
+          <p className="mt-[6px] text-[12px] font-medium text-muted">Orders this partner gets from a client or from the platform. Left empty, the global rate applies (now {globalCommissionRate}%).</p>
+>>>>>>> Stashed changes
           <div className="mt-[10px] flex flex-wrap gap-[8px]">
             <button
               type="button"
@@ -90,14 +99,18 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
                 onClick={() => saveCommission.mutate(null, { onSuccess: () => setCommissionDraft(null) })}
                 className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50"
               >
-                গ্লোবাল হারে ফেরান
+                Back to the global rate
               </button>
             )}
           </div>
 
           {/* 2. Orders the partner brings in themselves. Empty = the global rule. */}
           <div className="mt-[18px] border-t border-line pt-[14px]">
+<<<<<<< Updated upstream
             <p className="mb-[6px] text-[13px] font-semibold text-ink">নিজের আনা অর্ডারে চার্জ (%) · Partner created</p>
+=======
+            <p className="mb-[6px] text-[13px] font-semibold text-ink">Charge on orders they bring in (%) · Partner created</p>
+>>>>>>> Stashed changes
             <input
               type="number"
               inputMode="decimal"
@@ -105,14 +118,18 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
               max={100}
               step={0.5}
               value={ownText}
-              placeholder={`খালি = গ্লোবাল নিয়ম (${globalOwnOrderChargeRate}%)`}
+              placeholder={`Empty = the global rule (${globalOwnOrderChargeRate}%)`}
               onChange={(event) => setOwnDraft(event.target.value)}
               className={inputClass}
               aria-label="Charge on partner-created orders"
             />
-            {ownText.trim() !== '' && !isPercent(ownText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">০ থেকে ১০০-এর মধ্যে লিখুন, অথবা খালি রাখুন।</p>}
+            {ownText.trim() !== '' && !isPercent(ownText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">Write a number between 0 and 100, or leave it empty.</p>}
             <p className="mt-[6px] text-[12px] font-medium text-muted">
+<<<<<<< Updated upstream
               পার্টনার নিজে যে অর্ডার বানায় শুধু তাতে লাগে। খালি রাখলে সবার জন্য একই গ্লোবাল নিয়ম চলবে (এখন {globalOwnOrderChargeRate}%)।
+=======
+              It only applies to orders the partner creates themselves. Left empty, the same global rule applies to everyone (now {globalOwnOrderChargeRate}%).
+>>>>>>> Stashed changes
             </p>
             <div className="mt-[10px] flex flex-wrap gap-[8px]">
               <button
@@ -133,13 +150,17 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
                   onClick={() => saveOwnCharge.mutate(null, { onSuccess: () => setOwnDraft(null) })}
                   className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50"
                 >
-                  গ্লোবাল নিয়মে ফেরান
+                  Back to the global rule
                 </button>
               )}
             </div>
           </div>
 
+<<<<<<< Updated upstream
           <p className="mt-[12px] text-[12px] font-medium text-muted">শুধু নতুন অর্ডারে লাগবে; এই পার্টনারের চলমান অর্ডার আগের হারেই থাকবে।</p>
+=======
+          <p className="mt-[12px] text-[12px] font-medium text-muted">It only applies to new orders; this partner&apos;s running orders keep the old rate.</p>
+>>>>>>> Stashed changes
         </>
       )}
     </Section>

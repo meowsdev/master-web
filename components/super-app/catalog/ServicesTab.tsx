@@ -109,7 +109,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       toast.success('Package deleted');
       ['catalog-main-service', 'admin-catalog-tree', 'admin-services', 'super-app-services'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
     },
-    onError: () => toast.error('Package delete হয়নি'),
+    onError: () => toast.error('The package was not deleted'),
   });
   const publish = useAction(({ id, isActive }: { id: string; isActive: boolean }) => catalogAdminService.updateSubService(id, { isActive }), 'Saved');
   // The Custom card is one design for every main service, kept in the company profile; only admins change it.
@@ -124,9 +124,9 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(COMPANY_PROFILE_QUERY_KEY, profile);
-      toast.success('Custom কার্ড সেভ হয়েছে: সব সার্ভিসে বদলেছে');
+      toast.success('The Custom card was saved: it changed on every service');
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Custom কার্ড সেভ হয়নি')),
+    onError: (error) => toast.error(orderErrorMessage(error, 'The Custom card was not saved')),
   });
 
   const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
@@ -162,7 +162,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       return;
     }
     openSubService(mainServiceId, card.id);
-    toast.info('আগে একটা option বেছে Add করুন, তারপর Tap to Schedule');
+    toast.info('Choose an option and Add it first, then Tap to Schedule');
   };
 
   const renderCard = (card: PackageCard) => (
@@ -178,7 +178,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
           ? {
               onEdit: () => openAdminPanel(card.id, 'adminService'),
               onDelete: () => {
-                if (window.confirm(`"${card.nameBn || card.name}" delete করবেন?`)) remove.mutate(card.id);
+                if (window.confirm(`Delete "${card.name}"?`)) remove.mutate(card.id);
               },
               onPublish: (isActive) => publish.mutate({ id: card.id, isActive }),
             }
@@ -222,16 +222,26 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
           <ListSkeleton />
         ) : isError ? (
           <div className="py-[60px] text-center">
+<<<<<<< Updated upstream
             <p className="text-[14px] font-medium text-muted">সার্ভিসগুলো লোড হয়নি।</p>
             <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer text-[14px] font-semibold text-primary underline">
               আবার চেষ্টা করুন
+=======
+            <p className="text-[14px] font-medium text-muted">The services did not load.</p>
+            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer text-[14px] font-semibold text-primary underline">
+              Try again
+>>>>>>> Stashed changes
             </button>
           </div>
         ) : (
           <>
             {canEdit && staffMain && !staffMain.isActive && (
               <p className="mb-[16px] rounded-[8px] bg-amber-50 px-[12px] py-[8px] text-[13px] font-medium text-amber-800">
+<<<<<<< Updated upstream
                 এই main service unpublished, তাই client এর কিছুই দেখতে পায় না।
+=======
+                This main service is unpublished, so clients see nothing from it.
+>>>>>>> Stashed changes
               </p>
             )}
             {/* Phones: one column. */}
@@ -300,7 +310,7 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
-          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{card.nameBn || card.name}</span>
+          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{card.name}</span>
           <span className="text-[14px] leading-[20px] tracking-[0.1px] text-ink">
             Starts from <span className="font-bold text-primary">{plainTaka(card.startsFrom)}</span>
           </span>
@@ -372,7 +382,7 @@ const isDarkBackground = (color: string | null | undefined) => {
 
 const CUSTOM_TITLE_MAX = 60;
 const CUSTOM_SUBTITLE_MAX = 100;
-const DEFAULT_CUSTOM_TITLE = 'লিস্টে নেই? Custom অর্ডার দিন';
+const DEFAULT_CUSTOM_TITLE = 'Not in the list? Place a Custom order';
 
 /*
  * After the packages: for a problem the list does not have. Laid out exactly like a package card (two lines beside the
@@ -409,7 +419,7 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
           <span className={`truncate text-[13px] leading-[20px] ${textTone}`}>
             {subtitle?.trim() || (
               <>
-                ভিজিট <span className={`font-bold ${textTone === 'text-white' ? 'text-white' : 'text-primary'}`}>ফ্রি</span> · দাম পছন্দ না হলে চার্জ নেই
+                Visit <span className={`font-bold ${textTone === 'text-white' ? 'text-white' : 'text-primary'}`}>free</span> · no charge if you do not like the price
               </>
             )}
           </span>
@@ -423,7 +433,7 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
           <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
         </button>
         {onSave && (
-          <button type="button" aria-label="Edit Custom card" title="Custom কার্ড বদলান (সব সার্ভিসে)" onClick={() => setIsEditing(true)} className={iconButton}>
+          <button type="button" aria-label="Edit Custom card" title="Change the Custom card (on every service)" onClick={() => setIsEditing(true)} className={iconButton}>
             <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
           </button>
         )}
@@ -446,18 +456,18 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
   const pickIcon = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      toast.error('শুধু ছবি দেওয়া যাবে');
+      toast.error('Only a picture can be used');
       return;
     }
     if (file.size > CUSTOM_ICON_MAX_BYTES) {
-      toast.error('ছবি 5MB-এর বেশি হতে পারবে না');
+      toast.error('The picture cannot be larger than 5MB');
       return;
     }
     setIsUploading(true);
     try {
       setDraftIcon(await adminService.uploadServicePicture(file));
     } catch (error) {
-      toast.error(orderErrorMessage(error, 'ছবি আপলোড হয়নি'));
+      toast.error(orderErrorMessage(error, 'The picture was not uploaded'));
     } finally {
       setIsUploading(false);
     }
@@ -486,12 +496,12 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
       style={{ backgroundColor: cardBackground(isColorValid ? draftColor : color) }}
       className="gradient-frame flex w-full flex-col gap-[10px] rounded-[4px] border border-line p-[12px]"
     >
-      <p className="text-[14px] font-semibold text-ink">Custom কার্ড (সব সার্ভিসে একই)</p>
+      <p className="text-[14px] font-semibold text-ink">Custom card (the same on every service)</p>
       {/* The picture beside the two lines, shown as the card will show it. */}
       <div className="group flex items-center gap-[12px]">
         <CustomCardIcon iconUrl={draftIcon} />
         <div className="flex flex-col gap-[6px]">
-          <span className="text-[12px] font-medium text-muted">আইকন (ছবি, বর্গাকার ভালো দেখায়)</span>
+          <span className="text-[12px] font-medium text-muted">Icon (a picture; square looks best)</span>
           <div className="flex flex-wrap gap-[8px]">
             <input
               ref={iconInput}
@@ -504,62 +514,62 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
               }}
             />
             <button type="button" onClick={() => iconInput.current?.click()} disabled={isUploading || isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              {isUploading ? 'আপলোড হচ্ছে...' : draftIcon ? 'ছবি বদলান' : 'ছবি আপলোড'}
+              {isUploading ? 'Uploading...' : draftIcon ? 'Change the picture' : 'Upload a picture'}
             </button>
             <button type="button" onClick={() => setDraftIcon(null)} disabled={!draftIcon || isUploading} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              ডিফল্ট আইকন
+              Default icon
             </button>
           </div>
         </div>
       </div>
       <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
         <span className="flex justify-between">
-          হেডার (প্রথম লাইন) <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
+          Header (first line) <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
         </span>
         <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={DEFAULT_CUSTOM_TITLE} className={field} />
       </label>
       <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
         <span className="flex justify-between">
-          সাব-হেডার (দ্বিতীয় লাইন) <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
+          Sub-header (second line) <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
         </span>
-        <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder="ভিজিট ফ্রি · দাম পছন্দ না হলে চার্জ নেই" className={field} />
+        <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder="Visit free · no charge if you do not like the price" className={field} />
       </label>
       {/* The background: any colour (picker or #RRGGBB); the form itself shows it live. */}
       <div className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
-        ব্যাকগ্রাউন্ড রঙ
+        Background colour
         <div className="flex items-center gap-[8px]">
           <input
             type="color"
             value={HEX_COLOR.test(draftColor) ? draftColor : '#ffffff'}
             onChange={(event) => setDraftColor(event.target.value.toUpperCase())}
-            aria-label="ব্যাকগ্রাউন্ড রঙ বাছুন"
+            aria-label="Pick a background colour"
             className="h-[40px] w-[48px] shrink-0 cursor-pointer rounded-[8px] border border-line bg-white p-[3px]"
           />
           <input
             value={draftColor}
             onChange={(event) => setDraftColor(event.target.value.trim().toUpperCase())}
             maxLength={7}
-            placeholder="#FFFFFF (সাদা)"
+            placeholder="#FFFFFF (white)"
             aria-invalid={!isColorValid}
             className={`${field} max-w-[150px] font-mono ${isColorValid ? '' : 'border-[#d64545]'}`}
           />
           <button type="button" onClick={() => setDraftColor('')} disabled={draftColor === ''} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-            সাদা
+            White
           </button>
         </div>
-        {!isColorValid && <span className="text-[#d64545]">রঙ #RRGGBB আকারে দিন, যেমন #FFFBE7</span>}
-        <span>হালকা রঙ দিন, যাতে লেখা সহজে পড়া যায়।</span>
+        {!isColorValid && <span className="text-[#d64545]">Give the colour as #RRGGBB, for example #FFFBE7</span>}
+        <span>Use a light colour so the text stays easy to read.</span>
       </div>
-      <p className="text-[12px] font-medium text-muted">খালি রাখলে স্ট্যান্ডার্ড লেখা দেখাবে। যা লিখবেন তা সত্যি হতে হবে: ভিজিট ফ্রি, ভিজিটের পর দাম, দাম না নিলে চার্জ নেই।</p>
+      <p className="text-[12px] font-medium text-muted">Left empty, the standard wording shows. What you write has to be true: the visit is free, the price comes after the visit, and there is no charge if the price is turned down.</p>
       <div className="flex flex-wrap justify-end gap-[8px]">
         <button type="button" onClick={() => void save({ title: '', subtitle: '', color: null, iconUrl: null })} disabled={isSaving || isUploading || (!title && !subtitle && !color && !iconUrl)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-          স্ট্যান্ডার্ডে ফেরত
+          Back to standard
         </button>
         <button type="button" onClick={onClose} disabled={isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink">
           Cancel
         </button>
         <button type="submit" disabled={isSaving || isUploading || !isColorValid} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-          {isSaving ? 'সেভ হচ্ছে...' : 'Save'}
+          {isSaving ? 'Saving...' : 'Save'}
         </button>
       </div>
     </form>

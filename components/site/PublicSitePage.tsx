@@ -8,7 +8,7 @@ import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageVi
 import { SitePageKey, sitePagesService } from '@/services/site-pages.service';
 import { SiteFooter } from './SiteFooter';
 
-const updatedText = (iso: string) => new Date(iso).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+const updatedText = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /*
  * One information page at its own public address (owner, 2026-12-08: /privacy-policy, /terms-and-conditions...),
@@ -32,7 +32,7 @@ export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
           style={{ filter: 'none' }}
         >
           <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-          <span className="relative">অ্যাপে যান</span>
+          <span className="relative">Go to the app</span>
         </Link>
       </header>
       <main className="mx-auto w-full max-w-[760px] flex-1 px-[16px] py-[24px] sm:py-[40px]">
@@ -45,11 +45,11 @@ export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
         ) : page ? (
           <>
             <SitePageView page={page} />
-            {page.updatedAt && <p className="mt-[12px] text-[12px] font-medium text-muted">সর্বশেষ আপডেট: {updatedText(page.updatedAt)}</p>}
+            {page.updatedAt && <p className="mt-[12px] text-[12px] font-medium text-muted">Last updated: {updatedText(page.updatedAt)}</p>}
           </>
         ) : (
           <p className="rounded-[12px] border border-line bg-white p-[24px] text-center text-[14px] font-medium text-muted">
-            {isError ? 'পেজটি এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।' : 'এই পেজটি শীঘ্রই আসছে।'}
+            {isError ? 'This page cannot be opened right now. Try again shortly.' : 'This page is coming soon.'}
           </p>
         )}
       </main>

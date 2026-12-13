@@ -24,18 +24,18 @@ export type ShowcaseIcon = (typeof SHOWCASE_ICONS)[number];
 
 /** Each allowed icon as a Hugeicon, with the name the admin sees in the picker. */
 export const SHOWCASE_ICON: Record<ShowcaseIcon, { icon: IconSvgElement; label: string }> = {
-  mask: { icon: MedicalMaskIcon, label: 'মাস্ক' },
-  support: { icon: CustomerSupportIcon, label: 'সাপোর্ট' },
-  sanitizer: { icon: HandSanitizerIcon, label: 'স্যানিটাইজার' },
-  glove: { icon: GloveIcon, label: 'গ্লাভস' },
-  shield: { icon: Shield01Icon, label: 'নিরাপত্তা' },
-  verified: { icon: CheckmarkBadge01Icon, label: 'ভেরিফায়েড' },
-  clock: { icon: Clock01Icon, label: 'সময়মতো' },
-  wallet: { icon: Wallet01Icon, label: 'ন্যায্য দাম' },
-  star: { icon: StarIcon, label: 'রেটিং' },
-  home: { icon: Home01Icon, label: 'বাসায় সেবা' },
-  tools: { icon: Wrench01Icon, label: 'যন্ত্রপাতি' },
-  thumbsUp: { icon: ThumbsUpIcon, label: 'গ্যারান্টি' },
+  mask: { icon: MedicalMaskIcon, label: 'Mask' },
+  support: { icon: CustomerSupportIcon, label: 'Support' },
+  sanitizer: { icon: HandSanitizerIcon, label: 'Sanitizer' },
+  glove: { icon: GloveIcon, label: 'Gloves' },
+  shield: { icon: Shield01Icon, label: 'Safety' },
+  verified: { icon: CheckmarkBadge01Icon, label: 'Verified' },
+  clock: { icon: Clock01Icon, label: 'On time' },
+  wallet: { icon: Wallet01Icon, label: 'Fair price' },
+  star: { icon: StarIcon, label: 'Rating' },
+  home: { icon: Home01Icon, label: 'Service at home' },
+  tools: { icon: Wrench01Icon, label: 'Tools' },
+  thumbsUp: { icon: ThumbsUpIcon, label: 'Guarantee' },
 };
 
 export interface ShowcaseStory {

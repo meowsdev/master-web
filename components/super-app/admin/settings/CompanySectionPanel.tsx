@@ -14,26 +14,30 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
  */
 export const COMPANY_SECTIONS = {
   SUPPORT: {
-    name: 'সাপোর্ট',
-    hint: 'সাপোর্ট চ্যাটের ছবি, হেড ও সাব-হেড',
+    name: 'Support',
+    hint: 'The support chat picture, heading and sub-heading',
     parts: ['support'] as ShowcasePart[],
+<<<<<<< Updated upstream
     note: 'ক্লায়েন্ট, পার্টনার ও স্পেশালিস্ট তাঁদের Support চ্যাটের উপরে আর চ্যাট লিস্টে এটাই দেখেন। কোনো ঘর ফাঁকা রাখলে সেখানে কোম্পানি প্রোফাইলের লোগো, নাম বা ট্যাগলাইন দেখাবে।',
+=======
+    note: 'This is what clients, partners and specialists see above their Support chat and in the chat list. Any field left empty falls back to the company profile logo, name or tagline.',
+>>>>>>> Stashed changes
   },
   APP: {
-    name: 'অ্যাপ ডাউনলোড',
-    hint: 'Google Play আর App Store-এর লিংক',
+    name: 'App download',
+    hint: 'The Google Play and App Store links',
     parts: ['app'] as ShowcasePart[],
-    note: 'Support-এ অ্যাপ ডাউনলোডের অংশ। লিংক না দিলে সেই স্টোরের বোতাম দেখাবে না।',
+    note: 'The app download section in Support. Without a link, that store\'s button does not show.',
   },
   SECTIONS: {
-    name: 'সাপোর্ট পেজের সেকশন',
-    hint: 'সংখ্যা, কেন আমরা, কিভাবে কাজ করে, গ্রাহকের কথা',
+    name: 'Support page sections',
+    hint: 'Numbers, why us, how it works, what clients say',
     parts: ['stats', 'whyUs', 'howItWorks', 'stories'] as ShowcasePart[],
-    note: 'সবাই (লগ ইন ছাড়াও) Support খুললে ডানে এগুলো এই ক্রমে দেখে। যে সেকশন ফাঁকা থাকবে, সেটা দেখাবে না।',
+    note: 'Everyone, logged in or not, sees these on the right in this order when they open Support. An empty section does not show.',
   },
   REVIEWS: {
-    name: 'স্টোর রিভিউ',
-    hint: 'Google Play / App Store থেকে নেওয়া রিভিউ',
+    name: 'Store reviews',
+    hint: 'Reviews taken from Google Play / the App Store',
     parts: [] as ShowcasePart[],
     note: '',
   },
@@ -47,14 +51,14 @@ export const isCompanySectionKey = (value: string | null): value is CompanySecti
 export function CompanyContactEditor() {
   const { data, isLoading, isError } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get });
   if (isLoading) return <LoadingState />;
-  if (isError || !data) return <p className="text-[14px] font-medium text-[#d64545]">হটলাইন আর সোশ্যাল মিডিয়া আনা যায়নি।</p>;
+  if (isError || !data) return <p className="text-[14px] font-medium text-[#d64545]">The hotline and social media could not be fetched.</p>;
   return (
     <CompanyShowcaseEditor
       key={JSON.stringify(data.showcase ?? null)}
       profile={data}
       parts={['hotline', 'social']}
-      title="হটলাইন ও সোশ্যাল মিডিয়া"
-      hint="Support-এ দেখায়: হটলাইন শেষে কল করার বড় বোতাম, সোশ্যাল মিডিয়ার আইকন লোগোর পাশে। লিংক না দিলে সেই আইকন দেখাবে না। এর সেভ আলাদা।"
+      title="Hotline and social media"
+      hint="Shown in Support: the hotline as a large call button at the end, and the social media icons beside the logo. Without a link, that icon does not show. This section saves on its own."
     />
   );
 }
@@ -71,7 +75,7 @@ export function CompanySectionPanel({ section, onClose }: { section: CompanySect
         ) : (
           <>
             {isLoading && <LoadingState />}
-            {isError && <p className="text-[14px] font-medium text-[#d64545]">কোম্পানি প্রোফাইল আনা যায়নি।</p>}
+            {isError && <p className="text-[14px] font-medium text-[#d64545]">The company profile could not be fetched.</p>}
             {/* Keyed by the saved showcase, so the form starts from the newest saved values. */}
             {data && <CompanyShowcaseEditor key={JSON.stringify(data.showcase ?? null)} profile={data} parts={info.parts} title={info.name} hint={info.note} />}
           </>

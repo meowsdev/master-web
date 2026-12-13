@@ -19,7 +19,7 @@ export function RevisionCard({ order }: { order: Order }) {
       <div className="flex items-center gap-[8px]">
         <HugeiconsIcon icon={RepeatIcon} size={18} className="text-[#b7791f]" />
         <h3 className="text-[13px] font-semibold">
-          রিভিশন চলছে (রি-টাচ / রি-ওয়ার্ক)
+          Revision in progress (re-touch / re-work)
         </h3>
       </div>
 

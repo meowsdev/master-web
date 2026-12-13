@@ -45,7 +45,7 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
 
   const orNow = (at: number) => at || Number.MAX_SAFE_INTEGER;
   /*
-   * An action writes its chat bubble (the status update "পৌঁছেছেন, কাজ শুরু") and updates its cards in the same
+   * An action writes its chat bubble (the status update "They have arrived, work started") and updates its cards in the same
    * second. The bubble is the news, the cards are what follows from it, so each card is nudged a moment past the
    * event: the bubble stays above, the cards under it (owner, 2026-12-10).
    */
@@ -54,7 +54,7 @@ export function useOrderCardTimes(order: Order, userId: string, options: { withE
   // A price exists: the card sits at the moment it was sent. None yet: pricing opens when the partner arrives, so
   // the card sits at that moment — right under the arrival, never above it (owner, 2026-12-10). Before the arrival
   // there is nothing to price and the card is not shown at all (QuoteCard).
-  // Two steps past the arrival, so it reads: "পৌঁছেছেন, কাজ শুরু" → সময়সূচি → দাম.
+  // Two steps past the arrival, so it reads: "They have arrived, work started" → schedule → price.
   /*
    * An order with no visit (a digital one) has no arrival at all: pricing opens the moment a partner accepts it,
    * so the card sits at that moment and stays there. Without this it had no time of its own and was pushed to the

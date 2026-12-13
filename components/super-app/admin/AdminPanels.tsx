@@ -46,7 +46,7 @@ export function AdminPanels() {
     if (!isCreating && !service) return null;
     return <AdminServicePanel key={target} service={service} defaultCategoryId={target?.startsWith('new:') ? target.slice(4) : undefined} onClose={close} />;
   }
-  // "সবাইকে মেসেজ" (target: the list it was opened from, the first audience).
+  // "Message everyone" (target: the list it was opened from, the first audience).
   if (kind === 'adminBroadcast' && adminId && canSendBroadcasts) {
     const initialRole = target === 'PARTNER' || target === 'SPECIALIST' || target === 'ALL' ? target : 'CLIENT';
     return <BroadcastPanel adminId={adminId} initialRole={initialRole} onClose={close} />;

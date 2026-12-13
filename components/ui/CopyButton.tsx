@@ -34,7 +34,7 @@ export function CopyButton({ value, label, size = 14, className = '' }: { value:
     <button
       type="button"
       onClick={copy}
-      title={isCopied ? 'কপি হয়েছে' : label}
+      title={isCopied ? 'Copied' : label}
       aria-label={label}
       className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[6px] p-[4px] align-middle transition-colors ${isCopied ? 'text-primary' : 'text-muted hover:bg-surface hover:text-ink'} ${className}`}
     >
@@ -52,5 +52,5 @@ export const isWholePhoneNumber = (number?: string | null) => Boolean(number && 
  */
 export function PhoneCopyButton({ number, size = 13 }: { number?: string | null; size?: number }) {
   if (!isWholePhoneNumber(number)) return null;
-  return <CopyButton value={number as string} label="নম্বর কপি করুন" size={size} />;
+  return <CopyButton value={number as string} label="Copy the number" size={size} />;
 }

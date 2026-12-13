@@ -89,7 +89,7 @@ export interface LevelPartnerRow {
   levelLockReason: string | null;
   rating: number;
   totalCompletedOrders: number;
-  /** false = working from before KYC, inside the grace period ("KYC বাকি"). Older backends leave it out. */
+  /** false = working from before KYC, inside the grace period ("KYC pending"). Older backends leave it out. */
   isKycApproved?: boolean;
 }
 

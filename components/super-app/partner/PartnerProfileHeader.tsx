@@ -29,7 +29,7 @@ export function PartnerProfileHeader({ user }: { user: User }) {
   const { dueAmount, walletBalance, isLoaded: isWalletLoaded } = usePartnerWallet(user.id);
   // A counselor accepted or rejected their cash due payment: a popup, and the wallet reads again.
   useDueCashAnsweredSocket(user.id);
-  // Pay Now opens "আয় ও লেভেল" on the right, where the due is paid (owner, 2026-12-09; it used to be a pop-up).
+  // Pay Now opens "Earnings and level" on the right, where the due is paid (owner, 2026-12-09; it used to be a pop-up).
   const openEarnings = useEarningsPanelStore((state) => state.open);
   const queryClient = useQueryClient();
 
@@ -41,7 +41,7 @@ export function PartnerProfileHeader({ user }: { user: User }) {
     const handleReminder = (info: { message?: string }) => {
       void queryClient.invalidateQueries({ queryKey: ['partner-wallet', user.id] });
       void queryClient.invalidateQueries({ queryKey: ['support-mine'] });
-      toast.warning(info.message ?? 'আপনার বকেয়া পরিশোধ করুন', {
+      toast.warning(info.message ?? 'Please pay what you owe', {
         duration: 20000,
         action: { label: 'Pay Now', onClick: () => openEarnings('EARNINGS') },
       });
@@ -77,7 +77,11 @@ export function PartnerProfileHeader({ user }: { user: User }) {
           )}
         </ProfileTrigger>
         <div className="flex min-w-0 flex-col">
+<<<<<<< Updated upstream
           {/* One line: name, rating (opens "আমার রিভিউ"), and their level as clients see it. */}
+=======
+          {/* One line: name, rating (opens "My reviews"), and their level as clients see it. */}
+>>>>>>> Stashed changes
           <div className="flex min-w-0 items-center gap-[6px]">
             <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold leading-[20px] tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
             <MyRatingButton userId={user.id} role="PARTNER" storedRating={rating} />
@@ -86,7 +90,7 @@ export function PartnerProfileHeader({ user }: { user: User }) {
           </div>
           {/* Below: their balance with the platform, a white pill with black text: what they owe (৳200 Due) or will get (৳200 Balance). */}
           {isWalletLoaded && (
-            <span className="mt-[3px] flex w-fit shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title={hasDue ? 'প্ল্যাটফর্ম আপনার কাছে পাবে' : 'প্ল্যাটফর্ম থেকে আপনি পাবেন'}>
+            <span className="mt-[3px] flex w-fit shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title={hasDue ? 'The platform is owed this by you' : 'You are owed this by the platform'}>
               {formatTaka(hasDue ? dueAmount : walletBalance)}
               <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">{hasDue ? 'Due' : 'Balance'}</span>
             </span>
@@ -95,7 +99,7 @@ export function PartnerProfileHeader({ user }: { user: User }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-[6px]">
-        {/* আয় ও লেভেল and আমার টিম live on the rail: the left column on wide screens, the bottom bar on phones. */}
+        {/* Earnings and level, and My team, live on the rail: the left column on wide screens, the bottom bar on phones. */}
         {/* Same spot, one of two: Pay Now while a due is open (no new orders until it is paid), else the red +.
             Nothing until the wallet has answered, so a partner with a due never sees the + flash first. */}
         {isWalletLoaded && (hasDue ? (

@@ -23,7 +23,7 @@ import { CustomPriceField, CustomServiceForm, EMPTY_CUSTOM_SERVICE, WorkTimeFiel
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from '@/components/modals/catalog/CustomProblemSection';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems } from '../../order-chat/QuoteItemsEditor';
 
-/** "কত দিনের মধ্যে" → the delivery deadline as a date, read in the office's own day, never a day in the past. */
+/** "In how many days" → the delivery deadline as a date, read in the office's own day, never a day in the past. */
 export function deadlineFromDays(days: number): string {
   const date = new Date();
   date.setDate(date.getDate() + Math.max(1, days));
@@ -41,12 +41,13 @@ export type OrderKind = 'EXISTING' | 'CUSTOM' | 'QUOTATION' | 'HOLD';
 
 const apiErrorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'অর্ডার তৈরি করা যায়নি।';
+  return (Array.isArray(message) ? message[0] : message) || 'The order could not be created.';
 };
 
 /* One line under the number: a known client (details filled in), a new number, or a number that is not a client. */
 export function ClientLookupNote({ lookup }: { lookup: ClientLookup }) {
   if (!lookup.found) {
+<<<<<<< Updated upstream
     return <p className="mt-[8px] text-[12px] font-medium text-muted">নতুন নম্বর: অর্ডার দিলে নতুন ক্লায়েন্ট অ্যাকাউন্ট তৈরি হবে।</p>;
   }
   if (lookup.role !== 'CLIENT') {
@@ -58,6 +59,19 @@ export function ClientLookupNote({ lookup }: { lookup: ClientLookup }) {
   return (
     <p className="mt-[8px] rounded-[8px] bg-secondary px-[10px] py-[6px] text-[12px] font-semibold text-ink">
       ✓ পুরোনো ক্লায়েন্ট{lookup.name ? `: ${lookup.name}` : ''}। নাম ও ঠিকানা বসিয়ে দেওয়া হয়েছে, দরকার হলে বদলাতে পারবেন।
+=======
+    return <p className="mt-[8px] text-[12px] font-medium text-muted">A new number: placing the order creates a new client account.</p>;
+  }
+  if (lookup.role !== 'CLIENT') {
+    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">This number belongs to a {lookup.role.toLowerCase()}, not a client. No order can be placed on it.</p>;
+  }
+  if (lookup.status !== 'ACTIVE') {
+    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">This client is blocked.</p>;
+  }
+  return (
+    <p className="mt-[8px] rounded-[8px] bg-secondary px-[10px] py-[6px] text-[12px] font-semibold text-ink">
+      ✓ An existing client{lookup.name ? `: ${lookup.name}` : ''}. The name and address are filled in; change them if you need to.
+>>>>>>> Stashed changes
     </p>
   );
 }
@@ -169,31 +183,39 @@ export function AdminCreateOrderPanel({
   // A custom order is checked here: the catalog form's "problem" does not apply; place and time still do.
   // An Unassigned order's time is its follow-up with the client.
   const placeAndTimeMissing = state.missingFields
-    .filter((field) => field !== 'সমস্যা')
-    .map((field) => (isHold && field === 'তারিখ' ? 'ফলো-আপের তারিখ' : isHold && field === 'টাইম' ? 'ফলো-আপের টাইম' : field));
+    .filter((field) => field !== 'Problem')
+    .map((field) => (isHold && field === 'Date' ? 'follow-up date' : isHold && field === 'Time' ? 'follow-up time' : field));
   const customPrice = parseCustomOrderPrice(custom.price);
   // Custom: the price is optional (left empty, the partner sends it after the visit); a typed one must be valid.
+<<<<<<< Updated upstream
   const badWorkTime = workTime.isOutOfRange ? ['কাজের সময়'] : [];
+=======
+  const badWorkTime = workTime.isOutOfRange ? ['work time'] : [];
+>>>>>>> Stashed changes
   // A digital order is checked first: it has no place, no visit window and no work hours (owner, 2026-12-12).
   const formMissing = isDigitalQuote
-    ? [...problem.missing, ...(isDigitalTotalOk ? [] : ['মোট দাম']), ...(isDigitalDaysOk ? [] : ['কত দিনে'])]
+    ? [...problem.missing, ...(isDigitalTotalOk ? [] : ['total price']), ...(isDigitalDaysOk ? [] : ['how many days'])]
     : isDigital
     ? [
         ...problem.missing,
-        ...(custom.price !== '' && customPrice === null ? ['দাম'] : []),
+        ...(custom.price !== '' && customPrice === null ? ['price'] : []),
         ...reasonMissing,
         // Unassigned keeps its follow-up day and time; every other digital order has a deadline date.
-        ...(state.scheduledDate ? [] : [isHold ? 'ফলো-আপের তারিখ' : 'ডেডলাইন']),
-        ...(isHold && !state.timeSlot ? ['ফলো-আপের টাইম'] : []),
+        ...(state.scheduledDate ? [] : [isHold ? 'follow-up date' : 'deadline']),
+        ...(isHold && !state.timeSlot ? ['follow-up time'] : []),
       ]
     : isPlainCustom
-    ? [...problem.missing, ...(custom.price !== '' && customPrice === null ? ['দাম'] : []), ...badWorkTime, ...reasonMissing, ...placeAndTimeMissing]
+    ? [...problem.missing, ...(custom.price !== '' && customPrice === null ? ['price'] : []), ...badWorkTime, ...reasonMissing, ...placeAndTimeMissing]
     : isQuotation
-    ? [...problem.missing, ...(quoteProblem ? ['Quotation-এর লাইন'] : []), ...badWorkTime, ...placeAndTimeMissing]
+    ? [...problem.missing, ...(quoteProblem ? ['quotation lines'] : []), ...badWorkTime, ...placeAndTimeMissing]
     : state.missingFields;
   const isSubmitting = isCustom ? isPlacingCustom : state.isSubmitting;
   const canSubmit = isPhoneValid && !cannotOrderFor && formMissing.length === 0 && !isSubmitting;
+<<<<<<< Updated upstream
   const missing = [...(isPhoneValid ? [] : ['ক্লায়েন্টের নম্বর']), ...formMissing];
+=======
+  const missing = [...(isPhoneValid ? [] : ["the client's number"]), ...formMissing];
+>>>>>>> Stashed changes
 
   const submitCustom = async () => {
     if (!canSubmit) return;
@@ -246,7 +268,7 @@ export function AdminCreateOrderPanel({
                   // The chosen main service decides that the order is digital; its chat tab too.
                   categoryId: problem.chosenMainServiceId,
                   // One line: the work is described in words, not priced item by item.
-                  items: [{ label: 'ডিজিটাল কাজ', amount: digitalTotal }],
+                  items: [{ label: 'Digital work', amount: digitalTotal }],
                 }
               : { ...fields, items: toQuoteItems(quoteRows), ...(quoteNote.trim() ? { note: quoteNote.trim() } : {}) },
             booker,
@@ -311,8 +333,13 @@ export function AdminCreateOrderPanel({
           {isPartner && (
             <p className="mt-[8px] text-[12px] font-medium text-muted">
               {isSpecialist
+<<<<<<< Updated upstream
                 ? 'অর্ডারটি আপনার পার্টনারের নামে তৈরি হবে এবং কাজটি আপনাকেই দেওয়া হবে।'
                 : 'অর্ডারটি সরাসরি আপনার কাছে আসবে, অন্য কোনো পার্টনারকে পাঠানো হবে না।'}
+=======
+                ? "The order is created in your partner's name and the work is given to you."
+                : 'The order comes straight to you and is not sent to any other partner.'}
+>>>>>>> Stashed changes
             </p>
           )}
           <OrderField icon={UserIcon}>
@@ -326,11 +353,15 @@ export function AdminCreateOrderPanel({
             <CustomProblemSection problem={problem} hideDescription={isDigitalQuote} />
             {/* Below the service: the price, if it is known. Empty = the partner sends it after the visit. */}
             {isPlainCustom && (
-            <FormPart step={2} title="দাম" hint="ঐচ্ছিক" isDone={customPrice !== null}>
+            <FormPart step={2} title="Price" hint="Optional" isDone={customPrice !== null}>
               <CustomPriceField value={custom.price} onChange={(price) => setCustom({ ...custom, price })} isOptional />
               {custom.price === '' && (
                 <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
                   দাম না দিলে অর্ডার &quot;দাম বাকি&quot; থাকবে: ভিজিটের পরে পার্টনার চ্যাটে দাম পাঠাবেন, ক্লায়েন্ট Accept করলে সেটাই দাম।
+=======
+                  With no price the order stays &quot;price pending&quot;: after the visit the partner sends a price in the chat, and the price is whatever the client accepts.
+>>>>>>> Stashed changes
                 </p>
               )}
               {/* Digital work is delivered by a deadline, not by hours on site (owner, 2026-12-12). */}
@@ -338,18 +369,26 @@ export function AdminCreateOrderPanel({
             </FormPart>
             )}
             {isHold && (
-              <FormPart step={3} title="স্ট্যাটাস" hint="Unassigned" isDone>
+              <FormPart step={3} title="Status" hint="Unassigned" isDone>
                 <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
                   অর্ডারটি <span className="font-semibold text-ink">Unassigned</span> হিসেবে থাকবে: কোনো পার্টনারকে পাঠানো হবে না, কেউ
                   নোটিফিকেশনও পাবেন না। ফলো-আপের সময়ে ক্লায়েন্টের সাথে চ্যাটে কথা বলুন; রাজি হলে + থেকে &quot;Send to a partner&quot; দিয়ে
                   ভিজিটের দিন ঠিক করে পার্টনার দিন, নয়তো স্ট্যাটাস থেকে Cancel করুন।
+=======
+                  The order stays <span className="font-semibold text-ink">Unassigned</span>: it is not sent to any partner and nobody gets a notification. At the follow-up time, talk to the client in the chat; if they agree, use &quot;Send to a partner&quot; from the +, set the visit day and give it to a partner, otherwise cancel it from the status.
+>>>>>>> Stashed changes
                 </p>
                 <textarea
                   value={holdReason}
                   onChange={(event) => setHoldReason(event.target.value)}
                   maxLength={300}
                   rows={2}
+<<<<<<< Updated upstream
                   placeholder="কারণ (ঐচ্ছিক), যেমন: ক্লায়েন্ট পরে সময় জানাবেন"
+=======
+                  placeholder="Reason (optional), for example: the client will give a time later"
+>>>>>>> Stashed changes
                   className="mt-[10px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
                 />
               </FormPart>
@@ -359,17 +398,17 @@ export function AdminCreateOrderPanel({
           <ProblemSection state={state} />
         )}
         {isDigitalQuote && (
-          <FormPart step={2} title="Quotation" hint="কী কী কাজ হবে" isDone={isDigitalTotalOk && isDigitalDaysOk}>
-            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: কী কী কাজ হবে</h3>
+          <FormPart step={2} title="Quotation" hint="What will be done" isDone={isDigitalTotalOk && isDigitalDaysOk}>
+            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: what will be done</h3>
             <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">
-              পয়েন্ট আকারে লিখুন কী কী থাকবে (যেমন: লগইন পেজ, শপিং কার্ট, অ্যাডমিন প্যানেল)। আলাদা দাম নয় — নিচে মোট দাম দিন।
+              Write as points what is included (for example: login page, shopping cart, admin panel). Not separate prices — give the total below.
             </p>
             <textarea
               value={problem.description}
               onChange={(event) => problem.setDescription(event.target.value)}
               maxLength={1000}
               rows={10}
-              placeholder={'যেমন:\n- ই-কমার্স ওয়েবসাইট\n- লগইন ও রেজিস্ট্রেশন পেজ\n- শপিং কার্ট ও চেকআউট\n- অ্যাডমিন প্যানেল'}
+              placeholder={'For example:\n- e-commerce website\n- login and registration pages\n- shopping cart and checkout\n- admin panel'}
               className="w-full resize-y rounded-[8px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
             />
             <div className="mt-[14px]">
@@ -380,13 +419,13 @@ export function AdminCreateOrderPanel({
                 inputMode="numeric"
                 value={digitalDaysText}
                 onChange={(event) => setDigitalDaysText(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3))}
-                placeholder="কত দিনের মধ্যে কাজ শেষ হবে (যেমন 60)"
-                aria-label="কত দিনে"
+                placeholder="In how many days the work finishes (for example 60)"
+                aria-label="How many days"
                 className={fieldControlClass}
               />
             </OrderField>
             {isDigitalDaysOk && (
-              <p className="mt-[6px] text-[12px] font-medium text-muted">ডেলিভারি ডেডলাইন: {deadlineFromDays(digitalDays)}</p>
+              <p className="mt-[6px] text-[12px] font-medium text-muted">Delivery deadline: {deadlineFromDays(digitalDays)}</p>
             )}
             <div className="mt-[16px] flex justify-between rounded-[12px] border border-line bg-surface p-[14px] text-[15px] font-semibold text-ink">
               <span>Total</span>
@@ -395,16 +434,20 @@ export function AdminCreateOrderPanel({
           </FormPart>
         )}
         {isQuotation && !isDigitalQuote && (
-          <FormPart step={2} title="Quotation" hint="কী কী লাগবে" isDone={quoteProblem === null}>
-            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: কী কী লাগবে</h3>
-            <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">প্রতিটি পার্টস, যন্ত্রপাতি বা কাজ, কত আর কী দরে।</p>
+          <FormPart step={2} title="Quotation" hint="What is needed" isDone={quoteProblem === null}>
+            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: what is needed</h3>
+            <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">Every part, tool or task, how many and at what rate.</p>
             <QuoteItemsEditor rows={quoteRows} onChange={setQuoteRows} />
             <textarea
               value={quoteNote}
               onChange={(event) => setQuoteNote(event.target.value)}
               maxLength={500}
               rows={2}
+<<<<<<< Updated upstream
               placeholder="ক্লায়েন্টকে নোট (ঐচ্ছিক): যেমন ওয়ারেন্টি, কত দিনে কাজ শেষ হবে"
+=======
+              placeholder="A note to the client (optional): warranty, how many days the work takes"
+>>>>>>> Stashed changes
               className="mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
             />
             <WorkTimeField value={workHours} onChange={setWorkHours} />
@@ -416,7 +459,11 @@ export function AdminCreateOrderPanel({
           <ScheduleSection
             state={state}
             withPlace={!isDigital}
+<<<<<<< Updated upstream
             when={isHold ? { title: 'ফলো-আপ', hint: 'কবে ক্লায়েন্টের সাথে কথা বলবেন' } : undefined}
+=======
+            when={isHold ? { title: 'Follow-up', hint: 'When you will talk to the client' } : undefined}
+>>>>>>> Stashed changes
           />
         )}
 
@@ -438,10 +485,10 @@ export function AdminCreateOrderPanel({
             disabled={!canSubmit}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {isSubmitting ? 'Creating order...' : isQuotation ? 'Quotation পাঠান' : isHold ? 'Unassigned হিসেবে রাখুন' : 'Create order'}
+            {isSubmitting ? 'Creating order...' : isQuotation ? 'Send the quotation' : isHold ? 'Keep it Unassigned' : 'Create order'}
           </button>
         </div>
-        {!canSubmit && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+        {!canSubmit && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
         {quoteProblem && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">{quoteProblem}</p>}
       </div>
     </SidePanelShell>

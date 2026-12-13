@@ -10,8 +10,9 @@ import { counselorPermissionsService } from '@/services/counselor-permissions.se
 /** Every switch, grouped the way the admin's own screens are, in the words the admin sees there. */
 const GROUPS: Array<{ title: string; items: Array<{ key: CounselorPermissionKey; label: string; hint: string }> }> = [
   {
-    title: 'অর্ডার',
+    title: 'Orders',
     items: [
+<<<<<<< Updated upstream
       { key: 'canCreateOrders', label: 'নতুন অর্ডার তৈরি', hint: 'ক্লায়েন্টের জন্য অর্ডার বানানো (+ বাটন)' },
       { key: 'canAssignOrders', label: 'পার্টনারকে অর্ডার দেওয়া ও বদলানো', hint: 'Send to a partner, দেরিতে পার্টনার বদল' },
       { key: 'canHoldOrders', label: 'অর্ডার Hold / Resume', hint: 'কারণসহ অর্ডার থামানো, আবার চালু, লিগ্যাল' },
@@ -32,32 +33,66 @@ const GROUPS: Array<{ title: string; items: Array<{ key: CounselorPermissionKey;
       { key: 'canManageSpecialists', label: 'স্পেশালিস্ট পরিচালনা', hint: 'স্পেশালিস্ট যোগ, অন্য পার্টনারে সরানো, অর্ডারে বসানো' },
       { key: 'canSeePhoneNumbers', label: 'পুরো ফোন নম্বর দেখা', hint: 'বন্ধ থাকলে নম্বরের কিছু অংশ লুকানো থাকে' },
       { key: 'canModerateReviews', label: 'রিভিউ লুকানো / দেখানো', hint: 'ক্লায়েন্টের রিভিউ মডারেশন' },
+=======
+      { key: 'canCreateOrders', label: 'Create new orders', hint: 'Making an order for a client (the + button)' },
+      { key: 'canAssignOrders', label: 'Give orders to a partner and change them', hint: 'Send to a partner, and changing a late partner' },
+      { key: 'canHoldOrders', label: 'Hold / resume orders', hint: 'Pausing an order with a reason, resuming it, legal holds' },
+      { key: 'canChangeOrderStatus', label: 'Change the order status', hint: 'Setting any status, deciding hold/cancel requests' },
+      { key: 'canSendToRevision', label: 'Send for revision', hint: 'Sending a completed order back within 7 days' },
+      { key: 'canReviewExpenses', label: 'Review job costs', hint: 'Changing and approving the cost of parts' },
+      { key: 'canIssueQuotations', label: 'Quotations', hint: 'Creating quotation orders and changing prices' },
+      { key: 'canHandoverOrders', label: 'Hand an order to another counselor', hint: 'Giving responsibility for an order to another counselor' },
     ],
   },
   {
-    title: 'ভেরিফিকেশন ও লেভেল',
+    title: 'Partners and clients',
     items: [
+      { key: 'canChatWithMembers', label: 'Support chat and calls', hint: 'The Partners / Specialists / Clients tabs; support calls ring for them' },
+      { key: 'canViewMemberDetails', label: 'See member details', hint: 'Orders, reviews, restrictions' },
+      { key: 'canAddMembers', label: 'Add new members', hint: 'Adding partners, specialists and clients' },
+      { key: 'canBanMembers', label: 'Ban / unban', hint: 'Blocking and banning members' },
+      { key: 'canManageSpecialists', label: 'Manage specialists', hint: 'Adding specialists, moving them to another partner, putting them on an order' },
+      { key: 'canSeePhoneNumbers', label: 'See full phone numbers', hint: 'While it is off, part of the number stays hidden' },
+      { key: 'canModerateReviews', label: 'Hide / show reviews', hint: 'Moderating client reviews' },
+>>>>>>> Stashed changes
+    ],
+  },
+  {
+    title: 'Verification and levels',
+    items: [
+<<<<<<< Updated upstream
       { key: 'canViewKyc', label: 'KYC দেখা', hint: 'NID ছবি, পরিবারের নম্বর' },
       { key: 'canReviewKyc', label: 'KYC অ্যাপ্রুভ / রিজেক্ট', hint: 'পার্টনার ভেরিফাই করা, শর্তাবলি' },
+=======
+      { key: 'canViewKyc', label: 'See the KYC', hint: 'NID pictures, family contact number' },
+      { key: 'canReviewKyc', label: 'Approve / reject the KYC', hint: 'Verifying a partner, the terms' },
+>>>>>>> Stashed changes
       // Level switches hidden with the levels view (owner, 2026-12-07).
     ],
   },
   {
-    title: 'টাকা',
+    title: 'Money',
     items: [
+<<<<<<< Updated upstream
       { key: 'canManagePayouts', label: 'উইথড্র পরিচালনা', hint: 'পার্টনারের উইথড্র Paid / Reject' },
       { key: 'canManageDues', label: 'ডিউ পরিচালনা', hint: 'কার কত বাকি, রিমাইন্ডার' },
       { key: 'canViewEarnings', label: 'আয় দেখা', hint: 'প্ল্যাটফর্মের কমিশন আয়' },
       { key: 'canSetCommission', label: 'কমিশন সেট', hint: 'পার্টনারের কমিশন, অটো-অ্যাপ্রুভ, প্ল্যাটফর্মের রেট' },
+=======
+      { key: 'canManagePayouts', label: 'Manage withdrawals', hint: "Marking a partner's withdrawal paid or rejecting it" },
+      { key: 'canManageDues', label: 'Manage dues', hint: 'Who owes what, and reminders' },
+      { key: 'canViewEarnings', label: 'See the earnings', hint: "The platform's commission income" },
+      { key: 'canSetCommission', label: 'Set the commission', hint: "A partner's commission, auto-approval, the platform rate" },
+>>>>>>> Stashed changes
     ],
   },
   {
-    title: 'অ্যাপ ও কোম্পানি',
+    title: 'App and company',
     items: [
-      { key: 'canManageServices', label: 'সার্ভিস পরিচালনা', hint: 'সার্ভিস ও মেইন সার্ভিস তৈরি / এডিট' },
-      { key: 'canSendBroadcasts', label: 'সবাইকে মেসেজ', hint: 'অফার ও নোটিশ পাঠানো' },
-      { key: 'canManageWelcomeBanner', label: 'ওয়েলকাম ব্যানার', hint: 'লগআউট অবস্থার ব্যানারের স্লাইড' },
-      { key: 'canEditCompanyProfile', label: 'কোম্পানি প্রোফাইল', hint: 'About Us, কোম্পানির রিভিউ, Custom কার্ডের লেখা' },
+      { key: 'canManageServices', label: 'Manage services', hint: 'Creating and editing services and main services' },
+      { key: 'canSendBroadcasts', label: 'Message everyone', hint: 'Sending offers and notices' },
+      { key: 'canManageWelcomeBanner', label: 'Welcome banner', hint: 'The banner slides shown when logged out' },
+      { key: 'canEditCompanyProfile', label: 'Company profile', hint: 'About Us, company reviews, the Custom card wording' },
     ],
   },
 ];
@@ -82,7 +117,7 @@ export function CounselorPermissionsPanel({ adminId, onClose }: { adminId: strin
     },
     onError: (_error, _change, context) => {
       queryClient.setQueryData(key, context?.before);
-      toast.error('পারমিশন সেভ হয়নি, আবার চেষ্টা করুন');
+      toast.error('The permissions were not saved, try again');
     },
     onSuccess: (saved) => queryClient.setQueryData(key, saved),
   });
@@ -90,15 +125,14 @@ export function CounselorPermissionsPanel({ adminId, onClose }: { adminId: strin
   const onCount = permissions ? Object.values(permissions).filter(Boolean).length : 0;
 
   return (
-    <SidePanelShell title="কাউন্সেলরের পারমিশন" onClose={onClose}>
+    <SidePanelShell title="Counselor permissions" onClose={onClose}>
       <p className="mb-[12px] text-[13px] font-medium leading-relaxed text-muted">
-        সব কাউন্সেলরের জন্য একই নিয়ম। সব অর্ডার ও তার চ্যাট তারা সবসময় দেখেন; নিচে যেটা চালু করবেন, সেই কাজের ট্যাব ও বাটন তারা পাবেন। বন্ধ
-        করলে সেটা তাদের কাছ থেকে লুকিয়ে যাবে এবং সার্ভারও আটকে দেবে। স্টাফ পরিচালনা ও এই পারমিশন শুধু অ্যাডমিনের।
+        The same rules apply to every counselor. They always see every order and its chat; whatever you turn on below gives them that tab and button. Turning it off hides it from them and the server blocks it too. Managing staff and these permissions belong to admins only.
       </p>
       {isLoading && <LoadingState />}
       {permissions && (
         <>
-          <p className="mb-[8px] text-[13px] font-semibold text-ink">চালু আছে: {onCount}টি</p>
+          <p className="mb-[8px] text-[13px] font-semibold text-ink">{onCount} turned on</p>
           {GROUPS.map((group) => (
             <section key={group.title} className="mb-[12px] overflow-hidden rounded-[14px] border border-line bg-white">
               <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">{group.title}</p>

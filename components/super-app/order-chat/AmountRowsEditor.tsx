@@ -33,12 +33,12 @@ interface AmountRowsEditorProps {
   labelPlaceholder: string;
   addLabel: string;
   maxRows?: number;
-  /** Defaults to "৳ পরিমাণ"; the Work Complete form asks for the purchase price instead. */
+  /** Defaults to "৳ amount"; the Work Complete form asks for the purchase price instead. */
   amountPlaceholder?: string;
 }
 
 /* Editable "item + amount" lines with add / remove. Used for extra charges, job costs and the admin's cost review. */
-export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, maxRows = 10, amountPlaceholder = '৳ পরিমাণ' }: AmountRowsEditorProps) {
+export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, maxRows = 10, amountPlaceholder = '৳ amount' }: AmountRowsEditorProps) {
   const updateRow = (index: number, changes: Partial<AmountRow>) => onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
 
   return (
@@ -61,7 +61,11 @@ export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, m
             </button>
           )}
         </OrderField>
+<<<<<<< Updated upstream
         {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">ক্লায়েন্টের কাছে নেওয়া হয়েছে {formatTaka(row.soldFor)}</p>}
+=======
+        {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">Charged to the client: {formatTaka(row.soldFor)}</p>}
+>>>>>>> Stashed changes
         </div>
       ))}
 

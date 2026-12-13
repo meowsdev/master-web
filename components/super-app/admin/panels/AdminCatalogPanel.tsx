@@ -34,7 +34,7 @@ export function AdminCatalogPanel({ onClose }: { onClose: () => void }) {
           if (newGroup.trim()) create.mutate(newGroup.trim(), { onSuccess: () => setNewGroup('') });
         }}
       >
-        <input value={newGroup} onChange={(event) => setNewGroup(event.target.value)} maxLength={100} placeholder="নতুন Category (যেমন: Cleaning Solution)" className={inputClass} />
+        <input value={newGroup} onChange={(event) => setNewGroup(event.target.value)} maxLength={100} placeholder="New category (for example: Cleaning Solution)" className={inputClass} />
         <button type="submit" disabled={!newGroup.trim() || create.isPending} className={`${smallButton} shrink-0 bg-primary text-white`}>
           Add
         </button>
@@ -62,7 +62,11 @@ export function AdminCatalogPanel({ onClose }: { onClose: () => void }) {
 
       {ungrouped.length > 0 && (
         <section className="mt-[20px] rounded-[12px] border border-amber-200 bg-amber-50 p-[12px]">
+<<<<<<< Updated upstream
           <p className="mb-[8px] text-[14px] font-semibold text-amber-900">কোনো Category-তে নেই (ক্লায়েন্ট এগুলো দেখে না)</p>
+=======
+          <p className="mb-[8px] text-[14px] font-semibold text-amber-900">In no category (clients do not see these)</p>
+>>>>>>> Stashed changes
           {ungrouped.map((main) => (
             <MoveToGroup key={main.id} main={main} groups={groups} />
           ))}
@@ -123,7 +127,7 @@ function GroupCard({ group, groups, onMove, canMoveUp, canMoveDown }: { group: A
             {group.categories.map((main, index) => (
               <MainServiceEditor key={main.id} main={main} groups={groups} onMove={(direction) => moveMain(index, direction)} canMoveUp={index > 0} canMoveDown={index < group.categories.length - 1} />
             ))}
-            {group.categories.length === 0 && <p className="text-[13px] text-muted">নতুন main service বানাতে Services তালিকার + → New Category ব্যবহার করুন, তারপর এখানে Category বাছুন।</p>}
+            {group.categories.length === 0 && <p className="text-[13px] text-muted">To build a new main service, use + → New Category in the Services list, then choose a category here.</p>}
           </div>
         </div>
       )}
@@ -170,7 +174,7 @@ export function MoveToGroup({ main, groups }: { main: Pick<AdminMainService, 'id
     <label className="flex items-center gap-[8px] text-[13px] text-ink">
       <span className="shrink-0">{main.groupId ? 'Category' : main.name}</span>
       <select value={main.groupId ?? ''} onChange={(event) => event.target.value && move.mutate(event.target.value)} className={inputClass}>
-        <option value="">Category বাছুন</option>
+        <option value="">Choose a category</option>
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
             {group.name}
@@ -187,7 +191,7 @@ function SubServiceEditor({ sub }: { sub: AdminSubService }) {
   return (
     <div className="rounded-[8px] border border-line bg-white">
       <button type="button" onClick={() => setIsOpen((value) => !value)} className="flex w-full cursor-pointer items-center justify-between gap-[8px] p-[8px] text-left">
-        <span className="truncate text-[13px] font-semibold text-ink">{sub.nameBn || sub.name}</span>
+        <span className="truncate text-[13px] font-semibold text-ink">{sub.name}</span>
         <span className="shrink-0 text-[12px] text-muted">
           {sub.variants.length} options{prices.length ? ` · from ${formatTaka(Math.min(...prices))}` : ''}
         </span>
@@ -226,7 +230,7 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
 
   return (
     <div>
-      <p className="mb-[6px] text-[13px] font-semibold text-ink">Options (দাম)</p>
+      <p className="mb-[6px] text-[13px] font-semibold text-ink">Options (prices)</p>
       <ul className="flex flex-col gap-[4px]">
         {sub.variants.map((variant) => (
           <VariantRow key={variant.id} variant={variant} onDelete={() => remove.mutate(variant.id)} />
@@ -240,8 +244,8 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
         }}
       >
         <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="1 - 2.5 Ton" maxLength={100} className={inputClass} />
-        <input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="দাম" inputMode="decimal" className={inputClass} />
-        <input value={draft.originalPrice} onChange={(event) => setDraft({ ...draft, originalPrice: event.target.value })} placeholder="আগের দাম" inputMode="decimal" className={inputClass} />
+        <input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="Price" inputMode="decimal" className={inputClass} />
+        <input value={draft.originalPrice} onChange={(event) => setDraft({ ...draft, originalPrice: event.target.value })} placeholder="Old price" inputMode="decimal" className={inputClass} />
         <select value={draft.priceUnit} onChange={(event) => setDraft({ ...draft, priceUnit: event.target.value as PriceUnit })} className={inputClass}>
           {PRICE_UNITS.map((unit) => (
             <option key={unit.value} value={unit.value}>
@@ -269,7 +273,7 @@ function VariantRow({ variant, onDelete }: { variant: AdminSubService['variants'
         {variant.name} <span className="text-[11px] text-muted">{variant.priceUnit !== 'FIXED' ? `(${variant.priceUnit === 'PER_UNIT' ? 'per unit' : 'per sqft'})` : ''}</span>
       </span>
       <input aria-label="Price" value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className={`${inputClass} w-[80px]`} />
-      <input aria-label="Old price" value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value)} placeholder="আগের" inputMode="decimal" className={`${inputClass} w-[80px]`} />
+      <input aria-label="Old price" value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value)} placeholder="Old" inputMode="decimal" className={`${inputClass} w-[80px]`} />
       {isChanged && (
         <button type="button" onClick={() => save.mutate(undefined)} className={`${smallButton} bg-primary text-white`}>
           Save

@@ -7,7 +7,11 @@ import { servicesService } from '@/services/services.service';
 import { Service } from '@/types/service.types';
 
 /*
+<<<<<<< Updated upstream
  * দক্ষতা (expertise): which services this person works in, chosen the same way as a partner's skills — a category,
+=======
+ * Expertise: which services this person works in, chosen the same way as a partner's skills — a category,
+>>>>>>> Stashed changes
  * then its main services; a main service on means all of its sub-services. Controlled: it holds no state of its own.
  */
 export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { value: string[]; onChange: (serviceIds: string[]) => void; groupId: string | null; onGroupChange: (groupId: string | null) => void }) {
@@ -36,17 +40,17 @@ export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { v
 
   return (
     <div className="mt-[10px]">
-      <p className="mb-[6px] text-[13px] font-semibold text-ink">দক্ষতা (সার্ভিস)</p>
+      <p className="mb-[6px] text-[13px] font-semibold text-ink">Expertise (services)</p>
       <select
         value={groupId ?? ''}
         onChange={(event) => onGroupChange(event.target.value || null)}
-        aria-label="ক্যাটাগরি"
+        aria-label="Category"
         className="h-[44px] w-full cursor-pointer rounded-[10px] border border-line bg-white px-[12px] text-[14px] font-medium text-ink"
       >
-        <option value="">{isLoading ? 'লোড হচ্ছে...' : 'ক্যাটাগরি বেছে নিন'}</option>
+        <option value="">{isLoading ? 'Loading...' : 'Choose a category'}</option>
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
-            {group.nameBn ? `${group.nameBn} (${group.name})` : group.name}
+            {group.name}
           </option>
         ))}
       </select>
@@ -72,7 +76,7 @@ export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { v
             })}
         </div>
       )}
-      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? 'কোনো সার্ভিস বাছাই হয়নি' : `${chosenCount}টি সার্ভিস বাছাই করা`}</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? 'No service chosen' : `${chosenCount} services chosen`}</p>
     </div>
   );
 }

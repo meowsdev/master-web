@@ -79,17 +79,17 @@ export function PartnerPendingActions({ order, userId, onUpdateStatus, isUpdatin
     <div className="flex flex-wrap items-center gap-[8px]">
       {order.isReassignOffer && (
         <p className="w-full rounded-[8px] bg-secondary/40 px-[10px] py-[6px] text-[12px] font-medium text-ink">
-          আগের পার্টনার সময়মতো পৌঁছাননি, তাই Admin অর্ডারটা আপনাকে দিচ্ছেন। গ্রহণ করলে পৌঁছানোর সময় এখন থেকে গোনা শুরু হবে।
+          The previous partner did not arrive on time, so an admin is giving you the order. If you accept, the arrival clock starts now.
         </p>
       )}
       {sameSlotCount > 0 && (
         <p className="w-full rounded-[8px] bg-[#fff4e5] px-[10px] py-[6px] text-[12px] font-medium text-[#b7791f]">
-          এই দিনে, এই সময়ে আপনার আরও {sameSlotCount.toLocaleString('bn-BD-u-nu-latn')}টি অর্ডার আছে। নিতে পারবেন, কিন্তু প্রতিটিতে সময়মতো পৌঁছাতে হবে, না হলে লেট ধরা হবে।
+          You have {sameSlotCount.toLocaleString('en-GB')} more orders on this day at this time. You can take it, but you must arrive on time for each, or it counts as late.
         </p>
       )}
       {hasDue && (
         <p className="w-full text-[13px] font-medium text-[#d64545]">
-          আগের ডিউ {formatTaka(dueAmount)} পরিশোধ করুন, তারপর এই অর্ডার accept করতে পারবেন।
+          Pay the earlier due of {formatTaka(dueAmount)}, then you can accept this order.
         </p>
       )}
       {hasDue ? (

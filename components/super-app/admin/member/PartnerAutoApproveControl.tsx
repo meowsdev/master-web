@@ -13,14 +13,14 @@ export function PartnerAutoApproveControl({ adminId, memberId, isOn, canChange }
   const save = useSetPartnerAutoApprove(adminId, memberId);
 
   return (
-    <Section title="অটো-অনুমোদন">
+    <Section title="Auto-approval">
       <div className="flex items-center justify-between gap-[12px]">
         <span className="flex flex-col">
-          <span className="text-[14px] font-semibold text-ink">১ ঘণ্টা পর নিজে থেকে অনুমোদন</span>
+          <span className="text-[14px] font-semibold text-ink">Approve by itself after 1 hour</span>
           <span className="text-[12px] font-medium leading-relaxed text-muted">
             {isOn
-              ? 'চালু · Hold/Cancel অনুরোধ আর খরচ ১ ঘণ্টার মধ্যে কেউ উত্তর না দিলে নিজে থেকে অনুমোদন হবে।'
-              : 'বন্ধ · Admin রিভিউ করে অনুমোদন দিলে তবেই হবে।'}
+              ? 'On · hold/cancel requests and expenses are approved by themselves if nobody answers within an hour.'
+              : 'Off · it only happens once an admin reviews and approves it.'}
           </span>
         </span>
         {canChange && (
@@ -32,7 +32,7 @@ export function PartnerAutoApproveControl({ adminId, memberId, isOn, canChange }
             disabled={save.isPending}
             onClick={() => save.mutate(!isOn)}
             className="relative h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            title={isOn ? 'চাপলে অটো-অনুমোদন বন্ধ হবে' : 'চাপলে অটো-অনুমোদন চালু হবে'}
+            title={isOn ? 'Tap to turn auto-approval off' : 'Tap to turn auto-approval on'}
           >
             <span className={`absolute inset-0 rounded-full ${isOn ? 'bg-primary' : 'bg-muted/40'}`} />
             <span className={`absolute top-[3px] size-[16px] rounded-full bg-white shadow transition-all ${isOn ? 'left-[21px]' : 'left-[3px]'}`} />

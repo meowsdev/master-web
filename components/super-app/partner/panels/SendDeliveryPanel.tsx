@@ -9,10 +9,14 @@ import { useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { Order } from '@/types/order.types';
 
 const formatSentAt = (isoDate: string) =>
-  new Date(isoDate).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  new Date(isoDate).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 /*
+<<<<<<< Updated upstream
  * "কাজের লিঙ্ক পাঠান" from the + menu (owner, 2026-12-12): the same delivery as the chat card, reachable when the
+=======
+ * "Send the work link" from the + menu (owner, 2026-12-12): the same delivery as the chat card, reachable when the
+>>>>>>> Stashed changes
  * card has scrolled out of sight. It sends the link and lists what was already sent; the client still cannot open
  * a link before the payment is complete (the server masks it).
  */
@@ -37,13 +41,17 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
   };
 
   return (
-    <SidePanelShell title="কাজের ডেলিভারি" onClose={onClose}>
+    <SidePanelShell title="Work delivery" onClose={onClose}>
       {!isDigital ? (
-        <p className="text-[13px] font-medium leading-relaxed text-muted">এই অর্ডারটি ডিজিটাল সার্ভিসের নয়, তাই এখানে লিঙ্ক পাঠানোর দরকার নেই।</p>
+        <p className="text-[13px] font-medium leading-relaxed text-muted">This order is not a digital service, so no link needs to be sent here.</p>
       ) : (
         <>
           <p className="text-[13px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
             কাজ শেষ হলে ড্রাইভ বা ডকুমেন্টের লিঙ্ক এখান থেকে পাঠান। পেমেন্ট সম্পন্ন না হলে ক্লায়েন্ট লিঙ্কটি দেখতে পাবেন, কিন্তু খুলতে পারবেন না।
+=======
+            When the work is done, send the drive or document link from here. Until the payment is complete the client sees the link but cannot open it.
+>>>>>>> Stashed changes
           </p>
 
           {items.length > 0 && (
@@ -61,12 +69,12 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
                       className="mt-[6px] flex items-center gap-[8px] text-[14px] font-semibold text-primary [overflow-wrap:anywhere]"
                     >
                       <HugeiconsIcon icon={Link01Icon} size={18} className="shrink-0" />
-                      <span className="min-w-0">লিঙ্কটি খুলুন</span>
+                      <span className="min-w-0">Open the link</span>
                     </a>
                   ) : (
                     <p className="mt-[6px] flex items-center gap-[8px] text-[13px] font-medium text-muted">
                       <HugeiconsIcon icon={LockIcon} size={18} className="shrink-0" />
-                      <span className="min-w-0">পেমেন্ট সম্পন্ন হলে খুলবে</span>
+                      <span className="min-w-0">It opens once the payment is complete</span>
                     </p>
                   )}
                   <time className="mt-[6px] block text-[12px] font-medium text-muted">{formatSentAt(item.createdAt)}</time>
@@ -77,30 +85,34 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
 
           {isLocked && items.length > 0 && (
             <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-              বাকি {formatTaka(dueAmount)} পেমেন্ট সম্পন্ন করলে লিঙ্কটি খুলে যাবে।
+              The link opens once the remaining {formatTaka(dueAmount)} is paid.
             </p>
           )}
 
           {canAdd && (
             <>
-              <p className="mt-[20px] text-[15px] font-semibold text-ink">নতুন লিঙ্ক</p>
+              <p className="mt-[20px] text-[15px] font-semibold text-ink">New link</p>
               <input
                 value={link}
                 onChange={(event) => setLink(event.target.value.slice(0, 500))}
                 placeholder="https://drive.google.com/..."
-                aria-label="কাজের লিঙ্ক"
+                aria-label="Work link"
                 className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
               />
-              <p className="mt-[16px] text-[15px] font-semibold text-ink">কী কী কাজ করেছেন</p>
+              <p className="mt-[16px] text-[15px] font-semibold text-ink">What you did</p>
               <textarea
                 value={note}
                 onChange={(event) => setNote(event.target.value.slice(0, 500))}
                 rows={5}
-                placeholder={'পয়েন্ট আকারে লিখুন\n- লগইন পেজ\n- অ্যাডমিন প্যানেল'}
-                aria-label="কাজের বিবরণ"
+                placeholder={'Write it as points\n- login page\n- admin panel'}
+                aria-label="Work description"
                 className="mt-[10px] w-full resize-y rounded-[8px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
               />
+<<<<<<< Updated upstream
               <p className="mt-[6px] text-[12px] font-medium text-muted">ক্লায়েন্ট এটা পড়তে পারবেন; শুধু লিঙ্কটি পেমেন্টের আগে খুলবে না।</p>
+=======
+              <p className="mt-[6px] text-[12px] font-medium text-muted">The client can read this; only the link stays closed until payment.</p>
+>>>>>>> Stashed changes
               <div className="mt-[24px] flex justify-center">
                 <button
                   type="button"
@@ -108,7 +120,11 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
                   disabled={!isReady || add.isPending}
                   className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
                 >
+<<<<<<< Updated upstream
                   {add.isPending ? 'পাঠানো হচ্ছে...' : 'ক্লায়েন্টের কাছে পাঠান'}
+=======
+                  {add.isPending ? 'Sending...' : 'Send to the client'}
+>>>>>>> Stashed changes
                 </button>
               </div>
             </>

@@ -10,7 +10,7 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 /** The sidebar adds its own "All" chip first. */
-const FILTERS = ['ম্যানেজার', 'সাপোর্ট', 'এইচআর', 'কাউন্সেলর', 'বন্ধ'] as const;
+const FILTERS = ['Manager', 'Support', 'HR', 'Counselor', 'Closed'] as const;
 
 /* Admin's Staff tab: every office account (search, filter by position), + adds one, a row opens its details. */
 export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; onStaffOpened: () => void; onOpenAuth: () => void }) {
@@ -23,7 +23,7 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
   const visible = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return staff
-      .filter((person) => (filter === 'All' ? true : filter === 'বন্ধ' ? person.status !== 'ACTIVE' : STAFF_ROLE_LABEL[person.role] === filter))
+      .filter((person) => (filter === 'All' ? true : filter === 'Closed' ? person.status !== 'ACTIVE' : STAFF_ROLE_LABEL[person.role] === filter))
       .filter((person) => !query || `${person.name ?? ''} ${person.mobileNumber}`.toLowerCase().includes(query));
   }, [staff, filter, searchQuery]);
 
@@ -41,14 +41,14 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
         onSelectFilterChip={setFilter}
         categoryNames={[...FILTERS]}
         isSearchCollapsed={false}
-        searchPlaceholder="নাম বা নম্বর দিয়ে খুঁজুন..."
-        profileSlot={<StaffSidebarHeader user={user} action={{ label: 'নতুন স্টাফ যোগ করুন', onClick: () => openPanel(null, 'adminAddStaff') }} />}
+        searchPlaceholder="Search by name or number..."
+        profileSlot={<StaffSidebarHeader user={user} action={{ label: 'Add a new staff member', onClick: () => openPanel(null, 'adminAddStaff') }} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {!isLoading && <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">মোট স্টাফ: {visible.length.toLocaleString('bn-BD-u-nu-latn')}</p>}
+        {!isLoading && <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">Staff in total: {visible.length.toLocaleString('en-GB')}</p>}
         {isLoading && <LoadingState />}
-        {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">কোনো স্টাফ পাওয়া যায়নি।</p>}
+        {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">No staff member was found.</p>}
         {visible.map((person) => {
           const name = person.name || person.mobileNumber;
           const isOff = person.status !== 'ACTIVE';
@@ -66,11 +66,11 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{name}</span>
-                  <span className={`shrink-0 text-[12px] font-semibold ${isOff ? 'text-[#d64545]' : 'text-primary'}`}>{isOff ? 'বন্ধ' : STAFF_ROLE_LABEL[person.role] ?? person.role}</span>
+                  <span className={`shrink-0 text-[12px] font-semibold ${isOff ? 'text-[#d64545]' : 'text-primary'}`}>{isOff ? 'Closed' : STAFF_ROLE_LABEL[person.role] ?? person.role}</span>
                 </span>
                 <span className="truncate text-[13px] font-medium text-muted">
                   {person.mobileNumber}
-                  {!person.isVerified && ' · এখনো লগইন করেননি'}
+                  {!person.isVerified && ' · has not logged in yet'}
                 </span>
               </span>
             </button>

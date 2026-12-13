@@ -37,7 +37,7 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
   const add = useMutation({
     mutationFn: (body: { link: string; note?: string }) => orderDeliveryService.add(order.id, body),
     onSuccess: () => {
-      toast.success('কাজের লিঙ্ক পাঠানো হয়েছে');
+      toast.success('The work link was sent');
       void queryClient.invalidateQueries({ queryKey });
       /*
        * Sending the work asks the client to pay (the order starts waiting for an online payment), so the order
@@ -46,7 +46,7 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
       void queryClient.invalidateQueries({ queryKey: ['order', order.id] });
       ORDER_LIST_KEYS.forEach((key) => void queryClient.invalidateQueries({ queryKey: [key] }));
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'লিঙ্ক পাঠানো যায়নি')),
+    onError: (error) => toast.error(orderErrorMessage(error, 'The link could not be sent')),
   });
 
   const items = data?.items ?? [];

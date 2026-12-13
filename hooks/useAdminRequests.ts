@@ -19,7 +19,7 @@ export function useAdminRequestCounts(userId: string | undefined, enabled: boole
   });
 }
 
-/** Every waiting Work Complete / Hold / Cancel request and cost claim, oldest first (the "অনুমোদন" tab). */
+/** Every waiting Work Complete / Hold / Cancel request and cost claim, oldest first (the "Approvals" tab). */
 export function useAdminPendingRequests(userId: string | undefined) {
   return useQuery({
     queryKey: adminPendingRequestsKey(userId),
@@ -30,10 +30,10 @@ export function useAdminPendingRequests(userId: string | undefined) {
 }
 
 const TITLE: Record<AdminRequestAlert['kind'], string> = {
-  STATUS: 'নতুন অনুমোদনের অনুরোধ',
-  WITHDRAWAL: 'নতুন উইথড্র রিকোয়েস্ট',
-  EXPENSE: 'নতুন খরচ রিভিউ',
-  MANUAL_PAYMENT: 'নতুন বিকাশ পেমেন্ট',
+  STATUS: 'New approval request',
+  WITHDRAWAL: 'New withdrawal request',
+  EXPENSE: 'New expense review',
+  MANUAL_PAYMENT: 'New bKash payment',
 };
 
 /**
@@ -64,7 +64,7 @@ export function useAdminRequestSocket(userId: string | undefined, enabled: boole
       toast.warning(TITLE[alert.kind], {
         description: alert.text,
         duration: 15000,
-        action: { label: 'দেখুন', onClick: () => openRef.current(alert) },
+        action: { label: 'View', onClick: () => openRef.current(alert) },
       });
     };
     socket.on('adminRequest', handle);

@@ -76,13 +76,13 @@ export function CategoryChipMenu({
           <div className="p-[6px]">
             {mainCount > 0 ? (
               <p className="text-[13px] font-medium leading-relaxed text-[#d64545]">
-                এই category-তে {mainCount}টি main service আছে। আগে সেগুলো অন্য category-তে সরান বা মুছুন, তারপর category মুছতে পারবেন।
+                This category has {mainCount} main services. Move them to another category or delete them first, then the category can be deleted.
               </p>
             ) : (
-              <p className="text-[13px] font-medium leading-relaxed text-ink">&ldquo;{target.group.name}&rdquo; category মুছবেন?</p>
+              <p className="text-[13px] font-medium leading-relaxed text-ink">&ldquo;{target.group.name}&rdquo; — delete this category?</p>
             )}
             <div className="mt-[10px] flex gap-[6px]">
-              <button type="button" onClick={onClose} className="h-[36px] flex-1 cursor-pointer rounded-[8px] border border-chip text-[13px] font-semibold hover:bg-surface">বাতিল</button>
+              <button type="button" onClick={onClose} className="h-[36px] flex-1 cursor-pointer rounded-[8px] border border-chip text-[13px] font-semibold hover:bg-surface">Cancel</button>
               {mainCount === 0 && (
                 <button
                   type="button"

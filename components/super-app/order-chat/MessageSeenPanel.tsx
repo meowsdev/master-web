@@ -8,15 +8,23 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 
 const ROLE_LABEL: Record<ChatReadPerson['role'], string> = {
+<<<<<<< Updated upstream
   CLIENT: 'ক্লায়েন্ট',
   PARTNER: 'পার্টনার',
   SPECIALIST: 'স্পেশালিস্ট',
   COUNSELOR: 'কাউন্সেলর',
   ADMIN: 'অফিস',
+=======
+  CLIENT: 'Client',
+  PARTNER: 'Partner',
+  SPECIALIST: 'Specialist',
+  COUNSELOR: 'Counselor',
+  ADMIN: 'Office',
+>>>>>>> Stashed changes
 };
 
 const seenAt = (iso: string) =>
-  new Date(iso).toLocaleString('bn-BD-u-nu-latn', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+  new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
 
 function PersonRow({ person, at }: { person: ChatReadPerson; at?: string | null }) {
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -39,7 +47,7 @@ function PersonRow({ person, at }: { person: ChatReadPerson; at?: string | null 
 }
 
 /*
- * "কে কে দেখেছেন": the full list for one of my messages (owner, 2026-12-10), as WhatsApp's message info does —
+ * "Who has seen it": the full list for one of my messages (owner, 2026-12-10), as WhatsApp's message info does —
  * those who have read past it, with when they last read the chat, and those who have not. Only the people this
  * viewer may see are in it (the backend decides, the same rule as the chat header's avatar row).
  */
@@ -50,26 +58,26 @@ export function MessageSeenPanel({ onClose }: { onClose: () => void }) {
   const { seen, notSeen } = splitBySeen(people, target.messageAt, target.senderId);
 
   return (
-    <SidePanelShell title="কে কে দেখেছেন" onClose={onClose}>
+    <SidePanelShell title="Who has seen it" onClose={onClose}>
       <div className="flex flex-col gap-[18px] pb-[24px]">
         {/* Whose message this is: the office opens this on anyone's message, so it has to say. */}
         <p className="px-[8px] text-[12px] font-medium text-muted">
-          পাঠিয়েছেন: <span className="font-semibold text-ink">{target.senderName ?? 'এই ব্যক্তি'}</span>
+          Sent by: <span className="font-semibold text-ink">{target.senderName ?? 'this person'}</span>
         </p>
 
         <section>
-          <p className="mb-[4px] px-[8px] text-[13px] font-semibold text-ink">দেখেছেন ({seen.length})</p>
+          <p className="mb-[4px] px-[8px] text-[13px] font-semibold text-ink">Seen ({seen.length})</p>
           {seen.length === 0 ? (
-            <p className="px-[8px] text-[13px] font-medium text-muted">এখনো কেউ দেখেননি।</p>
+            <p className="px-[8px] text-[13px] font-medium text-muted">Nobody has seen it yet.</p>
           ) : (
             seen.map((person) => <PersonRow key={person.userId} person={person} at={person.lastReadAt} />)
           )}
         </section>
 
         <section>
-          <p className="mb-[4px] px-[8px] text-[13px] font-semibold text-ink">দেখেননি ({notSeen.length})</p>
+          <p className="mb-[4px] px-[8px] text-[13px] font-semibold text-ink">Not seen ({notSeen.length})</p>
           {notSeen.length === 0 ? (
-            <p className="px-[8px] text-[13px] font-medium text-muted">সবাই দেখেছেন।</p>
+            <p className="px-[8px] text-[13px] font-medium text-muted">Everyone has seen it.</p>
           ) : (
             notSeen.map((person) => <PersonRow key={person.userId} person={person} />)
           )}

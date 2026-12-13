@@ -16,8 +16,13 @@ import { workExamples } from '@/lib/work-examples';
 import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
+<<<<<<< Updated upstream
   { mode: 'ONLINE', title: 'অনলাইন পেমেন্ট', hint: 'ক্লায়েন্টের কাছে পেমেন্ট কার্ড যাবে। সে "Accept & Pay" করলে অর্ডার সম্পন্ন হবে।' },
   { mode: 'CASH', title: 'ক্যাশ / অফলাইন', hint: 'আপনি ক্যাশ বুঝে নিয়েছেন। Admin ক্লায়েন্টের সাথে হিসাব মিলিয়ে অনুমোদন দিলে অর্ডার সম্পন্ন হবে।' },
+=======
+  { mode: 'ONLINE', title: 'Online payment', hint: 'A payment card goes to the client. The order completes when they press "Accept & Pay".' },
+  { mode: 'CASH', title: 'Cash / offline', hint: 'You have taken the cash. The order completes once an admin checks the figures with the client and approves it.' },
+>>>>>>> Stashed changes
 ];
 
 /** The backend says no when the client never verified their number by OTP: they cannot pay in the app. */
@@ -52,7 +57,11 @@ function PaymentModePicker({ order, value, onChange }: { order: Order; value: Co
       </div>
       {!isOnlineAllowed && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
+<<<<<<< Updated upstream
           ক্লায়েন্ট এখনো OTP দিয়ে নম্বর ভেরিফাই করেননি, তাই অনলাইন পেমেন্ট বন্ধ। ক্যাশ নিন।
+=======
+          The client has not verified their number with an OTP yet, so online payment is off. Take cash.
+>>>>>>> Stashed changes
         </p>
       )}
     </>
@@ -61,11 +70,15 @@ function PaymentModePicker({ order, value, onChange }: { order: Order; value: Co
 
 const apiErrorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'অর্ডার সম্পন্ন করতে সমস্যা হয়েছে।';
+  return (Array.isArray(message) ? message[0] : message) || 'Something went wrong completing the order.';
 };
 
 /*
+<<<<<<< Updated upstream
  * "কাজ শেষ" as a right-hand panel: how the client pays and, for cash, whether they gave a tip.
+=======
+ * "Work done" as a right-hand panel: how the client pays and, for cash, whether they gave a tip.
+>>>>>>> Stashed changes
  * All rules (status, who may complete, cash vs online) are enforced by the backend.
  */
 export function WorkCompletePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
@@ -129,28 +142,36 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
   };
 
   return (
-    <SidePanelShell title="রিভিশন শেষ করুন" onClose={onClose}>
+    <SidePanelShell title="Finish the revision" onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
         ক্লায়েন্টের সমস্যা: &ldquo;{issue}&rdquo;
+=======
+        What the client reported: &ldquo;{issue}&rdquo;
+>>>>>>> Stashed changes
       </p>
 
-      <p className="mt-[20px] text-[15px] font-semibold text-ink">কাজ শেষ হওয়ার পর কেন আবার রিভিশনে এলো?</p>
+      <p className="mt-[20px] text-[15px] font-semibold text-ink">Why did it come back for revision after the work was finished?</p>
       <textarea
         value={reason}
         onChange={(event) => setReason(event.target.value.slice(0, 1000))}
         rows={4}
-        placeholder="যেমন: প্রথমবার গ্যাস লিক ধরা পড়েনি, তাই ঠান্ডা হচ্ছিল না।"
+        placeholder="For example: the gas leak was missed the first time, so it was not cooling."
         className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       {issue && (
         <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
           ক্লায়েন্টের লেখা সমস্যা থেকে আগেই বসানো হয়েছে। ঠিক করে, কম-বেশি করে লিখে দিন।
+=======
+          This was filled in from what the client wrote. Correct it and add or cut as needed.
+>>>>>>> Stashed changes
         </p>
       )}
 
-      <p className="mt-[16px] text-[15px] font-semibold text-ink">প্রথম কাজের কোয়ালিটিতে কি সমস্যা ছিল?</p>
+      <p className="mt-[16px] text-[15px] font-semibold text-ink">Was there a quality problem with the first job?</p>
       <div className="mt-[10px] flex gap-[10px]">
-        {[{ label: 'হ্যাঁ, ছিল', value: true }, { label: 'না, অন্য কারণে', value: false }].map((choice) => (
+        {[{ label: 'Yes, there was', value: true }, { label: 'No, another reason', value: false }].map((choice) => (
           <button
             key={choice.label}
             type="button"
@@ -166,9 +187,13 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
       {isMoneyDue ? (
         <>
           <p className="mt-[20px] text-[13px] font-medium leading-relaxed text-muted">
-            রিভিশনের সময় এক্সট্রা চার্জ যোগ হয়েছে। বাকি: <span className="font-semibold text-ink">{formatTaka(dueAmount)}</span>
+            An extra charge was added during the revision. Due: <span className="font-semibold text-ink">{formatTaka(dueAmount)}</span>
           </p>
+<<<<<<< Updated upstream
           <p className="mt-[12px] text-[15px] font-semibold text-ink">ক্লায়েন্ট কীভাবে পেমেন্ট করবে?</p>
+=======
+          <p className="mt-[12px] text-[15px] font-semibold text-ink">How will the client pay?</p>
+>>>>>>> Stashed changes
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
           <div className="mt-[16px]">
             <CostsQuestion value={costs} onChange={setCosts} />
@@ -176,7 +201,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
         </>
       ) : (
         <p className="mt-[20px] text-[13px] font-medium leading-relaxed text-muted">
-          এটি ওয়ারেন্টির কাজ, তাই নতুন কোনো পেমেন্ট বা কমিশন লাগবে না। পার্টস বা বড় সমস্যা থাকলে আগে &ldquo;Extra Charge&rdquo; পাঠান।
+          This is warranty work, so no new payment or commission is needed. If there are parts or a bigger problem, send an &ldquo;Extra Charge&rdquo; first.
         </p>
       )}
 
@@ -187,12 +212,12 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
           onClick={submit}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {finish.isPending ? 'সম্পন্ন হচ্ছে...' : 'রিভিশন সম্পন্ন'}
+          {finish.isPending ? 'Finishing...' : 'Revision done'}
         </button>
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          বাকি আছে: {[!isReasonReady && 'কারণ', wasQualityIssue === null && 'কোয়ালিটি', !isCostsAnswered && 'বাড়তি খরচ'].filter(Boolean).join(', ')}
+          Still needed: {[!isReasonReady && 'reason', wasQualityIssue === null && 'quality', !isCostsAnswered && 'extra costs'].filter(Boolean).join(', ')}
         </p>
       )}
     </SidePanelShell>
@@ -240,7 +265,7 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
     if (!isReady) return;
     const reportedTip = paymentMode === 'CASH' && hasCashTip ? Number(cashTip) : 0;
     if (paymentMode === 'CASH' && hasCashTip && !(reportedTip > 0)) {
-      toast.error('টিপসের পরিমাণ লিখুন।');
+      toast.error('Write how much the tip was.');
       return;
     }
     setIsSubmitting(true);
@@ -254,7 +279,11 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
         isCash ? bill : undefined,
         isDigital ? { link: deliveryLink.trim(), ...(deliveryNote.trim() ? { note: deliveryNote.trim() } : {}) } : undefined,
       );
+<<<<<<< Updated upstream
       toast.success(isCash ? 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে। অনুমোদন হলে অর্ডার সম্পন্ন হবে।' : 'ক্লায়েন্টের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।');
+=======
+      toast.success(isCash ? 'Sent for an admin to approve. The order completes once it is approved.' : 'A payment request was sent to the client.');
+>>>>>>> Stashed changes
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] }),
         queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] }),
@@ -272,45 +301,56 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
   };
 
   return (
-    <SidePanelShell title="কাজ শেষ করুন" onClose={onClose}>
-      <p className="text-[13px] font-medium text-muted">মোট বিল: {formatTaka(order.totalPrice)} • বাকি: {formatTaka(order.dueAmount)}</p>
+    <SidePanelShell title="Finish the work" onClose={onClose}>
+      <p className="text-[13px] font-medium text-muted">Total bill: {formatTaka(order.totalPrice)} • due: {formatTaka(order.dueAmount)}</p>
 
       {isDigital ? (
         <>
-          <p className="mt-[20px] text-[15px] font-semibold text-ink">কাজের ফাইল / ড্রাইভ লিঙ্ক</p>
+          <p className="mt-[20px] text-[15px] font-semibold text-ink">Work file / drive link</p>
           <input
             value={deliveryLink}
             onChange={(event) => setDeliveryLink(event.target.value.slice(0, 500))}
             placeholder="https://drive.google.com/..."
-            aria-label="কাজের লিঙ্ক"
+            aria-label="Work link"
             className="mt-[10px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
-          <p className="mt-[16px] text-[15px] font-semibold text-ink">কী কী কাজ করেছেন</p>
+          <p className="mt-[16px] text-[15px] font-semibold text-ink">What you did</p>
           <textarea
             value={deliveryNote}
             onChange={(event) => setDeliveryNote(event.target.value.slice(0, 500))}
             rows={5}
-            placeholder={'পয়েন্ট আকারে লিখুন\n- লগইন পেজ\n- অ্যাডমিন প্যানেল'}
-            aria-label="কাজের বিবরণ"
+            placeholder={'Write it as points\n- login page\n- admin panel'}
+            aria-label="Work description"
             className="mt-[10px] w-full resize-y rounded-[10px] border border-line p-[12px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
             ক্লায়েন্ট এই বিবরণটি পড়তে পারবেন এবং লিঙ্কটি এসেছে দেখতে পাবেন; শুধু পেমেন্ট সম্পূর্ণ না করা পর্যন্ত লিঙ্কটি খুলতে পারবেন না।
           </p>
           <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
             ডিজিটাল সার্ভিসের পেমেন্ট সম্পূর্ণ অনলাইনে হয়। ক্লায়েন্ট &ldquo;Accept &amp; Pay&rdquo; করলে অর্ডার সম্পন্ন হবে এবং লিঙ্কটি খুলে যাবে।
+=======
+            The client can read this description and see that the link has arrived; they just cannot open it until the payment is complete.
+          </p>
+          <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
+            Digital services are paid fully online. The order completes and the link opens when the client presses &ldquo;Accept &amp; Pay&rdquo;.
+>>>>>>> Stashed changes
           </p>
         </>
       ) : (
         <>
+<<<<<<< Updated upstream
           <p className="mt-[20px] text-[15px] font-semibold text-ink">ক্লায়েন্ট কীভাবে পেমেন্ট করবে?</p>
+=======
+          <p className="mt-[20px] text-[15px] font-semibold text-ink">How will the client pay?</p>
+>>>>>>> Stashed changes
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
         </>
       )}
 
       {isCash && (
         <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
-          <p className="text-[14px] font-semibold text-ink">কত টাকায় কাজ শেষ হলো?</p>
+          <p className="text-[14px] font-semibold text-ink">What did the work finish at?</p>
           <input
             inputMode="numeric"
             value={billText}
@@ -320,18 +360,28 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
           />
           <p className={`mt-[6px] text-[12px] font-medium ${isBillReady ? 'text-muted' : 'text-[#d64545]'}`}>
             {isBillReady
+<<<<<<< Updated upstream
               ? `অর্ডারের বিল ${formatTaka(orderBill)}। কম-বেশি হলে বদলে দিন; Admin ক্লায়েন্টের সাথে মিলিয়ে দেখবেন।`
               : `বিল লিখুন (ক্লায়েন্ট অ্যাপে ${formatTaka(advancePaid)} আগেই দিয়েছেন, এর কম হবে না)।`}
             {isBillReady && advancePaid > 0 ? ` ক্যাশে নেওয়ার কথা: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
+=======
+              ? `The order bill is ${formatTaka(orderBill)}. Change it if it was more or less; an admin will check it with the client.`
+              : `Write the bill (the client already paid ${formatTaka(advancePaid)} in the app, so it cannot be less).`}
+            {isBillReady && advancePaid > 0 ? ` To take in cash: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
+>>>>>>> Stashed changes
           </p>
         </div>
       )}
 
       {isCash && (
         <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
+<<<<<<< Updated upstream
           <p className="text-[14px] font-semibold text-ink">ক্লায়েন্ট কি টিপস দিয়েছেন?</p>
+=======
+          <p className="text-[14px] font-semibold text-ink">Did the client give a tip?</p>
+>>>>>>> Stashed changes
           <div className="mt-[10px] flex gap-[10px]">
-            {[{ label: 'হ্যাঁ', value: true }, { label: 'না', value: false }].map((choice) => (
+            {[{ label: 'Yes', value: true }, { label: 'No', value: false }].map((choice) => (
               <button
                 key={choice.label}
                 type="button"
@@ -348,14 +398,14 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
               inputMode="numeric"
               value={cashTip}
               onChange={(event) => setCashTip(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4))}
-              placeholder="কত টাকা টিপস দিয়েছেন? (৳)"
+              placeholder="How much was the tip? (৳)"
               className="mt-[12px] w-full border-b border-ink/60 bg-transparent pb-[8px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
             />
           )}
         </div>
       )}
 
-      <p className="mt-[20px] text-[15px] font-semibold text-ink">কী কাজ করা হয়েছে?</p>
+      <p className="mt-[20px] text-[15px] font-semibold text-ink">What work was done?</p>
       <textarea
         value={note}
         onChange={(event) => setNote(event.target.value.slice(0, MAX_NOTE_LENGTH))}
@@ -365,7 +415,11 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
       />
       {problem && (
         <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
           ক্লায়েন্টের লেখা সমস্যা থেকে আগেই বসানো হয়েছে। যা আসলে করা হয়েছে, সেভাবে কম-বেশি করে ঠিক করে দিন।
+=======
+          This was filled in from what the client wrote. Correct it so it matches what was actually done.
+>>>>>>> Stashed changes
         </p>
       )}
 
@@ -374,23 +428,27 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
           <div className="mt-[16px]">
             <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
           </div>
-          <p className="mt-[8px] text-[12px] font-medium text-muted">খরচ শুধু এখনই লেখা যাবে। পরে কিছু যোগ করতে হলে Admin-এর সাথে যোগাযোগ করুন।</p>
+          <p className="mt-[8px] text-[12px] font-medium text-muted">Costs can only be written now. To add anything later, contact an admin.</p>
         </>
       )}
       {isCash && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
+<<<<<<< Updated upstream
           সঠিক তথ্য দিন। Admin ক্লায়েন্টের সাথে কথা বলে বিল, টিপস আর খরচ মিলিয়ে দেখবেন; ভুল তথ্য দিলে সতর্ক করা হবে।
+=======
+          Give correct information. An admin talks to the client and checks the bill, the tip and the costs; wrong information brings a warning.
+>>>>>>> Stashed changes
         </p>
       )}
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting || !isReady} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isSubmitting ? 'অপেক্ষা করুন...' : isCash ? 'অনুমোদনের জন্য পাঠান' : 'কাজ শেষ নিশ্চিত করুন'}
+          {isSubmitting ? 'One moment...' : isCash ? 'Send for approval' : 'Confirm the work is done'}
         </button>
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          বাকি আছে: {[!isBillReady && 'বিল', !isLinkReady && 'কাজের লিঙ্ক', !isNoteReady && 'কী কাজ করা হয়েছে', !isCostsAnswered && 'বাড়তি খরচ'].filter(Boolean).join(', ') || 'খরচ বিলের বেশি'}
+          Still needed: {[!isBillReady && 'bill', !isLinkReady && 'work link', !isNoteReady && 'what work was done', !isCostsAnswered && 'extra costs'].filter(Boolean).join(', ') || 'the costs are more than the bill'}
         </p>
       )}
     </SidePanelShell>

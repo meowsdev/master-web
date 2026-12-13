@@ -28,17 +28,29 @@ const subTitle = 'mt-[20px] mb-[6px] text-[13px] font-semibold text-ink';
 export function PartnerSetupControl({ adminId, member }: { adminId: string; member: MemberDetails }) {
   const partner = member.partner as PartnerSection;
   return (
+<<<<<<< Updated upstream
     <Section title="পার্টনার সেটআপ (Admin)">
+=======
+    <Section title="Partner setup (admin)">
+>>>>>>> Stashed changes
       <SetupSwitch
         adminId={adminId}
         memberId={member.id}
         kind="company-employee"
         isOn={Boolean(partner.isCompanyEmployee)}
+<<<<<<< Updated upstream
         title="পার্মানেন্ট পার্টনার"
         hint={
           partner.isCompanyEmployee
             ? 'চালু · কোম্পানির কর্মী: কমিশন 100%, টিপস নিজের, শুধু নিজের উপজেলার অর্ডার পাবে।'
             : 'বন্ধ · সাধারণ পার্টনার। স্পেশালিস্ট থাকলে চালু করা যাবে না।'
+=======
+        title="Permanent partner"
+        hint={
+          partner.isCompanyEmployee
+            ? 'On · a company employee: 100% commission, tips are theirs, and only orders in their own upazila.'
+            : 'Off · an ordinary partner. It cannot be turned on while they have specialists.'
+>>>>>>> Stashed changes
         }
       />
       <SetupSwitch
@@ -46,8 +58,13 @@ export function PartnerSetupControl({ adminId, member }: { adminId: string; memb
         memberId={member.id}
         kind="auto-verified"
         isOn={Boolean(partner.isAutoVerified)}
+<<<<<<< Updated upstream
         title="অটো-ভেরিফাইড"
         hint={partner.isAutoVerified ? 'চালু · KYC ছাড়াই ভেরিফাইড হিসেবে অর্ডার পাবে।' : 'বন্ধ · KYC ভেরিফাই হলে তবেই অর্ডার পাবে।'}
+=======
+        title="Auto-verified"
+        hint={partner.isAutoVerified ? 'On · counted as verified and gets orders without KYC.' : 'Off · they only get orders once the KYC is verified.'}
+>>>>>>> Stashed changes
       />
       <ProfileEditor adminId={adminId} member={member} companyName={partner.companyName} />
       {/* Each key is named, so an empty list (no areas, no skills) does not give both editors the same empty key. */}
@@ -95,15 +112,15 @@ function ProfileEditor({ adminId, member, companyName }: { adminId: string; memb
 
   return (
     <div>
-      <p className={subTitle}>নাম, কোম্পানি ও ঠিকানা</p>
+      <p className={subTitle}>Name, company and address</p>
       <div className="flex flex-col gap-[8px]">
-        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="নাম" aria-label="নাম" className={inputClass} />
-        <input value={company} onChange={(event) => setCompany(event.target.value)} placeholder="কোম্পানির নাম (ঐচ্ছিক)" aria-label="কোম্পানির নাম" className={inputClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" aria-label="Name" className={inputClass} />
+        <input value={company} onChange={(event) => setCompany(event.target.value)} placeholder="Company name (optional)" aria-label="Company name" className={inputClass} />
         <OrderSelect
           icon={Location01Icon}
-          placeholder="জেলা"
+          placeholder="District"
           value={districtId ? String(districtId) : ''}
-          options={districts.map((item) => ({ value: String(item.id), label: item.bnName || item.name }))}
+          options={districts.map((item) => ({ value: String(item.id), label: item.name }))}
           onChange={(value) => {
             setDistrictId(value ? Number(value) : null);
             setUpazilaId(null);
@@ -111,10 +128,10 @@ function ProfileEditor({ adminId, member, companyName }: { adminId: string; memb
         />
         <OrderSelect
           icon={Location01Icon}
-          placeholder="উপজেলা"
+          placeholder="Upazila"
           value={upazilaId ? String(upazilaId) : ''}
           disabled={!districtId}
-          options={upazilas.map((item) => ({ value: String(item.id), label: item.bnName || item.name }))}
+          options={upazilas.map((item) => ({ value: String(item.id), label: item.name }))}
           onChange={(value) => setUpazilaId(value ? Number(value) : null)}
         />
         <button
@@ -129,7 +146,7 @@ function ProfileEditor({ adminId, member, companyName }: { adminId: string; memb
           }
           className={saveClass}
         >
-          {save.isPending ? 'সেভ হচ্ছে...' : 'প্রোফাইল সেভ করুন'}
+          {save.isPending ? 'Saving...' : 'Save the profile'}
         </button>
       </div>
     </div>
@@ -144,7 +161,7 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
 
   return (
     <div>
-      <p className={subTitle}>কাজের উপজেলা</p>
+      <p className={subTitle}>Upazilas they work in</p>
       <AreaPicker areas={areas} onChange={setAreas} />
       <button
         type="button"
@@ -152,7 +169,7 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
         onClick={() => save.mutate(areas.map(({ districtId, upazilaId }) => ({ districtId, upazilaId })))}
         className={saveClass}
       >
-        {save.isPending ? 'সেভ হচ্ছে...' : 'এলাকা সেভ করুন'}
+        {save.isPending ? 'Saving...' : 'Save the areas'}
       </button>
     </div>
   );
@@ -188,17 +205,17 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
 
   return (
     <div>
-      <p className={subTitle}>সার্ভিস (স্কিল)</p>
+      <p className={subTitle}>Services (skills)</p>
       <select
         value={groupId ?? ''}
         onChange={(event) => setGroupId(event.target.value || null)}
-        aria-label="ক্যাটাগরি"
+        aria-label="Category"
         className={`cursor-pointer ${inputClass}`}
       >
-        <option value="">{isLoadingServices ? 'লোড হচ্ছে...' : 'ক্যাটাগরি বেছে নিন'}</option>
+        <option value="">{isLoadingServices ? 'Loading...' : 'Choose a category'}</option>
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
-            {group.nameBn ? `${group.nameBn} (${group.name})` : group.name}
+            {group.name}
           </option>
         ))}
       </select>
@@ -224,9 +241,9 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
             })}
         </div>
       )}
-      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? 'কোনো সার্ভিস বাছাই হয়নি' : `${chosenCount}টি সার্ভিস বাছাই করা`}</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? 'No service chosen' : `${chosenCount} services chosen`}</p>
       <button type="button" disabled={save.isPending || isLoadingServices} onClick={() => save.mutate([...selectedIds])} className={saveClass}>
-        {save.isPending ? 'সেভ হচ্ছে...' : 'সার্ভিস সেভ করুন'}
+        {save.isPending ? 'Saving...' : 'Save the services'}
       </button>
     </div>
   );

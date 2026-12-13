@@ -20,10 +20,14 @@ export function StaffAddSpecialistForm({ adminId, partnerUserId, onClose }: { ad
 
   return (
     <div className="mb-[10px] rounded-[12px] border border-line bg-white p-[12px]">
+<<<<<<< Updated upstream
       <p className="mb-[8px] text-[14px] font-semibold text-ink">নতুন স্পেশালিস্ট</p>
+=======
+      <p className="mb-[8px] text-[14px] font-semibold text-ink">New specialist</p>
+>>>>>>> Stashed changes
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="নাম" className={fieldControlClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name" className={fieldControlClass} />
       </OrderField>
       <div className="mt-[12px] flex gap-[8px]">
         <button
@@ -32,10 +36,10 @@ export function StaffAddSpecialistForm({ adminId, partnerUserId, onClose }: { ad
           onClick={() => add.mutate({ mobileNumber: phone, name: name.trim() })}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {add.isPending ? 'যোগ হচ্ছে...' : 'যোগ করুন'}
+          {add.isPending ? 'Adding...' : 'Add'}
         </button>
         <button type="button" onClick={onClose} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink">
-          বাতিল
+          Cancel
         </button>
       </div>
     </div>

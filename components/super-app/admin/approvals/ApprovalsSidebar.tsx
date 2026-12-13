@@ -15,12 +15,12 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const TYPE_LABEL: Record<PendingRequestType, string> = {
-  COMPLETED: 'কাজ শেষ',
+  COMPLETED: 'Work done',
   HOLD: 'Hold',
   CANCELLED: 'Cancel',
-  EXPENSE: 'খরচ',
-  DUE_CASH: 'ক্যাশ জমা',
-  MANUAL_PAYMENT: 'বিকাশ',
+  EXPENSE: 'Expenses',
+  DUE_CASH: 'Cash deposit',
+  MANUAL_PAYMENT: 'bKash',
 };
 const TYPE_CLASS: Record<PendingRequestType, string> = {
   COMPLETED: 'bg-secondary/60 text-ink',
@@ -37,16 +37,23 @@ const FILTERS = TYPES.map((type) => TYPE_LABEL[type]);
 const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist', ADMIN: 'Admin' };
 
 const shortTime = (iso: string) =>
-  new Date(iso).toLocaleString('bn-BD-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /*
- * Admin's requests (the "রিকোয়েস্ট" tab of All orders since 2026-12-07, formerly the rail's "অনুমোদন"): every Work Complete, Hold and Cancel request and every cost claim that waits for an
+ * Admin's requests (the "Requests" tab of All orders since 2026-12-07, formerly the rail's "Approvals"): every Work Complete, Hold and Cancel request and every cost claim that waits for an
  * admin, oldest first, one chip per kind. A row opens its order with the review panel on the right, where it is
  * approved or rejected.
+<<<<<<< Updated upstream
  * "ক্যাশ জমা" (owner, 2026-12-09): cash a partner paid for their due, sent to this counselor (an admin sees all). The
  * row has "টাকা পেয়েছি" / "পাইনি" itself, since it may have no order; opening it shows the order's details (who took
  * the cash), or the partner's details when there is no order.
  * "বিকাশ" (owner, 2026-12-11): money sent by hand to the company's bKash number. The row shows the proof (the
+=======
+ * "Cash deposit" (owner, 2026-12-09): cash a partner paid for their due, sent to this counselor (an admin sees all). The
+ * row has "I received the money" / "I did not get it" itself, since it may have no order; opening it shows the order's details (who took
+ * the cash), or the partner's details when there is no order.
+ * "bKash" (owner, 2026-12-11): money sent by hand to the company's bKash number. The row shows the proof (the
+>>>>>>> Stashed changes
  * sender's number, the TrxID and the screenshot) and is answered right here: approving it runs the real payment.
  */
 export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode; profileSlot?: ReactNode }) {
@@ -106,16 +113,16 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
         categoryNames={FILTERS}
         chipCounts={chipCounts}
         isSearchCollapsed={false}
-        searchPlaceholder="অর্ডার নম্বর বা নাম দিয়ে খুঁজুন..."
+        searchPlaceholder="Search by order number or name..."
         topSlot={topSlot}
         profileSlot={profileSlot ?? <StaffSidebarHeader user={user} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">লোড করা যায়নি।</p>}
+        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">It could not be loaded.</p>}
         {!isLoading && !isError && visible.length === 0 && (
-          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{requests.length === 0 ? 'অনুমোদনের অপেক্ষায় কিছু নেই।' : 'কিছু মেলেনি।'}</p>
+          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{requests.length === 0 ? 'Nothing is waiting for approval.' : 'Nothing matched.'}</p>
         )}
         {visible.map((request) => {
           const name = request.requestedByName || 'Partner';
@@ -137,7 +144,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                 </span>
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[13px] font-medium text-muted">
-                    {request.referenceCode ? `#${request.referenceCode}` : 'অর্ডার নেই'}
+                    {request.referenceCode ? `#${request.referenceCode}` : 'No order'}
                     {request.serviceName ? ` · ${request.serviceName}` : ''} · {shortTime(request.createdAt)}
                   </span>
                   <span className={`shrink-0 rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${TYPE_CLASS[request.type]}`}>{TYPE_LABEL[request.type]}</span>
@@ -148,13 +155,13 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
               // The proof, so the money is checked against the bKash account before it is accepted.
               <div className="flex flex-col gap-[8px] pb-[10px] pl-[66px] pr-[10px]">
                 <p className="text-[12px] font-medium text-muted">
-                  পাঠানো নাম্বার: <b className="text-ink">{request.senderNumber}</b> · TrxID: <b className="text-ink">{request.transactionId}</b>
+                  Sent from: <b className="text-ink">{request.senderNumber}</b> · TrxID: <b className="text-ink">{request.transactionId}</b>
                   {request.payerNote ? ` · ${request.payerNote}` : ''}
                 </p>
                 {request.screenshotUrl && (
                   <a href={request.screenshotUrl} target="_blank" rel="noreferrer" className="block">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={request.screenshotUrl} alt="পেমেন্টের স্ক্রিনশট" className="max-h-[160px] w-full rounded-[10px] border border-line object-contain" />
+                    <img src={request.screenshotUrl} alt="Payment screenshot" className="max-h-[160px] w-full rounded-[10px] border border-line object-contain" />
                   </a>
                 )}
                 <div className="flex gap-[8px]">
@@ -164,19 +171,19 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                     onClick={() => decideBkash.mutate({ id: request.id, isReceived: true })}
                     className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
                   >
-                    টাকা পেয়েছি
+                    I received the money
                   </button>
                   <button
                     type="button"
                     disabled={decideBkash.isPending}
                     onClick={() => {
-                      const reason = window.prompt(`${formatTaka(request.amount ?? 0)} পাননি? কারণটি লিখুন (পেমেন্টকারীকে জানানো হবে)।`, '');
+                      const reason = window.prompt(`Did you not get ${formatTaka(request.amount ?? 0)}? Write the reason (the payer is told).`, '');
                       if (reason === null) return;
                       decideBkash.mutate({ id: request.id, isReceived: false, reviewNote: reason.trim() || undefined });
                     }}
                     className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    পাইনি
+                    I did not get it
                   </button>
                 </div>
               </div>
@@ -189,17 +196,17 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                   onClick={() => decideCash.mutate({ id: request.id, isReceived: true })}
                   className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
                 >
-                  টাকা পেয়েছি
+                  I received the money
                 </button>
                 <button
                   type="button"
                   disabled={decideCash.isPending}
                   onClick={() => {
-                    if (window.confirm(`${formatTaka(request.amount ?? 0)} পাননি? রিকোয়েস্ট বাতিল হবে, ডিউ যেমন আছে থাকবে।`)) decideCash.mutate({ id: request.id, isReceived: false });
+                    if (window.confirm(`Did you not get ${formatTaka(request.amount ?? 0)}? The request will be cancelled and the due stays as it is.`)) decideCash.mutate({ id: request.id, isReceived: false });
                   }}
                   className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  পাইনি
+                  I did not get it
                 </button>
               </div>
             )}

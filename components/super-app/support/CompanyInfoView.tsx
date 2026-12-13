@@ -83,7 +83,7 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
       {(isLoading || reviews.length > 0) && (
         <section className="flex w-full flex-col gap-[12px]">
           <div className="flex items-end justify-between gap-[8px]">
-            <SectionHeading eyebrow="অ্যাপ রিভিউ" />
+            <SectionHeading eyebrow="App reviews" />
             {reviews.length > 0 && (
               <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
                 <ReviewStars rating={Math.round(average)} className="text-[13px]" />
@@ -103,7 +103,7 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
         </section>
       )}
 
-      {/* "আমাদের সম্পর্কে" is About Us' opening text (Settings → About Us); the old company "about" until it is written. */}
+      {/* "About us" is About Us' opening text (Settings → About Us); the old company "about" until it is written. */}
       <CompanyAbout fallback={profile.bio?.trim() || ''} onOpen={onOpenPage} />
       <CompanyContactCard onOpen={onOpenPage} />
 

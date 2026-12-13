@@ -59,15 +59,15 @@ const CREATOR_HOW: Record<string, string> = {
 const PAYMENT_STATUS_TEXT: Record<string, string> = { UNPAID: 'Unpaid', PARTIAL: 'Partly paid', PAID: 'Paid', REFUNDED: 'Refunded' };
 
 const RECEIPT_ROLE_TEXT: Record<string, string> = {
-  ADMIN: 'অ্যাডমিন',
-  COUNSELOR: 'কাউন্সিলর',
-  MANAGER: 'ম্যানেজার',
-  SUPPORT: 'সাপোর্ট',
-  HR: 'এইচআর',
+  ADMIN: 'Admin',
+  COUNSELOR: 'Counselor',
+  MANAGER: 'Manager',
+  SUPPORT: 'Support',
+  HR: 'HR',
 };
 
 /*
- * "টাকা গ্রহণ করেছেন": for each payment on this order, online or cash, the staff member who confirmed it — their
+ * "Who took the money": for each payment on this order, online or cash, the staff member who confirmed it — their
  * name, their number and when (owner, 2026-12-12). Office staff only; the API refuses anyone else, and the panel
  * only asks for it when the viewer is staff. Nothing shows while no payment has been confirmed.
  */
@@ -77,10 +77,10 @@ function PaymentReceivedBy({ orderId }: { orderId: string }) {
   return (
     <>
       {receipts.map((receipt) => (
-        <Fact key={receipt.id} label={`টাকা গ্রহণ করেছেন (${receipt.method === 'ONLINE' ? 'অনলাইন' : 'ক্যাশ'})`}>
+        <Fact key={receipt.id} label={`Money received by (${receipt.method === 'ONLINE' ? 'online' : 'cash'})`}>
           <span className="flex flex-col items-end">
             <span>
-              {receipt.confirmedBy?.name ?? 'অফিস'}
+              {receipt.confirmedBy?.name ?? 'Office'}
               {receipt.confirmedBy?.role && ` · ${RECEIPT_ROLE_TEXT[receipt.confirmedBy.role] ?? receipt.confirmedBy.role}`}
             </span>
             {receipt.confirmedBy?.phone && <span className="text-[12px] font-medium text-muted">{receipt.confirmedBy.phone}</span>}
@@ -178,7 +178,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         <div className="flex min-w-0 flex-col gap-[4px]">
           <p className="flex items-center gap-[2px] text-[18px] font-semibold tracking-[-0.36px] text-ink">
             <span className="truncate">#{order.referenceCode}</span>
-            <CopyButton value={order.referenceCode} label="অর্ডার নম্বর কপি করুন" size={16} />
+            <CopyButton value={order.referenceCode} label="Copy the order number" size={16} />
           </p>
           <p className="truncate text-[13px] font-medium text-muted">{order.service?.category?.name ?? order.service?.name ?? 'Service'}</p>
         </div>
@@ -213,7 +213,11 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           client never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
         */}
         <PhoneFact person={client} full={order.clientPhoneForWorker} />
+<<<<<<< Updated upstream
         {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">ক্লায়েন্ট OTP ভেরিফাই করেননি, তাই নম্বরটি দেখানো হচ্ছে।</p>}
+=======
+        {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">The client has not verified by OTP, so their number is shown.</p>}
+>>>>>>> Stashed changes
       </Section>
 
       <Section title="Partner">
@@ -265,7 +269,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
             <>
               <Fact label="Date">{formatScheduleDate(detail.scheduledDate)}</Fact>
               {/* A digital order has no visit window (docs/digital-service.md): its date is the deadline. */}
-              <Fact label="Time">{detail.timeSlot || 'ডেলিভারি ডেডলাইন'}</Fact>
+              <Fact label="Time">{detail.timeSlot || 'Delivery deadline'}</Fact>
             </>
           )}
         </Section>

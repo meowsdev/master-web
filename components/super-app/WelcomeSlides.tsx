@@ -277,7 +277,7 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
       })}
 
       {current.kind === 'VIDEO' && (
-        <button type="button" onClick={() => setIsMuted((value) => !value)} aria-label={isMuted ? 'Sound on' : 'Sound off'} title={isMuted ? 'সাউন্ড চালু' : 'সাউন্ড বন্ধ'} className={`${roundButtonClass} absolute right-[16px] top-[16px] z-20`}>
+        <button type="button" onClick={() => setIsMuted((value) => !value)} aria-label={isMuted ? 'Sound on' : 'Sound off'} title={isMuted ? 'Sound on' : 'Sound off'} className={`${roundButtonClass} absolute right-[16px] top-[16px] z-20`}>
           <HugeiconsIcon icon={isMuted ? VolumeOffIcon : VolumeHighIcon} size={18} />
         </button>
       )}

@@ -111,12 +111,12 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
 
   // Names what is still missing, so a greyed-out Confirm button always explains itself.
   const missingFields = [
-    !subService && 'সমস্যা',
-    !isDeadline && !districtId && 'জেলা',
-    !isDeadline && !upazilaId && 'উপজেলা',
-    !isDeadline && !addressDetail.trim() && 'ঠিকানা',
-    !scheduledDate && (isDeadline ? 'ডেডলাইন' : 'তারিখ'),
-    !isDeadline && !timeSlot && 'টাইম',
+    !subService && 'Problem',
+    !isDeadline && !districtId && 'District',
+    !isDeadline && !upazilaId && 'Upazila',
+    !isDeadline && !addressDetail.trim() && 'Address',
+    !scheduledDate && (isDeadline ? 'Deadline' : 'Date'),
+    !isDeadline && !timeSlot && 'Time',
   ].filter((field): field is string => Boolean(field));
 
   const submit = async () => {

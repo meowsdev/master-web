@@ -11,7 +11,7 @@ import { useAdminMember } from '@/hooks/useAdminMember';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { KycGender, MemberKyc, partnerKycService } from '@/services/partner-kyc.service';
 import {
-  BN_DIGITS,
+  STEP_NUMBERS,
   ContactsStep,
   DocumentsStep,
   KycDraft,
@@ -68,9 +68,9 @@ export function AdminKycFillPanel({ adminId, memberId, onClose }: { adminId: str
   const { data: info, isLoading, isError } = useQuery({ queryKey: ['admin-member-kyc', adminId, memberId], queryFn: () => partnerKycService.getForMember(memberId) });
 
   return (
-    <SidePanelShell title="KYC পূরণ করে ভেরিফাই" onClose={onClose}>
+    <SidePanelShell title="Fill in the KYC and verify" onClose={onClose}>
       {(isLoading || !member) && !isError && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">তথ্য আনা যায়নি।</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">The details could not be fetched.</p>}
       {info && member && (
         <FillForm
           adminId={adminId}
@@ -123,7 +123,11 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
+<<<<<<< Updated upstream
       toast.success('KYC পূরণ ও ভেরিফাই হয়েছে। পার্টনার এখন অর্ডার পাবে।');
+=======
+      toast.success('The KYC is filled in and verified. The partner now gets orders.');
+>>>>>>> Stashed changes
       void queryClient.invalidateQueries({ queryKey: ['admin-member-kyc', adminId, memberId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
       onDone();
@@ -133,10 +137,10 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
       if ((error as { response?: { status?: number } })?.response?.status === 409) {
         setHasAcceptedTerms(false);
         void termsQuery.refetch();
-        toast.info('শর্তাবলি বদলেছে। নতুনগুলো পড়ে আবার মেনে নিন।');
+        toast.info('The terms have changed. Read the new ones and accept them again.');
         return;
       }
-      toast.error(apiError(error, 'সেভ করা যায়নি।'));
+      toast.error(apiError(error, 'It could not be saved.'));
     },
   });
 
@@ -151,28 +155,38 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         isSending={verify.isPending}
         onBack={() => setIsReadingTerms(false)}
         onConfirm={() => verify.mutate()}
+<<<<<<< Updated upstream
         confirmLabel="সেভ ও ভেরিফাই করুন"
         intro="পার্টনারকে নিচের শর্তগুলো পড়ে শোনান। তিনি রাজি হলে টিক দিয়ে সেভ করুন।"
         acceptLabel="পার্টনার উপরের সব শর্ত পড়েছেন / শুনেছেন, বুঝেছেন এবং মেনে নিয়েছেন। তার কাজ ও আচরণের সম্পূর্ণ দায়ভার তার নিজের।"
+=======
+        confirmLabel="Save and verify"
+        intro="Read the terms below out to the partner. If they agree, tick the box and save."
+        acceptLabel="The partner has read or heard all the terms above, understood them and accepted them. Full responsibility for their work and conduct is their own."
+>>>>>>> Stashed changes
       />
     );
 
   return (
     <div className="pb-[24px]">
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
+<<<<<<< Updated upstream
         পার্টনার নিজে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। শেষে শর্তাবলি পড়ে মেনে নিলে সাথে সাথে ভেরিফাইড হবে এবং অর্ডার পাবে।
+=======
+        Fill in, on their behalf, exactly the four steps a partner fills in themselves. Once the terms are read and accepted at the end, they are verified at once and start getting orders.
+>>>>>>> Stashed changes
       </p>
 
       <StepBar current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
       <h3 className="mt-[18px] text-[16px] font-semibold text-ink">
-        ধাপ {BN_DIGITS[draft.step]}: {STEPS[draft.step]}
+        Step {STEP_NUMBERS[draft.step]}: {STEPS[draft.step]}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
       {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} upload={(file) => partnerKycService.uploadForMember(memberId, file)} />}
       {draft.step === 2 && (
         <>
-          <p className="mt-[4px] text-[12px] font-medium text-muted">যেসব উপজেলায় গিয়ে কাজ করবেন সেগুলো বেছে নিন। এই এলাকার অর্ডারই তার কাছে যাবে।</p>
+          <p className="mt-[4px] text-[12px] font-medium text-muted">Choose the upazilas they will travel to for work. Only orders in that area go to them.</p>
           <AreaPicker areas={areas} onChange={setAreas} />
         </>
       )}
@@ -181,7 +195,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
       <div className="mt-[28px] flex items-center gap-[10px]">
         {draft.step > 0 && (
           <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-            পেছনে
+            Back
           </button>
         )}
         <button
@@ -195,10 +209,10 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
           }}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {isLast ? 'শর্তাবলি ও ভেরিফাই' : 'পরবর্তী'}
+          {isLast ? 'Terms and verify' : 'Next'}
         </button>
       </div>
-      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">বাকি আছে: {missing.join(', ')}</p>}
+      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
     </div>
   );
 }
@@ -209,7 +223,7 @@ export function AreaPicker({ areas, onChange }: { areas: Area[]; onChange: (area
   const { districts, upazilas } = useLocationOptions(districtId);
   const isChosen = (upazilaId: number) => areas.some((area) => area.upazilaId === upazilaId);
   const toggle = (upazila: { id: number; districtId: number; bnName: string; name: string }) =>
-    onChange(isChosen(upazila.id) ? areas.filter((area) => area.upazilaId !== upazila.id) : [...areas, { districtId: upazila.districtId, upazilaId: upazila.id, name: upazila.bnName || upazila.name }]);
+    onChange(isChosen(upazila.id) ? areas.filter((area) => area.upazilaId !== upazila.id) : [...areas, { districtId: upazila.districtId, upazilaId: upazila.id, name: upazila.name }]);
 
   return (
     <>
@@ -218,7 +232,7 @@ export function AreaPicker({ areas, onChange }: { areas: Area[]; onChange: (area
           {areas.map((area) => (
             <span key={area.upazilaId} className="flex items-center gap-[4px] rounded-full bg-secondary px-[10px] py-[4px] text-[12px] font-semibold text-ink">
               {area.name ?? area.upazilaId}
-              <button type="button" aria-label="বাদ দিন" onClick={() => onChange(areas.filter((item) => item.upazilaId !== area.upazilaId))} className="cursor-pointer">
+              <button type="button" aria-label="Remove" onClick={() => onChange(areas.filter((item) => item.upazilaId !== area.upazilaId))} className="cursor-pointer">
                 <HugeiconsIcon icon={Cancel01Icon} size={12} />
               </button>
             </span>
@@ -227,9 +241,9 @@ export function AreaPicker({ areas, onChange }: { areas: Area[]; onChange: (area
       )}
       <OrderSelect
         icon={Location01Icon}
-        placeholder="জেলা বেছে নিন"
+        placeholder="Choose a district"
         value={districtId ? String(districtId) : ''}
-        options={districts.map((item) => ({ value: String(item.id), label: item.bnName || item.name }))}
+        options={districts.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => setDistrictId(value ? Number(value) : null)}
       />
       {districtId && (
@@ -237,12 +251,12 @@ export function AreaPicker({ areas, onChange }: { areas: Area[]; onChange: (area
           {upazilas.map((upazila) => (
             <label key={upazila.id} className="flex cursor-pointer items-center gap-[6px] text-[13px] font-medium text-ink">
               <input type="checkbox" checked={isChosen(upazila.id)} onChange={() => toggle(upazila)} className="size-[16px] accent-primary" />
-              {upazila.bnName || upazila.name}
+              {upazila.name}
             </label>
           ))}
         </div>
       )}
-      {areas.length === 0 && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">অন্তত একটি উপজেলা বেছে নিন।</p>}
+      {areas.length === 0 && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">Choose at least one upazila.</p>}
     </>
   );
 }

@@ -137,7 +137,7 @@ export function SuperAppSidebar({
       style={{ fontFamily: 'var(--font-brand)' }}
     >
       {user && activeRailTab === 'NOTIFICATIONS' ? (
-        /* The bell's own list, for every role (owner, 2026-12-10): All / আনরিড / পড়া, a row opens its order. */
+        /* The bell's own list, for every role (owner, 2026-12-10): All / Unread / Read, a row opens its order. */
         <NotificationsSidebar
           user={user}
           onOpened={() => setMobileView('CHAT')}
@@ -147,7 +147,11 @@ export function SuperAppSidebar({
           profileSlot={<RoleSidebarHeader user={user} role={activeRole} onStartNewOrder={onStartNewOrder} />}
         />
       ) : isStaff && user && memberChatRole ? (
+<<<<<<< Updated upstream
         /* Staff: the one Support page (owner, 2026-12-07): broadcast, then "ক্লায়েন্ট | পার্টনার | স্পেশালিস্ট"
+=======
+        /* Staff: the one Support page (owner, 2026-12-07): broadcast, then "Client | Partner | Specialist"
+>>>>>>> Stashed changes
            tabs, then the chosen list with its own search and chips. Each tab is still its own rail tab value, so the
            canvas and everything else keep working as before. */
         <SupportDirectorySidebar

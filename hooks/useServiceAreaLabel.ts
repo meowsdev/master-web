@@ -7,5 +7,5 @@ export function useServiceAreaLabel(districtId?: number | null, upazilaId?: numb
   const { districts, upazilas } = useLocationOptions(districtId ?? null);
   const district = districts.find((item) => item.id === districtId);
   const upazila = upazilas.find((item) => item.id === upazilaId);
-  return [upazila?.bnName, district?.bnName].filter(Boolean).join(', ');
+  return [upazila?.name, district?.name].filter(Boolean).join(', ');
 }

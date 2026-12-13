@@ -40,6 +40,7 @@ function usePartnerTerms(enabled: boolean) {
 
 /** The tabs, in the order people look for them: who we are, how to reach us, then the rules, data, money, the visit. */
 const PAGE_TABS: { key: CompanyPageKey; label: string }[] = [
+<<<<<<< Updated upstream
   { key: 'ABOUT', label: 'আমাদের সম্পর্কে' },
   { key: 'CONTACT', label: 'যোগাযোগ' },
   { key: 'TERMS', label: 'শর্তাবলি' },
@@ -48,8 +49,18 @@ const PAGE_TABS: { key: CompanyPageKey; label: string }[] = [
   { key: 'DELIVERY', label: 'সার্ভিস ডেলিভারি' },
   // Partners, specialists and visitors who may join; a client does not need them.
   { key: 'PARTNER_TERMS', label: 'পার্টনারের শর্তাবলি' },
+=======
+  { key: 'ABOUT', label: 'About us' },
+  { key: 'CONTACT', label: 'Contact' },
+  { key: 'TERMS', label: 'Terms' },
+  { key: 'PRIVACY', label: 'Privacy policy' },
+  { key: 'REFUND', label: 'Refund and cancellation' },
+  { key: 'DELIVERY', label: 'Service delivery' },
+  // Partners, specialists and visitors who may join; a client does not need them.
+  { key: 'PARTNER_TERMS', label: 'Partner terms' },
+>>>>>>> Stashed changes
   // About one's own account: logged in only.
-  { key: 'DELETE_ACCOUNT', label: 'অ্যাকাউন্ট ডিলিট' },
+  { key: 'DELETE_ACCOUNT', label: 'Delete account' },
 ];
 
 /** The title of a page opened in the middle area. */
@@ -113,12 +124,12 @@ export function CompanyPageTabs({ onOpen }: { onOpen?: (key: CompanyPageKey) => 
   if (tabs.length === 0) return null;
   return (
     <div className="w-full">
-      <ChipRow chips={tabs} activeId={openKey} onSelect={(key) => onOpen?.(key)} label="তথ্য ও নীতিমালা" rowClassName="py-[4px]" />
+      <ChipRow chips={tabs} activeId={openKey} onSelect={(key) => onOpen?.(key)} label="Information and policies" rowClassName="py-[4px]" />
     </div>
   );
 }
 
-/** "আমাদের সম্পর্কে": About Us' opening text, and the whole page (in the middle area) when it has more. */
+/** "About us": About Us' opening text, and the whole page (in the middle area) when it has more. */
 export function CompanyAbout({ fallback, onOpen }: { fallback: string; onOpen?: (key: CompanyPageKey) => void }) {
   const { data: page, isLoading } = useSitePage('ABOUT');
   if (isLoading) return <Skeleton className="h-[96px] w-full rounded-[12px]" />;
@@ -127,9 +138,9 @@ export function CompanyAbout({ fallback, onOpen }: { fallback: string; onOpen?: 
   if (!about) return null;
   return (
     <section className="flex w-full flex-col gap-[10px]">
-      <SectionHeading eyebrow="আমাদের সম্পর্কে" />
+      <SectionHeading eyebrow="About us" />
       <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{about}</p>
-      {onOpen && hasMore(page) && <ReadMore label="পুরোটা পড়ুন" onClick={() => onOpen('ABOUT')} />}
+      {onOpen && hasMore(page) && <ReadMore label="Read all of it" onClick={() => onOpen('ABOUT')} />}
     </section>
   );
 }
@@ -141,16 +152,16 @@ export function CompanyContactCard({ onOpen }: { onOpen?: (key: CompanyPageKey) 
   const contact = page?.contact;
   const rows = contact
     ? [
-        { icon: Location01Icon, label: 'অফিস', value: contact.address.trim(), href: null },
-        { icon: Call02Icon, label: 'ফোন', value: contact.phone.trim(), href: contact.phone.trim() ? `tel:${contact.phone.trim()}` : null },
-        { icon: Mail01Icon, label: 'ইমেইল', value: contact.email.trim(), href: contact.email.trim() ? `mailto:${contact.email.trim()}` : null },
-        { icon: Clock01Icon, label: 'সাপোর্টের সময়', value: contact.hours.trim(), href: null },
+        { icon: Location01Icon, label: 'Office', value: contact.address.trim(), href: null },
+        { icon: Call02Icon, label: 'Phone', value: contact.phone.trim(), href: contact.phone.trim() ? `tel:${contact.phone.trim()}` : null },
+        { icon: Mail01Icon, label: 'Email', value: contact.email.trim(), href: contact.email.trim() ? `mailto:${contact.email.trim()}` : null },
+        { icon: Clock01Icon, label: 'Support hours', value: contact.hours.trim(), href: null },
       ].filter((row) => row.value)
     : [];
   if (rows.length === 0) return null;
   return (
     <section className="flex w-full flex-col gap-[12px]">
-      <SectionHeading eyebrow="যোগাযোগ" />
+      <SectionHeading eyebrow="Contact" />
       <ul className="flex flex-col divide-y divide-line rounded-[16px] border border-line bg-white">
         {rows.map((row) => (
           <li key={row.label} className="flex items-start gap-[12px] px-[14px] py-[12px]">
@@ -170,7 +181,7 @@ export function CompanyContactCard({ onOpen }: { onOpen?: (key: CompanyPageKey) 
           </li>
         ))}
       </ul>
-      {onOpen && hasMore(page) && <ReadMore label="যোগাযোগের সব তথ্য" onClick={() => onOpen('CONTACT')} />}
+      {onOpen && hasMore(page) && <ReadMore label="All the contact details" onClick={() => onOpen('CONTACT')} />}
     </section>
   );
 }
@@ -194,7 +205,7 @@ export function CompanyDrawerFooter() {
     <footer className="flex w-full flex-col gap-[14px] border-t border-line pt-[20px]">
       {/* The full logo (mark + name), the same static file as the logged-out header. */}
       <Image src="/brand/full-logo.svg" alt={company?.name || 'SupeerApp'} width={121} height={24} className="h-[24px] w-auto self-start" />
-      <nav aria-label="ওয়েবসাইটের পেজ" className="grid grid-cols-2 gap-x-[16px] gap-y-[8px]">
+      <nav aria-label="Website pages" className="grid grid-cols-2 gap-x-[16px] gap-y-[8px]">
         {FOOTER_PAGES.map((page) => (
           <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-semibold text-ink hover:text-primary hover:underline">
             {page.label}
@@ -234,20 +245,24 @@ export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
     );
   }
   const body = isPartnerTerms ? partnerTerms.data && <TermsText terms={partnerTerms.data} /> : sitePage.data && <SitePageView page={sitePage.data} />;
+<<<<<<< Updated upstream
   if (!body) return <p className="py-[24px] text-center text-[14px] font-medium text-muted">এই পেজটি এখনো লেখা হয়নি।</p>;
+=======
+  if (!body) return <p className="py-[24px] text-center text-[14px] font-medium text-muted">This page has not been written yet.</p>;
+>>>>>>> Stashed changes
   return (
     <div className="flex flex-col gap-[12px]">
       {body}
       <div className="flex flex-wrap items-center justify-between gap-[8px]">
         {updatedAt && (
           <p className="text-[12px] font-medium text-muted">
-            সর্বশেষ আপডেট: {new Date(updatedAt).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}
+            Last updated: {new Date(updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         )}
         {!isPartnerTerms && (
           <a href={SITE_PAGE_PATH[pageKey as SitePageKey]} target="_blank" rel="noreferrer" className="flex items-center gap-[4px] text-[13px] font-semibold text-primary hover:underline">
             <HugeiconsIcon icon={LinkSquare02Icon} size={16} />
-            ওয়েবসাইটে খুলুন
+            Open on the website
           </a>
         )}
       </div>

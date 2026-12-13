@@ -41,12 +41,12 @@ export function useSpecialistJobAlerts({ isSpecialist, userId, playSound }: Spec
       refreshJobs();
       playSound('offer');
       const label = describeJob(job);
-      toast.success(`🔧 নতুন কাজ পেয়েছেন${label ? `: ${label}` : ''}`, { duration: 8000 });
+      toast.success(`🔧 You have a new job${label ? `: ${label}` : ''}`, { duration: 8000 });
     };
     const handleUnassigned = (job: JobNotice) => {
       refreshJobs();
       const label = describeJob(job);
-      toast.info(`এই কাজটি আপনার থেকে সরানো হয়েছে${label ? `: ${label}` : ''}`, { duration: 8000 });
+      toast.info(`This job was taken off you${label ? `: ${label}` : ''}`, { duration: 8000 });
     };
 
     socket.on('jobAssigned', handleAssigned);

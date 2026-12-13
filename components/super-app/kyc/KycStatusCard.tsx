@@ -2,16 +2,16 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Alert02Icon, CheckmarkBadge01Icon, Clock01Icon } from '@hugeicons/core-free-icons';
 import { MyKyc } from '@/services/partner-kyc.service';
 
-export const formatKycDate = (iso: string) => new Date(iso).toLocaleDateString('bn-BD-u-nu-latn', { day: 'numeric', month: 'long' });
+export const formatKycDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
 /** Where the partner's verification stands, and what it means for getting orders. */
 export function kycStatusView(info: Pick<MyKyc, 'kyc' | 'canReceiveOrders' | 'graceUntil'>) {
   const status = info.kyc?.status;
-  const grace = info.graceUntil && info.canReceiveOrders ? ` ${formatKycDate(info.graceUntil)} পর্যন্ত অর্ডার পাবেন।` : '';
-  if (status === 'APPROVED') return { tone: 'ok' as const, title: 'ভেরিফাইড', text: 'আপনার পরিচয় যাচাই হয়েছে।' };
-  if (status === 'PENDING') return { tone: 'wait' as const, title: 'যাচাই চলছে', text: `এডমিন আপনার তথ্য দেখছে। জমা দেওয়ার ৩ দিনের মধ্যে ভেরিফিকেশন সম্পন্ন হবে। ভেরিফিকেশন ছাড়া কোনো অর্ডার পাবেন না।${grace}` };
-  if (status === 'REJECTED') return { tone: 'bad' as const, title: 'আবার জমা দিন', text: `${info.kyc?.rejectReason ?? 'তথ্য ঠিক করে আবার জমা দিন।'}${grace}` };
-  return { tone: 'bad' as const, title: 'ভেরিফিকেশন বাকি', text: `ভেরিফিকেশন ছাড়া কোনো অর্ডার পাবেন না। তথ্য জমা দিন; ৩ দিনের মধ্যে যাচাই সম্পন্ন হবে।${grace}` };
+  const grace = info.graceUntil && info.canReceiveOrders ? ` You keep getting orders until ${formatKycDate(info.graceUntil)}.` : '';
+  if (status === 'APPROVED') return { tone: 'ok' as const, title: 'Verified', text: 'Your identity has been verified.' };
+  if (status === 'PENDING') return { tone: 'wait' as const, title: 'Being checked', text: `An admin is looking at your details. Verification finishes within 3 days of submitting. Without verification you get no orders.${grace}` };
+  if (status === 'REJECTED') return { tone: 'bad' as const, title: 'Submit again', text: `${info.kyc?.rejectReason ?? 'Fix the details and submit again.'}${grace}` };
+  return { tone: 'bad' as const, title: 'Verification pending', text: `Without verification you get no orders. Submit your details; the check finishes within 3 days.${grace}` };
 }
 
 const TONE = {

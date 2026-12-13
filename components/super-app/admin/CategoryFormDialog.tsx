@@ -61,14 +61,14 @@ export function CategoryFormDialog({
     // Shrunk in the browser before upload (services/admin.service → shrinkImageFile), like the profile photo,
     // so a big picture is stored small and still sharp.
     if (file.size > 20 * 1024 * 1024) {
-      toast.error('ছবি 20MB-এর বেশি হতে পারবে না');
+      toast.error('The picture cannot be larger than 20MB');
       return;
     }
     setIsUploading(true);
     try {
       setIconUrl(await adminService.uploadServicePicture(file));
     } catch {
-      toast.error('Icon upload হয়নি, আবার চেষ্টা করুন');
+      toast.error('The icon was not uploaded, try again');
     } finally {
       setIsUploading(false);
     }
@@ -89,12 +89,12 @@ export function CategoryFormDialog({
         <div className="flex flex-col items-center gap-[8px]">
           <ProfilePhoto photoUrl={iconUrl} onPick={(file) => void pickIcon(file)} isUploading={isUploading} label="Choose category icon" isLogo />
           <span className="text-[13px] font-medium text-muted">
-            {isUploading ? 'আপলোড হচ্ছে...' : iconUrl ? 'ছবিতে চাপ দিয়ে বদলান' : 'আইকন বেছে নিন (JPG, PNG, WEBP)'}
+            {isUploading ? 'Uploading...' : iconUrl ? 'Tap the picture to change it' : 'Choose an icon (JPG, PNG, WEBP)'}
           </span>
         </div>
 
-        <input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Category নাম" className={inputClass} />
-        <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="বাংলা নাম (ঐচ্ছিক)" className={inputClass} />
+        <input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Category name" className={inputClass} />
+        <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="Bengali name (optional)" className={inputClass} />
 
         <button
           type="submit"

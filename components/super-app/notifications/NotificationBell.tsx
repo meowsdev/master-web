@@ -13,7 +13,7 @@ export function NotificationBell({ isActive, onClick }: { isActive: boolean; onC
   return (
     <RailIconButton
       icon={Notification03Icon}
-      label="নোটিফিকেশন"
+      label="Notifications"
       isActive={isActive}
       onClick={onClick}
       badge={<RailUnreadBadge count={unreadCount} />}

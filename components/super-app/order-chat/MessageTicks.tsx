@@ -35,7 +35,7 @@ export function MessageTicks({ people, messageId, messageAt, senderId, senderNam
   if (!isMine && !canOpenDetails) return null;
   if (total === 0) return null;
 
-  const label = isReadByAll ? 'সবাই দেখেছেন' : isReadBySome ? `${seen.length}/${total} দেখেছেন` : 'পাঠানো হয়েছে';
+  const label = isReadByAll ? 'Everyone has seen it' : isReadBySome ? `${seen.length}/${total} have seen it` : 'Sent';
   const ticks = (
     <HugeiconsIcon
       icon={isReadBySome ? TickDouble02Icon : Tick02Icon}
@@ -59,8 +59,8 @@ export function MessageTicks({ people, messageId, messageAt, senderId, senderNam
         choose({ orderId, messageId, messageAt, senderId, senderName: senderName ?? null });
         openPanel(orderId, 'messageSeen');
       }}
-      title={`${label} · কে কে দেখেছেন`}
-      aria-label={`${label}. কে কে দেখেছেন দেখুন`}
+      title={`${label} · who has seen it`}
+      aria-label={`${label}. See who has seen it`}
       className="flex shrink-0 cursor-pointer items-center"
     >
       {ticks}

@@ -10,7 +10,11 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { UNSERVED_REQUESTS_QUERY_KEY, UnservedRequestStatus, unservedOrderRequestsService } from '@/services/unserved-order-requests.service';
 import { UNSERVED_STATUS_LABEL, unservedPlace, useUnservedRequests } from './useUnservedRequests';
 
+<<<<<<< Updated upstream
 const CREATOR_LABEL = { CLIENT: 'Client নিজে', ADMIN: 'Staff', PARTNER: 'Partner' } as const;
+=======
+const CREATOR_LABEL = { CLIENT: 'The client', ADMIN: 'Staff', PARTNER: 'Partner' } as const;
+>>>>>>> Stashed changes
 
 const errorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -63,7 +67,11 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
   return (
     <SidePanelShell title="Unserved order" onClose={onClose}>
       <p className="rounded-[12px] bg-surface p-[12px] text-[13px] font-medium text-muted">
+<<<<<<< Updated upstream
         এই এলাকায় এই সার্ভিসের কোনো পার্টনার ছিল না, তাই অর্ডার তৈরি হয়নি। এলাকা কভার হলে ক্লায়েন্টকে জানিয়ে &quot;জানানো হয়েছে&quot; দিন।
+=======
+        There was no partner for this service in this area, so no order was created. Once the area is covered, tell the client and mark it &quot;Told them&quot;.
+>>>>>>> Stashed changes
       </p>
 
       <div className="mt-[12px] divide-y divide-line">
@@ -89,7 +97,7 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
 
       {request.description && (
         <div className="mt-[12px] rounded-[12px] bg-surface p-[12px] text-[13px] text-ink">
-          <p className="mb-[4px] font-semibold">বিস্তারিত</p>
+          <p className="mb-[4px] font-semibold">Details</p>
           {request.description}
         </div>
       )}
@@ -113,14 +121,14 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
         onChange={(event) => setNote(event.target.value)}
         maxLength={500}
         rows={2}
-        placeholder="Staff note (ঐচ্ছিক)"
+        placeholder="Staff note (optional)"
         className="mt-[16px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
       />
 
       <div className="mt-[16px] flex flex-wrap justify-center gap-[8px]">
         {request.status !== 'NOTIFIED' && (
           <button type="button" disabled={isSaving} onClick={() => save('NOTIFIED')} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-            জানানো হয়েছে
+            Told them
           </button>
         )}
         {request.status !== 'CLOSED' && (

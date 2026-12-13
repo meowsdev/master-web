@@ -37,7 +37,7 @@ export function SiteFooter() {
               ))
             )}
           </div>
-          <nav aria-label="তথ্য ও নীতিমালা" className="grid grid-cols-2 gap-x-[24px] gap-y-[8px] sm:grid-cols-2">
+          <nav aria-label="Information and policies" className="grid grid-cols-2 gap-x-[24px] gap-y-[8px] sm:grid-cols-2">
             {FOOTER_PAGES.map((page) => (
               <Link key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-semibold text-ink hover:text-primary hover:underline">
                 {page.label}

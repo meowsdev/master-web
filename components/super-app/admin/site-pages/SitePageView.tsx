@@ -16,7 +16,7 @@ export function SitePageView({ page }: { page: { title: string; intro: string; s
 
   return (
     <article className="rounded-[12px] border border-line bg-white p-[16px] text-ink">
-      <h2 className="text-[18px] font-bold tracking-[-0.3px]">{page.title || '(শিরোনাম নেই)'}</h2>
+      <h2 className="text-[18px] font-bold tracking-[-0.3px]">{page.title || '(no title)'}</h2>
       {page.intro && <p className="mt-[8px] whitespace-pre-line text-[14px] leading-relaxed">{page.intro}</p>}
       {contactRows.length > 0 && (
         <dl className="mt-[12px] flex flex-col gap-[6px]">

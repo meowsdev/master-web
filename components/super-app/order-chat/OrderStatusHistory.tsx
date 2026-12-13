@@ -17,8 +17,13 @@ const ROLE_LABEL: Record<string, string> = {
 
 /**
  * The bubble's title and text. A status move reads "In progress → Cancelled", a hold "Hold" / "Resume". A row where
+<<<<<<< Updated upstream
  * neither changed (the partner's "পৌঁছেছেন, কাজ শুরু", an admin's "পার্টনার বদল: …") carries its own words in the
  * reason: its first line is the title, the rest the text (it used to say "পার্টনার বদল" for every such row, even an
+=======
+ * neither changed (the partner's "They have arrived, work started", an admin's "Partner change: …") carries its own words in the
+ * reason: its first line is the title, the rest the text (it used to say "Partner change" for every such row, even an
+>>>>>>> Stashed changes
  * arrival; owner, 2026-12-08).
  */
 function titleAndText(entry: OrderStatusLogEntry): { title: string; text: string } {
@@ -44,7 +49,7 @@ interface Bubble {
   isMine: boolean;
   title: string;
   text: string;
-  /** e.g. "Khaled Hasan (Admin) অনুমোদন দিয়েছেন". */
+  /** e.g. "Khaled Hasan (Admin) approved it". */
   note?: string;
   at: string;
   isRejected?: boolean;
@@ -75,7 +80,7 @@ export function useStatusHistoryItems(orderId: string, showRequests = false): Ti
       by: who(entry.changedByName, entry.changedByRole),
       isMine: entry.isMine === true,
       ...titleAndText(entry),
-      note: entry.approvedByName ? (entry.approvedByName.startsWith('অটো') ? entry.approvedByName : `${entry.approvedByName} (Admin) অনুমোদন দিয়েছেন`) : undefined,
+      note: entry.approvedByName ? (entry.approvedByName.startsWith('Auto') ? entry.approvedByName : `${entry.approvedByName} (Admin) approved it`) : undefined,
       at: entry.createdAt,
     })),
     ...(showRequests ? requests : [])
@@ -84,9 +89,9 @@ export function useStatusHistoryItems(orderId: string, showRequests = false): Ti
         key: `status-request-${request.id}`,
         by: `${request.decidedByName || 'Admin'} (Admin)`,
         isMine: request.isDecidedByMe === true,
-        title: `${request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel'}-এর অনুরোধ বাতিল`,
-        text: `অনুরোধ: ${request.reason}\nAdmin: ${request.decisionNote ?? ''}`,
-        note: `${who(request.requestedByName, request.requestedByRole)} চেয়েছিলেন`,
+        title: `${request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel'} request rejected`,
+        text: `Request: ${request.reason}\nAdmin: ${request.decisionNote ?? ''}`,
+        note: `${who(request.requestedByName, request.requestedByRole)} asked for it`,
         at: request.decidedAt ?? request.createdAt,
         isRejected: true,
       })),
@@ -102,7 +107,7 @@ function StatusHistoryBubble({ by, isMine, title, text, note, at, isRejected }: 
       className={`w-fit max-w-[75%] shrink-0 rounded-[12px] border-l-[3px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'} ${isRejected ? 'border-[#d64545]' : isMine ? 'border-primary' : 'border-secondary'}`}
     >
       {!isMine && <p className="mb-[2px] text-[12px] font-semibold text-muted">{by}</p>}
-      <p className="text-[11px] font-medium text-muted">স্ট্যাটাস আপডেট</p>
+      <p className="text-[11px] font-medium text-muted">Status update</p>
       <p className="text-[14px] font-semibold">{title}</p>
       {text && <p className="mt-[2px] whitespace-pre-line break-words text-[13px] font-medium">{text}</p>}
       {note && <p className="mt-[2px] text-[12px] font-medium text-muted">{note}</p>}

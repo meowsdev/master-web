@@ -44,6 +44,6 @@ export function followUpState(order: Order, now = Date.now()): FollowUpState | n
   return dhakaDay(at) === dhakaDay(now) ? { ms: at - now, isOverdue: false, isMissed: false, at } : null;
 }
 
-/** "10 ডিসেম্বর, 10:00 AM": the follow-up's day and time in Dhaka. */
+/** "10 December, 10:00 AM": the follow-up's day and time in Dhaka. */
 export const formatFollowUpAt = (iso: string) =>
-  new Date(iso).toLocaleString('bn-BD-u-nu-latn', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+  new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });

@@ -15,10 +15,10 @@ const MAX_EXTENSION_MIN = 8 * 60;
 const ARRIVAL_DISPUTE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 const EXTENSION_STATUS_LABEL: Record<OrderTimeExtension['status'], string> = {
-  PENDING: 'উত্তরের অপেক্ষায়',
-  ACCEPTED: 'Accept করা হয়েছে',
-  DECLINED: 'ফিরিয়ে দেওয়া হয়েছে',
-  AUTO_ACCEPTED: 'উত্তর না আসায় নিজে থেকে Accept',
+  PENDING: 'Waiting for an answer',
+  ACCEPTED: 'Accepted',
+  DECLINED: 'Declined',
+  AUTO_ACCEPTED: 'Accepted automatically, nobody answered',
 };
 
 const minutesSince = (iso: string, now: number) => Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
@@ -40,7 +40,11 @@ const lateBadge = `${badgeClass} bg-[#fdecec] text-[#d64545]`;
 /*
  * When the partner comes and by when the work is done, in the order chat (the same card for every role).
  * - Before arriving: the booked slot and the arrival deadline; late (red) once it passes.
+<<<<<<< Updated upstream
  * - The partner / specialist presses "পৌঁছেছি, কাজ শুরু": the work time starts; late once it runs out.
+=======
+ * - The partner / specialist presses "I have arrived, start the work": the work time starts; late once it runs out.
+>>>>>>> Stashed changes
  * - Either deadline can be moved by asking for more time before it passes; the client accepts or declines
  *   (no answer in 30 minutes = accepted). On hold the clock stops.
  * - The client can say the partner did not actually come; an admin decides.
@@ -75,62 +79,66 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
 
   const phaseBadge = isDone ? (
     <span className={`${badgeClass} ${timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'bg-[#fff4e5] text-[#b7791f]' : 'bg-secondary text-ink'}`}>
-      {timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'দেরিতে শেষ' : 'সময়মতো'}
+      {timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'Finished late' : 'On time'}
     </span>
   ) : isOnHold ? (
-    <span className={`${badgeClass} bg-[#fff4e5] text-[#b7791f]`}>Hold: সময় থেমে আছে</span>
+    <span className={`${badgeClass} bg-[#fff4e5] text-[#b7791f]`}>Hold: the clock is stopped</span>
   ) : isArrivalLate ? (
-    <span className={lateBadge}>আসতে লেট {formatDuration(arrivalLateMin)}</span>
+    <span className={lateBadge}>{formatDuration(arrivalLateMin)} late to arrive</span>
   ) : isWorkLate ? (
-    <span className={lateBadge}>কাজে লেট {formatDuration(workLateMin)}</span>
+    <span className={lateBadge}>{formatDuration(workLateMin)} late on the work</span>
   ) : timing.arrivedAt ? (
-    <span className={`${badgeClass} bg-secondary text-ink`}>কাজ চলছে</span>
+    <span className={`${badgeClass} bg-secondary text-ink`}>Work in progress</span>
   ) : (
-    <span className={`${badgeClass} bg-surface text-muted`}>আসার অপেক্ষায়</span>
+    <span className={`${badgeClass} bg-surface text-muted`}>Waiting for arrival</span>
   );
 
   return (
     <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
       <div className="mb-[8px] flex items-center justify-between gap-[8px]">
-        <p className="text-[15px] font-semibold text-ink">সময়সূচি</p>
+        <p className="text-[15px] font-semibold text-ink">Schedule</p>
         {phaseBadge}
       </div>
 
       <div className="flex flex-col gap-[4px] text-[13px] text-ink">
         <p>
-          <span className="text-muted">আসার সময়: </span>
+          <span className="text-muted">Arrival window: </span>
           {formatDhakaTime(timing.slotStart)} – {formatDhakaTime(timing.slotEnd, false)}
         </p>
         {!timing.arrivedAt && timing.arriveBy !== timing.slotEnd && (
           <p>
-            <span className="text-muted">আসতে হবে: </span>
-            {formatDhakaTime(timing.arriveBy)}-এর মধ্যে
+            <span className="text-muted">Must arrive by: </span>
+            {formatDhakaTime(timing.arriveBy)}
           </p>
         )}
         {timing.arrivedAt && (
           <p>
-            <span className="text-muted">পৌঁছেছেন: </span>
+            <span className="text-muted">Arrived: </span>
             {formatDhakaTime(timing.arrivedAt)}
-            {timing.arrivalLateMin > 0 && <span className="text-[#d64545]"> ({formatDuration(timing.arrivalLateMin)} দেরিতে)</span>}
+            {timing.arrivalLateMin > 0 && <span className="text-[#d64545]"> ({formatDuration(timing.arrivalLateMin)} late)</span>}
           </p>
         )}
         <p>
-          <span className="text-muted">কাজের সময়: </span>
+          <span className="text-muted">Work time: </span>
           {formatDuration(timing.workMinutes)}
           {timing.finishBy && (
             <>
-              <span className="text-muted">, শেষ করতে হবে </span>
-              {formatDhakaTime(timing.finishBy)}-এর মধ্যে
-              {!isDone && !isOnHold && !isWorkLate && <span className="text-muted"> ({formatDuration(minutesUntil(timing.finishBy, now))} বাকি)</span>}
+              <span className="text-muted">, must finish by </span>
+              {formatDhakaTime(timing.finishBy)}
+              {!isDone && !isOnHold && !isWorkLate && <span className="text-muted"> ({formatDuration(minutesUntil(timing.finishBy, now))} left)</span>}
             </>
           )}
         </p>
-        {isDone && timing.workLateMin > 0 && <p className="text-[#d64545]">কাজ শেষ হয়েছে {formatDuration(timing.workLateMin)} দেরিতে।</p>}
+        {isDone && timing.workLateMin > 0 && <p className="text-[#d64545]">The work finished {formatDuration(timing.workLateMin)} late.</p>}
       </div>
 
       {viewer === 'ADMIN' && timing.needsReassign && (
         <p className="mt-[10px] rounded-[8px] bg-[#fdecec] px-[10px] py-[8px] text-[12px] font-semibold text-[#d64545]">
+<<<<<<< Updated upstream
           পার্টনার ২ ঘণ্টার বেশি লেট, এখনো পৌঁছাননি। কথা বলুন বা অন্য পার্টনারকে দিন।
+=======
+          The partner is more than 2 hours late and has not arrived. Talk to them, or give the order to another partner.
+>>>>>>> Stashed changes
         </p>
       )}
 
@@ -143,13 +151,19 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             onClick={() => markArrived.mutate()}
             className={`mt-[12px] w-full ${chatActionClass}`}
           >
-            {markArrived.isPending ? 'Saving...' : 'পৌঁছেছি, কাজ শুরু'}
+            {markArrived.isPending ? 'Saving...' : 'Arrived, start work'}
           </button>
           <p className="mt-[6px] text-[12px] text-muted">
             {timing.canMarkArrived
+<<<<<<< Updated upstream
               ? 'ক্লায়েন্টের বাসায় পৌঁছে চাপুন। এরপর কাজের সময় গোনা শুরু হবে।'
               : `${formatDhakaTime(arrivalOpensAt(timing.slotStart))} থেকে চাপা যাবে।`}
             {order.isPricePending && ' দাম পাঠানো যাবে পৌঁছানোর পর।'}
+=======
+              ? 'Tap this once you reach the client’s home. The work clock starts then.'
+              : `It can be tapped from ${formatDhakaTime(arrivalOpensAt(timing.slotStart))}.`}
+            {order.isPricePending && ' The price can be sent after you arrive.'}
+>>>>>>> Stashed changes
           </p>
         </>
       )}
@@ -164,7 +178,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               <div key={extension.id} className={`rounded-[10px] border p-[10px] ${isOpen ? 'border-primary' : 'border-line'}`}>
                 <div className="flex items-center justify-between gap-[8px]">
                   <p className="text-[13px] font-semibold text-ink">
-                    {extension.kind === 'ARRIVAL' ? 'আসতে' : 'কাজ শেষ করতে'} আরও {formatDuration(extension.minutes)} চাইছেন
+                    Asking for {formatDuration(extension.minutes)} more {extension.kind === 'ARRIVAL' ? 'to arrive' : 'to finish the work'}
                   </p>
                   <span className={`${badgeClass} ${isOpen ? 'bg-[#fff4e5] text-[#b7791f]' : extension.status === 'DECLINED' ? 'bg-surface text-muted' : 'bg-secondary text-ink'}`}>
                     {EXTENSION_STATUS_LABEL[extension.status]}
@@ -173,7 +187,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                 <p className="mt-[4px] text-[12px] text-muted">
                   “{extension.reason}”{extension.requestedByName ? `: ${extension.requestedByName}` : ''}
                 </p>
-                {isOpen && <p className="mt-[4px] text-[12px] text-muted">{formatDhakaTime(extension.autoAcceptAt, false)}-এর মধ্যে উত্তর না দিলে নিজে থেকে Accept হবে।</p>}
+                {isOpen && <p className="mt-[4px] text-[12px] text-muted">Accepted automatically if nobody answers by {formatDhakaTime(extension.autoAcceptAt, false)}.</p>}
                 {canAnswer && (
                   <div className="mt-[8px] flex gap-[8px]">
                     <button
@@ -182,7 +196,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                       onClick={() => respond.mutate({ id: extension.id, accept: false })}
                       className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed"
                     >
-                      না
+                      No
                     </button>
                     <button
                       type="button"
@@ -219,12 +233,12 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               );
             }}
           >
-            <p className="text-[13px] font-semibold text-ink">{kind === 'ARRIVAL' ? 'আসতে আরও সময় চান' : 'কাজ শেষ করতে আরও সময় চান'}</p>
+            <p className="text-[13px] font-semibold text-ink">{kind === 'ARRIVAL' ? 'Ask for more time to arrive' : 'Ask for more time to finish the work'}</p>
             <input
               inputMode="decimal"
               value={askHours}
               onChange={(event) => setAskHours(sanitizeHoursInput(event.target.value))}
-              placeholder="কত ঘণ্টা? (যেমন 1 বা 1.5, সর্বোচ্চ 8)"
+              placeholder="How many hours? (e.g. 1 or 1.5, at most 8)"
               className="h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
             <textarea
@@ -232,20 +246,24 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               onChange={(event) => setAskReason(event.target.value)}
               maxLength={300}
               rows={2}
-              placeholder={kind === 'ARRIVAL' ? 'কেন? (যেমন রাস্তায় জ্যাম, আগের কাজে আটকে আছি)' : 'কেন? (যেমন কাজ বড়, পার্টস লাগবে)'}
+              placeholder={kind === 'ARRIVAL' ? 'Why? (e.g. traffic jam, stuck on an earlier job)' : 'Why? (e.g. the job is big, parts are needed)'}
               className="w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
+<<<<<<< Updated upstream
             <p className="text-[12px] text-muted">ক্লায়েন্ট Accept করলে সময়সীমা পেছাবে; ৩০ মিনিটে উত্তর না দিলে নিজে থেকে Accept হবে। প্রতিবার সর্বোচ্চ ২ বার চাওয়া যায়।</p>
+=======
+            <p className="text-[12px] text-muted">If the client accepts, the deadline moves; with no answer in 30 minutes it is accepted automatically. You can ask at most twice each time.</p>
+>>>>>>> Stashed changes
             <div className="flex gap-[8px]">
               <button type="button" onClick={() => setIsAsking(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-                বাদ দিন
+                Cancel
               </button>
               <button
                 type="submit"
                 disabled={!isAskValid || requestExtension.isPending}
                 className={`flex-1 ${chatActionClass}`}
               >
-                {requestExtension.isPending ? 'Sending...' : 'অনুরোধ পাঠান'}
+                {requestExtension.isPending ? 'Sending...' : 'Send the request'}
               </button>
             </div>
           </form>
@@ -255,7 +273,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             onClick={() => setIsAsking(true)}
             className="mt-[10px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface"
           >
-            {kind === 'ARRIVAL' ? 'আসতে দেরি হবে? সময় চান' : 'কাজে আরও সময় লাগবে? সময় চান'}
+            {kind === 'ARRIVAL' ? 'Running late? Ask for more time' : 'Need more time on the work? Ask for it'}
           </button>
         ))}
 
@@ -264,11 +282,19 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
           type="button"
           disabled={disputeArrival.isPending}
           onClick={() => {
+<<<<<<< Updated upstream
             if (window.confirm('পার্টনার কি সত্যিই আসেননি? Admin বিষয়টি দেখবেন।')) disputeArrival.mutate();
           }}
           className="mt-[10px] w-full cursor-pointer text-center text-[13px] font-semibold text-[#d64545] underline disabled:cursor-not-allowed"
         >
           পার্টনার আসেননি?
+=======
+            if (window.confirm('Did the partner really not come? An admin will look into it.')) disputeArrival.mutate();
+          }}
+          className="mt-[10px] w-full cursor-pointer text-center text-[13px] font-semibold text-[#d64545] underline disabled:cursor-not-allowed"
+        >
+          The partner did not come?
+>>>>>>> Stashed changes
         </button>
       )}
 
@@ -276,11 +302,19 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
         <div className="mt-[10px] rounded-[8px] bg-[#fff4e5] px-[10px] py-[8px] text-[12px] font-medium text-[#b7791f]">
           {timing.arrivalDisputeConfirmed === null
             ? viewer === 'CLIENT'
+<<<<<<< Updated upstream
               ? 'আপনি জানিয়েছেন পার্টনার আসেননি। Admin বিষয়টি দেখছেন।'
               : 'ক্লায়েন্ট জানিয়েছেন পার্টনার আসেননি। Admin-এর সিদ্ধান্তের অপেক্ষায়।'
             : timing.arrivalDisputeConfirmed
               ? 'Admin নিশ্চিত করেছেন: পার্টনার আসেননি।'
               : 'Admin দেখেছেন: পার্টনার এসেছিলেন।'}
+=======
+              ? 'You reported that the partner did not come. An admin is looking into it.'
+              : 'The client reported that the partner did not come. Waiting for an admin’s decision.'
+            : timing.arrivalDisputeConfirmed
+              ? 'An admin confirmed: the partner did not come.'
+              : 'An admin found that the partner did come.'}
+>>>>>>> Stashed changes
           {viewer === 'ADMIN' && canResolveDispute && timing.arrivalDisputeConfirmed === null && (
             <div className="mt-[8px] flex gap-[8px]">
               <button
@@ -289,7 +323,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                 onClick={() => resolveDispute.mutate(false)}
                 className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface"
               >
-                এসেছিলেন
+                They did come
               </button>
               <button
                 type="button"
@@ -297,7 +331,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                 onClick={() => resolveDispute.mutate(true)}
                 className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-[#d64545] text-[14px] font-semibold text-white hover:bg-[#d64545]/90"
               >
-                সত্যি আসেননি
+                They really did not come
               </button>
             </div>
           )}

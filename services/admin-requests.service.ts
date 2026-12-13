@@ -9,13 +9,13 @@ export interface AdminRequestCounts {
   dueCash?: number;
   /** bKash send money waiting to be checked. Older servers leave it out. */
   manualPayments?: number;
-  /** Work Complete / Hold / Cancel + costs + cash due payments: the "রিকোয়েস্ট" count. */
+  /** Work Complete / Hold / Cancel + costs + cash due payments: the "Requests" count. */
   approvals: number;
 }
 
 export type PendingRequestType = 'COMPLETED' | 'HOLD' | 'CANCELLED' | 'EXPENSE' | 'DUE_CASH' | 'MANUAL_PAYMENT';
 
-/** One waiting request in the "অনুমোদন" list. */
+/** One waiting request in the "Approvals" list. */
 export interface PendingRequest {
   id: string;
   type: PendingRequestType;

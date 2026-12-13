@@ -9,7 +9,11 @@ import { WithdrawalStatus } from '@/types/partner-earnings.types';
 import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
+<<<<<<< Updated upstream
 import { bnDate } from '../../partner/earnings/earnings-format';
+=======
+import { formatLongDate } from '../../partner/earnings/earnings-format';
+>>>>>>> Stashed changes
 import { WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, payoutDestination } from '../../partner/earnings/withdrawal-labels';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
@@ -51,19 +55,19 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
         onSelectFilterChip={setFilter}
         categoryNames={FILTERS}
         isSearchCollapsed={false}
-        searchPlaceholder="পার্টনার বা নম্বর দিয়ে খুঁজুন..."
+        searchPlaceholder="Search by partner or number..."
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
         {!list.isLoading && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">
-            অপেক্ষমাণ মোট: {formatTaka(waitingTotal)} · দেখানো হচ্ছে {visible.length.toLocaleString('bn-BD-u-nu-latn')}টি
+            Pending in total: {formatTaka(waitingTotal)} · showing {visible.length.toLocaleString('en-GB')}
           </p>
         )}
         {list.isLoading && <LoadingState />}
-        {list.isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">লোড করা যায়নি।</p>}
-        {!list.isLoading && !list.isError && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">কোনো উইথড্র রিকোয়েস্ট নেই।</p>}
+        {list.isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">It could not be loaded.</p>}
+        {!list.isLoading && !list.isError && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">There is no withdrawal request.</p>}
         {visible.map((item) => {
           const name = partnerDisplayName(item.partner);
           return (
@@ -84,7 +88,7 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
                 </span>
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[13px] font-medium text-muted">
-                    {payoutDestination(item)} · {bnDate(item.createdAt)}
+                    {payoutDestination(item)} · {formatLongDate(item.createdAt)}
                   </span>
                   <span className={`shrink-0 rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${WITHDRAWAL_STATUS_CLASS[item.status]}`}>{WITHDRAWAL_STATUS_LABEL[item.status]}</span>
                 </span>
