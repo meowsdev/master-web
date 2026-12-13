@@ -26,13 +26,8 @@ export function KycRequestChatCard({ staffId, memberId, canReview }: { staffId: 
 
   return (
     <div className="w-full max-w-[520px] self-center rounded-[16px] border border-primary bg-white px-[16px] pt-[12px]">
-<<<<<<< Updated upstream
-      <p className="text-[15px] font-semibold text-ink">ভেরিফিকেশন রিকোয়েস্ট</p>
-      <p className="text-[13px] font-medium text-muted">পার্টনার যাচাইয়ের জন্য তথ্য জমা দিয়েছে। এখান থেকেই দেখে Approve বা ফেরত পাঠাতে পারবেন।</p>
-=======
       <p className="text-[15px] font-semibold text-ink">Verification request</p>
       <p className="text-[13px] font-medium text-muted">The partner has submitted their details for verification. You can review them here and approve or send them back.</p>
->>>>>>> Stashed changes
       <div className="mt-[8px]">
         <PartnerKycSection adminId={staffId} memberId={memberId} canReview={canReview} />
       </div>

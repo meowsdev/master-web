@@ -3,11 +3,7 @@
 import { ReactNode } from 'react';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { usePartnerEarnings } from '@/hooks/usePartnerEarnings';
-<<<<<<< Updated upstream
-import { bnDate, bnMonth, bnNumber } from './earnings-format';
-=======
 import { formatLongDate, formatMonthLabel, formatNumber } from './earnings-format';
->>>>>>> Stashed changes
 import { StatTile } from './StatTile';
 import { WithdrawCard } from './WithdrawCard';
 import { PayDueCard } from './PayDueCard';
@@ -22,23 +18,14 @@ function Message({ children, isError = false }: { children: ReactNode; isError?:
 }
 
 /*
-<<<<<<< Updated upstream
- * "আয়": what the partner has earned. A job's income is its bill minus the approved parts / costs and the platform's
-=======
  * "Earnings": what the partner has earned. A job's income is its bill minus the approved parts / costs and the platform's
->>>>>>> Stashed changes
  * commission, plus the tip (the parts money is paid back, so it is not income).
  * Totals at the top, then the last six months, then each recent job.
  */
 export function EarningsTab({ userId }: { userId: string }) {
   const { data, isLoading, isError } = usePartnerEarnings(userId, true);
-<<<<<<< Updated upstream
-  if (isLoading) return <LoadingState label="আয়ের হিসাব লোড হচ্ছে" />;
-  if (isError || !data) return <Message isError>আয়ের হিসাব লোড করা যায়নি।</Message>;
-=======
   if (isLoading) return <LoadingState label="Loading the earnings" />;
   if (isError || !data) return <Message isError>The earnings could not be loaded.</Message>;
->>>>>>> Stashed changes
 
   const { summary, monthly, transactions } = data;
   const change = summary.thisMonth - summary.lastMonth;

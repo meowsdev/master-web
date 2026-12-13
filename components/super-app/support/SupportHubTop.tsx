@@ -5,15 +5,9 @@ import { SupportMemberRole } from '@/types/support-chat.types';
 import { UnderlineTabs } from '../UnderlineTabs';
 
 const ROLE_TABS: ReadonlyArray<{ id: SupportMemberRole; label: string }> = [
-<<<<<<< Updated upstream
-  { id: 'CLIENT', label: 'ক্লায়েন্ট' },
-  { id: 'PARTNER', label: 'পার্টনার' },
-  { id: 'SPECIALIST', label: 'স্পেশালিস্ট' },
-=======
   { id: 'CLIENT', label: 'Client' },
   { id: 'PARTNER', label: 'Partner' },
   { id: 'SPECIALIST', label: 'Specialist' },
->>>>>>> Stashed changes
 ];
 
 /*

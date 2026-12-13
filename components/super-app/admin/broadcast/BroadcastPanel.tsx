@@ -211,11 +211,7 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
       <SectionTitle>Who gets it</SectionTitle>
       <ChipRow chips={ROLES} activeId={role} onSelect={changeRole} label="Who" rowClassName="px-0 py-[8px]" />
       <ChipRow chips={VERIFICATIONS} activeId={verification} onSelect={changeVerification} label="Verification" rowClassName="px-0 py-[4px]" />
-<<<<<<< Updated upstream
-      {verification !== 'ALL' && <p className="text-[12px] font-medium text-muted">পার্টনার: KYC অনুমোদিত হলে ভেরিফাইড। ক্লায়েন্ট ও স্পেশালিস্ট: ফোন নম্বর ভেরিফাই করা থাকলে।</p>}
-=======
       {verification !== 'ALL' && <p className="text-[12px] font-medium text-muted">Partners count as verified once their KYC is approved. Clients and specialists, once their phone number is verified.</p>}
->>>>>>> Stashed changes
 
       <SectionTitle>How many</SectionTitle>
       <ChipRow chips={PICKS} activeId={pickMode} onSelect={setPickMode} label="How many" rowClassName="px-0 py-[8px]" />

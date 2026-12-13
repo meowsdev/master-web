@@ -102,11 +102,7 @@ const EARLY_ARRIVAL_MS = 12 * 60 * 60 * 1000;
 export const arrivalOpensAt = (slotStart: string) => new Date(new Date(slotStart).getTime() - EARLY_ARRIVAL_MS).toISOString();
 
 /**
-<<<<<<< Updated upstream
- * The partner must press "পৌঁছেছি" before sending a price: a timed order (it has timing) not arrived at yet.
-=======
  * The partner must press "I have arrived" before sending a price: a timed order (it has timing) not arrived at yet.
->>>>>>> Stashed changes
  * Same rule as the backend (mustArriveBeforePricing); orders without timing are not held.
  */
 export const mustArriveBeforePricing = (order: Order) => Boolean(order.timing) && !order.timing?.arrivedAt;

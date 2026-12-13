@@ -26,15 +26,9 @@ export function AddSpecialistForm({ userId, onDone, onCancel }: { userId: string
 
   return (
     <div className="rounded-[12px] border border-line bg-white p-[14px]">
-<<<<<<< Updated upstream
-      <p className="mb-[8px] text-[14px] font-semibold text-ink">নতুন স্পেশালিস্ট যোগ করুন</p>
-      <p className="mb-[8px] text-[12px] font-medium leading-relaxed text-muted">
-        এই নম্বর দিয়েই স্পেশালিস্ট অ্যাপে লগইন করবে। যোগ করার পর তাকে যেকোনো অর্ডারে assign করতে পারবেন।
-=======
       <p className="mb-[8px] text-[14px] font-semibold text-ink">Add a new specialist</p>
       <p className="mb-[8px] text-[12px] font-medium leading-relaxed text-muted">
         The specialist logs into the app with this number. Once added, you can assign them to any order.
->>>>>>> Stashed changes
       </p>
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>

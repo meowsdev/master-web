@@ -14,11 +14,7 @@ const TABS = [
 ] as const;
 
 /*
-<<<<<<< Updated upstream
- * The partner's "আয় ও লেভেল" button: on the left rail on wide screens, in the profile header on phones.
-=======
  * The partner's "Earnings and level" button: on the left rail on wide screens, in the profile header on phones.
->>>>>>> Stashed changes
  * Opens the right panel with two tabs: earnings and level. Pay Now (profile header) opens the same panel through the
  * shared store (useEarningsPanelStore).
  */

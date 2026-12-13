@@ -13,24 +13,14 @@ import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
 
 const MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
-<<<<<<< Updated upstream
-  { mode: 'OFFER', title: 'Offer', text: 'সিস্টেমের নিয়মে একসাথে ৫ জন পার্টনারকে অফার যাবে (র‍্যাঙ্কিং অনুযায়ী, শুরু থেকে নতুন করে)। যে আগে Accept করবে অর্ডার তার; কেউ না নিলে পরের ৫ জন।' },
-  { mode: 'ASSIGN', title: 'Assign directly', text: 'লিস্ট থেকে পার্টনার বেছে দিন: অর্ডার সঙ্গে সঙ্গে তার, কাজ শুরু (যেন তিনি Accept করেছেন)।' },
-=======
   { mode: 'OFFER', title: 'Offer', text: 'By the system rule the offer goes to 5 partners at a time (by ranking, starting fresh). Whoever accepts first gets the order; if nobody takes it, the next 5.' },
   { mode: 'ASSIGN', title: 'Assign directly', text: 'Pick a partner from the list: the order is theirs at once and the work starts, as if they had accepted it.' },
->>>>>>> Stashed changes
 ];
 
 /** Reassigning a running order: the old partner stays until the change happens. */
 const REASSIGN_MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
-<<<<<<< Updated upstream
-  { mode: 'ASSIGN', title: 'সরাসরি দিয়ে দিন', text: 'অর্ডার এখনই নতুন পার্টনারের। আগের পার্টনার আর তার স্পেশালিস্ট সঙ্গে সঙ্গে সরে যাবেন।' },
-  { mode: 'OFFER', title: 'অফার পাঠান', text: 'নতুন পার্টনার ১৫ মিনিটের মধ্যে গ্রহণ করলে তবেই বদল হবে। ততক্ষণ আগের পার্টনারই থাকবেন।' },
-=======
   { mode: 'ASSIGN', title: 'Give it directly', text: 'The order is the new partner\'s right away. The previous partner and their specialist are removed at once.' },
   { mode: 'OFFER', title: 'Send an offer', text: 'It only changes if the new partner accepts within 15 minutes. Until then the previous partner stays.' },
->>>>>>> Stashed changes
 ];
 
 const displayName = (partner: AssignablePartner) => partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber;
@@ -104,21 +94,12 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
   const needsPick = !isSystemOffer;
 
   return (
-<<<<<<< Updated upstream
-    <SidePanelShell title={isReassign ? 'পার্টনার বদলান' : 'Send to a partner'} onClose={onClose}>
-=======
     <SidePanelShell title={isReassign ? 'Change the partner' : 'Send to a partner'} onClose={onClose}>
->>>>>>> Stashed changes
       <div className="pb-[24px]">
         {isReassign && (
           <>
             <p className="mb-[12px] text-[13px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-              আগের পার্টনার এখনো পৌঁছাননি। নতুন পার্টনারের কাছে গেলে আগের পার্টনার আর তার স্পেশালিস্ট অর্ডার আর চ্যাট থেকে সরে যাবেন, আর তিনি লেট থাকলে
-              তার র‍্যাঙ্কিং-এ লেট হিসেবে গোনা হবে (জরিমানা নেই)। নতুন পার্টনারের পৌঁছানোর সময় বদলের মুহূর্ত থেকে নতুন করে গোনা হবে।
-=======
               The previous partner has not arrived. Once it goes to a new partner, the previous partner and their specialist are removed from the order and the chat, and if they were late it counts as late in their ranking (there is no fine). The new partner&apos;s arrival clock starts fresh from the moment of the change.
->>>>>>> Stashed changes
             </p>
             <textarea
               value={reason}
@@ -133,11 +114,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
         {needsVisit && (
           <div className="mb-[16px]">
             <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-              এটি Unassigned অর্ডার: ভিজিটের দিন এখনো ঠিক হয়নি। ক্লায়েন্টের সাথে কথা বলে ভিজিটের দিন আর সময় দিন।
-=======
               This is an Unassigned order: the visit day is not set yet. Talk to the client and give a visit day and time.
->>>>>>> Stashed changes
             </p>
             <button
               type="button"
@@ -172,11 +149,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
           ))}
         </fieldset>
 
-<<<<<<< Updated upstream
-        {isError && <p className="mb-[10px] text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? 'এই অর্ডারের পার্টনার আর বদলানো যাবে না।' : 'This order is no longer waiting for a partner.')}</p>}
-=======
         {isError && <p className="mb-[10px] text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? "This order's partner can no longer be changed." : 'This order is no longer waiting for a partner.')}</p>}
->>>>>>> Stashed changes
         {needsPick && (
           <>
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search partners..." className="mb-[10px] h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] text-ink outline-none focus:border-primary" />

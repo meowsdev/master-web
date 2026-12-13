@@ -2,11 +2,7 @@
 
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import type { DueCashPayment } from '@/services/partner-wallet.service';
-<<<<<<< Updated upstream
-import { bnDate } from './earnings-format';
-=======
 import { formatLongDate } from './earnings-format';
->>>>>>> Stashed changes
 
 const METHOD_LABEL = { CASH: 'Cash', BKASH: 'bKash', NAGAD: 'Nagad', CARD: 'Card' } as const;
 const STATUS_LABEL = { PENDING: 'Pending', CONFIRMED: 'Deposited', REJECTED: 'Rejected' } as const;
@@ -17,15 +13,9 @@ const ROLE_LABEL: Record<string, string> = { ADMIN: 'Admin', COUNSELOR: 'Counsel
 const person = (who: { name: string | null; role: string } | null) => (who ? `${ROLE_LABEL[who.role] ?? ''} ${who.name ?? ''}`.trim() : 'Admin');
 
 /*
-<<<<<<< Updated upstream
- * "পে হিস্ট্রি" (owner, 2026-12-09): what a partner paid the company for their due, online and in cash, newest first.
- * The same rows for the partner (earnings page) and for staff (member details), where a waiting cash payment they
- * may answer also has "টাকা পেয়েছি" / "পাইনি". Online payments are recorded from the 2026-12-09 deploy on.
-=======
  * "Payment history" (owner, 2026-12-09): what a partner paid the company for their due, online and in cash, newest first.
  * The same rows for the partner (earnings page) and for staff (member details), where a waiting cash payment they
  * may answer also has "I received the money" / "I did not get it". Online payments are recorded from the 2026-12-09 deploy on.
->>>>>>> Stashed changes
  */
 export function DuePaymentHistory({ payments, onDecide, isDeciding = false }: {
   payments: DueCashPayment[];

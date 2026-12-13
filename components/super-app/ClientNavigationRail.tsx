@@ -97,11 +97,7 @@ export function ClientNavigationRail({
       </div>
 
       <div className="flex shrink-0 items-center gap-[12px] max-md:contents md:flex-col">
-<<<<<<< Updated upstream
-        {/* Partner only: "আমার টিম", right above the profile picture. */}
-=======
         {/* Partner only: "My team", right above the profile picture. */}
->>>>>>> Stashed changes
         {isAuthenticated && teamSlot}
         {isAuthenticated && newMenu ? (
           <PlusMenuButton items={newMenu} label="New order or quotation" opens="right" />

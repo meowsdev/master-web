@@ -10,11 +10,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { UNSERVED_REQUESTS_QUERY_KEY, UnservedRequestStatus, unservedOrderRequestsService } from '@/services/unserved-order-requests.service';
 import { UNSERVED_STATUS_LABEL, unservedPlace, useUnservedRequests } from './useUnservedRequests';
 
-<<<<<<< Updated upstream
-const CREATOR_LABEL = { CLIENT: 'Client নিজে', ADMIN: 'Staff', PARTNER: 'Partner' } as const;
-=======
 const CREATOR_LABEL = { CLIENT: 'The client', ADMIN: 'Staff', PARTNER: 'Partner' } as const;
->>>>>>> Stashed changes
 
 const errorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -67,11 +63,7 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
   return (
     <SidePanelShell title="Unserved order" onClose={onClose}>
       <p className="rounded-[12px] bg-surface p-[12px] text-[13px] font-medium text-muted">
-<<<<<<< Updated upstream
-        এই এলাকায় এই সার্ভিসের কোনো পার্টনার ছিল না, তাই অর্ডার তৈরি হয়নি। এলাকা কভার হলে ক্লায়েন্টকে জানিয়ে &quot;জানানো হয়েছে&quot; দিন।
-=======
         There was no partner for this service in this area, so no order was created. Once the area is covered, tell the client and mark it &quot;Told them&quot;.
->>>>>>> Stashed changes
       </p>
 
       <div className="mt-[12px] divide-y divide-line">

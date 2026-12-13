@@ -22,11 +22,7 @@ export function PartnerPayDueDialog({ dueAmount, onClose }: PartnerPayDueDialogP
         <p className="mt-[16px] text-[26px] font-semibold">{formatTaka(dueAmount)}</p>
 
         <div className="mt-[16px]">
-<<<<<<< Updated upstream
-          <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`${formatTaka(dueAmount)} পাঠিয়েছি`} onDone={onClose} />
-=======
           <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`I have sent ${formatTaka(dueAmount)}`} onDone={onClose} />
->>>>>>> Stashed changes
         </div>
 
         <div className="mt-[16px] flex justify-end">

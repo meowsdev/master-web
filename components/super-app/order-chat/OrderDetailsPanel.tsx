@@ -213,11 +213,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           client never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
         */}
         <PhoneFact person={client} full={order.clientPhoneForWorker} />
-<<<<<<< Updated upstream
-        {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">ক্লায়েন্ট OTP ভেরিফাই করেননি, তাই নম্বরটি দেখানো হচ্ছে।</p>}
-=======
         {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">The client has not verified by OTP, so their number is shown.</p>}
->>>>>>> Stashed changes
       </Section>
 
       <Section title="Partner">

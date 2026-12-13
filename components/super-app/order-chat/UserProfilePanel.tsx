@@ -63,11 +63,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
           <div className="flex flex-col items-center gap-[8px] text-center">
             <ProfilePhoto photoUrl={data.profilePhoto} />
             <h3 className="text-[20px] font-semibold tracking-[-0.4px] text-ink">{data.name || 'Unnamed'}</h3>
-<<<<<<< Updated upstream
-            {/* A partner shows their level ("টপ রেটেড পার্টনার", "নতুন পার্টনার"...), which already says "partner". */}
-=======
             {/* A partner shows their level ("Top Rated Partner", "New Partner"...), which already says "partner". */}
->>>>>>> Stashed changes
             {data.role === 'PARTNER' && data.level ? (
               <LevelPill level={data.level} />
             ) : (

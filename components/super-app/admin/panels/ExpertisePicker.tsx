@@ -7,11 +7,7 @@ import { servicesService } from '@/services/services.service';
 import { Service } from '@/types/service.types';
 
 /*
-<<<<<<< Updated upstream
- * দক্ষতা (expertise): which services this person works in, chosen the same way as a partner's skills — a category,
-=======
  * Expertise: which services this person works in, chosen the same way as a partner's skills — a category,
->>>>>>> Stashed changes
  * then its main services; a main service on means all of its sub-services. Controlled: it holds no state of its own.
  */
 export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { value: string[]; onChange: (serviceIds: string[]) => void; groupId: string | null; onGroupChange: (groupId: string | null) => void }) {

@@ -17,11 +17,7 @@ export const COMPANY_SECTIONS = {
     name: 'Support',
     hint: 'The support chat picture, heading and sub-heading',
     parts: ['support'] as ShowcasePart[],
-<<<<<<< Updated upstream
-    note: 'ক্লায়েন্ট, পার্টনার ও স্পেশালিস্ট তাঁদের Support চ্যাটের উপরে আর চ্যাট লিস্টে এটাই দেখেন। কোনো ঘর ফাঁকা রাখলে সেখানে কোম্পানি প্রোফাইলের লোগো, নাম বা ট্যাগলাইন দেখাবে।',
-=======
     note: 'This is what clients, partners and specialists see above their Support chat and in the chat list. Any field left empty falls back to the company profile logo, name or tagline.',
->>>>>>> Stashed changes
   },
   APP: {
     name: 'App download',

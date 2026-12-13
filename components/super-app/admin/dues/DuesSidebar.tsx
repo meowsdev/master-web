@@ -13,11 +13,7 @@ import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { ChipRow } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
-<<<<<<< Updated upstream
-import { bnNumber } from '../../partner/earnings/earnings-format';
-=======
 import { formatNumber } from '../../partner/earnings/earnings-format';
->>>>>>> Stashed changes
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 /** The sidebar adds its own "All" chip first. */
@@ -91,11 +87,7 @@ export function useDueReminder(userId: string) {
 /**
  * The dues list itself (total, reminders, one row per partner who owes), under any header: the old Dues tab, and the
  * partners' "Due" chip on the Support page (owner, 2026-12-07). With no 'filter' it shows its own sub-filters
-<<<<<<< Updated upstream
- * (রিমাইন্ডার দরকার, অর্ডার বন্ধ) as a chip row of its own.
-=======
  * (Reminder needed, Orders blocked) as a chip row of its own.
->>>>>>> Stashed changes
  */
 export function DuesListBody({
   userId,
@@ -133,11 +125,7 @@ export function DuesListBody({
   const visible = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return (data?.partners ?? [])
-<<<<<<< Updated upstream
-      .filter((row) => (filter === 'All' ? true : filter === 'অর্ডার বন্ধ' ? row.isBlocked : needsReminder(row.lastReminderAt, intervalDays)))
-=======
       .filter((row) => (filter === 'All' ? true : filter === 'Orders blocked' ? row.isBlocked : needsReminder(row.lastReminderAt, intervalDays)))
->>>>>>> Stashed changes
       .filter((row) => !query || `${row.name} ${row.mobileNumber}`.toLowerCase().includes(query));
   }, [data, filter, searchQuery, intervalDays]);
   const visibleDue = visible.reduce((sum, row) => sum + row.dueAmount, 0);
@@ -234,13 +222,8 @@ export function DuesListBody({
               type="button"
               disabled={remind.isPending}
               onClick={() => remind.mutate({ partnerIds: [row.partnerId] })}
-<<<<<<< Updated upstream
-              title="রিমাইন্ডার পাঠান"
-              aria-label={`${row.name}-কে রিমাইন্ডার পাঠান`}
-=======
               title="Send a reminder"
               aria-label={`Send ${row.name} a reminder`}
->>>>>>> Stashed changes
               className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full text-primary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
             >
               <HugeiconsIcon icon={Notification03Icon} size={20} />

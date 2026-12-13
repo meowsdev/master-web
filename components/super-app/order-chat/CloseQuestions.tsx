@@ -31,11 +31,7 @@ export const isCostsReady = (answer: CostsAnswer) =>
 /**
  * The job's own costs, started from the price the client already accepted (owner, 2026-12-10): the same parts,
  * so nothing is typed twice, with the amount left empty — there the partner writes what they **paid** for it
-<<<<<<< Updated upstream
- * (ক্রয় মূল্য), not what the client was charged. Labour is not a cost, so it is left out. Nothing yet priced
-=======
  * (purchase price), not what the client was charged. Labour is not a cost, so it is left out. Nothing yet priced
->>>>>>> Stashed changes
  * (a catalog order) gives an empty list, as before.
  */
 export const costRowsFromQuote = (items: Array<{ label: string; amount: number | string; quantity?: number; type?: string }>): AmountRow[] =>
@@ -50,17 +46,10 @@ export const costRowsFromQuote = (items: Array<{ label: string; amount: number |
 /** The costs to send, or undefined when there are none. */
 export const costsPayload = (answer: CostsAnswer) => (answer.hasCosts ? toAmountItems(answer.rows) : undefined);
 
-<<<<<<< Updated upstream
-/** "ক্লায়েন্ট ৳500 দিয়েছেন" / "ক্লায়েন্ট কোনো টাকা দেননি", or null when the question was not asked. */
-export function paidText(clientPaid?: boolean | null, amount?: string | number | null) {
-  if (clientPaid === undefined || clientPaid === null) return null;
-  return clientPaid ? `ক্লায়েন্ট ${formatTaka(Number(amount ?? 0))} দিয়েছেন` : 'ক্লায়েন্ট কোনো টাকা দেননি';
-=======
 /** "The client paid ৳500" / "The client paid nothing", or null when the question was not asked. */
 export function paidText(clientPaid?: boolean | null, amount?: string | number | null) {
   if (clientPaid === undefined || clientPaid === null) return null;
   return clientPaid ? `The client paid ${formatTaka(Number(amount ?? 0))}` : 'The client paid nothing';
->>>>>>> Stashed changes
 }
 
 /** The partner has auto-approval on: when a waiting request or cost is approved on its own (an hour after `from`). */
@@ -91,11 +80,7 @@ function YesNo({ value, onChange, yes = 'Yes', no = 'No' }: { value: boolean | n
 export function ClientPaidQuestion({ value, onChange, isCancel, hint }: { value: PaidAnswer; onChange: (value: PaidAnswer) => void; isCancel: boolean; hint?: string }) {
   return (
     <div className="rounded-[10px] border border-line p-[10px]">
-<<<<<<< Updated upstream
-      <p className="text-[13px] font-semibold text-ink">ক্লায়েন্ট কি এই কাজের জন্য কোনো টাকা দিয়েছেন?</p>
-=======
       <p className="text-[13px] font-semibold text-ink">Did the client pay anything for this job?</p>
->>>>>>> Stashed changes
       <YesNo value={value.paid} onChange={(paid) => onChange({ paid, amount: paid ? value.amount : '' })} />
       {value.paid && (
         <>
@@ -142,11 +127,7 @@ export function CostsQuestion({
         <>
           {isPurchasePrice && (
             <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-              ক্লায়েন্টকে যে দাম বলেছিলেন সেটাই নিচে আছে। প্রতিটির পাশে <span className="font-semibold text-ink">আপনার ক্রয় মূল্য</span> লিখুন (যেমন: ক্লায়েন্টের কাছে ৳100, কিনেছেন ৳50 হলে লিখবেন 50)। ক্রয় মূল্যটা আপনি ফেরত পাবেন; বাকি লাভ ও মজুরির উপর প্ল্যাটফর্ম চার্জ হিসাব হবে।
-=======
               The price you quoted the client is below. Next to each one write <span className="font-semibold text-ink">what you paid for it</span> (for example: ৳100 to the client, bought for ৳50, so write 50). You get back what you paid; the platform charge is worked out on the profit and the labour that are left.
->>>>>>> Stashed changes
             </p>
           )}
           <AmountRowsEditor

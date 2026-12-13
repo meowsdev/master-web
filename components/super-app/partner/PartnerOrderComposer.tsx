@@ -37,11 +37,7 @@ interface PartnerOrderComposerProps {
   invoice?: { canGenerate: boolean; generate: () => void };
   /** "I have arrived, start the work" in the + menu (same action as the timing card's button). */
   arrival?: { canMark: boolean; isPending: boolean; mark: () => void };
-<<<<<<< Updated upstream
-  /** "শিডিউল চেঞ্জ": opens the day / hour picker; the client approves the new time (owner, 2026-12-10). */
-=======
   /** "Change schedule": opens the day / hour picker; the client approves the new time (owner, 2026-12-10). */
->>>>>>> Stashed changes
   schedule?: { canChange: boolean; isWaiting: boolean; change: () => void };
 }
 
@@ -117,11 +113,7 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
   const priceLabel = isQuotationOrder(order) ? 'Quotation edit' : 'Set the price';
   const actions: PlusAction[] = [
     // "Arrived, work started": while the order waits for the partner (greyed until 12 hours before the slot).
-<<<<<<< Updated upstream
-    ...(arrival && awaitsArrival(order) ? [{ id: 'arrived' as const, label: 'পৌঁছেছি, কাজ শুরু', icon: Location01Icon, isEnabled: arrival.canMark && !arrival.isPending }] : []),
-=======
     ...(arrival && awaitsArrival(order) ? [{ id: 'arrived' as const, label: 'I have arrived, start the work', icon: Location01Icon, isEnabled: arrival.canMark && !arrival.isPending }] : []),
->>>>>>> Stashed changes
     // A quotation order (the + button's Quotation) is edited here: raise or lower its price after talking it over.
     ...(isPricePending
       ? [{ id: 'quote' as const, label: priceLabel, icon: Invoice01Icon, isEnabled: isRunning && !mustArriveFirst }]
@@ -134,11 +126,7 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
     // The visit day / hour: the client approves the new time (3 hours unanswered and it stands).
     ...(schedule?.canChange ? [{ id: 'schedule' as const, label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.isWaiting }] : []),
     // On hold: move the follow-up with the client (owner, 2026-12-08); it is theirs to keep.
-<<<<<<< Updated upstream
-    ...(isRunningHold(order) ? [{ id: 'followUp' as const, label: 'ফলো-আপের সময় বদলান', icon: Calendar03Icon, isEnabled: true }] : []),
-=======
     ...(isRunningHold(order) ? [{ id: 'followUp' as const, label: 'Change the follow-up time', icon: Calendar03Icon, isEnabled: true }] : []),
->>>>>>> Stashed changes
     ...(canAssignWorker ? [{ id: 'assign' as const, label: 'Assign Worker', icon: UserAdd01Icon, isEnabled: isRunning }] : []),
     { id: 'extraCharge', label: 'Extra Charge', icon: Wallet01Icon, isEnabled: isInProgress && !isWaitingForOnlinePayment },
     // After the job: parts bought and other costs, for the admin to review (the backend refuses a second claim).

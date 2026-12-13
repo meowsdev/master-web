@@ -40,16 +40,6 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
   const isSpecialist = role === 'SPECIALIST';
   const isClient = role === 'CLIENT';
   const missing = [
-<<<<<<< Updated upstream
-    !(phone !== '' && isValidPhoneNumber(phone)) && 'ফোন নম্বর',
-    isSpecialist && !name.trim() && 'নাম',
-    isSpecialist && districtId === null && 'জেলা',
-    isSpecialist && upazilaId === null && 'উপজেলা',
-    isSpecialist && !address.trim() && 'ওয়ার্কশপ / বাসার ঠিকানা',
-    isSpecialist && serviceIds.length === 0 && 'দক্ষতা (সার্ভিস)',
-    isClient && !address.trim() && 'বাসার ঠিকানা',
-    (districtId === null) !== (upazilaId === null) && 'উপজেলা',
-=======
     !(phone !== '' && isValidPhoneNumber(phone)) && 'Phone number',
     isSpecialist && !name.trim() && 'Name',
     isSpecialist && districtId === null && 'District',
@@ -58,7 +48,6 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
     isSpecialist && serviceIds.length === 0 && 'Expertise (services)',
     isClient && !address.trim() && 'Home address',
     (districtId === null) !== (upazilaId === null) && 'Upazila',
->>>>>>> Stashed changes
   ].filter((field): field is string => Boolean(field));
 
   const selectDistrict = (next: number | null) => {
@@ -96,11 +85,7 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
       selectMember({ id: memberId, role, name: name.trim() || phone, roleLabel: LABEL[role], photo: null });
       if (role === 'PARTNER') {
         // A new partner gets no orders until verified: go straight on to filling in and verifying their KYC.
-<<<<<<< Updated upstream
-        toast.success('Partner added. এখন তার KYC পূরণ করে ভেরিফাই করুন।');
-=======
         toast.success('Partner added. Now fill in their KYC and verify them.');
->>>>>>> Stashed changes
         useOrderPanelStore.getState().open(memberId, 'adminKycFill');
       } else {
         toast.success(`${LABEL[role]} added`);

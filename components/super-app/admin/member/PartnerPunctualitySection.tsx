@@ -58,11 +58,7 @@ export function PartnerPunctualitySection({ adminId, partnerUserId }: { adminId:
                       order.arrivalLateMin > 0 && `${formatDuration(order.arrivalLateMin)} late arriving`,
                       order.workLateMin > 0 && `${formatDuration(order.workLateMin)} late finishing`,
                       order.arrivalDisputedAt &&
-<<<<<<< Updated upstream
-                        (order.arrivalDisputeConfirmed === true ? 'আসেননি (নিশ্চিত)' : order.arrivalDisputeConfirmed === false ? 'আপত্তি: এসেছিলেন' : 'ক্লায়েন্ট বলেছেন আসেননি'),
-=======
                         (order.arrivalDisputeConfirmed === true ? 'Did not turn up (confirmed)' : order.arrivalDisputeConfirmed === false ? 'Objection: they did come' : 'The client says they did not come'),
->>>>>>> Stashed changes
                     ]
                       .filter(Boolean)
                       .join(' · ')}

@@ -77,11 +77,7 @@ export function PartnerProfileHeader({ user }: { user: User }) {
           )}
         </ProfileTrigger>
         <div className="flex min-w-0 flex-col">
-<<<<<<< Updated upstream
-          {/* One line: name, rating (opens "আমার রিভিউ"), and their level as clients see it. */}
-=======
           {/* One line: name, rating (opens "My reviews"), and their level as clients see it. */}
->>>>>>> Stashed changes
           <div className="flex min-w-0 items-center gap-[6px]">
             <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold leading-[20px] tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
             <MyRatingButton userId={user.id} role="PARTNER" storedRating={rating} />

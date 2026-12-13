@@ -8,19 +8,11 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 
 const ROLE_LABEL: Record<ChatReadPerson['role'], string> = {
-<<<<<<< Updated upstream
-  CLIENT: 'ক্লায়েন্ট',
-  PARTNER: 'পার্টনার',
-  SPECIALIST: 'স্পেশালিস্ট',
-  COUNSELOR: 'কাউন্সেলর',
-  ADMIN: 'অফিস',
-=======
   CLIENT: 'Client',
   PARTNER: 'Partner',
   SPECIALIST: 'Specialist',
   COUNSELOR: 'Counselor',
   ADMIN: 'Office',
->>>>>>> Stashed changes
 };
 
 const seenAt = (iso: string) =>

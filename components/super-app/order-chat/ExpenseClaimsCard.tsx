@@ -12,24 +12,6 @@ import { openRevision } from '@/lib/revision';
 export type ExpenseClaimViewer = 'PARTNER' | 'SPECIALIST' | 'ADMIN';
 
 const STATUS_LABEL: Record<ExpenseClaim['status'], { text: string; className: string }> = {
-<<<<<<< Updated upstream
-  PARTNER_REVIEW: { text: 'পার্টনারের রিভিউয়ের অপেক্ষায়', className: 'text-[#b7791f]' },
-  RETURNED_TO_SPECIALIST: { text: 'স্পেশালিস্টের কাছে ফেরত গেছে', className: 'text-[#b7791f]' },
-  PENDING: { text: 'এডমিন রিভিউয়ের অপেক্ষায়', className: 'text-[#b7791f]' },
-  APPROVED: { text: 'অনুমোদিত', className: 'text-primary' },
-  REJECTED: { text: 'ফেরত পাঠানো হয়েছে', className: 'text-[#d64545]' },
-};
-
-const STEP_TEXT: Record<ExpenseClaimStep['action'], string> = {
-  SUBMITTED: 'পাঠিয়েছে',
-  RESUBMITTED: 'ঠিক করে আবার পাঠিয়েছে',
-  PARTNER_ACCEPTED: 'Accept করে এডমিনকে পাঠিয়েছে',
-  PARTNER_RETURNED: 'স্পেশালিস্টকে ফেরত পাঠিয়েছে',
-  ADMIN_RETURNED: 'পার্টনারকে ফেরত পাঠিয়েছে',
-  ADMIN_APPROVED: 'অনুমোদন দিয়েছে',
-};
-const ROLE_TEXT: Record<ExpenseClaimStep['byRole'], string> = { SPECIALIST: 'স্পেশালিস্ট', PARTNER: 'পার্টনার', ADMIN: 'এডমিন' };
-=======
   PARTNER_REVIEW: { text: 'Waiting for the partner’s review', className: 'text-[#b7791f]' },
   RETURNED_TO_SPECIALIST: { text: 'Sent back to the specialist', className: 'text-[#b7791f]' },
   PENDING: { text: 'Waiting for an admin’s review', className: 'text-[#b7791f]' },
@@ -46,7 +28,6 @@ const STEP_TEXT: Record<ExpenseClaimStep['action'], string> = {
   ADMIN_APPROVED: 'approved it',
 };
 const ROLE_TEXT: Record<ExpenseClaimStep['byRole'], string> = { SPECIALIST: 'Specialist', PARTNER: 'Partner', ADMIN: 'Admin' };
->>>>>>> Stashed changes
 
 function ItemList({ items }: { items: ExpenseItem[] }) {
   return (
@@ -130,11 +111,7 @@ export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; use
     <article className="w-full max-w-[460px] self-center rounded-[16px] bg-white p-[16px] text-ink shadow-sm">
       <h3 className="text-[13px] font-semibold">Parts / costs</h3>
       {claims.length === 0 ? (
-<<<<<<< Updated upstream
-        <p className="mt-[6px] text-[13px] font-medium text-muted">কোনো খরচ লেখা হয়নি। পার্টনার ভুলে গিয়ে থাকলে এখান থেকে যোগ করুন।</p>
-=======
         <p className="mt-[6px] text-[13px] font-medium text-muted">No costs were written. If the partner forgot, add them here.</p>
->>>>>>> Stashed changes
       ) : (
         <div className="mt-[10px] flex flex-col gap-[10px]">
           {claims.map((claim) => <ClaimSummary key={claim.id} claim={claim} />)}

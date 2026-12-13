@@ -162,11 +162,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
             // Staff see the service and the order's counselor under the title.
             isStaffList
             staffCounselor={order.counselorId ? counselorById.get(order.counselorId) ?? null : null}
-<<<<<<< Updated upstream
-            statusOverride={order.statusRequests?.length ? { text: 'অনুমোদন বাকি', className: 'text-[#b7791f]' } : order.needsAttention ? { text: 'Needs partner', className: 'text-[#d64545]' } : hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : order.hasPendingExpenseClaim ? { text: 'খরচ রিভিউ', className: 'text-[#b7791f]' } : undefined}
-=======
             statusOverride={order.statusRequests?.length ? { text: 'Approval pending', className: 'text-[#b7791f]' } : order.needsAttention ? { text: 'Needs partner', className: 'text-[#d64545]' } : hasOpenRevision(order) ? { text: 'Revision', className: 'text-[#b7791f]' } : order.hasPendingExpenseClaim ? { text: 'Expense review', className: 'text-[#b7791f]' } : undefined}
->>>>>>> Stashed changes
           />
         ))}
         {/* Unserved: the orders above, then the requests kept before such orders became Hold orders. */}

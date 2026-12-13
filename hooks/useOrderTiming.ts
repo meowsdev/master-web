@@ -42,11 +42,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const requestExtension = useMutation({
     mutationFn: (body: { kind: TimeExtensionKind; minutes: number; reason: string }) => orderTimingService.requestExtension(order.id, body),
     onSuccess: () => {
-<<<<<<< Updated upstream
-      toast.success('ক্লায়েন্টের কাছে অনুরোধ পাঠানো হয়েছে');
-=======
       toast.success('The request was sent to the client');
->>>>>>> Stashed changes
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not send the request')),

@@ -150,15 +150,9 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (canSetAnyStatus) {
     for (const status of adminMoves(order, isOrderHeld, isInRevision)) {
       let warning: string | undefined;
-<<<<<<< Updated upstream
-      if (status === OrderStatus.COMPLETED) warning = 'Partner-এর commission কাটা হবে, কিন্তু client-এর payment এখানে নেওয়া হবে না। Complete-এর পর আর বদলানো যাবে না।';
-      if (status === OrderStatus.CANCELLED) warning = 'Cancel-এর পর order আর কোনো status-এ যাবে না।';
-      if (status === OrderStatus.CANCELLED && isPaid) warning = 'Client টাকা দিয়েছেন; cancel করলে refund নিজে থেকে হবে না।';
-=======
       if (status === OrderStatus.COMPLETED) warning = 'The partner’s commission is taken, but the client’s payment is not collected here. Nothing can be changed after Complete.';
       if (status === OrderStatus.CANCELLED) warning = 'After Cancel the order cannot move to any other status.';
       if (status === OrderStatus.CANCELLED && isPaid) warning = 'The client has paid; cancelling does not refund it on its own.';
->>>>>>> Stashed changes
       options.push({ key: status, label: ORDER_STATUS_BOX_LABEL[status].text, dot: ORDER_STATUS_BOX_LABEL[status].dot, change: { status }, warning });
     }
   } else if (isWorker && isRunning) {
@@ -181,11 +175,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (isClient && !canSetAnyStatus && !isInRevision && (isRunning || order.orderStatus === OrderStatus.PENDING)) {
     options.push({
       key: 'client-cancel',
-<<<<<<< Updated upstream
-      label: 'অর্ডার বাতিলের অনুরোধ',
-=======
       label: 'Ask to cancel the order',
->>>>>>> Stashed changes
       dot: ORDER_STATUS_BOX_LABEL.CANCELLED.dot,
       change: { status: OrderStatus.CANCELLED },
       needsApproval: true,

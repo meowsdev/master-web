@@ -12,13 +12,8 @@ interface ExtraChargeCardProps {
   onReject: () => void;
 }
 
-<<<<<<< Updated upstream
-/** "৩:৪৫ PM": when an app-less client's request approves itself. */
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('bn-BD-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
-=======
 /** "3:45 PM": when an app-less client's request approves itself. */
 const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
->>>>>>> Stashed changes
 
 /* The client's side of an extra-charge request: what was added, the new bill, and Reject / Approve. */
 export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApprove, onReject }: ExtraChargeCardProps) {
@@ -48,20 +43,12 @@ export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApp
       {/* The client does not use the app (e.g. an admin placed the order): it approves itself after 15 minutes. */}
       {request.status === 'PENDING' && request.autoApproveAt && (
         <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[10px] py-[6px] text-[12px] font-medium text-[#b7791f]">
-<<<<<<< Updated upstream
-          ক্লায়েন্ট অ্যাপে নেই। {formatTime(request.autoApproveAt)} এর মধ্যে উত্তর না এলে এটি অটো-অ্যাপ্রুভ হবে।
-=======
           The client is not in the app. With no answer by {formatTime(request.autoApproveAt)} this is approved automatically.
->>>>>>> Stashed changes
         </p>
       )}
       {request.isAutoApproved && (
         <p className="mt-[10px] rounded-[10px] bg-secondary px-[10px] py-[6px] text-[12px] font-medium text-primary">
-<<<<<<< Updated upstream
-          অটো-অ্যাপ্রুভড: ক্লায়েন্ট অ্যাপে ছিলেন না, নির্ধারিত সময়ে উত্তর আসেনি।
-=======
           Auto-approved: the client was not in the app and no answer came in time.
->>>>>>> Stashed changes
         </p>
       )}
 

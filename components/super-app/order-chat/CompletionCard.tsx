@@ -65,11 +65,7 @@ export function CompletionCard({ order }: { order: Order }) {
         <Line icon={CreditCardIcon}>Paid by: online</Line>
         <li className="flex flex-wrap items-center gap-[8px] text-[14px] font-semibold">
           <HugeiconsIcon icon={UserIcon} size={18} className="shrink-0" />
-<<<<<<< Updated upstream
-          <span>স্পেশালিস্টকে টিপস দিন:</span>
-=======
           <span>Tip the specialist:</span>
->>>>>>> Stashed changes
           {TIP_PRESETS.map((preset) => (
             <button
               key={preset}
@@ -115,13 +111,8 @@ export function CompletionCard({ order }: { order: Order }) {
           >
             {hasNothingToPay
               ? settle.isPending
-<<<<<<< Updated upstream
-                ? 'সম্পন্ন করা হচ্ছে...'
-                : 'Accept — পেমেন্ট আগেই হয়েছে'
-=======
                 ? 'Completing...'
                 : 'Accept — already paid'
->>>>>>> Stashed changes
               : `Accept & Pay- ${formatTaka(payableAmount)}`}
           </button>
         </footer>

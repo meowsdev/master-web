@@ -22,11 +22,7 @@ export function useMyDuePayments(userId: string | undefined) {
   return useQuery({ queryKey: ['partner-due-payments', userId], queryFn: partnerWalletService.getMyDuePayments, enabled: Boolean(userId) });
 }
 
-<<<<<<< Updated upstream
-/** Staff: a partner's pay history, with "টাকা পেয়েছি" / "পাইনি" on the waiting cash ones they may answer. */
-=======
 /** Staff: a partner's pay history, with "I received the money" / "I did not get it" on the waiting cash ones they may answer. */
->>>>>>> Stashed changes
 export function usePartnerDuePayments(staffId: string | undefined, partnerUserId: string) {
   return useQuery({ queryKey: ['partner-due-payments-staff', staffId, partnerUserId], queryFn: () => adminDueCashService.listForPartner(partnerUserId), enabled: Boolean(staffId) });
 }
@@ -39,11 +35,7 @@ export function usePayDueCash(userId: string | undefined, onDone?: () => void) {
       queryClient.setQueryData(['partner-due-cash', userId], data);
       void queryClient.invalidateQueries({ queryKey: ['partner-wallet', userId] });
       void queryClient.invalidateQueries({ queryKey: ['partner-due-payments', userId] });
-<<<<<<< Updated upstream
-      toast.success('ক্যাশ জমার রিকোয়েস্ট কাউন্সিলরের কাছে গেছে। তিনি গ্রহণ করলে ডিউ কমবে।');
-=======
       toast.success('The cash deposit request went to the counselor. The due drops once they accept it.');
->>>>>>> Stashed changes
       onDone?.();
     },
     onError: (error) => toast.error(apiMessage(error, 'The request could not be sent')),
@@ -66,11 +58,7 @@ export function useDecideDueCash(staffId: string | undefined, orderId: string | 
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: ['partner-due-payments-staff', staffId] });
-<<<<<<< Updated upstream
-      toast.success(result.status === 'CONFIRMED' ? 'ক্যাশ গ্রহণ করা হয়েছে, পার্টনারের ডিউ কমেছে' : 'রিকোয়েস্ট বাতিল করা হয়েছে');
-=======
       toast.success(result.status === 'CONFIRMED' ? "The cash was accepted and the partner's due has dropped" : 'The request was cancelled');
->>>>>>> Stashed changes
     },
     onError: (error) => toast.error(apiMessage(error, 'It could not be saved')),
   });
@@ -103,13 +91,8 @@ export function useDueCashRequestSocket(staffId: string | undefined, onOpen: (or
       // It is also a row of the "Requests" list, with its count.
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
-<<<<<<< Updated upstream
-      toast.warning('ক্যাশ জমার রিকোয়েস্ট', {
-        description: `${alert.partnerName ?? 'পার্টনার'}${alert.referenceCode ? ` · #${alert.referenceCode}` : ''} · ৳${alert.amount.toLocaleString('en-US')}`,
-=======
       toast.warning('Cash deposit request', {
         description: `${alert.partnerName ?? 'Partner'}${alert.referenceCode ? ` · #${alert.referenceCode}` : ''} · ৳${alert.amount.toLocaleString('en-US')}`,
->>>>>>> Stashed changes
         duration: 15000,
         action: { label: 'View', onClick: () => openRef.current(orderId) },
       });

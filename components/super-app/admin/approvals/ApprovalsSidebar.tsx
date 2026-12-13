@@ -43,17 +43,10 @@ const shortTime = (iso: string) =>
  * Admin's requests (the "Requests" tab of All orders since 2026-12-07, formerly the rail's "Approvals"): every Work Complete, Hold and Cancel request and every cost claim that waits for an
  * admin, oldest first, one chip per kind. A row opens its order with the review panel on the right, where it is
  * approved or rejected.
-<<<<<<< Updated upstream
- * "ক্যাশ জমা" (owner, 2026-12-09): cash a partner paid for their due, sent to this counselor (an admin sees all). The
- * row has "টাকা পেয়েছি" / "পাইনি" itself, since it may have no order; opening it shows the order's details (who took
- * the cash), or the partner's details when there is no order.
- * "বিকাশ" (owner, 2026-12-11): money sent by hand to the company's bKash number. The row shows the proof (the
-=======
  * "Cash deposit" (owner, 2026-12-09): cash a partner paid for their due, sent to this counselor (an admin sees all). The
  * row has "I received the money" / "I did not get it" itself, since it may have no order; opening it shows the order's details (who took
  * the cash), or the partner's details when there is no order.
  * "bKash" (owner, 2026-12-11): money sent by hand to the company's bKash number. The row shows the proof (the
->>>>>>> Stashed changes
  * sender's number, the TrxID and the screenshot) and is answered right here: approving it runs the real payment.
  */
 export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode; profileSlot?: ReactNode }) {

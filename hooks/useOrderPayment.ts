@@ -37,22 +37,14 @@ export function useSettleWithNothingDue(orderId: string) {
   return useMutation({
     mutationFn: () => orderCompletionService.payOnline(orderId, 'BKASH', 0),
     onSuccess: () => {
-<<<<<<< Updated upstream
-      toast.success('অর্ডারটি সম্পন্ন হয়েছে।');
-=======
       toast.success('The order is complete.');
->>>>>>> Stashed changes
       void queryClient.invalidateQueries({ queryKey: ['my-orders'] });
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
     },
     onError: (error) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-<<<<<<< Updated upstream
-      toast.error((Array.isArray(message) ? message[0] : message) || 'অর্ডারটি সম্পন্ন করা যায়নি');
-=======
       toast.error((Array.isArray(message) ? message[0] : message) || 'The order could not be completed');
->>>>>>> Stashed changes
     },
   });
 }

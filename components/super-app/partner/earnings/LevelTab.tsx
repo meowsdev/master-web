@@ -5,11 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { HelpCircleIcon, LockIcon, PencilEdit01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { usePartnerLevel } from '@/hooks/usePartnerEarnings';
 import type { LevelMetricKey, PartnerLevel, PartnerLevelProgress } from '@/types/partner-earnings.types';
-<<<<<<< Updated upstream
-import { LEVEL_LABEL, LEVEL_SHORT_LABEL, bnDate, bnNumber } from './earnings-format';
-=======
 import { LEVEL_LABEL, LEVEL_SHORT_LABEL, formatLongDate, formatNumber } from './earnings-format';
->>>>>>> Stashed changes
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 type Metric = PartnerLevelProgress['metrics'][number];
@@ -171,11 +167,7 @@ function TargetsForm({ metricKey, targets, isSaving, onSave, onCancel }: { metri
         ))}
       </div>
       {problem && <p className="mt-[8px] text-[13px] font-medium text-[#d64545]">{problem}</p>}
-<<<<<<< Updated upstream
-      <p className="mt-[8px] text-[12px] font-medium text-muted">সব পার্টনারের জন্য এই টার্গেট বদলাবে। পরবর্তী মূল্যায়নে নতুন টার্গেট দিয়ে লেভেল হিসাব হবে।</p>
-=======
       <p className="mt-[8px] text-[12px] font-medium text-muted">This target changes for every partner. The next review works out levels against the new target.</p>
->>>>>>> Stashed changes
       <div className="mt-[10px] flex gap-[8px]">
         <button type="button" disabled={problem !== null || isSaving} onClick={() => onSave(values)} className={saveButtonClass}>
           {isSaving ? 'Saving...' : 'Save'}
@@ -271,11 +263,7 @@ function LevelForm({ data, admin, onClose }: { data: PartnerLevelProgress; admin
   return (
     <div className="mt-[14px] w-full rounded-[12px] bg-surface p-[14px]">
       <label className="flex flex-col gap-[6px] text-[13px] font-semibold text-ink">
-<<<<<<< Updated upstream
-        লেভেল
-=======
         Level
->>>>>>> Stashed changes
         <select value={level} onChange={(event) => setLevel(event.target.value as PartnerLevel)} className={`${inputClass} cursor-pointer`}>
           {LEVEL_STEPS.map((item) => (
             <option key={item} value={item}>
@@ -293,13 +281,8 @@ function LevelForm({ data, admin, onClose }: { data: PartnerLevelProgress; admin
       </label>
       {isLocked && (
         <label className="mt-[12px] flex flex-col gap-[6px] text-[13px] font-semibold text-ink">
-<<<<<<< Updated upstream
-          কারণ (পার্টনার দেখবেন)
-          <input value={reason} maxLength={300} onChange={(event) => setReason(event.target.value)} className={inputClass} placeholder="যেমন: কাজের মান যাচাই করে টপ রেটেড দেওয়া হলো" />
-=======
           Reason (the partner sees it)
           <input value={reason} maxLength={300} onChange={(event) => setReason(event.target.value)} className={inputClass} placeholder="For example: top rated after checking the quality of the work" />
->>>>>>> Stashed changes
         </label>
       )}
       <div className="mt-[12px] flex gap-[8px]">
@@ -465,17 +448,6 @@ export function LevelChip({ level, isLocked }: { level: PartnerLevel; isLocked?:
 }
 
 /**
-<<<<<<< Updated upstream
- * A partner's level as people see it on a profile: the badge and the full name ("টপ রেটেড পার্টনার") on the soft
- * brand tint. `small` fits the sidebar header under the name.
- */
-/** The small pill (the partner's own header) shows just the level's name, without "পার্টনার" on the end. */
-const PILL_SMALL_LABEL: Record<PartnerLevel, string> = {
-  LEVEL_0: 'নতুন পার্টনার',
-  LEVEL_1: 'লেভেল 1',
-  LEVEL_2: 'লেভেল 2',
-  TOP_RATED: 'টপ রেটেড',
-=======
  * A partner's level as people see it on a profile: the badge and the full name ("Top rated partner") on the soft
  * brand tint. `small` fits the sidebar header under the name.
  */
@@ -485,17 +457,12 @@ const PILL_SMALL_LABEL: Record<PartnerLevel, string> = {
   LEVEL_1: 'Level 1',
   LEVEL_2: 'Level 2',
   TOP_RATED: 'Top rated',
->>>>>>> Stashed changes
 };
 
 export function LevelPill({ level, small = false }: { level: PartnerLevel; small?: boolean }) {
   return (
     <span
-<<<<<<< Updated upstream
-      title="পার্টনারের লেভেল"
-=======
       title="Partner level"
->>>>>>> Stashed changes
       className={`inline-flex shrink-0 items-center rounded-full chip-soft font-semibold text-ink ${
         small ? 'gap-[4px] px-[7px] py-[1px] text-[11px]' : 'gap-[6px] px-[10px] py-[3px] text-[13px]'
       }`}
@@ -506,11 +473,7 @@ export function LevelPill({ level, small = false }: { level: PartnerLevel; small
   );
 }
 
-<<<<<<< Updated upstream
-/* The partner's own "লেভেল" tab. */
-=======
 /* The partner's own "Level" tab. */
->>>>>>> Stashed changes
 export function LevelTab({ userId }: { userId: string }) {
   const { data, isLoading, isError } = usePartnerLevel(userId, true);
   if (isLoading) return <LoadingState />;

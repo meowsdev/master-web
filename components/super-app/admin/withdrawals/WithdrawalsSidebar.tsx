@@ -9,11 +9,7 @@ import { WithdrawalStatus } from '@/types/partner-earnings.types';
 import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
-<<<<<<< Updated upstream
-import { bnDate } from '../../partner/earnings/earnings-format';
-=======
 import { formatLongDate } from '../../partner/earnings/earnings-format';
->>>>>>> Stashed changes
 import { WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, payoutDestination } from '../../partner/earnings/withdrawal-labels';
 
 import { LoadingState } from '@/components/ui/BrandLoader';

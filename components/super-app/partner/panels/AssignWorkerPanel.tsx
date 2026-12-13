@@ -57,11 +57,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
 
       {data && specialists.length === 0 && !isAdding && (
         <p className="rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-<<<<<<< Updated upstream
-          {canAddWorker ? 'এখনো কোনো স্পেশালিস্ট নেই। উপরের "Add worker" দিয়ে যোগ করুন।' : 'This partner has no specialists yet.'}
-=======
           {canAddWorker ? 'No specialist yet. Add one with "Add worker" above.' : 'This partner has no specialists yet.'}
->>>>>>> Stashed changes
         </p>
       )}
 

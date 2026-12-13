@@ -15,11 +15,7 @@ const formatWhen = (iso: string) =>
 
 /*
  * Staff, in an order's details (owner, 2026-12-09): cash the partner paid for this order's due. A waiting one has
-<<<<<<< Updated upstream
- * "টাকা পেয়েছি" / "পাইনি" for the order's counselor (or an admin); an accepted one says who took it and when.
-=======
  * "I received the money" / "I did not get it" for the order's counselor (or an admin); an accepted one says who took it and when.
->>>>>>> Stashed changes
  * Nothing shows for an order with none.
  */
 export function OrderDueCashSection({ orderId }: { orderId: string }) {
@@ -29,11 +25,7 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
   if (payments.length === 0) return null;
 
   return (
-<<<<<<< Updated upstream
-    <Section title="ক্যাশ জমা (পার্টনারের ডিউ)">
-=======
     <Section title="Cash deposit (the partner’s due)">
->>>>>>> Stashed changes
       <ul className="flex flex-col gap-[8px]">
         {payments.map((payment) => (
           <li key={payment.id} className="rounded-[10px] border border-line bg-white p-[10px]">
@@ -41,11 +33,7 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
               <span className="text-[15px] font-semibold text-ink">{formatTaka(payment.amount)}</span>
               <span className={`text-[12px] font-semibold ${STATUS_CLASS[payment.status]}`}>{STATUS_TEXT[payment.status]}</span>
             </div>
-<<<<<<< Updated upstream
-            <p className="mt-[2px] text-[12px] font-medium text-muted">পার্টনার দিয়েছেন: {formatWhen(payment.createdAt)}</p>
-=======
             <p className="mt-[2px] text-[12px] font-medium text-muted">Paid by the partner: {formatWhen(payment.createdAt)}</p>
->>>>>>> Stashed changes
             {payment.status === 'PENDING' && (
               <p className="text-[12px] font-medium text-muted">Goes to: {payment.receiver ? `${ROLE_TEXT[payment.receiver.role] ?? ''} ${payment.receiver.name ?? ''}`.trim() : 'Admin'}</p>
             )}

@@ -15,11 +15,7 @@ import { PartnerOrderChargeCard } from './PartnerOrderChargeCard';
 import { BkashNumberCard } from './BkashNumberCard';
 import { PlatformCommissionCard } from './PlatformCommissionCard';
 import { StatTile } from '../../partner/earnings/StatTile';
-<<<<<<< Updated upstream
-import { bnMonth, bnNumber } from '../../partner/earnings/earnings-format';
-=======
 import { formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-format';
->>>>>>> Stashed changes
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 type Tab = 'SUMMARY' | 'MONTHLY' | 'PARTNERS';
@@ -97,11 +93,7 @@ function Summary({ report }: { report: AdminEarningsReport }) {
       </p>
 
       {/* Both global rates in one place; a partner's own rates are set on their details. */}
-<<<<<<< Updated upstream
-      <p className={sectionTitleClass}>গ্লোবাল কমিশন</p>
-=======
       <p className={sectionTitleClass}>Global commission</p>
->>>>>>> Stashed changes
       <div className="flex flex-col gap-[10px]">
         <PlatformCommissionCard />
         <PartnerOrderChargeCard />

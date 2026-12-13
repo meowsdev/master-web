@@ -16,13 +16,8 @@ import { workExamples } from '@/lib/work-examples';
 import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
-<<<<<<< Updated upstream
-  { mode: 'ONLINE', title: 'অনলাইন পেমেন্ট', hint: 'ক্লায়েন্টের কাছে পেমেন্ট কার্ড যাবে। সে "Accept & Pay" করলে অর্ডার সম্পন্ন হবে।' },
-  { mode: 'CASH', title: 'ক্যাশ / অফলাইন', hint: 'আপনি ক্যাশ বুঝে নিয়েছেন। Admin ক্লায়েন্টের সাথে হিসাব মিলিয়ে অনুমোদন দিলে অর্ডার সম্পন্ন হবে।' },
-=======
   { mode: 'ONLINE', title: 'Online payment', hint: 'A payment card goes to the client. The order completes when they press "Accept & Pay".' },
   { mode: 'CASH', title: 'Cash / offline', hint: 'You have taken the cash. The order completes once an admin checks the figures with the client and approves it.' },
->>>>>>> Stashed changes
 ];
 
 /** The backend says no when the client never verified their number by OTP: they cannot pay in the app. */
@@ -57,11 +52,7 @@ function PaymentModePicker({ order, value, onChange }: { order: Order; value: Co
       </div>
       {!isOnlineAllowed && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-<<<<<<< Updated upstream
-          ক্লায়েন্ট এখনো OTP দিয়ে নম্বর ভেরিফাই করেননি, তাই অনলাইন পেমেন্ট বন্ধ। ক্যাশ নিন।
-=======
           The client has not verified their number with an OTP yet, so online payment is off. Take cash.
->>>>>>> Stashed changes
         </p>
       )}
     </>
@@ -74,11 +65,7 @@ const apiErrorMessage = (error: unknown) => {
 };
 
 /*
-<<<<<<< Updated upstream
- * "কাজ শেষ" as a right-hand panel: how the client pays and, for cash, whether they gave a tip.
-=======
  * "Work done" as a right-hand panel: how the client pays and, for cash, whether they gave a tip.
->>>>>>> Stashed changes
  * All rules (status, who may complete, cash vs online) are enforced by the backend.
  */
 export function WorkCompletePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
@@ -144,11 +131,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
   return (
     <SidePanelShell title="Finish the revision" onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        ক্লায়েন্টের সমস্যা: &ldquo;{issue}&rdquo;
-=======
         What the client reported: &ldquo;{issue}&rdquo;
->>>>>>> Stashed changes
       </p>
 
       <p className="mt-[20px] text-[15px] font-semibold text-ink">Why did it come back for revision after the work was finished?</p>
@@ -161,11 +144,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
       />
       {issue && (
         <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-          ক্লায়েন্টের লেখা সমস্যা থেকে আগেই বসানো হয়েছে। ঠিক করে, কম-বেশি করে লিখে দিন।
-=======
           This was filled in from what the client wrote. Correct it and add or cut as needed.
->>>>>>> Stashed changes
         </p>
       )}
 
@@ -189,11 +168,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
           <p className="mt-[20px] text-[13px] font-medium leading-relaxed text-muted">
             An extra charge was added during the revision. Due: <span className="font-semibold text-ink">{formatTaka(dueAmount)}</span>
           </p>
-<<<<<<< Updated upstream
-          <p className="mt-[12px] text-[15px] font-semibold text-ink">ক্লায়েন্ট কীভাবে পেমেন্ট করবে?</p>
-=======
           <p className="mt-[12px] text-[15px] font-semibold text-ink">How will the client pay?</p>
->>>>>>> Stashed changes
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
           <div className="mt-[16px]">
             <CostsQuestion value={costs} onChange={setCosts} />
@@ -279,11 +254,7 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
         isCash ? bill : undefined,
         isDigital ? { link: deliveryLink.trim(), ...(deliveryNote.trim() ? { note: deliveryNote.trim() } : {}) } : undefined,
       );
-<<<<<<< Updated upstream
-      toast.success(isCash ? 'Admin-এর অনুমোদনের জন্য পাঠানো হয়েছে। অনুমোদন হলে অর্ডার সম্পন্ন হবে।' : 'ক্লায়েন্টের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।');
-=======
       toast.success(isCash ? 'Sent for an admin to approve. The order completes once it is approved.' : 'A payment request was sent to the client.');
->>>>>>> Stashed changes
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] }),
         queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] }),
@@ -324,26 +295,15 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
             className="mt-[10px] w-full resize-y rounded-[10px] border border-line p-[12px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-            ক্লায়েন্ট এই বিবরণটি পড়তে পারবেন এবং লিঙ্কটি এসেছে দেখতে পাবেন; শুধু পেমেন্ট সম্পূর্ণ না করা পর্যন্ত লিঙ্কটি খুলতে পারবেন না।
-          </p>
-          <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
-            ডিজিটাল সার্ভিসের পেমেন্ট সম্পূর্ণ অনলাইনে হয়। ক্লায়েন্ট &ldquo;Accept &amp; Pay&rdquo; করলে অর্ডার সম্পন্ন হবে এবং লিঙ্কটি খুলে যাবে।
-=======
             The client can read this description and see that the link has arrived; they just cannot open it until the payment is complete.
           </p>
           <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
             Digital services are paid fully online. The order completes and the link opens when the client presses &ldquo;Accept &amp; Pay&rdquo;.
->>>>>>> Stashed changes
           </p>
         </>
       ) : (
         <>
-<<<<<<< Updated upstream
-          <p className="mt-[20px] text-[15px] font-semibold text-ink">ক্লায়েন্ট কীভাবে পেমেন্ট করবে?</p>
-=======
           <p className="mt-[20px] text-[15px] font-semibold text-ink">How will the client pay?</p>
->>>>>>> Stashed changes
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
         </>
       )}
@@ -360,26 +320,16 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
           />
           <p className={`mt-[6px] text-[12px] font-medium ${isBillReady ? 'text-muted' : 'text-[#d64545]'}`}>
             {isBillReady
-<<<<<<< Updated upstream
-              ? `অর্ডারের বিল ${formatTaka(orderBill)}। কম-বেশি হলে বদলে দিন; Admin ক্লায়েন্টের সাথে মিলিয়ে দেখবেন।`
-              : `বিল লিখুন (ক্লায়েন্ট অ্যাপে ${formatTaka(advancePaid)} আগেই দিয়েছেন, এর কম হবে না)।`}
-            {isBillReady && advancePaid > 0 ? ` ক্যাশে নেওয়ার কথা: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
-=======
               ? `The order bill is ${formatTaka(orderBill)}. Change it if it was more or less; an admin will check it with the client.`
               : `Write the bill (the client already paid ${formatTaka(advancePaid)} in the app, so it cannot be less).`}
             {isBillReady && advancePaid > 0 ? ` To take in cash: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
->>>>>>> Stashed changes
           </p>
         </div>
       )}
 
       {isCash && (
         <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
-<<<<<<< Updated upstream
-          <p className="text-[14px] font-semibold text-ink">ক্লায়েন্ট কি টিপস দিয়েছেন?</p>
-=======
           <p className="text-[14px] font-semibold text-ink">Did the client give a tip?</p>
->>>>>>> Stashed changes
           <div className="mt-[10px] flex gap-[10px]">
             {[{ label: 'Yes', value: true }, { label: 'No', value: false }].map((choice) => (
               <button
@@ -415,11 +365,7 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
       />
       {problem && (
         <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-          ক্লায়েন্টের লেখা সমস্যা থেকে আগেই বসানো হয়েছে। যা আসলে করা হয়েছে, সেভাবে কম-বেশি করে ঠিক করে দিন।
-=======
           This was filled in from what the client wrote. Correct it so it matches what was actually done.
->>>>>>> Stashed changes
         </p>
       )}
 
@@ -433,11 +379,7 @@ function PaymentCompletePanel({ order, userId, onClose }: { order: Order; userId
       )}
       {isCash && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-<<<<<<< Updated upstream
-          সঠিক তথ্য দিন। Admin ক্লায়েন্টের সাথে কথা বলে বিল, টিপস আর খরচ মিলিয়ে দেখবেন; ভুল তথ্য দিলে সতর্ক করা হবে।
-=======
           Give correct information. An admin talks to the client and checks the bill, the tip and the costs; wrong information brings a warning.
->>>>>>> Stashed changes
         </p>
       )}
 

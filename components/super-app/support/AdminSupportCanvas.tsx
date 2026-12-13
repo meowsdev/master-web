@@ -38,11 +38,7 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
     enabled: member !== null,
   });
 
-<<<<<<< Updated upstream
-  // A partner who owes the platform: "Due রিমাইন্ডার" in the message box's + (owner, 2026-12-07), for staff with dues
-=======
   // A partner who owes the platform: "Due reminder" in the message box's + (owner, 2026-12-07), for staff with dues
->>>>>>> Stashed changes
   // access. It goes to their Support chat with the amount and pops up in their app, as from the dues list.
   const { data: dues } = useAdminDues(userId, role === 'PARTNER' && canManageDues);
   const remind = useDueReminder(userId);

@@ -22,11 +22,7 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
         }}
       >
         <p className="text-[13px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-          {REVISION_WINDOW_DAYS.toLocaleString('bn-BD-u-nu-latn')} দিনের সার্ভিস ওয়ারেন্টির মধ্যে অর্ডারটি আবার পার্টনারের কাছে যাবে (রি-টাচ / রি-ওয়ার্ক)। এর জন্য নতুন কোনো চার্জ লাগবে না।
-=======
           Inside the {REVISION_WINDOW_DAYS.toLocaleString('en-GB')}-day service warranty the order goes back to the partner (re-touch / re-work). There is no new charge for it.
->>>>>>> Stashed changes
         </p>
 
         <p className="mb-[6px] mt-[16px] text-[14px] font-semibold text-ink">What is the problem?</p>

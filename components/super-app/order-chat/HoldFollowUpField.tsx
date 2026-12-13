@@ -23,13 +23,8 @@ export function HoldFollowUpField({ value, onChange }: { value: HoldFollowUp; on
 
   return (
     <div>
-<<<<<<< Updated upstream
-      <p className="text-[14px] font-semibold text-ink">কবে ক্লায়েন্টের সাথে ফলো-আপ করবেন?</p>
-      <p className="mt-[2px] text-[12px] font-medium text-muted">ওই সময়ে ক্লায়েন্টের সাথে কথা বলতে হবে। মিস করলে র‍্যাংকিং কমবে, আর কাউন্সেলর বিষয়টা দেখবেন। ক্লায়েন্ট এই সময় দেখবেন না।</p>
-=======
       <p className="text-[14px] font-semibold text-ink">When will you follow up with the client?</p>
       <p className="mt-[2px] text-[12px] font-medium text-muted">You have to talk to the client at that time. Missing it lowers your ranking and a counselor takes it over. The client does not see this time.</p>
->>>>>>> Stashed changes
       <button
         type="button"
         onClick={() => setIsPicking(true)}

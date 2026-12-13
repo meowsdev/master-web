@@ -115,11 +115,7 @@ shows while the rest still loads.
 - Every row of filters or tabs (sidebar filters, Overview · FAQ · How to Order · Review · Details, editor tabs) is
   `ChipRow` / `filterChipClass` (`components/super-app/ChipRow.tsx`). Do not style a new chip or tab by hand.
 - One exception, one level above the chips: a choice of **which list** at the top of a sidebar (the counselor's
-<<<<<<< Updated upstream
-  "আমার অর্ডার | সব অর্ডার"; staff's one Support page "ক্লায়েন্ট | পার্টনার | স্পেশালিস্ট",
-=======
   "My Orders | All Orders"; staff's one Support page "Client | Partner | Specialist",
->>>>>>> Stashed changes
   `SupportHubTop`; owner, 2026-12-07) is `UnderlineTabs` (`components/super-app/UnderlineTabs.tsx`): full
   width, equal tabs, above the search, the chosen one with the brand gradient underline. The chips below still filter
   inside it.

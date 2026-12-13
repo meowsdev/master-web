@@ -71,11 +71,7 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
         </button>
       </div>
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        পেমেন্ট সম্পন্ন না হলে ক্লায়েন্ট লিঙ্কটি দেখতে পাবেন, কিন্তু খুলতে পারবেন না।
-=======
         Until the payment is complete the client can see the link but cannot open it.
->>>>>>> Stashed changes
       </p>
     </div>
   );

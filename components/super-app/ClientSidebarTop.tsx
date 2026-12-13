@@ -43,11 +43,7 @@ interface ClientSidebarTopProps {
   chipsTrailing?: ReactNode;
   /** Staff: right-click on a category chip (edit / delete). */
   onFilterChipContextMenu?: (chip: FilterChip, event: MouseEvent) => void;
-<<<<<<< Updated upstream
-  /** Under the header, above the search: e.g. the partners tab's "চ্যাট | লেভেল" switch. */
-=======
   /** Under the header, above the search: e.g. the partners tab's "Chat | Level" switch. */
->>>>>>> Stashed changes
   topSlot?: ReactNode;
   /** Between the search and the chips: the services list's "Home & Field | Digital" tabs (docs/digital-service.md). */
   afterSearch?: ReactNode;

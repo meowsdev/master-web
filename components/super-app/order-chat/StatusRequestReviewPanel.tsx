@@ -46,11 +46,7 @@ const answerKey = (paid: PaidAnswer, costs: CostsAnswer, isCancel: boolean) =>
   `${paid.paid}|${paid.paid ? Number(paid.amount) : ''}|${isCancel && paid.paid && costs.hasCosts ? JSON.stringify(costsPayload(costs)) : ''}`;
 
 /*
-<<<<<<< Updated upstream
- * An admin answering a partner's / specialist's Hold or Cancel. Opened from the request bar's "রিভিউ করুন": nothing
-=======
  * An admin answering a partner's / specialist's Hold or Cancel. Opened from the request bar's "Review it": nothing
->>>>>>> Stashed changes
  * is approved from the chat itself. Shows what was asked and why, and the money: whether the client paid, how much,
  * the parts costs. The admin can correct any of it (e.g. the client phoned to say they paid more) and sees the
  * commission change as they type; approving settles the corrected figures, and the change is written in the status
@@ -146,19 +142,11 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
       )}
 
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-<<<<<<< Updated upstream
-        <Row label="কে চেয়েছেন" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
-        <Row label="কী চেয়েছেন" value={asked} />
-        <p className="mt-[8px] text-ink">কারণ: &ldquo;{request.reason}&rdquo;</p>
-        {/* A hold's follow-up with the client: it goes on the order when approved (the partner's to keep). */}
-        {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">ফলো-আপ: {formatFollowUpAt(request.followUpAt)}</p>}
-=======
         <Row label="Asked by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
         <Row label="What was asked" value={asked} />
         <p className="mt-[8px] text-ink">Reason: &ldquo;{request.reason}&rdquo;</p>
         {/* A hold's follow-up with the client: it goes on the order when approved (the partner's to keep). */}
         {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">Follow-up: {formatFollowUpAt(request.followUpAt)}</p>}
->>>>>>> Stashed changes
         <p className="mt-[8px]">
           {who} wrote: {sentText ?? 'nothing was said about money (sent from an old app)'}
           {sentCostsTotal > 0 ? `, costs ${formatTaka(sentCostsTotal)}` : ''}
@@ -170,11 +158,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
           value={paid}
           onChange={setPaid}
           isCancel={isCancel}
-<<<<<<< Updated upstream
-          hint={isCancel ? 'ক্লায়েন্ট অন্য অ্যামাউন্ট বললে এখানে বদলে দিন। এই টাকার উপর কমিশন হিসাব হবে।' : 'Hold-এ শুধু লেখা থাকবে, কোনো টাকা কাটা হবে না।'}
-=======
           hint={isCancel ? 'If the client says a different amount, change it here. The commission is worked out on this money.' : 'On a Hold it is only recorded; no money is taken.'}
->>>>>>> Stashed changes
         />
         {withCosts && <CostsQuestion value={costs} onChange={setCosts} maxTotal={paidAmount} hint=". The commission is taken on what is left after the costs." />}
       </div>
@@ -184,21 +168,12 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
           <p className="font-semibold text-ink">The amounts once you approve</p>
           {paidAmount > 0 ? (
             <>
-<<<<<<< Updated upstream
-              <Row label="ক্লায়েন্টের দেওয়া টাকা (নগদ)" value={formatTaka(paidAmount)} />
-              {costsTotal > 0 && <Row label="পার্টসের খরচ" value={`− ${formatTaka(costsTotal)}`} />}
-              {costsTotal > 0 && <Row label="বাকি (কমিশনের ভিত্তি)" value={formatTaka(profit)} />}
-              <Row label="প্ল্যাটফর্মের কমিশন রেট" value={percentLabel} />
-              <Row label="প্ল্যাটফর্ম পাবে (পার্টনারের ওয়ালেট থেকে কাটবে)" value={formatTaka(commission)} isStrong />
-              <Row label={costsTotal > 0 ? 'পার্টনার পাবে (খরচ + বাকির ভাগ)' : 'পার্টনার পাবে'} value={formatTaka(paidAmount - commission)} />
-=======
               <Row label="Money the client paid (cash)" value={formatTaka(paidAmount)} />
               {costsTotal > 0 && <Row label="Cost of parts" value={`− ${formatTaka(costsTotal)}`} />}
               {costsTotal > 0 && <Row label="What is left (the commission base)" value={formatTaka(profit)} />}
               <Row label="Platform commission rate" value={percentLabel} />
               <Row label="The platform gets (taken from the partner’s wallet)" value={formatTaka(commission)} isStrong />
               <Row label={costsTotal > 0 ? 'The partner gets (costs + their share)' : 'The partner gets'} value={formatTaka(paidAmount - commission)} />
->>>>>>> Stashed changes
             </>
           ) : (
             <p className="mt-[6px]">{paid.paid === false ? 'No commission will be taken.' : 'Without an answer about the money there is nothing to work out.'}</p>
@@ -214,11 +189,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
 
       {isCancel && advancePaid > 0 && (
         <p className="mt-[12px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">
-<<<<<<< Updated upstream
-          ক্লায়েন্ট অ্যাপে অগ্রিম {formatTaka(advancePaid)} দিয়েছেন। Cancel করলে এই টাকা নিজে থেকে ফেরত যাবে না।
-=======
           The client paid {formatTaka(advancePaid)} in advance in the app. Cancelling does not refund it on its own.
->>>>>>> Stashed changes
         </p>
       )}
 
@@ -230,11 +201,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
             onChange={(event) => setRejectNote(event.target.value)}
             maxLength={500}
             rows={3}
-<<<<<<< Updated upstream
-            placeholder="কেন ফেরত পাঠাচ্ছেন? (পার্টনার দেখতে পাবে, ঠিক করে আবার পাঠাতে পারবে)"
-=======
             placeholder="Why are you sending it back? (the partner will see it and can fix it and send again)"
->>>>>>> Stashed changes
             className="w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[12px] flex justify-center gap-[10px]">
@@ -258,11 +225,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
             onChange={(event) => setAdminNote(event.target.value)}
             maxLength={300}
             rows={2}
-<<<<<<< Updated upstream
-            placeholder="নোট (ঐচ্ছিক), যেমন: ক্লায়েন্ট ফোনে জানিয়েছেন ৳3000 দিয়েছেন"
-=======
             placeholder="Note (optional), e.g. the client said on the phone that they paid ৳3000"
->>>>>>> Stashed changes
             className="mt-[16px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[16px] flex justify-center gap-[10px]">

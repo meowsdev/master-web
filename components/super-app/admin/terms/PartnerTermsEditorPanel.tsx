@@ -47,11 +47,7 @@ export function PartnerTermsEditorPanel({ adminId, onClose }: { adminId: string;
   const { data: versions, isLoading, isError } = useQuery({ queryKey, queryFn: partnerTermsService.versions });
 
   return (
-<<<<<<< Updated upstream
-    <SidePanelShell title="পার্টনারের শর্তাবলি" onClose={onClose}>
-=======
     <SidePanelShell title="Partner terms" onClose={onClose}>
->>>>>>> Stashed changes
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">The terms could not be fetched.</p>}
       {/* Keyed by the newest version: after a publish the editor starts again from it. */}
@@ -74,11 +70,7 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
   const publish = useMutation({
     mutationFn: () => partnerTermsService.publish({ title: title.trim(), sections: cleaned }),
     onSuccess: (published) => {
-<<<<<<< Updated upstream
-      toast.success(`সংস্করণ ${published.version} প্রকাশ হয়েছে। অনুমোদিত পার্টনারদের পরের বার মেনে নিতে বলা হবে।`);
-=======
       toast.success(`Version ${published.version} was published. Approved partners will be asked to accept it next time.`);
->>>>>>> Stashed changes
       setIsConfirming(false);
       void queryClient.invalidateQueries({ queryKey: ['admin-partner-terms', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['partner-terms-current'] });
@@ -150,11 +142,7 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
             <>
               <p className="text-[13px] font-semibold text-ink">Publish it?</p>
               <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-                এটা সংস্করণ {current.version + 1} হবে। সব অনুমোদিত পার্টনারকে পরের বার অ্যাপ খুললে নতুন শর্ত পড়ে মেনে নিতে বলা হবে; নতুন আবেদনকারীরা KYC জমার সময় এটাই দেখবে।
-=======
                 This becomes version {current.version + 1}. Every approved partner is asked to read and accept the new terms the next time they open the app; new applicants see these when they submit their KYC.
->>>>>>> Stashed changes
               </p>
               <div className="mt-[10px] flex gap-[8px]">
                 <button type="button" disabled={publish.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">

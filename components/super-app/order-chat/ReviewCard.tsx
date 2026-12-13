@@ -34,11 +34,7 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
 
   if (sentReview) {
     return (
-<<<<<<< Updated upstream
-      <ReviewCardShell title="আপনার রিভিউ">
-=======
       <ReviewCardShell title="Your review">
->>>>>>> Stashed changes
         <StarRow value={sentReview.clientRating} />
         <ReviewComment text={sentReview.reviewComment} />
         <ReviewWindowNote order={order} isMineGiven other="the service provider" />

@@ -12,28 +12,6 @@ const GROUPS: Array<{ title: string; items: Array<{ key: CounselorPermissionKey;
   {
     title: 'Orders',
     items: [
-<<<<<<< Updated upstream
-      { key: 'canCreateOrders', label: 'নতুন অর্ডার তৈরি', hint: 'ক্লায়েন্টের জন্য অর্ডার বানানো (+ বাটন)' },
-      { key: 'canAssignOrders', label: 'পার্টনারকে অর্ডার দেওয়া ও বদলানো', hint: 'Send to a partner, দেরিতে পার্টনার বদল' },
-      { key: 'canHoldOrders', label: 'অর্ডার Hold / Resume', hint: 'কারণসহ অর্ডার থামানো, আবার চালু, লিগ্যাল' },
-      { key: 'canChangeOrderStatus', label: 'অর্ডারের স্ট্যাটাস বদল', hint: 'যেকোনো স্ট্যাটাস সেট, Hold/Cancel অনুরোধের সিদ্ধান্ত' },
-      { key: 'canSendToRevision', label: 'রিভিশনে পাঠানো', hint: 'কমপ্লিট অর্ডার ৭ দিনের মধ্যে ফেরত পাঠানো' },
-      { key: 'canReviewExpenses', label: 'কাজের খরচ রিভিউ', hint: 'পার্টসের খরচ বদলানো ও অ্যাপ্রুভ' },
-      { key: 'canIssueQuotations', label: 'কোটেশন', hint: 'কোটেশন অর্ডার তৈরি ও দাম বদল' },
-      { key: 'canHandoverOrders', label: 'অন্য কাউন্সেলরকে অর্ডার হ্যান্ডওভার', hint: 'অর্ডারের দায়িত্ব আরেকজন কাউন্সেলরকে দেওয়া' },
-    ],
-  },
-  {
-    title: 'পার্টনার ও ক্লায়েন্ট',
-    items: [
-      { key: 'canChatWithMembers', label: 'সাপোর্ট চ্যাট ও কল', hint: 'Partners / Specialists / Clients ট্যাব, সাপোর্ট কল রিং হবে' },
-      { key: 'canViewMemberDetails', label: 'মেম্বারের ডিটেইলস দেখা', hint: 'অর্ডার, রিভিউ, রিস্ট্রিক্ট' },
-      { key: 'canAddMembers', label: 'নতুন মেম্বার যোগ', hint: 'পার্টনার, স্পেশালিস্ট, ক্লায়েন্ট যোগ' },
-      { key: 'canBanMembers', label: 'ব্যান / আনব্যান', hint: 'মেম্বার ব্লক ও ব্যান' },
-      { key: 'canManageSpecialists', label: 'স্পেশালিস্ট পরিচালনা', hint: 'স্পেশালিস্ট যোগ, অন্য পার্টনারে সরানো, অর্ডারে বসানো' },
-      { key: 'canSeePhoneNumbers', label: 'পুরো ফোন নম্বর দেখা', hint: 'বন্ধ থাকলে নম্বরের কিছু অংশ লুকানো থাকে' },
-      { key: 'canModerateReviews', label: 'রিভিউ লুকানো / দেখানো', hint: 'ক্লায়েন্টের রিভিউ মডারেশন' },
-=======
       { key: 'canCreateOrders', label: 'Create new orders', hint: 'Making an order for a client (the + button)' },
       { key: 'canAssignOrders', label: 'Give orders to a partner and change them', hint: 'Send to a partner, and changing a late partner' },
       { key: 'canHoldOrders', label: 'Hold / resume orders', hint: 'Pausing an order with a reason, resuming it, legal holds' },
@@ -54,36 +32,23 @@ const GROUPS: Array<{ title: string; items: Array<{ key: CounselorPermissionKey;
       { key: 'canManageSpecialists', label: 'Manage specialists', hint: 'Adding specialists, moving them to another partner, putting them on an order' },
       { key: 'canSeePhoneNumbers', label: 'See full phone numbers', hint: 'While it is off, part of the number stays hidden' },
       { key: 'canModerateReviews', label: 'Hide / show reviews', hint: 'Moderating client reviews' },
->>>>>>> Stashed changes
     ],
   },
   {
     title: 'Verification and levels',
     items: [
-<<<<<<< Updated upstream
-      { key: 'canViewKyc', label: 'KYC দেখা', hint: 'NID ছবি, পরিবারের নম্বর' },
-      { key: 'canReviewKyc', label: 'KYC অ্যাপ্রুভ / রিজেক্ট', hint: 'পার্টনার ভেরিফাই করা, শর্তাবলি' },
-=======
       { key: 'canViewKyc', label: 'See the KYC', hint: 'NID pictures, family contact number' },
       { key: 'canReviewKyc', label: 'Approve / reject the KYC', hint: 'Verifying a partner, the terms' },
->>>>>>> Stashed changes
       // Level switches hidden with the levels view (owner, 2026-12-07).
     ],
   },
   {
     title: 'Money',
     items: [
-<<<<<<< Updated upstream
-      { key: 'canManagePayouts', label: 'উইথড্র পরিচালনা', hint: 'পার্টনারের উইথড্র Paid / Reject' },
-      { key: 'canManageDues', label: 'ডিউ পরিচালনা', hint: 'কার কত বাকি, রিমাইন্ডার' },
-      { key: 'canViewEarnings', label: 'আয় দেখা', hint: 'প্ল্যাটফর্মের কমিশন আয়' },
-      { key: 'canSetCommission', label: 'কমিশন সেট', hint: 'পার্টনারের কমিশন, অটো-অ্যাপ্রুভ, প্ল্যাটফর্মের রেট' },
-=======
       { key: 'canManagePayouts', label: 'Manage withdrawals', hint: "Marking a partner's withdrawal paid or rejecting it" },
       { key: 'canManageDues', label: 'Manage dues', hint: 'Who owes what, and reminders' },
       { key: 'canViewEarnings', label: 'See the earnings', hint: "The platform's commission income" },
       { key: 'canSetCommission', label: 'Set the commission', hint: "A partner's commission, auto-approval, the platform rate" },
->>>>>>> Stashed changes
     ],
   },
   {

@@ -9,16 +9,6 @@ import { chatActionClass, chatActionPlainClass } from './chat-action';
 const badgeClass = 'shrink-0 rounded-full px-[8px] py-[2px] text-[11px] font-semibold';
 
 const ROLE_LABEL: Record<string, string> = {
-<<<<<<< Updated upstream
-  CLIENT: 'ক্লায়েন্ট',
-  PARTNER: 'পার্টনার',
-  SPECIALIST: 'স্পেশালিস্ট',
-  ADMIN: 'অ্যাডমিন',
-  MANAGER: 'ম্যানেজার',
-  SUPPORT: 'সাপোর্ট',
-  HR: 'এইচআর',
-  COUNSELOR: 'কাউন্সিলর',
-=======
   CLIENT: 'Client',
   PARTNER: 'Partner',
   SPECIALIST: 'Specialist',
@@ -27,7 +17,6 @@ const ROLE_LABEL: Record<string, string> = {
   SUPPORT: 'Support',
   HR: 'HR',
   COUNSELOR: 'Counselor',
->>>>>>> Stashed changes
 };
 
 /** "2026-12-14" → "14 December" (Bangla words, English digits), read as a calendar day. */

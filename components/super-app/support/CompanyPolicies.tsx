@@ -40,16 +40,6 @@ function usePartnerTerms(enabled: boolean) {
 
 /** The tabs, in the order people look for them: who we are, how to reach us, then the rules, data, money, the visit. */
 const PAGE_TABS: { key: CompanyPageKey; label: string }[] = [
-<<<<<<< Updated upstream
-  { key: 'ABOUT', label: 'আমাদের সম্পর্কে' },
-  { key: 'CONTACT', label: 'যোগাযোগ' },
-  { key: 'TERMS', label: 'শর্তাবলি' },
-  { key: 'PRIVACY', label: 'প্রাইভেসি পলিসি' },
-  { key: 'REFUND', label: 'রিফান্ড ও ক্যান্সেলেশন' },
-  { key: 'DELIVERY', label: 'সার্ভিস ডেলিভারি' },
-  // Partners, specialists and visitors who may join; a client does not need them.
-  { key: 'PARTNER_TERMS', label: 'পার্টনারের শর্তাবলি' },
-=======
   { key: 'ABOUT', label: 'About us' },
   { key: 'CONTACT', label: 'Contact' },
   { key: 'TERMS', label: 'Terms' },
@@ -58,7 +48,6 @@ const PAGE_TABS: { key: CompanyPageKey; label: string }[] = [
   { key: 'DELIVERY', label: 'Service delivery' },
   // Partners, specialists and visitors who may join; a client does not need them.
   { key: 'PARTNER_TERMS', label: 'Partner terms' },
->>>>>>> Stashed changes
   // About one's own account: logged in only.
   { key: 'DELETE_ACCOUNT', label: 'Delete account' },
 ];
@@ -245,11 +234,7 @@ export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
     );
   }
   const body = isPartnerTerms ? partnerTerms.data && <TermsText terms={partnerTerms.data} /> : sitePage.data && <SitePageView page={sitePage.data} />;
-<<<<<<< Updated upstream
-  if (!body) return <p className="py-[24px] text-center text-[14px] font-medium text-muted">এই পেজটি এখনো লেখা হয়নি।</p>;
-=======
   if (!body) return <p className="py-[24px] text-center text-[14px] font-medium text-muted">This page has not been written yet.</p>;
->>>>>>> Stashed changes
   return (
     <div className="flex flex-col gap-[12px]">
       {body}

@@ -16,19 +16,11 @@ const MODES = [
 const fieldClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white px-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 
 /*
-<<<<<<< Updated upstream
- * "বকেয়া পরিশোধ": what the partner owes the platform (commission on cash jobs) and paying it, at the top of "আয়"
-=======
  * "Paying the due": what the partner owes the platform (commission on cash jobs) and paying it, at the top of "Earnings"
->>>>>>> Stashed changes
  * (owner, 2026-12-09: Pay Now opens this panel instead of a pop-up). Nothing shows when nothing is due.
  * - Online: bKash send money to the company's number, by hand (owner, 2026-12-11): the TrxID and a screenshot go
  *   to the office, and the due drops once they confirm the money arrived.
-<<<<<<< Updated upstream
- * - ক্যাশ (owner, 2026-12-09, every partner): write how much was paid, any amount up to the due (৳500 due: ৳200 now,
-=======
  * - Cash (owner, 2026-12-09, every partner): write how much was paid, any amount up to the due (৳500 due: ৳200 now,
->>>>>>> Stashed changes
  *   the rest later is fine). It goes to the counselor of their latest cash order (or the admins); the due goes down
  *   when they accept it.
  */
@@ -72,11 +64,7 @@ export function PayDueCard({ userId }: { userId: string }) {
 
           {mode === 'ONLINE' ? (
             <div className="mt-[12px]">
-<<<<<<< Updated upstream
-              <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`${formatTaka(dueAmount)} পাঠিয়েছি`} />
-=======
               <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`I have sent ${formatTaka(dueAmount)}`} />
->>>>>>> Stashed changes
             </div>
           ) : (
             <div className="mt-[12px] flex flex-col gap-[8px]">

@@ -7,30 +7,18 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { SupportAvatar } from '../support/SupportAvatar';
 
 const ROLE_LABEL: Record<OrderPersonRole, string> = {
-<<<<<<< Updated upstream
-  CLIENT: 'ক্লায়েন্ট',
-  PARTNER: 'পার্টনার',
-  SPECIALIST: 'স্পেশালিস্ট',
-  COUNSELOR: 'কাউন্সেলর',
-  ADMIN: 'অফিস',
-=======
   CLIENT: 'Client',
   PARTNER: 'Partner',
   SPECIALIST: 'Specialist',
   COUNSELOR: 'Counselor',
   ADMIN: 'Office',
->>>>>>> Stashed changes
 };
 
 /**
  * Who each role sees on the avatar row, first one by name and photo, the rest as small photos (owner, 2026-12-10):
  * the counselor sees the partner (the specialist, office and client as photos), the partner sees the specialist,
  * the specialist sees the client, the client sees the specialist (the partner when no specialist is assigned)
-<<<<<<< Updated upstream
- * and the other one's photo beside it, and an admin sees the counselor. A counselor looking at another counselor's order (the "সব অর্ডার" list) sees that counselor
-=======
  * and the other one's photo beside it, and an admin sees the counselor. A counselor looking at another counselor's order (the "All orders" list) sees that counselor
->>>>>>> Stashed changes
  * first, so a client or partner arriving in Support can be handed over to the right person.
  */
 function stackOrder(viewerRole: string, isOtherCounselorsOrder: boolean, hasSpecialist: boolean): OrderPersonRole[] {

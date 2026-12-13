@@ -80,11 +80,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
 
   const missingByStep = kycMissingByStep(draft, areas.length > 0);
   // Step 1 also needs the number, which the partner's own form never asks for.
-<<<<<<< Updated upstream
-  const stepMissing = (index: number) => (index === 0 && !isBdPhone(draft.contactPhone) ? ['ফোন নম্বর', ...missingByStep[0]] : missingByStep[index]);
-=======
   const stepMissing = (index: number) => (index === 0 && !isBdPhone(draft.contactPhone) ? ['Phone number', ...missingByStep[0]] : missingByStep[index]);
->>>>>>> Stashed changes
   const missing = stepMissing(draft.step);
   const isLast = draft.step === STEPS.length - 1;
   const canOpenStep = (index: number) => Array.from({ length: index }, (_, step) => stepMissing(step)).every((items) => items.length === 0);
@@ -103,11 +99,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         setHasPartnerSide(true);
         return true;
       } catch (error) {
-<<<<<<< Updated upstream
-        toast.error(apiError(error, 'পার্টনার সাইড খোলা যায়নি।'));
-=======
         toast.error(apiError(error, 'The partner side could not be opened.'));
->>>>>>> Stashed changes
         return false;
       } finally {
         setIsCreating(false);
@@ -125,11 +117,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       setMemberId(created.id);
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
-<<<<<<< Updated upstream
-      toast.success('অ্যাকাউন্ট তৈরি হয়েছে। বাকি ধাপগুলো পূরণ করুন।');
-=======
       toast.success('The account was created. Fill in the remaining steps.');
->>>>>>> Stashed changes
       return true;
     } catch (error) {
       toast.error(apiError(error, 'The account could not be created.'));
@@ -162,11 +150,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
-<<<<<<< Updated upstream
-      toast.success(existing ? 'পার্টনার সাইড তৈরি ও ভেরিফাই হয়েছে।' : 'পার্টনার যোগ ও ভেরিফাই হয়েছে। এখন অর্ডার পাবে।');
-=======
       toast.success(existing ? 'The partner side was created and verified.' : 'The partner was added and verified, and now gets orders.');
->>>>>>> Stashed changes
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
@@ -197,15 +181,9 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
           isSending={verify.isPending}
           onBack={() => setIsReadingTerms(false)}
           onConfirm={() => verify.mutate()}
-<<<<<<< Updated upstream
-          confirmLabel="সেভ ও ভেরিফাই করুন"
-          intro="পার্টনারকে নিচের শর্তগুলো পড়ে শোনান। তিনি রাজি হলে টিক দিয়ে সেভ করুন।"
-          acceptLabel="পার্টনার উপরের সব শর্ত পড়েছেন / শুনেছেন, বুঝেছেন এবং মেনে নিয়েছেন। তার কাজ ও আচরণের সম্পূর্ণ দায়ভার তার নিজের।"
-=======
           confirmLabel="Save and verify"
           intro="Read the terms below out to the partner. If they agree, tick the box and save."
           acceptLabel="The partner has read or heard all the terms above, understood them and accepted them. Full responsibility for their work and conduct is their own."
->>>>>>> Stashed changes
         />
       </SidePanelShell>
     );
@@ -215,13 +193,8 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       <div className="pb-[24px]">
         <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
           {existing
-<<<<<<< Updated upstream
-            ? 'পার্টনার নিজে “Switch to Partner” দিলে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। যা আগে থেকে জানা আছে তা বসানো আছে, বাকিটা পূরণ করুন। শেষে শর্তাবলি মেনে নিলে তার পার্টনার সাইড ভেরিফাইড হয়ে যাবে; সে নিজে Switch Account দিয়ে পার্টনার হিসেবে ঢুকবে।'
-            : 'পার্টনার নিজে “Switch to Partner” দিলে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। শুধু ফোন নম্বরটা এখানে আপনি লিখবেন। শেষে শর্তাবলি মেনে নিলে সাথে সাথে ভেরিফাইড হবে।'}
-=======
             ? 'Fill in here, on their behalf, exactly the four steps a partner fills in when they press “Switch to Partner”. What is already known is filled in; complete the rest. Once the terms are accepted at the end, their partner side is verified, and they enter as a partner themselves through Switch Account.'
             : 'Fill in here, on their behalf, exactly the four steps a partner fills in when they press “Switch to Partner”. Only the phone number is written by you here. Once the terms are accepted at the end, they are verified at once.'}
->>>>>>> Stashed changes
         </p>
 
         <StepBar current={draft.step} isDone={(index) => stepMissing(index).length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />

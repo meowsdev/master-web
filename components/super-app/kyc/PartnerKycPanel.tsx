@@ -422,15 +422,9 @@ export function kycMissingByStep(draft: KycDraft, hasServiceAreas: boolean, kind
     kind === 'DIGITAL'
       ? [
           // Saved with the picker's own button, like a Home & Field partner's areas.
-<<<<<<< Updated upstream
-          !hasSkills && 'অন্তত একটি স্কিল (Save services চাপুন)',
-          draft.bio.trim().length < 20 && 'নিজের সম্পর্কে (অন্তত ২০ অক্ষর)',
-          !/^\d{1,2}$/.test(draft.experienceYears.trim()) && 'অভিজ্ঞতার বছর',
-=======
           !hasSkills && 'at least one skill (tap Save services)',
           draft.bio.trim().length < 20 && 'about yourself (at least 20 characters)',
           !/^\d{1,2}$/.test(draft.experienceYears.trim()) && 'years of experience',
->>>>>>> Stashed changes
           // Every link is optional; only what was typed has to be a real link.
           draft.links.some((link) => link.trim() && !isWebLink(link)) && 'the links have to start with http:// or https://',
           !draft.cvLink.trim() && !draft.cvFileKey && 'a CV link or a CV file',
@@ -665,11 +659,7 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
             {isPhoneLocked && <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />}
           </OrderField>
           <p className="mt-[4px] text-[12px] font-medium text-muted">
-<<<<<<< Updated upstream
-            {isPhoneLocked ? 'অ্যাকাউন্ট এই নম্বরে তৈরি হয়ে গেছে, এখন আর বদলানো যাবে না।' : 'এই নম্বরেই পার্টনার OTP দিয়ে লগইন করবে।'}
-=======
             {isPhoneLocked ? 'The account was created with this number, so it can no longer be changed.' : 'The partner logs in with an OTP on this number.'}
->>>>>>> Stashed changes
           </p>
         </>
       ) : (

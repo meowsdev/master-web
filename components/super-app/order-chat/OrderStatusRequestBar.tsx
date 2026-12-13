@@ -30,11 +30,7 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
   const tip = Number(request.tipAmount ?? 0);
   // Work Complete: the bill and tip as sent; Hold / Cancel: whether the client paid.
   const paid = isCompletion
-<<<<<<< Updated upstream
-    ? `বিল ${formatTaka(Number(request.billAmount ?? 0))}${tip > 0 ? ` · টিপস ${formatTaka(tip)}` : ''}`
-=======
     ? `Bill ${formatTaka(Number(request.billAmount ?? 0))}${tip > 0 ? ` · tip ${formatTaka(tip)}` : ''}`
->>>>>>> Stashed changes
     : paidText(request.clientPaid, request.clientPaidAmount);
 
   return (

@@ -36,11 +36,7 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
     setIsSubmitting(true);
     try {
       await extraChargeService.request(order.id, items);
-<<<<<<< Updated upstream
-      toast.success('অতিরিক্ত চার্জ ক্লায়েন্টের অনুমোদনের জন্য পাঠানো হয়েছে।');
-=======
       toast.success('The extra charge was sent for the client to approve.');
->>>>>>> Stashed changes
       queryClient.invalidateQueries({ queryKey: ['extra-charges', userId, order.id] });
       queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders', userId] });
       onClose();
@@ -53,11 +49,7 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
 
   return (
     <SidePanelShell title="Extra Charge" onClose={onClose}>
-<<<<<<< Updated upstream
-      <p className="text-[13px] font-medium text-muted">ক্লায়েন্ট অনুমোদন দিলে মূল বিলের সাথে যোগ হবে।</p>
-=======
       <p className="text-[13px] font-medium text-muted">Once the client approves it, it is added to the main bill.</p>
->>>>>>> Stashed changes
 
       {/* The example fits the work: parts on a Home & Field job, a page or a revision on digital work. */}
       <AmountRowsEditor rows={rows} onChange={setRows} labelPlaceholder={workExamples(order).extraCharge} addLabel="Add another charge" />
@@ -70,11 +62,7 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-<<<<<<< Updated upstream
-          {isSubmitting ? 'পাঠানো হচ্ছে...' : 'ক্লায়েন্টের কাছে পাঠান'}
-=======
           {isSubmitting ? 'Sending...' : 'Send to the client'}
->>>>>>> Stashed changes
         </button>
       </div>
     </SidePanelShell>

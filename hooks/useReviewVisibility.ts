@@ -10,11 +10,7 @@ export function useReviewVisibility() {
   const mutation = useMutation({
     mutationFn: ({ reviewId, isPublic }: { reviewId: string; isPublic: boolean }) => reviewService.setVisibility(reviewId, isPublic),
     onSuccess: (result) => {
-<<<<<<< Updated upstream
-      toast.success(result.isPublic ? 'রিভিউ আবার পাবলিক হয়েছে।' : 'রিভিউ লুকানো হয়েছে, ক্লায়েন্ট আর দেখবে না।');
-=======
       toast.success(result.isPublic ? 'The review is public again.' : 'The review is hidden; clients will not see it.');
->>>>>>> Stashed changes
       void queryClient.invalidateQueries({
         predicate: (query) => {
           const key = String(query.queryKey[0] ?? '');

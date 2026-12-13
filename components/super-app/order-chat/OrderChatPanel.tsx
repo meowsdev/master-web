@@ -70,11 +70,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   // + menu: the invoice of the completed job, printable any number of times.
   const invoice = useOrderInvoice(order, userId);
   const cardAt = useOrderCardTimes(order, userId);
-<<<<<<< Updated upstream
-  // "শিডিউল চেঞ্জ" in the + menu: the client asks for another day / hour; the partner approves it.
-=======
   // "Change schedule" in the + menu: the client asks for another day / hour; the partner approves it.
->>>>>>> Stashed changes
   const schedule = useOrderScheduleChange(order, userId);
   // A digital order's delivered links: the card sits at the moment the work was handed over.
   const delivery = useOrderDelivery(order, userId);
@@ -171,11 +167,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         onSendImage={sendImage}
         isSendingImage={isSendingImage}
         isDisabled={order.isChatOpen === false}
-<<<<<<< Updated upstream
-        disabledHint={order.orderStatus === OrderStatus.PENDING ? 'পার্টনার অর্ডার accept করলে চ্যাট চালু হবে' : undefined}
-=======
         disabledHint={order.orderStatus === OrderStatus.PENDING ? 'The chat opens once a partner accepts the order' : undefined}
->>>>>>> Stashed changes
         plusMenu={[
           ...(canChangeSchedule(order)
             ? [{ id: 'schedule', label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }]

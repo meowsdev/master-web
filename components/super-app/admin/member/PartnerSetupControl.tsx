@@ -28,29 +28,17 @@ const subTitle = 'mt-[20px] mb-[6px] text-[13px] font-semibold text-ink';
 export function PartnerSetupControl({ adminId, member }: { adminId: string; member: MemberDetails }) {
   const partner = member.partner as PartnerSection;
   return (
-<<<<<<< Updated upstream
-    <Section title="পার্টনার সেটআপ (Admin)">
-=======
     <Section title="Partner setup (admin)">
->>>>>>> Stashed changes
       <SetupSwitch
         adminId={adminId}
         memberId={member.id}
         kind="company-employee"
         isOn={Boolean(partner.isCompanyEmployee)}
-<<<<<<< Updated upstream
-        title="পার্মানেন্ট পার্টনার"
-        hint={
-          partner.isCompanyEmployee
-            ? 'চালু · কোম্পানির কর্মী: কমিশন 100%, টিপস নিজের, শুধু নিজের উপজেলার অর্ডার পাবে।'
-            : 'বন্ধ · সাধারণ পার্টনার। স্পেশালিস্ট থাকলে চালু করা যাবে না।'
-=======
         title="Permanent partner"
         hint={
           partner.isCompanyEmployee
             ? 'On · a company employee: 100% commission, tips are theirs, and only orders in their own upazila.'
             : 'Off · an ordinary partner. It cannot be turned on while they have specialists.'
->>>>>>> Stashed changes
         }
       />
       <SetupSwitch
@@ -58,13 +46,8 @@ export function PartnerSetupControl({ adminId, member }: { adminId: string; memb
         memberId={member.id}
         kind="auto-verified"
         isOn={Boolean(partner.isAutoVerified)}
-<<<<<<< Updated upstream
-        title="অটো-ভেরিফাইড"
-        hint={partner.isAutoVerified ? 'চালু · KYC ছাড়াই ভেরিফাইড হিসেবে অর্ডার পাবে।' : 'বন্ধ · KYC ভেরিফাই হলে তবেই অর্ডার পাবে।'}
-=======
         title="Auto-verified"
         hint={partner.isAutoVerified ? 'On · counted as verified and gets orders without KYC.' : 'Off · they only get orders once the KYC is verified.'}
->>>>>>> Stashed changes
       />
       <ProfileEditor adminId={adminId} member={member} companyName={partner.companyName} />
       {/* Each key is named, so an empty list (no areas, no skills) does not give both editors the same empty key. */}

@@ -62,11 +62,7 @@ export function AdminCatalogPanel({ onClose }: { onClose: () => void }) {
 
       {ungrouped.length > 0 && (
         <section className="mt-[20px] rounded-[12px] border border-amber-200 bg-amber-50 p-[12px]">
-<<<<<<< Updated upstream
-          <p className="mb-[8px] text-[14px] font-semibold text-amber-900">কোনো Category-তে নেই (ক্লায়েন্ট এগুলো দেখে না)</p>
-=======
           <p className="mb-[8px] text-[14px] font-semibold text-amber-900">In no category (clients do not see these)</p>
->>>>>>> Stashed changes
           {ungrouped.map((main) => (
             <MoveToGroup key={main.id} main={main} groups={groups} />
           ))}

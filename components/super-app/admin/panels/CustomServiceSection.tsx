@@ -44,11 +44,7 @@ export const customServiceMissing = (form: CustomServiceForm, withPrice = true) 
   ].filter((field): field is string => Boolean(field));
 
 /*
-<<<<<<< Updated upstream
- * "কাস্টম সার্ভিস": a service that is not in the catalog. The admin picks the category and the main service from
-=======
  * "Custom service": a service that is not in the catalog. The admin picks the category and the main service from
->>>>>>> Stashed changes
  * the catalog, then types the sub-service, the details and the price. The order goes to every available partner in the area.
  */
 export function CustomServiceSection({
@@ -116,11 +112,7 @@ export function CustomServiceSection({
 
       {withPrice && <CustomPriceField value={form.price} onChange={set('price')} />}
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        এই অর্ডার এলাকার সব available পার্টনারের কাছে যাবে, যে আগে নেবে সে পাবে।
-=======
         This order goes to every available partner in the area, and whoever takes it first gets it.
->>>>>>> Stashed changes
       </p>
     </FormPart>
   );

@@ -48,11 +48,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
   const review = useMutation({
     mutationFn: (status: 'APPROVED' | 'REJECTED') => partnerKycService.review(kyc!.id, status, reason.trim() || undefined),
     onSuccess: (_result, status) => {
-<<<<<<< Updated upstream
-      toast.success(status === 'APPROVED' ? 'ভেরিফিকেশন অনুমোদিত। পার্টনার এখন অর্ডার পাবে।' : 'ফেরত পাঠানো হয়েছে, পার্টনার কারণ দেখবে।');
-=======
       toast.success(status === 'APPROVED' ? 'Verification approved. The partner now gets orders.' : 'Sent back; the partner sees the reason.');
->>>>>>> Stashed changes
       setReason('');
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
@@ -70,11 +66,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">Could not load the verification.</p>}
       {data && <KycStatusCard info={data} />}
-<<<<<<< Updated upstream
-      {data && !kyc && <p className="mt-[8px] text-[13px] font-medium text-muted">এখনো জমা দেয়নি।</p>}
-=======
       {data && !kyc && <p className="mt-[8px] text-[13px] font-medium text-muted">Nothing has been submitted yet.</p>}
->>>>>>> Stashed changes
       {/* Admin: enter the whole KYC for them and verify at once (e.g. a partner who has not opened the app yet). */}
       {data && canReview && kyc?.status !== 'APPROVED' && (
         <button
@@ -137,11 +129,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
 
           {canReview && kyc.status === 'PENDING' && (
             <div className="mt-[14px]">
-<<<<<<< Updated upstream
-              <p className="mb-[6px] text-[13px] font-semibold text-ink">ফেরত পাঠালে কারণ (পার্টনার দেখবে)</p>
-=======
               <p className="mb-[6px] text-[13px] font-semibold text-ink">Reason for sending it back (the partner sees it)</p>
->>>>>>> Stashed changes
               {/* One tap fills a common reason; it can still be edited or added to. */}
               <div className="mb-[8px] flex flex-wrap gap-[6px]">
                 {REJECT_REASONS.map((preset) => (

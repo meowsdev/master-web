@@ -61,11 +61,7 @@ export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, m
             </button>
           )}
         </OrderField>
-<<<<<<< Updated upstream
-        {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">ক্লায়েন্টের কাছে নেওয়া হয়েছে {formatTaka(row.soldFor)}</p>}
-=======
         {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">Charged to the client: {formatTaka(row.soldFor)}</p>}
->>>>>>> Stashed changes
         </div>
       ))}
 

@@ -35,21 +35,6 @@ export function PaymentSummaryCard({ order, viewer }: { order: Order; viewer: 'C
 
   return (
     <article className={`w-full max-w-[460px] rounded-[16px] p-[16px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white shadow-sm'}`}>
-<<<<<<< Updated upstream
-      <h3 className="text-[14px] font-semibold">{isMine ? 'সার্ভিস সফলভাবে সম্পন্ন হয়েছে!' : 'ক্লায়েন্টের পেমেন্ট সম্পন্ন হয়েছে'}</h3>
-
-      <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <Line icon={Invoice01Icon}>সার্ভিস ও পার্টস খরচ: {formatTaka(billAmount)}</Line>
-        {advanceAmount > 0 && <Line icon={Wallet01Icon}>অগ্রিম পরিশোধ (আগেই দেওয়া): −{formatTaka(advanceAmount)}</Line>}
-        <Line icon={UserIcon}>টিপস: {tipAmount > 0 ? formatTaka(tipAmount) : 'নেই'}</Line>
-        <Line icon={Wallet01Icon}>{advanceAmount > 0 ? 'শেষ পেমেন্ট' : 'মোট পেমেন্ট'}: {formatTaka(totalPaid)}</Line>
-        <Line icon={CreditCardIcon}>পেমেন্ট পদ্ধতি: {METHOD_LABEL[payment.paymentMode] ?? payment.paymentMode}</Line>
-        {partnerOwesCompany && <Line icon={Money01Icon}>{viewer === 'ADMIN' ? 'কোম্পানির পাওনা (পার্টনারের ডিউ)' : 'কোম্পানিকে দিতে হবে'}: {formatTaka(companyShare)}</Line>}
-      </ul>
-
-      {partnerOwesCompany && viewer === 'PARTNER' && (
-        <p className="mt-[10px] text-[12px] font-medium text-muted">ক্যাশ আপনি পেয়েছেন, তাই এই পরিমাণ আপনার প্রোফাইলের ডিউতে যোগ হয়েছে। Pay Now দিয়ে কোম্পানিকে পরিশোধ করুন।</p>
-=======
       <h3 className="text-[14px] font-semibold">{isMine ? 'The service is complete!' : 'The client’s payment is complete'}</h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
@@ -63,7 +48,6 @@ export function PaymentSummaryCard({ order, viewer }: { order: Order; viewer: 'C
 
       {partnerOwesCompany && viewer === 'PARTNER' && (
         <p className="mt-[10px] text-[12px] font-medium text-muted">You took the cash, so this amount was added to your profile’s due. Pay the company with Pay Now.</p>
->>>>>>> Stashed changes
       )}
 
       <footer className="mt-[16px] flex justify-end">

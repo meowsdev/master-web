@@ -22,18 +22,6 @@ import { PunctualityWatchList } from './PunctualityWatchList';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
-<<<<<<< Updated upstream
-  responseRate: { title: '⚡ রেসপন্স রেট', hint: 'গত ৬০ দিনে কত অফারের সময়মতো উত্তর দিয়েছে' },
-  responseSpeed: { title: '⏱ রেসপন্সের গতি', hint: 'অফার পেয়ে কত দ্রুত উত্তর দেয়' },
-  successScore: { title: '✅ কাজের মান', hint: 'ঠিকমতো শেষ, কোয়ালিটি রিভিশন নেই, বাতিল কম (Success Score)' },
-  rating: { title: '⭐ ক্লায়েন্ট রেটিং', hint: 'পাবলিক রিভিউয়ের গড়' },
-  behaviour: { title: '🤝 প্ল্যাটফর্মের সাথে আচরণ', hint: 'Due সময়মতো দেয়; negative wallet বা রিমাইন্ডারে কমে' },
-  level: { title: '🏅 লেভেল', hint: 'নতুন পার্টনার থেকে টপ রেটেড' },
-  experience: { title: '📦 অভিজ্ঞতা', hint: 'মোট সম্পন্ন অর্ডার (৫০টিতে পুরো নম্বর)' },
-  workload: { title: '⚖️ কাজের চাপ', hint: 'এখন কম চলমান অর্ডার থাকলে আগে পায়, কাজ সবার মধ্যে ছড়ায়' },
-  newcomer: { title: '🌱 নতুনদের সুযোগ', hint: '৫টির কম অর্ডার করা নতুন পার্টনারকে একটু এগিয়ে রাখে' },
-  punctuality: { title: '⏰ সময়মতো কাজ', hint: 'সময়মতো পৌঁছানো ও কাজ শেষ করা (গত ৬০ দিন); বারবার লেট করলে কম অর্ডার পায়' },
-=======
   responseRate: { title: '⚡ Response rate', hint: 'How many offers they answered in time over the last 60 days' },
   responseSpeed: { title: '⏱ Response speed', hint: 'How fast they answer after getting an offer' },
   successScore: { title: '✅ Quality of work', hint: 'Finished properly, no quality revision, few cancellations (success score)' },
@@ -44,7 +32,6 @@ const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
   workload: { title: '⚖️ Workload', hint: 'Fewer running orders means they come first, so work spreads around' },
   newcomer: { title: '🌱 A chance for newcomers', hint: 'Puts a new partner with fewer than 5 orders slightly ahead' },
   punctuality: { title: '⏰ Punctuality', hint: 'Arriving and finishing on time (last 60 days); repeated lateness brings fewer orders' },
->>>>>>> Stashed changes
 };
 
 const PRESETS: ReadonlyArray<{ id: RankingPresetId | 'CUSTOM'; label: string }> = [
@@ -103,13 +90,8 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
   });
   const refresh = useMutation({
     mutationFn: dispatchRankingService.refresh,
-<<<<<<< Updated upstream
-    onSuccess: (result) => toast.success(`${result.refreshed} জন পার্টনারের হিসাব হালনাগাদ হয়েছে${result.failed ? `, ${result.failed} জনের হয়নি` : ''}।`),
-    onError: (error) => toast.error(apiError(error, 'হালনাগাদ করা যায়নি।')),
-=======
     onSuccess: (result) => toast.success(`The figures for ${result.refreshed} partners were refreshed${result.failed ? `, and ${result.failed} failed` : ''}.`),
     onError: (error) => toast.error(apiError(error, 'It could not be refreshed.')),
->>>>>>> Stashed changes
   });
 
   return (
@@ -120,11 +102,7 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
           <span className="flex flex-col">
             <span className="text-[15px] font-semibold text-ink">Share out by score</span>
             <span className="text-[12px] font-medium text-muted">
-<<<<<<< Updated upstream
-              {isEnabled ? 'চালু: সেরা স্কোরের পার্টনার আগে অফার পায়' : 'বন্ধ: রেটিং অনুযায়ী আগের নিয়মে যাচ্ছে'}
-=======
               {isEnabled ? 'On: the best-scoring partner gets the offer first' : 'Off: it goes by rating, the old rule'}
->>>>>>> Stashed changes
             </span>
           </span>
           <button
@@ -189,17 +167,10 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
           {save.isPending ? 'Saving...' : 'Save'}
         </button>
         <button type="button" disabled={refresh.isPending} onClick={() => refresh.mutate()} className={secondaryButton}>
-<<<<<<< Updated upstream
-          {refresh.isPending ? 'হিসাব হচ্ছে...' : 'পার্টনারদের হিসাব এখনই হালনাগাদ'}
-        </button>
-      </div>
-      <p className="mt-[8px] text-[12px] font-medium text-muted">পার্টনারদের সংখ্যাগুলো (রেসপন্স, মান, আচরণ…) চালু থাকলে প্রতি ১৫ মিনিটে নিজে থেকে হালনাগাদ হয়।</p>
-=======
           {refresh.isPending ? 'Working it out...' : "Refresh the partners' figures now"}
         </button>
       </div>
       <p className="mt-[8px] text-[12px] font-medium text-muted">While this is on, the partner figures (response, quality, behaviour and so on) refresh by themselves every 15 minutes.</p>
->>>>>>> Stashed changes
 
       <p className={sectionTitle}>Preview: who gets the offer first</p>
       <RankingPreview weights={weights} />
@@ -271,19 +242,11 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
 
 function PreviewList({ preview }: { preview: DispatchPreview }) {
   if (preview.partners.length === 0) {
-<<<<<<< Updated upstream
-    return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">এই সার্ভিস আর এলাকায় অফার পাওয়ার মতো কোনো পার্টনার নেই।</p>;
-  }
-  return (
-    <div className="mt-[12px]">
-      {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">উপজেলায় কেউ নেই, তাই জেলার পার্টনাররা দেখানো হচ্ছে।</p>}
-=======
     return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">No partner in this service and area can get an offer.</p>;
   }
   return (
     <div className="mt-[12px]">
       {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">Nobody is in the upazila, so the district&apos;s partners are shown.</p>}
->>>>>>> Stashed changes
       <ol className="flex flex-col gap-[8px]">
         {preview.partners.map((partner) => {
           const top = partner.parts
@@ -304,13 +267,8 @@ function PreviewList({ preview }: { preview: DispatchPreview }) {
                 <div className="h-full rounded-full bg-primary" style={{ width: `${partner.score ?? 50}%` }} />
               </div>
               <p className="mt-[6px] text-[11px] font-medium text-muted">
-<<<<<<< Updated upstream
-                {partner.wave === 1 ? 'প্রথম দলে অফার পাবে' : `${partner.wave} নম্বর দলে`}
-                {partner.score === null && ' · এখনো হিসাব হয়নি (মাঝামাঝি ধরা হয়েছে)'}
-=======
                 {partner.wave === 1 ? 'Gets the offer in the first group' : `In group ${partner.wave}`}
                 {partner.score === null && ' · not worked out yet (taken as middling)'}
->>>>>>> Stashed changes
                 {top.length > 0 && ` · ${top.map((factor) => `${FACTOR_TEXT[factor].title.split(' ').slice(1).join(' ')} ${Math.round(partner.parts?.[factor] ?? 0)}`).join(', ')}`}
               </p>
             </li>

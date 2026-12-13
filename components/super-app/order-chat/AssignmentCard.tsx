@@ -50,11 +50,7 @@ export function AssignmentCard({ order }: { order: Order }) {
   const card = order.assignmentCard;
   if (!card) return null;
   const detail = order.bookingDetail;
-<<<<<<< Updated upstream
-  const roleLabel = card.role === 'SPECIALIST' ? 'স্পেশালিস্ট' : 'পার্টনার';
-=======
   const roleLabel = card.role === 'SPECIALIST' ? 'Specialist' : 'Partner';
->>>>>>> Stashed changes
 
   return (
     <article className="w-full max-w-[420px] rounded-[20px] bg-white p-[16px]">
@@ -66,39 +62,23 @@ export function AssignmentCard({ order }: { order: Order }) {
               <>
                 {card.partner.name && (
                   <Line icon={UserIcon}>
-<<<<<<< Updated upstream
-                    পার্টনার: <ProfileLink userId={card.partner.userId}>{card.partner.name}</ProfileLink>
-=======
                     Partner: <ProfileLink userId={card.partner.userId}>{card.partner.name}</ProfileLink>
->>>>>>> Stashed changes
                   </Line>
                 )}
                 {card.specialist?.name && (
                   <Line icon={Wrench01Icon}>
-<<<<<<< Updated upstream
-                    স্পেশালিস্ট: <ProfileLink userId={card.specialist.userId}>{card.specialist.name}</ProfileLink>
-=======
                     Specialist: <ProfileLink userId={card.specialist.userId}>{card.specialist.name}</ProfileLink>
->>>>>>> Stashed changes
                   </Line>
                 )}
               </>
             ) : (
               card.name && <Line icon={UserIcon}>{roleLabel}: {card.name}</Line>
             )}
-<<<<<<< Updated upstream
-            {card.workshopAddress && <Line icon={Alert02Icon}>ওয়ার্কশপ: {card.workshopAddress}</Line>}
-            {/* The shop is the partner's: its profile shows the shop's services, areas and reviews. */}
-            {card.shopName && (
-              <Line icon={Store01Icon}>
-                দোকানের নাম: <ProfileLink userId={card.partner?.userId}>{card.shopName}</ProfileLink>
-=======
             {card.workshopAddress && <Line icon={Alert02Icon}>Workshop: {card.workshopAddress}</Line>}
             {/* The shop is the partner's: its profile shows the shop's services, areas and reviews. */}
             {card.shopName && (
               <Line icon={Store01Icon}>
                 Shop name: <ProfileLink userId={card.partner?.userId}>{card.shopName}</ProfileLink>
->>>>>>> Stashed changes
               </Line>
             )}
             {detail && (

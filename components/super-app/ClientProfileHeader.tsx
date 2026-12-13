@@ -49,11 +49,7 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
             <ProfileTrigger className="min-w-0 truncate text-[16px] font-semibold tracking-[-0.32px] text-ink">
               {user.name || 'My account'}
             </ProfileTrigger>
-<<<<<<< Updated upstream
-            {/* Opens "আমার রিভিউ": what each partner said about this client. */}
-=======
             {/* Opens "My reviews": what each partner said about this client. */}
->>>>>>> Stashed changes
             <MyRatingButton userId={user.id} role="CLIENT" storedRating={storedRating} />
           </div>
           <span className="flex items-center gap-[6px] text-[12px] font-medium text-muted">

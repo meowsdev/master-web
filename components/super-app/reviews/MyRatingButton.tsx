@@ -9,15 +9,9 @@ import { reviewService } from '@/services/review.service';
 import { ReviewList } from './ReviewList';
 
 const EMPTY_TEXT = {
-<<<<<<< Updated upstream
-  CLIENT: 'এখনো কোনো পার্টনার আপনাকে রেটিং দেননি।',
-  PARTNER: 'এখনো কোনো ক্লায়েন্ট রিভিউ দেননি।',
-  SPECIALIST: 'আপনার করা কাজে এখনো কোনো ক্লায়েন্ট রিভিউ দেননি।',
-=======
   CLIENT: 'No partner has rated you yet.',
   PARTNER: 'No client has reviewed you yet.',
   SPECIALIST: 'No client has reviewed a job you did yet.',
->>>>>>> Stashed changes
 } as const;
 
 type Role = keyof typeof EMPTY_TEXT;

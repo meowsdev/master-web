@@ -64,11 +64,7 @@ function RateForm({ saved, isSaving, onSave }: { saved: number; isSaving: boolea
       </div>
       {!isValid && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">Write a number between 0 and 100.</p>}
       <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        যে পার্টনারের নিজের আলাদা হার নেই (নতুন সব পার্টনার) সে এটা পাবে। কারো জন্য আলাদা হার দিতে তার প্রোফাইলের Commission অংশে যান। বদলালে নতুন অর্ডারে লাগবে, চলমান অর্ডারে না।
-=======
         Any partner without a rate of their own (every new partner) gets this one. To give someone a different rate, go to the Commission section of their profile. A change applies to new orders, not running ones.
->>>>>>> Stashed changes
       </p>
     </div>
   );

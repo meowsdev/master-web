@@ -43,11 +43,7 @@ function heldText(available: number, steps: Clearance[]) {
 }
 
 /*
-<<<<<<< Updated upstream
- * The partner's balance and "উইথড্র করুন". Online jobs' share is in the balance at once (so taking online is as good
-=======
  * The partner's balance and "Withdraw". Online jobs' share is in the balance at once (so taking online is as good
->>>>>>> Stashed changes
  * as cash); only withdrawing waits for each job's revision period. The card shows the whole balance, what can go now
  * and when the rest can; asking for more than can go now explains the same. Asking holds the amount at once; an admin
  * sends it and marks it paid.

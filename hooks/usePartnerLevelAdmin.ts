@@ -31,15 +31,9 @@ export function useSetPartnerLevel(adminId: string, partnerUserId: string) {
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       void queryClient.invalidateQueries({ queryKey: ['level-stats', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['level-partners', adminId] });
-<<<<<<< Updated upstream
-      toast.success('লেভেল সেভ হয়েছে');
-    },
-    onError: (error) => toast.error(errorMessage(error, 'লেভেল সেভ করা যায়নি')),
-=======
       toast.success('The level was saved');
     },
     onError: (error) => toast.error(errorMessage(error, 'The level could not be saved')),
->>>>>>> Stashed changes
   });
 }
 
@@ -52,15 +46,9 @@ export function useSetLevelTargets(adminId: string) {
     onSuccess: (table) => {
       queryClient.setQueryData(['level-targets', adminId], table);
       void queryClient.invalidateQueries({ queryKey: ['admin-partner-level', adminId] });
-<<<<<<< Updated upstream
-      toast.success('টার্গেট সেভ হয়েছে। পরবর্তী মূল্যায়নে নতুন টার্গেট দিয়ে লেভেল হিসাব হবে।');
-    },
-    onError: (error) => toast.error(errorMessage(error, 'টার্গেট সেভ করা যায়নি')),
-=======
       toast.success('The target was saved. The next review works out levels against the new target.');
     },
     onError: (error) => toast.error(errorMessage(error, 'The target could not be saved')),
->>>>>>> Stashed changes
   });
 }
 
@@ -84,15 +72,9 @@ export function useSetLevelForMany(adminId: string) {
       void queryClient.invalidateQueries({ queryKey: ['level-stats', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partner-level', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
-<<<<<<< Updated upstream
-      toast.success(`${result.updatedCount} জনের লেভেল সেভ হয়েছে`);
-    },
-    onError: (error) => toast.error(errorMessage(error, 'লেভেল সেভ করা যায়নি')),
-=======
       toast.success(`Levels saved for ${result.updatedCount} partners`);
     },
     onError: (error) => toast.error(errorMessage(error, 'The level could not be saved')),
->>>>>>> Stashed changes
   });
 }
 
@@ -111,14 +93,8 @@ export function useRunLevelEvaluation(adminId: string) {
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['level-partners', adminId] });
-<<<<<<< Updated upstream
-      toast.success(`লেভেল হিসাব হয়েছে: ${result.updatedCount} জনের লেভেল বদলেছে`);
-    },
-    onError: (error) => toast.error(errorMessage(error, 'লেভেল হিসাব করা যায়নি')),
-=======
       toast.success(`Levels worked out: ${result.updatedCount} partners changed level`);
     },
     onError: (error) => toast.error(errorMessage(error, 'The levels could not be worked out')),
->>>>>>> Stashed changes
   });
 }

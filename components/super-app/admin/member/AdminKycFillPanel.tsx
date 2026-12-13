@@ -123,11 +123,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
-<<<<<<< Updated upstream
-      toast.success('KYC পূরণ ও ভেরিফাই হয়েছে। পার্টনার এখন অর্ডার পাবে।');
-=======
       toast.success('The KYC is filled in and verified. The partner now gets orders.');
->>>>>>> Stashed changes
       void queryClient.invalidateQueries({ queryKey: ['admin-member-kyc', adminId, memberId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
       onDone();
@@ -155,26 +151,16 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         isSending={verify.isPending}
         onBack={() => setIsReadingTerms(false)}
         onConfirm={() => verify.mutate()}
-<<<<<<< Updated upstream
-        confirmLabel="সেভ ও ভেরিফাই করুন"
-        intro="পার্টনারকে নিচের শর্তগুলো পড়ে শোনান। তিনি রাজি হলে টিক দিয়ে সেভ করুন।"
-        acceptLabel="পার্টনার উপরের সব শর্ত পড়েছেন / শুনেছেন, বুঝেছেন এবং মেনে নিয়েছেন। তার কাজ ও আচরণের সম্পূর্ণ দায়ভার তার নিজের।"
-=======
         confirmLabel="Save and verify"
         intro="Read the terms below out to the partner. If they agree, tick the box and save."
         acceptLabel="The partner has read or heard all the terms above, understood them and accepted them. Full responsibility for their work and conduct is their own."
->>>>>>> Stashed changes
       />
     );
 
   return (
     <div className="pb-[24px]">
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        পার্টনার নিজে যে চারটি ধাপ পূরণ করে, হুবহু সেই ধাপগুলোই এখানে তার হয়ে পূরণ করুন। শেষে শর্তাবলি পড়ে মেনে নিলে সাথে সাথে ভেরিফাইড হবে এবং অর্ডার পাবে।
-=======
         Fill in, on their behalf, exactly the four steps a partner fills in themselves. Once the terms are read and accepted at the end, they are verified at once and start getting orders.
->>>>>>> Stashed changes
       </p>
 
       <StepBar current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />

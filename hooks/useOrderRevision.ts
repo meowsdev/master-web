@@ -21,11 +21,7 @@ export function useOrderRevision(orderId: string) {
   const request = useMutation({
     mutationFn: (issueDescription: string) => revisionService.createRevision({ orderId, issueDescription }),
     onSuccess: () => {
-<<<<<<< Updated upstream
-      toast.success('অর্ডারটি রিভিশনে পাঠানো হয়েছে। পার্টনার আবার কাজটি করবেন।');
-=======
       toast.success('The order was sent for revision. The partner will do the work again.');
->>>>>>> Stashed changes
       void refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'The revision could not be sent.')),
@@ -34,11 +30,7 @@ export function useOrderRevision(orderId: string) {
   const finish = useMutation({
     mutationFn: (body: FinishRevisionRequest) => orderCompletionService.finishRevision(orderId, body),
     onSuccess: (_result, body) => {
-<<<<<<< Updated upstream
-      toast.success(body.paymentMode === 'ONLINE' ? 'ক্লায়েন্টের কাছে পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।' : 'রিভিশন সম্পন্ন হয়েছে।');
-=======
       toast.success(body.paymentMode === 'ONLINE' ? 'A payment request was sent to the client.' : 'The revision is complete.');
->>>>>>> Stashed changes
       void refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'The revision could not be finished.')),

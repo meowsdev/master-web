@@ -37,11 +37,7 @@ export function BkashNumberCard() {
       <p className="text-[14px] font-semibold text-ink">
         bKash number for payments <span className="text-[12px] font-semibold" style={{ color: BKASH }}>· Personal</span>
       </p>
-<<<<<<< Updated upstream
-      <p className="mt-[2px] text-[12px] font-medium text-muted">ক্লায়েন্ট ও পার্টনার এই নাম্বারেই Send Money করবে।</p>
-=======
       <p className="mt-[2px] text-[12px] font-medium text-muted">Clients and partners Send Money to this number.</p>
->>>>>>> Stashed changes
 
       {isLoading ? (
         <Skeleton className="mt-[12px] h-[40px] w-full" />

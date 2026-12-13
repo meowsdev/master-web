@@ -19,11 +19,7 @@ const canPayNow = (order: Order) =>
   order.orderStatus === OrderStatus.COMPLETED;
 
 /*
-<<<<<<< Updated upstream
- * "আমার বকেয়া": what the client owes on their running orders, the same way a partner sees their due
-=======
  * "What I owe": what the client owes on their running orders, the same way a partner sees their due
->>>>>>> Stashed changes
  * (owner, 2026-12-10). Pay Now in the profile header opens it; each order is paid here by bKash send money
  * (owner, 2026-12-11), or in cash to the partner / specialist when the work is done. Nothing shows while nothing is due.
  */
@@ -83,11 +79,7 @@ function DueOrderCard({ order }: { order: Order }) {
           <BkashManualPay purpose="ORDER_ADVANCE" orderId={order.id} amount={due} submitLabel={`I have sent ${formatTaka(due)}`} />
         </div>
       ) : (
-<<<<<<< Updated upstream
-        <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">একজন পার্টনার অর্ডারটি নেওয়ার পর এখান থেকে পেমেন্ট করা যাবে।</p>
-=======
         <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">You can pay here once a partner has taken the order.</p>
->>>>>>> Stashed changes
       )}
     </div>
   );

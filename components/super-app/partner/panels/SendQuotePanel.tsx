@@ -52,11 +52,7 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
     setIsSubmitting(true);
     try {
       await catalogService.sendQuote(order.id, { items, note: noteText.trim() || undefined });
-<<<<<<< Updated upstream
-      toast.success(isQuotation ? 'নতুন Quotation ক্লায়েন্টের কাছে পাঠানো হয়েছে।' : 'দাম ক্লায়েন্টের কাছে পাঠানো হয়েছে।');
-=======
       toast.success(isQuotation ? 'The new quotation was sent to the client.' : 'The price was sent to the client.');
->>>>>>> Stashed changes
       void queryClient.invalidateQueries({ queryKey: ['order-quotes', userId, order.id] });
       onClose();
     } catch (error) {
@@ -70,21 +66,12 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
     <SidePanelShell title={isQuotation ? 'Quotation edit' : latest ? 'Adjust the price' : 'Set the price'} onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">
         {isQuotation
-<<<<<<< Updated upstream
-          ? 'ক্লায়েন্টের সাথে কথা বলে দাম বাড়ান বা কমান। নতুন Quotation আগেরটার জায়গা নেবে, ক্লায়েন্ট Accept করলে এটাই অর্ডারের দাম হবে। পাঠালে ৭২ ঘণ্টা আবার শুরু হবে।'
-          : 'কাজটা দেখে প্রতিটি লাইন ধরে দাম ঠিক করুন: পার্টস, মজুরি বা অন্য খরচ। ক্লায়েন্ট Accept করলে এটাই অর্ডারের দাম হবে।'}
-      </p>
-      {order.bookingDetail?.description && (
-        <div className="mt-[12px] rounded-[12px] bg-surface p-[12px] text-[13px] text-ink">
-          <p className="mb-[4px] font-semibold text-ink">{isQuotation ? 'সার্ভিসের বিস্তারিত' : 'ক্লায়েন্টের সমস্যা'}</p>
-=======
           ? 'Talk to the client and raise or lower the price. The new quotation replaces the old one, and once the client accepts it, that is the order price. Sending it restarts the 72 hours.'
           : 'Look at the work and set the price line by line: parts, labour or other costs. Once the client accepts it, that is the order price.'}
       </p>
       {order.bookingDetail?.description && (
         <div className="mt-[12px] rounded-[12px] bg-surface p-[12px] text-[13px] text-ink">
           <p className="mb-[4px] font-semibold text-ink">{isQuotation ? 'Service details' : 'What the client reported'}</p>
->>>>>>> Stashed changes
           {order.bookingDetail.description}
         </div>
       )}
@@ -98,21 +85,13 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
         onChange={(event) => setNote(event.target.value)}
         maxLength={500}
         rows={2}
-<<<<<<< Updated upstream
-        placeholder="ক্লায়েন্টকে ছোট নোট (ঐচ্ছিক)"
-=======
         placeholder="A short note to the client (optional)"
->>>>>>> Stashed changes
         className="mt-[16px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
       />
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-<<<<<<< Updated upstream
-          {isSubmitting ? 'পাঠানো হচ্ছে...' : isQuotation ? 'নতুন Quotation পাঠান' : latest ? 'নতুন দাম পাঠান' : 'ক্লায়েন্টের কাছে পাঠান'}
-=======
           {isSubmitting ? 'Sending...' : isQuotation ? 'Send the new quotation' : latest ? 'Send the new price' : 'Send to the client'}
->>>>>>> Stashed changes
         </button>
       </div>
     </SidePanelShell>
@@ -151,11 +130,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
         note: workText.trim().slice(0, 500),
         ...(deadlineValue && deadlineValue !== currentDeadline(order) ? { deadline: deadlineValue } : {}),
       });
-<<<<<<< Updated upstream
-      toast.success('দাম ক্লায়েন্টের কাছে পাঠানো হয়েছে।');
-=======
       toast.success('The price was sent to the client.');
->>>>>>> Stashed changes
       void queryClient.invalidateQueries({ queryKey: ['order-quotes', userId, order.id] });
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
       void queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] });
@@ -170,11 +145,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
   return (
     <SidePanelShell title={latest ? 'Adjust the price' : 'Set the price'} onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        কী কী কাজ করে দেবেন, পয়েন্ট আকারে লিখুন আর মোট দাম দিন। ক্লায়েন্ট Accept করলে এটাই অর্ডারের দাম হবে।
-=======
         Write as points what you will deliver and give a total price. Once the client accepts it, that is the order price.
->>>>>>> Stashed changes
       </p>
 
       <p className="mt-[16px] text-[15px] font-semibold text-ink">What will be done</p>
@@ -221,11 +192,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
           disabled={!isReady || isSubmitting}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-<<<<<<< Updated upstream
-          {isSubmitting ? 'পাঠানো হচ্ছে...' : 'ক্লায়েন্টের কাছে পাঠান'}
-=======
           {isSubmitting ? 'Sending...' : 'Send to the client'}
->>>>>>> Stashed changes
         </button>
       </div>
       {!isReady && (

@@ -20,11 +20,7 @@ export function StaffAddSpecialistForm({ adminId, partnerUserId, onClose }: { ad
 
   return (
     <div className="mb-[10px] rounded-[12px] border border-line bg-white p-[12px]">
-<<<<<<< Updated upstream
-      <p className="mb-[8px] text-[14px] font-semibold text-ink">নতুন স্পেশালিস্ট</p>
-=======
       <p className="mb-[8px] text-[14px] font-semibold text-ink">New specialist</p>
->>>>>>> Stashed changes
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>
         <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name" className={fieldControlClass} />

@@ -19,16 +19,6 @@ export function AreaNotCoveredDialog() {
         <div className="mx-auto flex h-[48px] w-[48px] items-center justify-center rounded-full bg-secondary text-primary">
           <HugeiconsIcon icon={Location01Icon} size={24} strokeWidth={1.8} />
         </div>
-<<<<<<< Updated upstream
-        <h3 className="mt-[12px] text-[16px] font-semibold">আপনার এলাকা এখনো কভার হয়নি</h3>
-        {audience === 'client' ? (
-          <p className="mt-[6px] text-[14px] font-medium text-muted">
-            এই এলাকায় এখনো এই সার্ভিসের কোনো পার্টনার নেই, তাই অর্ডারটি এখন নেওয়া যাচ্ছে না। আপনার request আমরা রেখে দিয়েছি, খুব তাড়াতাড়ি আপনার এলাকা কভার করে আপনাকে জানাব।
-          </p>
-        ) : (
-          <p className="mt-[6px] text-[14px] font-medium text-muted">
-            এই এলাকায় এই সার্ভিসের কোনো পার্টনার নেই, তাই অর্ডার তৈরি হয়নি। Request টি Orders লিস্টের &quot;Unserved&quot; এ রাখা হয়েছে।
-=======
         <h3 className="mt-[12px] text-[16px] font-semibold">Your area is not covered yet</h3>
         {audience === 'client' ? (
           <p className="mt-[6px] text-[14px] font-medium text-muted">
@@ -37,7 +27,6 @@ export function AreaNotCoveredDialog() {
         ) : (
           <p className="mt-[6px] text-[14px] font-medium text-muted">
             There is no partner for this service in this area, so no order was created. The request was put under &quot;Unserved&quot; in the Orders list.
->>>>>>> Stashed changes
           </p>
         )}
         <button type="button" onClick={hide} autoFocus className="mt-[16px] h-[40px] cursor-pointer rounded-[10px] bg-primary px-[24px] text-[14px] font-semibold text-white hover:bg-primary/90">

@@ -17,13 +17,8 @@ const ROLE_LABEL: Record<string, string> = {
 
 /**
  * The bubble's title and text. A status move reads "In progress → Cancelled", a hold "Hold" / "Resume". A row where
-<<<<<<< Updated upstream
- * neither changed (the partner's "পৌঁছেছেন, কাজ শুরু", an admin's "পার্টনার বদল: …") carries its own words in the
- * reason: its first line is the title, the rest the text (it used to say "পার্টনার বদল" for every such row, even an
-=======
  * neither changed (the partner's "They have arrived, work started", an admin's "Partner change: …") carries its own words in the
  * reason: its first line is the title, the rest the text (it used to say "Partner change" for every such row, even an
->>>>>>> Stashed changes
  * arrival; owner, 2026-12-08).
  */
 function titleAndText(entry: OrderStatusLogEntry): { title: string; text: string } {

@@ -174,16 +174,6 @@ export function quotationMemoHtml(quotation: QuotationMemo): string {
       .join('');
 
   const statusLines = [
-<<<<<<< Updated upstream
-    quotation.partnerApproval ? `${escapeHtml(partnerName)} পাঠিয়েছেন · ${escapeHtml(formatDate(quotation.partnerApproval.at))}` : '',
-    quotation.clientApproval
-      ? `${escapeHtml(quotation.clientApproval.name || 'ক্লায়েন্ট')} অনুমোদন করেছেন · ${escapeHtml(formatDate(quotation.clientApproval.at))}`
-      : quotation.status === 'REJECTED'
-        ? 'ক্লায়েন্ট এই দাম নেননি'
-        : quotation.status === 'REPLACED'
-          ? 'এর জায়গায় নতুন দাম পাঠানো হয়েছে'
-          : 'ক্লায়েন্টের অনুমোদনের অপেক্ষায়',
-=======
     quotation.partnerApproval ? `Sent by ${escapeHtml(partnerName)} · ${escapeHtml(formatDate(quotation.partnerApproval.at))}` : '',
     quotation.clientApproval
       ? `Approved by ${escapeHtml(quotation.clientApproval.name || 'the client')} · ${escapeHtml(formatDate(quotation.clientApproval.at))}`
@@ -192,7 +182,6 @@ export function quotationMemoHtml(quotation: QuotationMemo): string {
         : quotation.status === 'REPLACED'
           ? 'A new price was sent in its place'
           : "Waiting for the client's approval",
->>>>>>> Stashed changes
   ].filter(Boolean);
 
   const fact = (label: string, value: string) => `<div><div class="label">${escapeHtml(label)}</div><div class="fact-value">${escapeHtml(value)}</div></div>`;
@@ -267,11 +256,7 @@ ${MEMO_FONT}
 
     <footer class="inv-foot">
       <div>
-<<<<<<< Updated upstream
-        <div class="thanks">আমাদের সেবা বেছে নেওয়ার জন্য ধন্যবাদ।</div>
-=======
         <div class="thanks">Thank you for choosing our service.</div>
->>>>>>> Stashed changes
         <div class="fine">This quotation is an estimate from the service partner above. The final bill may differ if the work changes. ${BRAND_NAME} is the platform that connected the client and the partner.</div>
       </div>
       <div class="signature">
@@ -612,11 +597,7 @@ ${MEMO_FONT}
 
     <footer class="inv-foot">
       <div>
-<<<<<<< Updated upstream
-        <div class="thanks">সেবা নেওয়ার জন্য ধন্যবাদ।</div>
-=======
         <div class="thanks">Thank you for taking our service.</div>
->>>>>>> Stashed changes
         <div class="fine">This invoice is issued by the service partner above. ${BRAND_NAME} is the platform that connected the client and the partner.</div>
       </div>
       <div class="signature">

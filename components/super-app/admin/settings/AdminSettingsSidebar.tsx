@@ -17,13 +17,8 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
  * - "Company Profile": logo, name, tagline (its "about" is the About Us page); moved here from the admin's own profile drawer (owner, 2026-12-07).
  *   Its other parts are rows of their own: App download, the Support page's sections, store reviews; the hotline
  *   and social media are inside "Contact Us" (one contact row). Admin (canEditCompanyProfile).
-<<<<<<< Updated upstream
- * - "পার্টনারের শর্তাবলি": the terms partners accept (admin only).
- * - "লগইনের আগের ব্যানার": the pictures, videos and audio visitors see before they log in (admin).
-=======
  * - "Partner terms": the terms partners accept (admin only).
  * - "Banner before login": the pictures, videos and audio visitors see before they log in (admin).
->>>>>>> Stashed changes
  * - The website's information pages (owner, 2026-12-07; SSLCommerz asks for them): About Us, Contact Us, Terms &
  *   Conditions, Privacy Policy, Return & Refund Policy, Delivery Policy (admin; canEditCompanyProfile).
  * A new item of this kind (app content an admin edits) goes here as one more row.
@@ -82,13 +77,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canEditPartnerTerms && (
             <SettingRow
               icon={LegalDocument01Icon}
-<<<<<<< Updated upstream
-              title="পার্টনারের শর্তাবলি"
-              hint="যে নিয়ম মেনে পার্টনার কাজ করতে রাজি হন"
-=======
               title="Partner terms"
               hint="The rules a partner agrees to work by"
->>>>>>> Stashed changes
               isOpen={openKind === 'adminPartnerTerms'}
               onClick={() => open('adminPartnerTerms')}
             />

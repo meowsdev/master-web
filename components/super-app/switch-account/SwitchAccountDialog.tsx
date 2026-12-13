@@ -6,33 +6,6 @@ import { SwitchOption, SwitchPrompt, switchOptionKey } from './useSwitchAccount'
 
 const TEXT: Record<Exclude<SwitchPrompt, 'CHOOSE'>, { title: string; body: string; yes: string; no: string; isPartner: boolean }> = {
   BECOME_PARTNER: {
-<<<<<<< Updated upstream
-    title: 'আপনি কি পার্টনার হতে চান?',
-    body: 'একই নম্বরে পার্টনার হিসেবে কাজ করতে পারবেন। প্রথমে পরিচয় যাচাই (KYC) করতে হবে; এডমিন অনুমোদন দিলে Switch Account দিয়ে পার্টনার অ্যাকাউন্টে যেতে পারবেন। আপনার ক্লায়েন্ট অ্যাকাউন্ট যেমন আছে তেমনই থাকবে।',
-    yes: 'হ্যাঁ, পার্টনার হতে চাই',
-    no: 'না',
-    isPartner: true,
-  },
-  TO_PARTNER: {
-    title: 'পার্টনার অ্যাকাউন্টে যাবেন?',
-    body: 'আপনার পার্টনারের অর্ডার, কাজ আর আয় দেখাবে। যেকোনো সময় আবার ক্লায়েন্টে ফিরতে পারবেন।',
-    yes: 'পার্টনারে যান',
-    no: 'থাক',
-    isPartner: true,
-  },
-  TO_SPECIALIST: {
-    title: 'স্পেশালিস্ট অ্যাকাউন্টে যাবেন?',
-    body: 'আপনার পার্টনারের দেওয়া কাজগুলো দেখাবে। যেকোনো সময় আবার Switch Account দিয়ে অন্য অ্যাকাউন্টে যেতে পারবেন।',
-    yes: 'স্পেশালিস্টে যান',
-    no: 'থাক',
-    isPartner: false,
-  },
-  TO_CLIENT: {
-    title: 'ক্লায়েন্ট অ্যাকাউন্টে যাবেন?',
-    body: 'ক্লায়েন্ট হিসেবে সার্ভিস অর্ডার করতে পারবেন। ক্লায়েন্টে থাকার সময় নতুন কাজের অফার আসবে না; চলমান কাজ দেখতে Switch Account দিয়ে আবার আগের অ্যাকাউন্টে ফিরুন।',
-    yes: 'ক্লায়েন্টে যান',
-    no: 'থাক',
-=======
     title: 'Do you want to become a partner?',
     body: 'You can work as a partner on the same number. First your identity has to be verified (KYC); once an admin approves it you can move to the partner account with Switch Account. Your client account stays exactly as it is.',
     yes: 'Yes, I want to be a partner',
@@ -58,17 +31,12 @@ const TEXT: Record<Exclude<SwitchPrompt, 'CHOOSE'>, { title: string; body: strin
     body: 'As a client you can order services. While you are in the client account no new job offers come in; to see running work, go back with Switch Account.',
     yes: 'Go to client',
     no: 'Not now',
->>>>>>> Stashed changes
     isPartner: false,
   },
 };
 
 /** A specialist who becomes a partner leaves their partner's team: said before they confirm. */
-<<<<<<< Updated upstream
-const SPECIALIST_TO_PARTNER = 'পার্টনার হলে আপনি আর আগের পার্টনারের স্পেশালিস্ট থাকবেন না, স্পেশালিস্ট অ্যাকাউন্টে আর ফেরা যাবে না। ক্লায়েন্ট অ্যাকাউন্ট থাকবে।';
-=======
 const SPECIALIST_TO_PARTNER = 'Once you become a partner you are no longer the specialist of your old partner, and you cannot go back to the specialist account. The client account stays.';
->>>>>>> Stashed changes
 
 /* The one question Switch Account asks; nothing changes unless the person says yes. CHOOSE lists the sides. */
 export function SwitchAccountDialog({

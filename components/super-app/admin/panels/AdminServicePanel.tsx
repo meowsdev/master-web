@@ -170,13 +170,8 @@ function ServiceContentSection({ serviceId }: { serviceId: string }) {
     <div className="flex flex-col gap-[16px] pb-[24px]">
       <section className="flex flex-col gap-[10px] rounded-[16px] bg-surface p-[14px]">
         <div>
-<<<<<<< Updated upstream
-          <p className="text-[15px] font-semibold text-ink">Options ও দাম</p>
-          <p className="text-[12px] text-muted">ক্লায়েন্ট এগুলো থেকে বেছে কার্টে যোগ করে।</p>
-=======
           <p className="text-[15px] font-semibold text-ink">Options and prices</p>
           <p className="text-[12px] text-muted">Clients choose from these and add them to the cart.</p>
->>>>>>> Stashed changes
         </div>
         <VariantsEditor sub={sub} />
       </section>

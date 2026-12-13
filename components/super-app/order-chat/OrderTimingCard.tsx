@@ -40,11 +40,7 @@ const lateBadge = `${badgeClass} bg-[#fdecec] text-[#d64545]`;
 /*
  * When the partner comes and by when the work is done, in the order chat (the same card for every role).
  * - Before arriving: the booked slot and the arrival deadline; late (red) once it passes.
-<<<<<<< Updated upstream
- * - The partner / specialist presses "পৌঁছেছি, কাজ শুরু": the work time starts; late once it runs out.
-=======
  * - The partner / specialist presses "I have arrived, start the work": the work time starts; late once it runs out.
->>>>>>> Stashed changes
  * - Either deadline can be moved by asking for more time before it passes; the client accepts or declines
  *   (no answer in 30 minutes = accepted). On hold the clock stops.
  * - The client can say the partner did not actually come; an admin decides.
@@ -134,11 +130,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
 
       {viewer === 'ADMIN' && timing.needsReassign && (
         <p className="mt-[10px] rounded-[8px] bg-[#fdecec] px-[10px] py-[8px] text-[12px] font-semibold text-[#d64545]">
-<<<<<<< Updated upstream
-          পার্টনার ২ ঘণ্টার বেশি লেট, এখনো পৌঁছাননি। কথা বলুন বা অন্য পার্টনারকে দিন।
-=======
           The partner is more than 2 hours late and has not arrived. Talk to them, or give the order to another partner.
->>>>>>> Stashed changes
         </p>
       )}
 
@@ -155,15 +147,9 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
           </button>
           <p className="mt-[6px] text-[12px] text-muted">
             {timing.canMarkArrived
-<<<<<<< Updated upstream
-              ? 'ক্লায়েন্টের বাসায় পৌঁছে চাপুন। এরপর কাজের সময় গোনা শুরু হবে।'
-              : `${formatDhakaTime(arrivalOpensAt(timing.slotStart))} থেকে চাপা যাবে।`}
-            {order.isPricePending && ' দাম পাঠানো যাবে পৌঁছানোর পর।'}
-=======
               ? 'Tap this once you reach the client’s home. The work clock starts then.'
               : `It can be tapped from ${formatDhakaTime(arrivalOpensAt(timing.slotStart))}.`}
             {order.isPricePending && ' The price can be sent after you arrive.'}
->>>>>>> Stashed changes
           </p>
         </>
       )}
@@ -249,11 +235,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               placeholder={kind === 'ARRIVAL' ? 'Why? (e.g. traffic jam, stuck on an earlier job)' : 'Why? (e.g. the job is big, parts are needed)'}
               className="w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
-<<<<<<< Updated upstream
-            <p className="text-[12px] text-muted">ক্লায়েন্ট Accept করলে সময়সীমা পেছাবে; ৩০ মিনিটে উত্তর না দিলে নিজে থেকে Accept হবে। প্রতিবার সর্বোচ্চ ২ বার চাওয়া যায়।</p>
-=======
             <p className="text-[12px] text-muted">If the client accepts, the deadline moves; with no answer in 30 minutes it is accepted automatically. You can ask at most twice each time.</p>
->>>>>>> Stashed changes
             <div className="flex gap-[8px]">
               <button type="button" onClick={() => setIsAsking(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
                 Cancel
@@ -282,19 +264,11 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
           type="button"
           disabled={disputeArrival.isPending}
           onClick={() => {
-<<<<<<< Updated upstream
-            if (window.confirm('পার্টনার কি সত্যিই আসেননি? Admin বিষয়টি দেখবেন।')) disputeArrival.mutate();
-          }}
-          className="mt-[10px] w-full cursor-pointer text-center text-[13px] font-semibold text-[#d64545] underline disabled:cursor-not-allowed"
-        >
-          পার্টনার আসেননি?
-=======
             if (window.confirm('Did the partner really not come? An admin will look into it.')) disputeArrival.mutate();
           }}
           className="mt-[10px] w-full cursor-pointer text-center text-[13px] font-semibold text-[#d64545] underline disabled:cursor-not-allowed"
         >
           The partner did not come?
->>>>>>> Stashed changes
         </button>
       )}
 
@@ -302,19 +276,11 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
         <div className="mt-[10px] rounded-[8px] bg-[#fff4e5] px-[10px] py-[8px] text-[12px] font-medium text-[#b7791f]">
           {timing.arrivalDisputeConfirmed === null
             ? viewer === 'CLIENT'
-<<<<<<< Updated upstream
-              ? 'আপনি জানিয়েছেন পার্টনার আসেননি। Admin বিষয়টি দেখছেন।'
-              : 'ক্লায়েন্ট জানিয়েছেন পার্টনার আসেননি। Admin-এর সিদ্ধান্তের অপেক্ষায়।'
-            : timing.arrivalDisputeConfirmed
-              ? 'Admin নিশ্চিত করেছেন: পার্টনার আসেননি।'
-              : 'Admin দেখেছেন: পার্টনার এসেছিলেন।'}
-=======
               ? 'You reported that the partner did not come. An admin is looking into it.'
               : 'The client reported that the partner did not come. Waiting for an admin’s decision.'
             : timing.arrivalDisputeConfirmed
               ? 'An admin confirmed: the partner did not come.'
               : 'An admin found that the partner did come.'}
->>>>>>> Stashed changes
           {viewer === 'ADMIN' && canResolveDispute && timing.arrivalDisputeConfirmed === null && (
             <div className="mt-[8px] flex gap-[8px]">
               <button

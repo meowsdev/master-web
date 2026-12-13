@@ -78,11 +78,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
     openPanel(alert.orderId, alert.kind === 'EXPENSE' ? 'expenseReview' : 'statusRequestReview');
   });
   // A partner paid cash to this person (the counselor of their latest cash order, or an admin): a popup opening the
-<<<<<<< Updated upstream
-  // "রিকোয়েস্ট" list, where the row has "টাকা পেয়েছি" / "পাইনি", and the order's details (owner, 2026-12-09).
-=======
   // "Requests" list, where the row has "I received the money" / "I did not get it", and the order's details (owner, 2026-12-09).
->>>>>>> Stashed changes
   useDueCashRequestSocket(staffId, (orderId) => {
     if (!staffId) return;
     onSelectTab('CHATS');
@@ -258,23 +254,14 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         </button>
       )}
 
-<<<<<<< Updated upstream
-      {/* "সবাইকে মেসেজ পাঠান": an offer or notice to many people, now or at a set time (owner, 2026-12-07: moved here,
-=======
       {/* "Message everyone": an offer or notice to many people, now or at a set time (owner, 2026-12-07: moved here,
->>>>>>> Stashed changes
           just above the profile photo). The open support list is the first audience; clients otherwise. */}
       {canSendBroadcasts && (
         <button
           type="button"
           onClick={() => (isBroadcastOpen ? closePanel() : openPanel(supportRoleForTab(selection as RailTab) ?? 'CLIENT', 'adminBroadcast'))}
-<<<<<<< Updated upstream
-          title="সবাইকে পাঠান: নোটিফিকেশন বা মেসেজ"
-          aria-label="সবাইকে পাঠান"
-=======
           title="Send to everyone: a notification or a message"
           aria-label="Send to everyone"
->>>>>>> Stashed changes
           aria-current={isBroadcastOpen ? 'page' : undefined}
           className={`${railIconClass(isBroadcastOpen)}`}
         >

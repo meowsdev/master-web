@@ -13,11 +13,7 @@ import { Order } from '@/types/order.types';
 /** "2026-12-10T04:00:00Z" → its Dhaka day (YYYY-MM-DD), to open the picker on the current follow-up's day. */
 const dhakaDay = (iso: string) => new Date(new Date(iso).getTime() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-<<<<<<< Updated upstream
-/** Every role's order list: each refetches, so its row and the "আজ Nটা ফলো-আপ" count follow at once. */
-=======
 /** Every role's order list: each refetches, so its row and the "N follow-ups today" count follow at once. */
->>>>>>> Stashed changes
 const KEYS_TO_REFRESH = ['admin-orders', 'partner-assigned-orders', 'my-orders-drawer'];
 
 /*

@@ -8,11 +8,7 @@ import { counselorReportService } from '@/services/counselor-report.service';
 import { CounselorOrderState, CounselorReport } from '@/types/counselor-report.types';
 import { ChipRow } from '../../ChipRow';
 import { StatTile } from '../../partner/earnings/StatTile';
-<<<<<<< Updated upstream
-import { bnDate, bnMonth, bnNumber } from '../../partner/earnings/earnings-format';
-=======
 import { formatLongDate, formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-format';
->>>>>>> Stashed changes
 
 const ALL_TIME = 'ALL';
 
@@ -64,26 +60,15 @@ function ReportBody({ report }: { report: CounselorReport }) {
         <p className="text-[13px] font-semibold text-ink">Total income (the platform commission)</p>
         <p className="mt-[2px] text-[28px] font-semibold tracking-[-0.6px] text-ink">{formatTaka(summary.income)}</p>
         <p className="mt-[4px] text-[12px] font-medium text-ink">
-<<<<<<< Updated upstream
-          {bnNumber(summary.totalOrders)}টি অর্ডার থেকে · পার্টনারের পার্টস খরচ বাদে · টাকা পাওয়া অর্ডারই শুধু
-=======
           From {formatNumber(summary.totalOrders)} orders · after the partner&apos;s parts costs · only orders that were paid
->>>>>>> Stashed changes
         </p>
       </div>
 
       <div className="mt-[12px] grid grid-cols-2 gap-[8px]">
-<<<<<<< Updated upstream
-        <StatTile label="আসন্ন আয়" value={formatTaka(summary.expectedIncome)} hint={`${bnNumber(orderStates.RUNNING)}টি চলমান অর্ডার`} />
-        <StatTile label="মোট বিল" value={formatTaka(summary.billed)} hint="টাকা পাওয়া অর্ডারের" />
-        <StatTile label="পার্টনারের পার্টস / খরচ" value={formatTaka(summary.costs)} hint="কমিশন এর পরে ধরা হয়" />
-        <StatTile label="মোট অর্ডার" value={bnNumber(summary.totalOrders)} />
-=======
         <StatTile label="Expected income" value={formatTaka(summary.expectedIncome)} hint={`${formatNumber(orderStates.RUNNING)} running orders`} />
         <StatTile label="Total billed" value={formatTaka(summary.billed)} hint="On orders that were paid" />
         <StatTile label="Partner parts / costs" value={formatTaka(summary.costs)} hint="The commission is taken after this" />
         <StatTile label="Total orders" value={formatNumber(summary.totalOrders)} />
->>>>>>> Stashed changes
       </div>
 
       <Section title="Order status">
@@ -103,11 +88,7 @@ function ReportBody({ report }: { report: CounselorReport }) {
       </Section>
 
       {/* The reviews are the partner's / service's, shown here for the counselor's orders. */}
-<<<<<<< Updated upstream
-      <Section title="রিভিউ" hint={reviews.average !== null ? `গড় ${bnNumber(reviews.average, 2)}★` : 'এখনো কোনো রিভিউ প্রকাশ হয়নি'}>
-=======
       <Section title="Reviews" hint={reviews.average !== null ? `${formatNumber(reviews.average, 2)}★ on average` : 'No review has been published yet'}>
->>>>>>> Stashed changes
         <div className="grid grid-cols-4 gap-[8px]">
           <Count label="Positive (4★+)" value={reviews.positive} className="text-primary" />
           <Count label="Middling (3★)" value={reviews.neutral} className="text-ink" />
@@ -144,13 +125,8 @@ function OrderLine({ order }: { order: CounselorReport['orders'][number] }) {
       </div>
       <div className="flex items-center justify-between gap-[8px] text-[12px] font-medium text-muted">
         <span className="min-w-0 truncate">
-<<<<<<< Updated upstream
-          {order.clientName ?? 'ক্লায়েন্ট'} · {bnDate(order.createdAt)}
-          {order.reviewStars !== null && <> · {bnNumber(order.reviewStars)}★</>}
-=======
           {order.clientName ?? 'Client'} · {formatLongDate(order.createdAt)}
           {order.reviewStars !== null && <> · {formatNumber(order.reviewStars)}★</>}
->>>>>>> Stashed changes
         </span>
         <span className={`shrink-0 text-[14px] font-semibold ${order.earned > 0 ? 'text-primary' : 'text-muted'}`}>
           {order.earned > 0 ? formatTaka(order.earned) : order.expected > 0 ? `${formatTaka(order.expected)} expected` : formatTaka(0)}

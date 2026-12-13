@@ -18,19 +18,11 @@ const ROLE_OPTIONS = GRANTABLE_STAFF_ROLES.map((role) => ({ value: role, label: 
 const CHANGE_ROLE_OPTIONS = ASSIGNABLE_ROLES.map((role) => ({ value: role, label: STAFF_ROLE_LABEL[role] }));
 
 const ROLE_NOTE: Record<AssignableRole, string> = {
-<<<<<<< Updated upstream
-  ADMIN: 'অ্যাপের সব কিছু পরিচালনা করতে পারবেন, অন্য স্টাফ ও অ্যাডমিনের পদ বদলানো সহ।',
-  MANAGER: 'সব অর্ডার, সার্ভিস, পার্টনার ও ক্লায়েন্ট পরিচালনা করতে পারবেন। ব্যান ও স্পেশালিস্ট পরিচালনা পারবেন না।',
-  SUPPORT: 'সব অর্ডার দেখবেন এবং পার্টনার, স্পেশালিস্ট ও ক্লায়েন্টের সাথে চ্যাট করবেন।',
-  HR: 'সব অর্ডার ও তার চ্যাট দেখবেন।',
-  COUNSELOR: 'সব অর্ডার ও তার চ্যাট দেখবেন; বাকি কাজ Staff ট্যাবের "কাউন্সেলরের পারমিশন" থেকে আপনি যা চালু করবেন।',
-=======
   ADMIN: 'Can manage everything in the app, including changing the role of other staff and admins.',
   MANAGER: 'Can manage every order, service, partner and client. Cannot ban anyone or manage specialists.',
   SUPPORT: 'Sees every order and chats with partners, specialists and clients.',
   HR: 'Sees every order and its chat.',
   COUNSELOR: 'Sees every order and its chat; the rest is whatever you turn on in "Counselor permissions" on the Staff tab.',
->>>>>>> Stashed changes
 };
 
 const primaryButton = 'cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
@@ -46,11 +38,7 @@ export function AddStaffPanel({ adminId, onClose }: { adminId: string; onClose: 
   return (
     <SidePanelShell title="Add a new staff member" onClose={onClose}>
       <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        এই নম্বরে তিনি OTP দিয়ে লগইন করবেন এবং তার পদ অনুযায়ী স্ক্রিন পাবেন। ক্লায়েন্ট বা পার্টনারের নম্বর স্টাফ হতে পারবে না।
-=======
         They log in with an OTP on this number and get the screens their role allows. A client&apos;s or partner&apos;s number cannot become staff.
->>>>>>> Stashed changes
       </p>
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>

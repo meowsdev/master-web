@@ -222,26 +222,16 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
           <ListSkeleton />
         ) : isError ? (
           <div className="py-[60px] text-center">
-<<<<<<< Updated upstream
-            <p className="text-[14px] font-medium text-muted">সার্ভিসগুলো লোড হয়নি।</p>
-            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer text-[14px] font-semibold text-primary underline">
-              আবার চেষ্টা করুন
-=======
             <p className="text-[14px] font-medium text-muted">The services did not load.</p>
             <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer text-[14px] font-semibold text-primary underline">
               Try again
->>>>>>> Stashed changes
             </button>
           </div>
         ) : (
           <>
             {canEdit && staffMain && !staffMain.isActive && (
               <p className="mb-[16px] rounded-[8px] bg-amber-50 px-[12px] py-[8px] text-[13px] font-medium text-amber-800">
-<<<<<<< Updated upstream
-                এই main service unpublished, তাই client এর কিছুই দেখতে পায় না।
-=======
                 This main service is unpublished, so clients see nothing from it.
->>>>>>> Stashed changes
               </p>
             )}
             {/* Phones: one column. */}

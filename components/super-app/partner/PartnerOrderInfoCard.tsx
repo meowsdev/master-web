@@ -63,11 +63,7 @@ export function PartnerOrderInfoCard({ order, actions, showParties = false }: Pa
       <header className="flex items-center justify-between gap-[8px]">
         <span className="flex min-w-0 items-center gap-[2px] text-[12px] font-medium">
           <span className="truncate">{partnerOrderTitle(order)}</span>
-<<<<<<< Updated upstream
-          <CopyButton value={order.referenceCode} label="অর্ডার নম্বর কপি করুন" size={13} />
-=======
           <CopyButton value={order.referenceCode} label="Copy the order number" size={13} />
->>>>>>> Stashed changes
         </span>
         <span className={`shrink-0 rounded-[8px] bg-surface px-[8px] py-[4px] text-[12px] font-semibold ${status.className}`}>{status.text}</span>
       </header>
@@ -84,11 +80,7 @@ export function PartnerOrderInfoCard({ order, actions, showParties = false }: Pa
         {!showParties && order.clientPhoneForWorker && (
           <OrderDetailLine icon={Call02Icon}>
             <CallablePhone number={order.clientPhoneForWorker} />
-<<<<<<< Updated upstream
-            <span className="ml-[6px] text-[12px] font-medium text-muted">(ক্লায়েন্ট OTP ভেরিফাই করেননি)</span>
-=======
             <span className="ml-[6px] text-[12px] font-medium text-muted">(the client has not verified the OTP)</span>
->>>>>>> Stashed changes
           </OrderDetailLine>
         )}
         {/* Until a partner accepts, the partner on the order is only a stand-in, so nobody is named. */}

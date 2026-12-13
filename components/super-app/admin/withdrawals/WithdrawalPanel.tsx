@@ -56,15 +56,6 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
         <Fact label="Account name">{item.accountName}</Fact>
       </Section>
 
-<<<<<<< Updated upstream
-      <Section title="পার্টনার">
-        {item.partner && <Fact label="ফোন">{item.partner.user.mobileNumber}</Fact>}
-        {item.partner && <Fact label="বর্তমান ব্যালেন্স">{formatTaka(item.partner.walletBalance)}</Fact>}
-        <Fact label="রিকোয়েস্টের সময়">{formatDate(item.createdAt)}</Fact>
-        {item.reviewedAt && <Fact label="উত্তরের সময়">{formatDate(item.reviewedAt)}</Fact>}
-        {item.transactionRef && <Fact label="ট্রানজেকশন আইডি">{item.transactionRef}</Fact>}
-        {item.reviewNote && <Fact label={item.status === 'REJECTED' ? 'রিজেক্টের কারণ' : 'নোট'}>{item.reviewNote}</Fact>}
-=======
       <Section title="Partner">
         {item.partner && <Fact label="Phone">{item.partner.user.mobileNumber}</Fact>}
         {item.partner && <Fact label="Current balance">{formatTaka(item.partner.walletBalance)}</Fact>}
@@ -72,7 +63,6 @@ export function WithdrawalPanel({ adminId, withdrawalId, onClose }: { adminId: s
         {item.reviewedAt && <Fact label="Answered at">{formatDate(item.reviewedAt)}</Fact>}
         {item.transactionRef && <Fact label="Transaction ID">{item.transactionRef}</Fact>}
         {item.reviewNote && <Fact label={item.status === 'REJECTED' ? 'Reason for rejection' : 'Note'}>{item.reviewNote}</Fact>}
->>>>>>> Stashed changes
       </Section>
 
       {isPending && mode === 'idle' && (

@@ -90,11 +90,7 @@ export function useSetPartnerAutoApprove(adminId: string, memberId: string) {
     mutationFn: (enabled: boolean) => adminMembersService.setAutoApprove(memberId, enabled),
     onSuccess: (details) => {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
-<<<<<<< Updated upstream
-      toast.success(details.partner?.autoApproveRequests ? 'অটো-অনুমোদন চালু হয়েছে' : 'অটো-অনুমোদন বন্ধ হয়েছে');
-=======
       toast.success(details.partner?.autoApproveRequests ? 'Auto-approval is on' : 'Auto-approval is off');
->>>>>>> Stashed changes
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -121,28 +117,11 @@ function usePartnerSetupMutation<T>(adminId: string, memberId: string, run: (val
 
 export const useSetCompanyEmployee = (adminId: string, memberId: string) =>
   usePartnerSetupMutation(adminId, memberId, (enabled: boolean) => adminMembersService.setCompanyEmployee(memberId, enabled), (details) =>
-<<<<<<< Updated upstream
-    details.partner?.isCompanyEmployee ? 'পার্মানেন্ট পার্টনার করা হয়েছে' : 'পার্মানেন্ট বন্ধ হয়েছে',
-=======
     details.partner?.isCompanyEmployee ? 'Made a permanent partner' : 'Permanent turned off',
->>>>>>> Stashed changes
   );
 
 export const useSetAutoVerified = (adminId: string, memberId: string) =>
   usePartnerSetupMutation(adminId, memberId, (enabled: boolean) => adminMembersService.setAutoVerified(memberId, enabled), (details) =>
-<<<<<<< Updated upstream
-    details.partner?.isAutoVerified ? 'অটো-ভেরিফাইড চালু হয়েছে' : 'অটো-ভেরিফাইড বন্ধ হয়েছে',
-  );
-
-export const useSetPartnerProfile = (adminId: string, memberId: string) =>
-  usePartnerSetupMutation(adminId, memberId, (profile: Parameters<typeof adminMembersService.setPartnerProfile>[1]) => adminMembersService.setPartnerProfile(memberId, profile), () => 'প্রোফাইল সেভ হয়েছে');
-
-export const useSetPartnerAreas = (adminId: string, memberId: string) =>
-  usePartnerSetupMutation(adminId, memberId, (areas: Array<{ districtId: number; upazilaId: number }>) => adminMembersService.setPartnerAreas(memberId, areas), () => 'কাজের এলাকা সেভ হয়েছে');
-
-export const useSetPartnerSkills = (adminId: string, memberId: string) =>
-  usePartnerSetupMutation(adminId, memberId, (serviceIds: string[]) => adminMembersService.setPartnerSkills(memberId, serviceIds), () => 'সার্ভিস সেভ হয়েছে');
-=======
     details.partner?.isAutoVerified ? 'Auto-verified is on' : 'Auto-verified is off',
   );
 
@@ -154,7 +133,6 @@ export const useSetPartnerAreas = (adminId: string, memberId: string) =>
 
 export const useSetPartnerSkills = (adminId: string, memberId: string) =>
   usePartnerSetupMutation(adminId, memberId, (serviceIds: string[]) => adminMembersService.setPartnerSkills(memberId, serviceIds), () => 'Services saved');
->>>>>>> Stashed changes
 
 const apiMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -168,11 +146,7 @@ export function useAddPartnerSpecialist(adminId: string, partnerUserId: string, 
     mutationFn: (input: { mobileNumber: string; name: string }) => adminMembersService.addPartnerSpecialist(partnerUserId, input),
     onSuccess: (specialist) => {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
-<<<<<<< Updated upstream
-      toast.success(`${specialist.name} পার্টনারের টিমে যোগ হয়েছে`);
-=======
       toast.success(`${specialist.name} joined the partner's team`);
->>>>>>> Stashed changes
       onAdded?.();
     },
     onError: (error: unknown) => toast.error(apiMessage(error, 'It could not be added')),
@@ -187,11 +161,7 @@ export function useRemovePartnerSpecialist(adminId: string, partnerUserId: strin
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
-<<<<<<< Updated upstream
-      toast.success('স্পেশালিস্টকে এই পার্টনারের টিম থেকে সরানো হয়েছে');
-=======
       toast.success("The specialist was removed from this partner's team");
->>>>>>> Stashed changes
     },
     onError: (error: unknown) => toast.error(apiMessage(error, 'It could not be removed')),
   });

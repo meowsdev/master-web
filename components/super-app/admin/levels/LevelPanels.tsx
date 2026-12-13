@@ -19,11 +19,7 @@ export function LevelTargetsPanel({ adminId, onClose }: { adminId: string; onClo
   return (
     <SidePanelShell title="Level targets" onClose={onClose}>
       <p className="mb-[14px] text-[13px] font-medium leading-relaxed text-muted">
-<<<<<<< Updated upstream
-        এই টার্গেট সব পার্টনারের জন্য। কোনো লেভেলে যেতে ছয়টা শর্তই পূরণ করতে হয়। বদলালে পরবর্তী মূল্যায়নে (বা &quot;এখনই হিসাব করুন&quot; চাপলে) নতুন টার্গেট দিয়ে সবার লেভেল হিসাব হবে।
-=======
         These targets apply to every partner. All six conditions must be met to reach a level. After a change, the next review (or pressing &quot;Work it out now&quot;) works out everyone&apos;s level against the new targets.
->>>>>>> Stashed changes
       </p>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">The targets could not be loaded.</p>}
@@ -48,11 +44,7 @@ export function PartnerLevelPanel({ adminId, partnerUserId, onClose }: { adminId
   const setLevel = useSetPartnerLevel(adminId, partnerUserId);
 
   return (
-<<<<<<< Updated upstream
-    <SidePanelShell title="পার্টনারের লেভেল" onClose={onClose}>
-=======
     <SidePanelShell title="Partner level" onClose={onClose}>
->>>>>>> Stashed changes
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">The level could not be loaded.</p>}
       {data && (
@@ -63,11 +55,7 @@ export function PartnerLevelPanel({ adminId, partnerUserId, onClose }: { adminId
       )}
       {canViewMemberDetails && (
         <button type="button" onClick={() => openPanel(partnerUserId, 'adminMember')} className={`${secondaryButton} mb-[16px] w-full`}>
-<<<<<<< Updated upstream
-          পার্টনারের সব তথ্য দেখুন
-=======
           See all the partner&apos;s details
->>>>>>> Stashed changes
         </button>
       )}
     </SidePanelShell>

@@ -50,11 +50,7 @@ export function useAssignOrder(adminId: string, orderId: string, onSent: () => v
       adminOrdersService.assign(orderId, partnerId, mode, visit),
     onSuccess: (result, { mode }) => {
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
-<<<<<<< Updated upstream
-      toast.success(mode === 'OFFER' ? `${result.offeredCount ?? ''} জন পার্টনারকে অফার পাঠানো হয়েছে। কেউ না নিলে পরের দলের কাছে যাবে।` : 'Order assigned to the partner');
-=======
       toast.success(mode === 'OFFER' ? `The offer was sent to ${result.offeredCount ?? ''} partners. If nobody takes it, it goes to the next group.` : 'Order assigned to the partner');
->>>>>>> Stashed changes
       onSent();
     },
     onError: (error: unknown) => {
