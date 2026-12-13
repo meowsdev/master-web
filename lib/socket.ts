@@ -32,9 +32,24 @@ export const getChatSocket = (explicitToken?: string): Socket | null => {
     return null;
   }
 
-  // If socket exists and session matches, return existing socket
-  if (socket && currentToken === sessionKey && socket.connected) {
-    return socket;
+  /*
+   * Same session: hand back the one socket we already have.
+   *
+   * This used to also require `socket.connected`, which is false for the second or so the handshake takes.
+   * Fourteen hooks call this function as the app mounts, so all but the first fell through and built ANOTHER
+   * socket — and the one they replaced was never closed, just dropped. The server logged a dozen live
+   * connections for the same person, each of them retrying, and the browser then reported
+   * "Chat WebSocket connection error: timeout" as they starved each other.
+   *
+   * `socket.active` is true while a connection is in flight or a reconnection is queued, so a socket that is
+   * connecting is handed back and shared, exactly as a connected one is.
+   */
+  if (socket && currentToken === sessionKey) {
+    if (socket.connected || socket.active) return socket;
+    // Given up for good (every reconnection attempt used): close it before it is replaced, so its
+    // listeners and its transport go with it.
+    socket.disconnect();
+    socket = null;
   }
 
   // If the session changed, disconnect old socket

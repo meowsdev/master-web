@@ -7,7 +7,7 @@ import { Order, OrderStatus, OrderUserProfile, ServiceRevision } from '@/types/o
 import { Fact, Section } from '../admin/member/MemberParts';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
 import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
-import { heldStatusLabel } from '../order-list-filters';
+import { heldStatusLabel, isAwaitingPayment } from '../order-list-filters';
 import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
 import { OrderCreatorTag } from '../order-history/OrderCreatorTag';
 import { useOrderCounselors } from '@/hooks/useOrderCounselors';
@@ -149,9 +149,14 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
   const creatorRole = order.createdByRole ?? 'CUSTOMER';
   const detail = order.bookingDetail;
   // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
+  // Complete means the money is settled: an order that still owes reads Active, as it does in every list.
   const status =
     heldStatusLabel(order) ??
-    (isDeliveredAwaitingAccept(order) ? { text: 'Delivered', className: 'text-brand-blue' } : ORDER_STATUS_LABEL[order.orderStatus]);
+    (isDeliveredAwaitingAccept(order)
+      ? { text: 'Delivered', className: 'text-brand-blue' }
+      : ORDER_STATUS_LABEL[
+          isAwaitingPayment(order) ? OrderStatus.IN_PROGRESS : order.orderStatus
+        ]);
   // Staff's Unassigned order on hold: no provider and no visit day yet, only its follow-up with the customer.
   const isUnassigned = isUnassignedHold(order);
   const areaLabel = useServiceAreaLabel(detail?.districtId, detail?.upazilaId);

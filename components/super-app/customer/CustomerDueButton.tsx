@@ -7,8 +7,16 @@ import { useCustomerDue } from '@/hooks/useCustomerDue';
 import { Order, OrderStatus } from '@/types/order.types';
 import { BkashManualPay } from '../payment/BkashManualPay';
 
-/** Online payment is open once a provider has taken the order and until it is settled (the backend says the same). */
-const canPayNow = (order: Order) => order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
+/**
+ * Online payment is open once a provider has taken the order and until the bill is settled (the backend says the
+ * same). An order marked Complete that still owes is payable too: the admin's status box could complete an order
+ * without taking the payment, and that bill had nowhere to be paid — the card only offered "once a provider takes
+ * the order", which had already happened. A PENDING order stays unpayable: nobody is on the job yet.
+ */
+const canPayNow = (order: Order) =>
+  order.orderStatus === OrderStatus.ACCEPTED ||
+  order.orderStatus === OrderStatus.IN_PROGRESS ||
+  order.orderStatus === OrderStatus.COMPLETED;
 
 /*
  * "আমার বকেয়া": what the customer owes on their running orders, the same way a provider sees their due

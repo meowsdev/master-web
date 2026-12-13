@@ -7,6 +7,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { buildOrderTabLabel, formatMessageTime, formatScheduleLine } from './order-labels';
 import { OrderDetailLine } from './OrderDetailLine';
 import { isUnassignedHold } from '@/lib/follow-up';
+import { isAwaitingPayment } from '../order-list-filters';
 
 interface OrderDetailCardProps {
   order: Order;
@@ -41,7 +42,14 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
   const isPaid = order.paymentStatus === PaymentStatus.PAID || Number(order.dueAmount) <= 0;
   // An advance needs a provider on the job and an order that is not settled yet (the backend enforces the same).
   const canPayAdvance = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
-  const statusLabel = order.orderStatus === OrderStatus.COMPLETED ? 'Complete' : 'Active';
+  /*
+   * Complete means the money is settled: an order whose status says Complete while the customer still owes for
+   * it reads Active here too (isAwaitingPayment), the same as in every order list.
+   */
+  const statusLabel =
+    order.orderStatus === OrderStatus.COMPLETED && !isAwaitingPayment(order)
+      ? 'Complete'
+      : 'Active';
   const waitingTime = useWaitingTime(order.createdAt, isWaiting ? null : order.acceptedAt ?? order.updatedAt);
   const [problemLine, ...surchargeLines] = detail?.priceBreakdown ?? [];
 

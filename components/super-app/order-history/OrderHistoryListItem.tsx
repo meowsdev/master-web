@@ -13,7 +13,7 @@ import { OrderCountdown } from '../order-chat/OrderCountdown';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
 import { ORDER_STATUS_LABEL } from './order-status';
 import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
-import { heldStatusLabel, isOrderLate } from '../order-list-filters';
+import { effectiveOrderStatus, heldStatusLabel, isOrderLate } from '../order-list-filters';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 import { useOrderUnreadCount } from '@/hooks/useChatUnread';
 import { scopeKey } from '@/lib/call/call-types';
@@ -53,7 +53,8 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
           // Digital work handed over, waiting for the customer to accept it (lib/digital-order.ts).
           : isDeliveredAwaitingAccept(order)
             ? { text: 'Delivered', className: 'text-brand-blue' }
-            : ORDER_STATUS_LABEL[order.orderStatus]));
+            // Complete with money still owed reads Active here too (effectiveOrderStatus).
+            : ORDER_STATUS_LABEL[effectiveOrderStatus(order)]));
   // Messages in this order's chat I have not read: a red-gradient count, like WhatsApp's green one.
   const unreadCount = useOrderUnreadCount(order.id);
   // A call runs in this order's chat right now (kept live by useCallSignals): the card says so instead of its status,
@@ -81,7 +82,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
             </span>
           ) : (
             <span className={`flex shrink-0 items-center gap-[4px] text-[12px] font-semibold ${status.className}`}>
-              {order.orderStatus === OrderStatus.COMPLETED && (
+              {effectiveOrderStatus(order) === OrderStatus.COMPLETED && (
                 <VerifiedMark size={18} />
               )}
               {status.text}

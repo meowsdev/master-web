@@ -20,3 +20,31 @@ export function useOrderPayment(orderId: string, userId: string) {
     },
   });
 }
+
+/**
+ * "Nothing left to pay": the customer confirms an order whose bill is already settled.
+ *
+ * A customer who paid the whole bill in advance still gets the completion card, with "Accept & Pay- ৳0" on it.
+ * There is nothing to send — a bKash send money is at least ৳1 — so that button used to open a form the
+ * customer could never finish, and the order sat Active for ever. Here it simply confirms: the backend settles
+ * the order through the very path a payment would have taken, and charges nothing.
+ *
+ * Only for a zero total. With a tip, or any money due, the bKash card is still the way.
+ */
+export function useSettleWithNothingDue(orderId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => orderCompletionService.payOnline(orderId, 'BKASH', 0),
+    onSuccess: () => {
+      toast.success('অর্ডারটি সম্পন্ন হয়েছে।');
+      void queryClient.invalidateQueries({ queryKey: ['my-orders'] });
+      void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+    },
+    onError: (error) => {
+      const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+      toast.error((Array.isArray(message) ? message[0] : message) || 'অর্ডারটি সম্পন্ন করা যায়নি');
+    },
+  });
+}

@@ -6,7 +6,7 @@ import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useStatusChangeStore } from '@/store/useStatusChangeStore';
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
-import { isHeld } from '../order-list-filters';
+import { isHeld, isAwaitingPayment } from '../order-list-filters';
 import { isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
 import { hasOpenRevision } from '../provider/provider-order-filters';
 import { revisionDaysLeft } from '@/lib/revision';
@@ -121,7 +121,10 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
               ? 'REVISION'
               : isDeliveredAwaitingAccept(order)
                 ? 'DELIVERED'
-                : order.orderStatus
+                : // Complete means the money is settled: still owing, it reads Active here too, as in its row.
+                  isAwaitingPayment(order)
+                  ? OrderStatus.IN_PROGRESS
+                  : order.orderStatus
     ];
   const isPaid = order.paymentStatus !== PaymentStatus.UNPAID;
   // The order's provider / technician ask an admin to hold or cancel; staff with the right do it themselves.

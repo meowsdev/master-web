@@ -1,4 +1,4 @@
-import { Order, OrderStatus } from '@/types/order.types';
+import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { hasOpenRevision } from './provider/provider-order-filters';
 import { followUpState, isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
 
@@ -99,6 +99,32 @@ const ACTIVE_STATUSES: OrderStatus[] = [OrderStatus.ACCEPTED, OrderStatus.IN_PRO
 const ACTIVE = ACTIVE_STATUSES;
 
 /**
+ * Complete means the money is settled (owner, 2026-12-13).
+ *
+ * An order can carry the Complete status while the customer still owes for it: an admin's status box moves the
+ * status without taking any payment. Until that money is paid the order is not finished, so it keeps showing as
+ * Active for everyone — the customer, the counselor, the office and the provider alike, so no two people see a
+ * different answer. The backend now refuses to complete an order with money due, so this covers the ones already
+ * in that state.
+ */
+export const isAwaitingPayment = (order: Order) =>
+  order.orderStatus === OrderStatus.COMPLETED &&
+  !order.isPricePending &&
+  order.paymentStatus !== PaymentStatus.PAID &&
+  order.paymentStatus !== PaymentStatus.REFUNDED &&
+  Number(order.dueAmount ?? 0) > 0;
+
+/**
+ * The status an order reads as, everywhere its status is shown (owner, 2026-12-13).
+ *
+ * Complete with money still owed is not finished, so it reads Active — the same word for the customer, the
+ * provider, the technician, the counselor and the office, on the list row, the status chip and the details
+ * panel. Every other order reads its own status.
+ */
+export const effectiveOrderStatus = (order: Order): OrderStatus =>
+  isAwaitingPayment(order) ? OrderStatus.IN_PROGRESS : order.orderStatus;
+
+/**
  * Paused by its technician, provider or an admin while it runs, or staff's Hold order (pending, no provider yet, offered
  * to nobody until staff send it to a provider).
  */
@@ -117,9 +143,9 @@ export function matchesOrderListFilter(order: Order, chip: string, isStaffList =
   switch (chip) {
     case 'All': return true;
     case 'Pending': return order.orderStatus === OrderStatus.PENDING && !isHeld(order);
-    case 'Active': return ACTIVE.includes(order.orderStatus) && !isHeld(order) && !isInRevision(order);
+    case 'Active': return (ACTIVE.includes(order.orderStatus) || isAwaitingPayment(order)) && !isHeld(order) && !isInRevision(order);
     case 'Revision': return isInRevision(order);
-    case 'Complete': return order.orderStatus === OrderStatus.COMPLETED && !isInRevision(order);
+    case 'Complete': return order.orderStatus === OrderStatus.COMPLETED && !isInRevision(order) && !isAwaitingPayment(order);
     case 'Cancel': return order.orderStatus === OrderStatus.CANCELLED;
     case 'Hold': return isHeld(order) && !isUnservedHold(order) && !(isStaffList && isUnassignedHold(order));
     case UNSERVED_CHIP: return isUnservedHold(order);

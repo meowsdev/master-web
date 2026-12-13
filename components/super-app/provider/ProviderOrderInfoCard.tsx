@@ -10,7 +10,7 @@ import { OrderDetailLine } from '../order-chat/OrderDetailLine';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
 import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
 import { providerOrderTitle } from './provider-order-filters';
-import { heldStatusLabel } from '../order-list-filters';
+import { effectiveOrderStatus, heldStatusLabel } from '../order-list-filters';
 import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
 import { CopyButton, PhoneCopyButton, isWholePhoneNumber } from '@/components/ui/CopyButton';
 
@@ -52,7 +52,7 @@ export function ProviderOrderInfoCard({ order, actions, showParties = false }: P
   // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
   const status =
     heldStatusLabel(order) ??
-    (isDeliveredAwaitingAccept(order) ? { text: 'Delivered', className: 'text-brand-blue' } : ORDER_STATUS_LABEL[order.orderStatus]);
+    (isDeliveredAwaitingAccept(order) ? { text: 'Delivered', className: 'text-brand-blue' } : ORDER_STATUS_LABEL[effectiveOrderStatus(order)]);
   // Staff's Unassigned order on hold: no provider and no visit day yet (chosen when it is sent on).
   const isUnassigned = isUnassignedHold(order);
   const [problemLine, ...surchargeLines] = detail?.priceBreakdown ?? [];

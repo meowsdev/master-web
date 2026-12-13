@@ -46,7 +46,14 @@ interface ProviderOrderComposerProps {
  * online payment. It now lives in the order's status box; its panel takes the payment as before.
  */
 export function workCompleteState(order: Order): { label: string; isEnabled: boolean } {
-  const isWaitingForOnlinePayment = order.paymentAndTip?.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED;
+  /*
+   * Waiting for a payment of ৳0 is not a real wait: the customer paid the whole bill in advance, so nothing can
+   * ever arrive (a manual bKash payment is at least ৳1) and the order would sit on "Waiting for payment..." for
+   * ever. The backend completes such an order on Work Complete instead, so the button stays live here.
+   */
+  const nothingLeftToPay = Number(order.dueAmount ?? 0) <= 0;
+  const isWaitingForOnlinePayment =
+    order.paymentAndTip?.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED && !nothingLeftToPay;
   const isInRevision = Boolean(openRevision(order));
   // A cash Work Complete already sent: it waits for an admin's approval.
   const isWaitingForApproval = Boolean(waitingCompletion(order));

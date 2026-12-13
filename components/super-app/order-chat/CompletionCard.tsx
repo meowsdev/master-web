@@ -7,6 +7,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { Order } from '@/types/order.types';
 import { BkashManualPay } from '../payment/BkashManualPay';
 import { PaymentSummaryCard } from './PaymentSummaryCard';
+import { useSettleWithNothingDue } from '@/hooks/useOrderPayment';
 
 const TIP_PRESETS = [50, 100];
 /** Same limit the backend enforces (MAX_TIP_AMOUNT). */
@@ -36,11 +37,17 @@ export function CompletionCard({ order }: { order: Order }) {
   const [customTip, setCustomTip] = useState('');
   const tipAmount = customTip ? Number(customTip) : (selectedPreset ?? 0);
   const [isPaying, setIsPaying] = useState(false);
+  const settle = useSettleWithNothingDue(order.id);
 
   if (!payment) return null;
 
   const isAwaitingPayment = payment.paymentMode === 'ONLINE' && payment.confirmationStatus === 'PENDING';
   const payableAmount = Number(order.dueAmount) + tipAmount;
+  /*
+   * The bill is already settled and no tip was added, so there is nothing to send: a bKash send money is at
+   * least ৳1. The button confirms instead of opening a form the customer could never finish.
+   */
+  const hasNothingToPay = payableAmount <= 0;
   // Early payments are already off the due; the card shows them so the customer sees why the amount is smaller.
   const advanceTotal = (order.advancePayments ?? []).reduce((sum, advance) => sum + Number(advance.amount), 0);
 
@@ -98,10 +105,15 @@ export function CompletionCard({ order }: { order: Order }) {
         <footer className="mt-[16px] flex items-center justify-end gap-[10px]">
           <button
             type="button"
-            onClick={() => setIsPaying(true)}
+            disabled={settle.isPending}
+            onClick={() => (hasNothingToPay ? settle.mutate() : setIsPaying(true))}
             className="btn-solid-ink cursor-pointer rounded-[10px] bg-black px-[18px] py-[10px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/30"
           >
-            {`Accept & Pay- ${formatTaka(payableAmount)}`}
+            {hasNothingToPay
+              ? settle.isPending
+                ? 'সম্পন্ন করা হচ্ছে...'
+                : 'Accept — পেমেন্ট আগেই হয়েছে'
+              : `Accept & Pay- ${formatTaka(payableAmount)}`}
           </button>
         </footer>
       )}
