@@ -8,6 +8,7 @@ export type TimelineEntry =
   | { key: string; at: number; kind: 'assignment' }
   | { key: string; at: number; kind: 'extraCharge'; request: ExtraChargeRequest }
   | { key: string; at: number; kind: 'advance'; index: number }
+  | { key: string; at: number; kind: 'paymentAttempt'; index: number }
   | { key: string; at: number; kind: 'completion' }
   | { key: string; at: number; kind: 'review' }
   | { key: string; at: number; kind: 'message'; message: Message };
@@ -31,6 +32,10 @@ export function useOrderTimeline(order: Order, messages: Message[], extraCharges
     }
     (order.advancePayments ?? []).forEach((payment, index) => {
       entries.push({ key: `advance-${index}`, at: toTime(payment.createdAt), kind: 'advance', index });
+    });
+    (order.gatewayPayments ?? []).forEach((attempt, index) => {
+      // An online payment that did not go through stays as history, next to the receipts (owner, 2026-12-17).
+      entries.push({ key: `attempt-${attempt.tranId}`, at: toTime(attempt.createdAt), kind: 'paymentAttempt', index });
     });
     if (order.paymentAndTip) {
       // Latest change: a revision's extra charges reuse this card, and it must show where the client is now.

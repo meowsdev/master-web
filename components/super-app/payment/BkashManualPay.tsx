@@ -198,3 +198,9 @@ export function BkashManualPay({ purpose, orderId, amount, tipAmount = 0, submit
     </div>
   );
 }
+
+/** True while a bKash proof of this payment is waiting for the office: nothing else is asked of the payer then. */
+export function useIsManualPaymentPending(purpose: ManualPaymentPurpose, orderId?: string) {
+  const { data: myPayments } = useMyManualPayments(orderId);
+  return latestFor(myPayments, purpose, orderId)?.status === 'PENDING';
+}

@@ -292,6 +292,18 @@ export interface Order {
     dueAfter?: string | number | null;
     createdAt: string;
   }>;
+  /**
+   * Online payment attempts that did NOT go through (failed, cancelled, or left unfinished), newest last. A
+   * payment that did go through is an advance payment above, with its own receipt. These stay in the chat so the
+   * client, the partner and the office can see a payment was tried (owner, 2026-12-17).
+   */
+  gatewayPayments?: Array<{
+    tranId: string;
+    status: string;
+    amount: string | number;
+    failReason?: string | null;
+    createdAt: string;
+  }>;
   /** False while the order is only offered to partners (the partner on it is a stand-in); true once one accepted. */
   isAccepted?: boolean;
   /** Partner only: while a new order is offered to them, when their offer runs out. */

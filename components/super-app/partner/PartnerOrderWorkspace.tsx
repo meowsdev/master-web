@@ -13,6 +13,7 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { ConversationHeader } from '../ConversationHeader';
 import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
+import { PaymentAttemptCard } from '../order-chat/PaymentAttemptCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
 import { MessageBubble } from '../order-chat/MessageBubble';
 import { withDaySeparators } from '../order-chat/DaySeparator';
@@ -92,6 +93,8 @@ export function PartnerOrderWorkspace({ order, userId, onBack, onUpdateStatus, i
         return <ExtraChargeCard request={entry.request} viewer="PARTNER" isAnswering={false} onApprove={() => {}} onReject={() => {}} />;
       case 'advance':
         return <AdvancePaymentCard order={order} index={entry.index} viewer="PARTNER" />;
+      case 'paymentAttempt':
+        return <PaymentAttemptCard order={order} index={entry.index} />;
       case 'completion':
         return <PartnerPaymentNote order={order} />;
       case 'review':

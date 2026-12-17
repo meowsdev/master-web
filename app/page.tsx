@@ -35,6 +35,7 @@ import { CatalogPanels } from '@/components/modals/catalog/CatalogPanels';
 import { OrderConfirmFlowPanels } from '@/components/modals/order-confirm/OrderConfirmFlowPanels';
 import { OrderAdvanceReminder } from '@/components/modals/order-confirm/OrderAdvanceReminder';
 import { SpecialistProfileGate } from '@/components/super-app/specialist/SpecialistProfileGate';
+import { OnlinePaymentReturn } from '@/components/super-app/payment/OnlinePaymentReturn';
 import { OpenProfileProvider } from '@/components/super-app/ProfileTrigger';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
@@ -461,6 +462,8 @@ export default function SuperAppPage() {
       <CatalogPanels onOrderPlaced={handleOrderPlaced} />
       {/* After an order is confirmed: the notice to agree to (owner, 2026-12-17). The order stands either way. */}
       <OrderConfirmFlowPanels />
+      {/* Back from the gateway's payment page: how it went (owner, 2026-12-17). */}
+      <OnlinePaymentReturn />
       {/* A specialist with an unfinished profile fills it in before anything else (owner, 2026-12-17). */}
       {isAuthenticated && user && activeRole === UserRole.SPECIALIST && (
         <SpecialistProfileGate user={user} onUserUpdated={setUser} onLogout={handleLogout} />

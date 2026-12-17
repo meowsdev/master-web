@@ -20,6 +20,7 @@ import { AssignmentCard } from './AssignmentCard';
 import { ClientOrderPanels } from './ClientOrderPanels';
 import { OrderStatusRequestBar } from './OrderStatusRequestBar';
 import { CompletionCard } from './CompletionCard';
+import { PaymentAttemptCard } from './PaymentAttemptCard';
 import { RevisionCard } from './RevisionCard';
 import { ClientRatingNote } from './ClientRatingNote';
 import { ExtraChargeCard } from './ExtraChargeCard';
@@ -103,6 +104,8 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         );
       case 'advance':
         return <AdvancePaymentCard order={order} index={entry.index} viewer="CLIENT" />;
+      case 'paymentAttempt':
+        return <PaymentAttemptCard order={order} index={entry.index} />;
       case 'completion':
         return <CompletionCard order={order} />;
       case 'review':

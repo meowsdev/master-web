@@ -18,7 +18,6 @@ import { serviceAssigneeService } from '@/services/service-assignee.service';
 import type { ServiceKind } from '@/types/catalog.types';
 import { KycImage } from './KycImage';
 import { PartnerKindTabs } from './PartnerKindTabs';
-import { KycStatusCard } from './KycStatusCard';
 import { PartnerTerms, partnerTermsService } from '@/services/partner-terms.service';
 import { TermsText } from './TermsText';
 
@@ -137,7 +136,6 @@ export function PartnerKycPanel({ userId, onClose }: { userId: string; onClose: 
       {isError && <p className="text-[14px] font-medium text-[#d64545]">The details could not be loaded, please try again in a little while.</p>}
       {data && (
         <div className="pb-[24px]">
-          <KycStatusCard info={data} />
           {data.kyc?.status === 'APPROVED' ? <ApprovedSummary info={data} /> : <KycWizard key={data.kyc?.submittedAt ?? 'new'} userId={userId} info={data} onSent={onClose} />}
         </div>
       )}

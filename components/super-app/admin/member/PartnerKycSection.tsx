@@ -8,7 +8,6 @@ import { useServiceAreaLabel } from '@/hooks/useServiceAreaLabel';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { KycImage } from '../../kyc/KycImage';
-import { KycStatusCard } from '../../kyc/KycStatusCard';
 import { Fact, Section, formatDate } from './MemberParts';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
@@ -65,7 +64,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
     <Section title="Verification (KYC)">
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">Could not load the verification.</p>}
-      {data && <KycStatusCard info={data} />}
+    
       {data && !kyc && <p className="mt-[8px] text-[13px] font-medium text-muted">Nothing has been submitted yet.</p>}
       {/* Admin: enter the whole KYC for them and verify at once (e.g. a partner who has not opened the app yet). */}
       {data && canReview && kyc?.status !== 'APPROVED' && (

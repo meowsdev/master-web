@@ -5,7 +5,7 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useClientDue } from '@/hooks/useClientDue';
 import { Order, OrderStatus } from '@/types/order.types';
-import { BkashManualPay } from '../payment/BkashManualPay';
+import { PaymentMethods } from '../payment/PaymentMethods';
 
 /**
  * Online payment is open once a partner has taken the order and until the bill is settled (the backend says the
@@ -76,7 +76,7 @@ function DueOrderCard({ order }: { order: Order }) {
 
       {isPayable ? (
         <div className="mt-[10px]">
-          <BkashManualPay purpose="ORDER_ADVANCE" orderId={order.id} amount={due} submitLabel={`I have sent ${formatTaka(due)}`} />
+          <PaymentMethods purpose="ORDER_ADVANCE" orderId={order.id} amount={due} submitLabel={`I have sent ${formatTaka(due)}`} />
         </div>
       ) : (
         <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">You can pay here once a partner has taken the order.</p>

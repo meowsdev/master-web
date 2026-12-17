@@ -5,7 +5,7 @@ import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { CreditCardIcon, Invoice01Icon, UserIcon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { Order } from '@/types/order.types';
-import { BkashManualPay } from '../payment/BkashManualPay';
+import { PaymentMethods } from '../payment/PaymentMethods';
 import { PaymentSummaryCard } from './PaymentSummaryCard';
 import { useSettleWithNothingDue } from '@/hooks/useOrderPayment';
 
@@ -99,7 +99,7 @@ export function CompletionCard({ order }: { order: Order }) {
 
       {isPaying ? (
         <div className="mt-[14px]">
-          <BkashManualPay purpose="ORDER_COMPLETION" orderId={order.id} amount={Number(order.dueAmount)} tipAmount={tipAmount} />
+          <PaymentMethods purpose="ORDER_COMPLETION" orderId={order.id} amount={Number(order.dueAmount)} tipAmount={tipAmount} />
         </div>
       ) : (
         <footer className="mt-[16px] flex items-center justify-end gap-[10px]">

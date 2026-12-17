@@ -8,7 +8,7 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { LoadingState } from '@/components/ui/BrandLoader';
-import { BkashManualPay } from '@/components/super-app/payment/BkashManualPay';
+import { PaymentMethods } from '@/components/super-app/payment/PaymentMethods';
 import { OrderConfirmNotice, orderConfirmFlowService } from '@/services/order-confirm-flow.service';
 
 /*
@@ -109,7 +109,7 @@ export function OrderAdvanceOfferPanel({
 
             {isAmountValid ? (
               <div className="mt-[16px]">
-                <BkashManualPay purpose="ORDER_ADVANCE" orderId={orderId} amount={amount} submitLabel={`${notice.payLabel} ${formatTaka(amount)}`} onDone={onDone} />
+                <PaymentMethods purpose="ORDER_ADVANCE" orderId={orderId} amount={amount} submitLabel={`${notice.payLabel} ${formatTaka(amount)}`} onDone={onDone} />
               </div>
             ) : (
               <p className="mt-[12px] text-[12px] font-medium text-muted">Write how much you will pay, then you see where to send it on bKash.</p>

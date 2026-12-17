@@ -6,7 +6,7 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { Order } from '@/types/order.types';
-import { BkashManualPay } from '../payment/BkashManualPay';
+import { PaymentMethods } from '../payment/PaymentMethods';
 
 const QUICK_AMOUNTS = [500, 1000, 2000];
 
@@ -57,7 +57,7 @@ export function AdvancePaymentPanel({ order, onClose }: { order: Order; onClose:
       <p className="mt-[24px] text-[14px] font-semibold text-ink">Pay with</p>
       {isAmountValid ? (
         <div className="mt-[10px]">
-          <BkashManualPay purpose="ORDER_ADVANCE" orderId={order.id} amount={amount} onDone={onClose} />
+          <PaymentMethods purpose="ORDER_ADVANCE" orderId={order.id} amount={amount} onDone={onClose} />
         </div>
       ) : (
         <p className="mt-[10px] text-[12px] font-medium text-muted">Write how much you will pay, then you see where to send it on bKash.</p>
