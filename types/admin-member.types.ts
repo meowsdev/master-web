@@ -23,6 +23,8 @@ import { ReceivedReview } from './review.types';
 export type MemberReview = ReceivedReview;
 
 export interface PartnerSection {
+  /** The partner profile id: what a due reminder is sent against. */
+  id: string;
   companyName: string | null;
   bio: string | null;
   rating: number;
@@ -51,6 +53,8 @@ export interface PartnerSection {
   /** The sub-services they work in, for the admin's skills editor. */
   skillIds?: string[];
   dueAmount: number;
+  /** Their wallet: below zero is the due, above it is their own money. Missing on an older backend. */
+  walletBalance?: number;
   /** How much they may owe and still accept work, in taka: their own limit or the shared one. */
   dueLimit: number;
   /** false = they follow the limit every partner shares. */

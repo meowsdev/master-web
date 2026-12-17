@@ -17,6 +17,7 @@ import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { PermanentTag } from '../PermanentTag';
 import { SupportAvatar } from './SupportAvatar';
 import { formatNumber } from '../partner/earnings/earnings-format';
+import { partnerBalanceLabel } from '../admin/dues/partner-balance';
 import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PARTNER_STATUS_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
@@ -186,6 +187,11 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
           const due = isDueView || isOrderBlockedView ? dueByUserId.get(member.id) : undefined;
           // Due lists: the amount owed sits where the status usually is.
           const status = due ? { text: `Due ${formatTaka(due.dueAmount)}`, className: 'text-[#d64545]' } : memberStatusLabel(member);
+          /*
+           * Partners only, and only for staff who may handle dues (owner, 2026-12-17): what this partner's wallet
+           * holds, under their status. The due lists already say it where the status is, so it is not repeated there.
+           */
+          const balance = !due && hasDueChip && member.walletBalance !== undefined ? partnerBalanceLabel(member.walletBalance) : null;
           const displayName = member.name || (member.username ? `@${member.username}` : member.mobileNumber ?? 'Unnamed');
           const isSelected = selected?.id === member.id;
           return (
@@ -224,9 +230,12 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                       <MemberLastMessage member={member} />
                     )}
                   </span>
-                  {member.unreadCount > 0 && (
-                    <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{member.unreadCount}</span>
-                  )}
+                  <span className="flex shrink-0 items-center gap-[8px]">
+                    {balance && <span className={`text-[12px] font-semibold ${balance.className}`}>{balance.text}</span>}
+                    {member.unreadCount > 0 && (
+                      <span className="btn-warm flex min-w-[20px] items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{member.unreadCount}</span>
+                    )}
+                  </span>
                 </span>
               </span>
             </button>

@@ -11,6 +11,7 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 import { ClientSections } from './ClientSections';
 import { Fact, Section, StatusBadges, formatDate } from './MemberParts';
 import { MemberActions } from './MemberActions';
+import { PartnerBalanceReminder } from './PartnerBalanceReminder';
 import { PartnerCommissionControl } from './PartnerCommissionControl';
 import { PartnerDueLimitControl } from './PartnerDueLimitControl';
 import { PartnerAutoApproveControl } from './PartnerAutoApproveControl';
@@ -30,7 +31,7 @@ const ROLE_LABEL = { PARTNER: 'Partner', SPECIALIST: 'Specialist', CLIENT: 'Clie
 export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: string; memberId: string; onClose: () => void }) {
   const { data: member, isLoading, isError } = useAdminMember(adminId, memberId);
   const moderate = useModerateMember(adminId, memberId);
-  const { canBanMembers, canManageSpecialists, canSetCommission, canViewKyc, canReviewKyc } = useStaffPermissions();
+  const { canBanMembers, canManageSpecialists, canSetCommission, canViewKyc, canReviewKyc, canManageDues } = useStaffPermissions();
   // "Switch to Partner" on a specialist: the partner form, filled in for them (owner, 2026-12-10).
   const [isMakingPartner, setIsMakingPartner] = useState(false);
   // Only someone with a specialist side and no partner side yet; the office fills their partner form in.
@@ -59,7 +60,8 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
       {isError && <p className="text-[14px] font-medium text-[#d64545]">Could not load the details.</p>}
       {member && (
         <div>
-          <div className="flex items-center gap-[14px] pb-[16px]">
+          {/* Wrapping row: the due reminder's writing box opens on a line of its own under the name. */}
+          <div className="flex flex-wrap items-center gap-[14px] pb-[16px]">
             <SupportAvatar name={member.name || member.mobileNumber} photo={member.profilePhoto} sizeClass="size-[64px]" />
             <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
               <p className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">{member.name || 'No name yet'}</p>
@@ -72,6 +74,10 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
                 </span>
               )}
             </div>
+            {/* Right of the name: this partner's money, and a reminder when they owe (staff who may handle dues). */}
+            {member.partner && canManageDues && member.partner.walletBalance !== undefined && (
+              <PartnerBalanceReminder staffId={adminId} partnerId={member.partner.id} walletBalance={member.partner.walletBalance} />
+            )}
             {/* Right of the name: the partner form, prefilled with what is already known about them. */}
             {canMakePartner && (
               <button

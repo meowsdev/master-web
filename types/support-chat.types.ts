@@ -31,6 +31,8 @@ export interface SupportDirectoryEntry {
   kycSubmittedAt?: string | null;
   /** Partners list only: a company employee ("Permanent" tag). */
   isCompanyEmployee?: boolean;
+  /** Partners list only, staff only: their wallet. Below zero is what they owe the platform. Missing on an older backend. */
+  walletBalance?: number;
   /** Clients and specialists: where they live (may be empty). */
   districtId?: number | null;
   upazilaId?: number | null;
