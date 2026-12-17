@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useOrderConfirmFlowStore } from '@/store/useOrderConfirmFlowStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { useSidePanelPresence } from '@/store/useSidePanelPresence';
 
 /**
  * From here the chat and a side panel fit next to each other: the same 1400px as SIDE_PANEL_RESERVE_CLASS, below which
@@ -25,12 +26,14 @@ export function useOrderDetailsPanel(orderId: string) {
   const open = useOrderPanelStore((state) => state.open);
   const close = useOrderPanelStore((state) => state.close);
   const isNoticeOpen = useOrderConfirmFlowStore((state) => state.orderId !== null);
+  // A panel that must be answered first (an unfinished profile) is never covered by the details panel either.
+  const isBlocked = useSidePanelPresence((state) => state.blockingCount > 0);
 
   useEffect(() => {
-    if (isNoticeOpen) return;
+    if (isNoticeOpen || isBlocked) return;
     if (window.matchMedia(WIDE_SCREEN_QUERY).matches) open(orderId, 'orderDetails');
     return close;
-  }, [orderId, open, close, isNoticeOpen]);
+  }, [orderId, open, close, isNoticeOpen, isBlocked]);
 
   return {
     isOpen: kind === 'orderDetails' && openOrderId === orderId,

@@ -34,6 +34,7 @@ import { SuperAppModals } from '@/components/super-app/SuperAppModals';
 import { CatalogPanels } from '@/components/modals/catalog/CatalogPanels';
 import { OrderConfirmFlowPanels } from '@/components/modals/order-confirm/OrderConfirmFlowPanels';
 import { OrderAdvanceReminder } from '@/components/modals/order-confirm/OrderAdvanceReminder';
+import { SpecialistProfileGate } from '@/components/super-app/specialist/SpecialistProfileGate';
 import { OpenProfileProvider } from '@/components/super-app/ProfileTrigger';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
@@ -460,6 +461,10 @@ export default function SuperAppPage() {
       <CatalogPanels onOrderPlaced={handleOrderPlaced} />
       {/* After an order is confirmed: the notice to agree to (owner, 2026-12-17). The order stands either way. */}
       <OrderConfirmFlowPanels />
+      {/* A specialist with an unfinished profile fills it in before anything else (owner, 2026-12-17). */}
+      {isAuthenticated && user && activeRole === UserRole.SPECIALIST && (
+        <SpecialistProfileGate user={user} onUserUpdated={setUser} onLogout={handleLogout} />
+      )}
       {/* Opening the app with a running order that owes money: the offer to pay now, once a visit (owner, 2026-12-17). */}
       <OrderAdvanceReminder enabled={Boolean(isAuthenticated && activeRole === UserRole.CLIENT)} />
 

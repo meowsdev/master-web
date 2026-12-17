@@ -69,8 +69,9 @@ function useOnlyOnePanelOpen(onClose: (() => void) | undefined, blockOutside: bo
  */
 export function SidePanelShell({ title, onClose, children, blockOutside = false, showStoreBadges = false, titleNote, footer, headerAction }: SidePanelShellProps) {
   useOnlyOnePanelOpen(onClose, blockOutside);
-  // The middle canvas makes room beside any open panel (MainCanvasArea).
-  useRegisterSidePanel();
+  // The middle canvas makes room beside any open panel (MainCanvasArea); a blocking one also holds back the
+  // panels that open by themselves, so it is never covered.
+  useRegisterSidePanel(blockOutside);
   const panel = (
     <div className={blockOutside ? SIDE_PANEL_BLOCKING_OVERLAY_CLASS : SIDE_PANEL_OVERLAY_CLASS}>
       <aside

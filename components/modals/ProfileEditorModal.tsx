@@ -26,6 +26,13 @@ interface ProfileEditorModalProps {
   onToggleSound?: () => void;
   /** Members: phones show a Switch Account button here (wider screens have it in the chat area's header). */
   onSwitchAccount?: () => void;
+  /**
+   * A specialist whose profile is not filled in yet (owner, 2026-12-17): the panel opens straight on the form,
+   * cannot be closed and catches clicks outside, so nothing else can be done until it is saved. Only Log out.
+   */
+  mustComplete?: boolean;
+  /** What is still missing, in the applicant's own words, shown above the form in that mode. */
+  missing?: string[];
 }
 
 /*
@@ -34,10 +41,10 @@ interface ProfileEditorModalProps {
  * (see AuthModal), pre-filled with the signed-in user's details.
  * The content is its own component so every open starts from fresh values.
  */
-export function ProfileEditorModal({ isOpen, onClose, user, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount }: ProfileEditorModalProps) {
+export function ProfileEditorModal({ isOpen, onClose, user, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount, mustComplete, missing }: ProfileEditorModalProps) {
   if (!isOpen || !user) return null;
   return (
-    <ProfileEditorContent key={user.id} user={user} onClose={onClose} onUserUpdated={onUserUpdated} onLogout={onLogout} soundEnabled={soundEnabled} onToggleSound={onToggleSound} onSwitchAccount={onSwitchAccount} />
+    <ProfileEditorContent key={user.id} user={user} onClose={onClose} onUserUpdated={onUserUpdated} onLogout={onLogout} soundEnabled={soundEnabled} onToggleSound={onToggleSound} onSwitchAccount={onSwitchAccount} mustComplete={mustComplete} missing={missing} />
   );
 }
 
@@ -49,11 +56,14 @@ interface ProfileEditorContentProps {
   soundEnabled?: boolean;
   onToggleSound?: () => void;
   onSwitchAccount?: () => void;
+  mustComplete?: boolean;
+  missing?: string[];
 }
 
-function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount }: ProfileEditorContentProps) {
+function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount, mustComplete, missing = [] }: ProfileEditorContentProps) {
   // The panel opens on the read-only profile; Edit Profile switches to the form, and saving comes back here.
-  const [mode, setMode] = useState<'view' | 'edit'>('view');
+  // A profile that has to be completed first opens on the form and never leaves it.
+  const [mode, setMode] = useState<'view' | 'edit'>(mustComplete ? 'edit' : 'view');
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
@@ -121,6 +131,8 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     <div className="relative flex w-full justify-center">
       <ProfilePhoto photoUrl={user.profilePhoto ?? null} onPick={(file) => void changePhoto(file)} isUploading={isUploadingPhoto} />
       <div className="absolute right-0 top-0 flex flex-col items-end gap-[10px]">
+        {/* Nothing to switch to while the profile has to be completed: the form is the only screen. */}
+        {!mustComplete && (
         <button
           type="button"
           onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
@@ -132,6 +144,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
         >
           <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={20} strokeWidth={1.8} />
         </button>
+        )}
         {soundButton}
       </div>
     </div>
@@ -171,7 +184,8 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
       const updatedUser = await authService.completeProfile(fields);
       onUserUpdated(updatedUser);
       toast.success('Profile updated successfully! ✨');
-      setMode('view');
+      // Completing a profile stays on the form: the gate itself closes once nothing is missing.
+      if (!mustComplete) setMode('view');
     } catch (err: unknown) {
       const apiMessage = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
       const message = Array.isArray(apiMessage) ? apiMessage[0] : apiMessage;
@@ -182,7 +196,21 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   };
 
   return (
-    <AuthDrawerShell title="Edit Profile" onClose={onClose} avatar={avatarRow} headerAction={logoutLink}>
+    <AuthDrawerShell
+      title={mustComplete ? 'Complete your profile' : 'Edit Profile'}
+      onClose={mustComplete ? undefined : onClose}
+      blockOutside={mustComplete}
+      avatar={avatarRow}
+      headerAction={logoutLink}
+    >
+      {mustComplete && (
+        <div className="w-full rounded-[12px] border border-line bg-surface p-[14px]">
+          <p className="text-[14px] font-semibold text-ink">Fill in your profile to start working</p>
+          <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">
+            Jobs and everything else open once this is done. Still needed: {missing.join(', ')}.
+          </p>
+        </div>
+      )}
       <CreateAccountForm
         phone={user.mobileNumber}
         initialValues={{
@@ -204,6 +232,8 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
           <PartnerAreasSection userId={user.id} />
         </>
       )}
+      {/* A specialist completing their profile says what work they can do (owner, 2026-12-17). */}
+      {mustComplete && user.role === UserRole.SPECIALIST && <PartnerSkillsSection userId={user.id} />}
     </AuthDrawerShell>
   );
 }
