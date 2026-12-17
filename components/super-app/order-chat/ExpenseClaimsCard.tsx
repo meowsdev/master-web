@@ -100,9 +100,13 @@ export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; use
   const { canReviewExpenses, canAddCostsToClosedOrder } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
   const waitingFor = (status: ExpenseClaim['status']) => claims.some((claim) => claim.status === status);
-  // Costs are written in the Work Complete, Revision Done or Cancel form; this card follows them. A cost that
-  // was left out is added by an admin alone (approved at once), on a closed order with no claim still waiting.
-  const isClosed = Boolean(order.completedAt) || (order.orderStatus === OrderStatus.CANCELLED && Number(order.cancelPaidAmount ?? 0) > 0);
+  // Costs are written in the Work Complete, Revision Done or Cancel form; this card only follows them.
+  /*
+   * Costs are written while the work is being closed, never afterwards (owner, 2026-12-17): a completed order
+   * offers no way to add them here. A cancelled order that took cash is the one case left, because its costs
+   * were never asked for at all; to change a completed order's costs, reopen it with a revision.
+   */
+  const isClosed = order.orderStatus === OrderStatus.CANCELLED && Number(order.cancelPaidAmount ?? 0) > 0;
   const isClaimOpen = claims.some((claim) => claim.status === 'PENDING' || claim.status === 'PARTNER_REVIEW' || claim.status === 'RETURNED_TO_SPECIALIST');
   const canAdminAdd = viewer === 'ADMIN' && canAddCostsToClosedOrder && isClosed && !isClaimOpen && !openRevision(order);
   if (claims.length === 0 && !canAdminAdd) return null;
@@ -133,7 +137,7 @@ export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; use
           Review
         </button>
       )}
-      {viewer === 'ADMIN' && waitingFor('PENDING') && canReviewExpenses && (
+      {viewer === 'ADMIN' && (waitingFor('PENDING') || waitingFor('PARTNER_REVIEW')) && canReviewExpenses && (
         <button type="button" onClick={() => openPanel(order.id, 'expenseReview')} className={buttonClass}>
           Review
         </button>
