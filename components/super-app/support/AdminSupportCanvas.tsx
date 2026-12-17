@@ -6,6 +6,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { SupportMemberRole } from '@/types/support-chat.types';
 import { ChatEmptyHeader } from '../ChatEmptyHeader';
+import { MemberVerifyTick } from '../MemberVerifyTick';
 import { SupportAvatar } from './SupportAvatar';
 import { SupportChatWindow } from './SupportChatWindow';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
@@ -72,6 +73,8 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
       userId={userId}
       threadId={thread?.threadId ?? null}
       title={member.name}
+      // Beside the name: black tick = number verified, blue = paid verification too.
+      titleMark={<MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} />}
       subtitle={member.roleLabel}
       avatar={<SupportAvatar name={member.name} photo={member.photo} sizeClass="size-[36px]" />}
       isViewerSupport

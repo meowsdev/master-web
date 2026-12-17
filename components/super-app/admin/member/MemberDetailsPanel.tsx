@@ -6,11 +6,13 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { AdminAddPartnerPanel } from '../panels/AdminAddPartnerPanel';
 import { useAdminMember, useModerateMember } from '@/hooks/useAdminMember';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { MemberVerifyTick } from '../../MemberVerifyTick';
 import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { ClientSections } from './ClientSections';
 import { Fact, Section, StatusBadges, formatDate } from './MemberParts';
 import { MemberActions } from './MemberActions';
+import { MemberPayVerifiedControl } from './MemberPayVerifiedControl';
 import { PartnerBalanceReminder } from './PartnerBalanceReminder';
 import { PartnerCommissionControl } from './PartnerCommissionControl';
 import { PartnerDueLimitControl } from './PartnerDueLimitControl';
@@ -64,7 +66,11 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           <div className="flex flex-wrap items-center gap-[14px] pb-[16px]">
             <SupportAvatar name={member.name || member.mobileNumber} photo={member.profilePhoto} sizeClass="size-[64px]" />
             <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
-              <p className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">{member.name || 'No name yet'}</p>
+              <p className="flex min-w-0 items-center gap-[6px] text-[18px] font-semibold tracking-[-0.36px] text-ink">
+                <span className="truncate">{member.name || 'No name yet'}</span>
+                {/* Beside the name: black tick = number verified by OTP, blue = paid verification too. */}
+                <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} size={18} />
+              </p>
               {member.username && <p className="truncate text-[13px] font-medium text-muted">@{member.username}</p>}
               <StatusBadges status={member.status} isRestricted={member.isRestricted} />
               {member.partner?.isCompanyEmployee && <PermanentTag />}
@@ -100,6 +106,15 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
             <Fact label="Joined">{formatDate(member.createdAt)}</Fact>
             <Fact label="Number verified">{member.isVerified ? 'Yes' : 'No'}</Fact>
           </Section>
+
+          {/* The blue tick: an admin switches it on once the payment is in (no gateway for it yet). */}
+          <MemberPayVerifiedControl
+            adminId={adminId}
+            memberId={member.id}
+            isVerified={member.isVerified}
+            isOn={Boolean(member.isPayVerified)}
+            canChange={canSetCommission}
+          />
 
           {member.partner && (
             <PartnerCommissionControl

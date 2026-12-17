@@ -3,6 +3,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { avatarTone } from '@/lib/avatar-tone';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
+import { MemberVerifyTick } from './MemberVerifyTick';
 import { VerifiedMark } from './VerifiedMark';
 import { useQuery } from '@tanstack/react-query';
 import { ordersService } from '@/services/orders.service';
@@ -49,6 +50,8 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
             <ProfileTrigger className="min-w-0 truncate text-[16px] font-semibold tracking-[-0.32px] text-ink">
               {user.name || 'My account'}
             </ProfileTrigger>
+            {/* Their own tick: black once the number is verified, blue with paid verification. */}
+            <MemberVerifyTick isVerified={user.isVerified} isPayVerified={user.isPayVerified} />
             {/* Opens "My reviews": what each partner said about this client. */}
             <MyRatingButton userId={user.id} role="CLIENT" storedRating={storedRating} />
           </div>

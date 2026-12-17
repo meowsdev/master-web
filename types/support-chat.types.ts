@@ -23,6 +23,10 @@ export interface SupportDirectoryEntry {
   role: string;
   status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'BANNED';
   isRestricted: boolean;
+  /** The number is verified by OTP: the black tick beside the name. Missing on an older backend. */
+  isVerified?: boolean;
+  /** Paid verification: with isVerified the tick turns blue. Missing on an older backend. */
+  isPayVerified?: boolean;
   /**
    * Partners list only: their verification. REQUEST = sent and waiting for an admin; NOT_SENT = never sent. A client
    * who sent one to become a partner is in the partners list too, as a REQUEST.

@@ -28,6 +28,8 @@ interface SupportChatWindowProps {
   userId: string;
   threadId: string | null;
   title: ReactNode;
+  /** Right after the title and never truncated, e.g. the verification tick beside a member's name. */
+  titleMark?: ReactNode;
   subtitle?: ReactNode;
   avatar: ReactNode;
   /** true when the person looking at the window is platform staff, so "mine" means the support side. */
@@ -109,7 +111,7 @@ function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { mes
 }
 
 /* One support conversation: header, messages and the message box. Used by staff and by partners/clients alike. */
-export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false, plusMenu }: SupportChatWindowProps) {
+export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false, plusMenu }: SupportChatWindowProps) {
   // Staff: one person handles a thread at a time; the others read only (support lock). Members are never locked.
   const support = useSupportLock(userId, threadId, isViewerSupport);
   const isReadOnly = support.isLockedByOther || support.isWaiting;
@@ -195,7 +197,10 @@ export function SupportChatWindow({ userId, threadId, title, subtitle, avatar, i
         >
           {avatar}
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{title}</span>
+            <span className="flex min-w-0 items-center gap-[6px]">
+              <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{title}</span>
+              {titleMark}
+            </span>
             {subtitle && <span className="truncate text-[12px] font-medium text-muted">{subtitle}</span>}
           </span>
         </button>

@@ -102,6 +102,9 @@ shows while the rest still loads.
 - `public/` keeps only pictures that are not icons: the brand logo, store badges, the QR code, illustrations.
 - One exception: the completed / verified mark is the brand file `public/chat-list/verify-icon.svg`, always through
   `VerifiedMark` (`components/super-app/VerifiedMark.tsx`).
+- A second exception: the tick beside a person's name, the brand files `public/avatars/otp-verify.svg` (black, the
+  number verified by OTP) and `public/avatars/pay-verify.svg` (blue, paid verification on top of it), always through
+  `MemberVerifyTick` (`components/super-app/MemberVerifyTick.tsx`), never one of them on its own.
 - Left-rail icons use `RailIconButton` / `railIconClass` (`components/super-app/RailIconButton.tsx`):
   selected = `chip-soft` circle (the airy brand tint) with a white border around it; not selected = no background.
 

@@ -68,6 +68,10 @@ export const adminMembersService = {
   setAutoVerified: async (memberId: string, enabled: boolean) =>
     (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/auto-verified`, { enabled })).data,
 
+  /** Admin only: paid verification (the blue tick beside their name), switched on once the payment is in. */
+  setPayVerified: async (memberId: string, enabled: boolean) =>
+    (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/pay-verified`, { enabled })).data,
+
   /** Admin only: the partner's name, company name and address area. */
   setPartnerProfile: async (memberId: string, profile: { name?: string; companyName?: string | null; districtId?: number; upazilaId?: number }) =>
     (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/partner-profile`, profile)).data,

@@ -34,6 +34,8 @@ export interface User {
   role: UserRole;
   status: UserStatus;
   isVerified: boolean;
+  /** Paid verification: with isVerified the tick beside their name turns blue. Missing on an older backend. */
+  isPayVerified?: boolean;
   activeProfile?: RoleProfile | null;
   clientProfile?: RoleProfile | null;
   partnerProfile?: RoleProfile | null;

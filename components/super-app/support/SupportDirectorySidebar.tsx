@@ -14,6 +14,7 @@ import { User } from '@/types/auth.types';
 import { SupportMemberRole, SupportMessageType } from '@/types/support-chat.types';
 import { ClientSidebarTop } from '../ClientSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
+import { MemberVerifyTick } from '../MemberVerifyTick';
 import { PermanentTag } from '../PermanentTag';
 import { SupportAvatar } from './SupportAvatar';
 import { formatNumber } from '../partner/earnings/earnings-format';
@@ -199,7 +200,15 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               key={member.id}
               type="button"
               onClick={() => {
-                select({ id: member.id, role, name: displayName, roleLabel: ROLE_LABELS[member.role] ?? 'Client', photo: member.profilePhoto });
+                select({
+                  id: member.id,
+                  role,
+                  name: displayName,
+                  roleLabel: ROLE_LABELS[member.role] ?? 'Client',
+                  photo: member.profilePhoto,
+                  isVerified: member.isVerified,
+                  isPayVerified: member.isPayVerified,
+                });
                 // A waiting request: its documents (and Approve / Reject) open on the right.
                 // A partner who owes: their details (wallet, orders) too.
                 if ((isRequestsView || due) && canViewMemberDetails) openPanel(member.id, 'adminMember');
@@ -212,6 +221,8 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="flex min-w-0 items-center gap-[6px]">
                     <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${member.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{displayName}</span>
+                    {/* Right of the name: black tick = number verified by OTP, blue = paid verification too. */}
+                    <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} />
                     {member.isCompanyEmployee && <PermanentTag small />}
                   </span>
                   {/* Same place and style as an order's status (Complete, Pending...). */}

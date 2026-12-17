@@ -9,6 +9,9 @@ export interface SelectedSupportMember {
   /** "Partner", "Specialist" or "Client", shown under the name. */
   roleLabel: string;
   photo: string | null;
+  /** The verification tick beside their name in the chat header: OTP (black) and paid (blue). */
+  isVerified?: boolean;
+  isPayVerified?: boolean;
 }
 
 interface SupportChatState {

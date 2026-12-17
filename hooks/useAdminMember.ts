@@ -140,6 +140,12 @@ export const useSetAutoVerified = (adminId: string, memberId: string) =>
     details.partner?.isAutoVerified ? 'Auto-verified is on' : 'Auto-verified is off',
   );
 
+/** Admin only: the member's paid verification, which turns their tick blue (owner, 2026-12-17). */
+export const useSetPayVerified = (adminId: string, memberId: string) =>
+  usePartnerSetupMutation(adminId, memberId, (enabled: boolean) => adminMembersService.setPayVerified(memberId, enabled), (details) =>
+    details.isPayVerified ? 'Paid verification is on' : 'Paid verification is off',
+  );
+
 export const useSetPartnerProfile = (adminId: string, memberId: string) =>
   usePartnerSetupMutation(adminId, memberId, (profile: Parameters<typeof adminMembersService.setPartnerProfile>[1]) => adminMembersService.setPartnerProfile(memberId, profile), () => 'Profile saved');
 

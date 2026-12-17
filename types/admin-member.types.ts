@@ -109,7 +109,10 @@ export interface MemberDetails extends MemberPerson {
   email: string | null;
   role: 'PARTNER' | 'SPECIALIST' | 'CLIENT';
   isRestricted: boolean;
+  /** The number is verified by OTP: the black tick beside the name. */
   isVerified: boolean;
+  /** Paid verification: with isVerified the tick turns blue. Missing on an older backend. */
+  isPayVerified?: boolean;
   area: string | null;
   createdAt: string;
   addresses: Array<{ addressText: string; isDefault: boolean }>;

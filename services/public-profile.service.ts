@@ -10,6 +10,10 @@ export interface PublicProfile {
   role: string;
   districtId: number | null;
   upazilaId: number | null;
+  /** The number is verified by OTP: the black tick beside the name. Missing on an older backend. */
+  isVerified?: boolean;
+  /** Paid verification: with isVerified the tick turns blue. Missing on an older backend. */
+  isPayVerified?: boolean;
   /** null for staff. */
   stats: { rating: number; count: number; completedOrders: number; reviews: ReceivedReview[] } | null;
   services: { id: string; name: string; nameBn: string | null; mainServiceId: string; mainServiceName: string }[];
