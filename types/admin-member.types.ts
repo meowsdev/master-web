@@ -51,6 +51,11 @@ export interface PartnerSection {
   /** The sub-services they work in, for the admin's skills editor. */
   skillIds?: string[];
   dueAmount: number;
+  /** How much they may owe and still accept work, in taka: their own limit or the shared one. */
+  dueLimit: number;
+  /** false = they follow the limit every partner shares. */
+  dueLimitIsCustom: boolean;
+  globalDueLimit: number;
   totalCompletedOrders: number;
   kyc: { status: string } | null;
   skillCount: number;

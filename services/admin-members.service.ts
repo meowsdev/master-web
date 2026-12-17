@@ -48,6 +48,10 @@ export const adminMembersService = {
   setCommission: async (memberId: string, commissionRate: number | null) =>
     (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/commission`, { commissionRate })).data,
 
+  /** Admin only: how much this partner may owe and still accept work, in taka; null follows the shared limit. */
+  setDueLimit: async (memberId: string, dueLimit: number | null) =>
+    (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/due-limit`, { dueLimit })).data,
+
   /** Admin only: this partner's (and their specialists') requests and job costs approved on their own after an hour unanswered. */
   setAutoApprove: async (memberId: string, enabled: boolean) =>
     (await apiClient.patch<MemberDetails>(`/admin/members/${memberId}/auto-approve`, { enabled })).data,

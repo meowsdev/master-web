@@ -14,6 +14,7 @@ import { SidebarHeaderBar } from '../../SidebarHeaderBar';
 import { PartnerOrderChargeCard } from './PartnerOrderChargeCard';
 import { BkashNumberCard } from './BkashNumberCard';
 import { PlatformCommissionCard } from './PlatformCommissionCard';
+import { PartnerDueLimitCard } from './PartnerDueLimitCard';
 import { StatTile } from '../../partner/earnings/StatTile';
 import { formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-format';
 
@@ -97,6 +98,7 @@ function Summary({ report }: { report: AdminEarningsReport }) {
       <div className="flex flex-col gap-[10px]">
         <PlatformCommissionCard />
         <PartnerOrderChargeCard />
+        <PartnerDueLimitCard />
         <BkashNumberCard />
       </div>
     </>

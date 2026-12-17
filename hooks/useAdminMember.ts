@@ -33,6 +33,21 @@ export function useModerateMember(adminId: string, memberId: string) {
 }
 
 /** Sets a partner's own commission percent (admin only). */
+export function useSetPartnerDueLimit(adminId: string, memberId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (dueLimit: number | null) => adminMembersService.setDueLimit(memberId, dueLimit),
+    onSuccess: (details) => {
+      queryClient.setQueryData(['admin-member', adminId, memberId], details);
+      toast.success('Due limit saved');
+    },
+    onError: (error: unknown) => {
+      const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
+      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save the due limit');
+    },
+  });
+}
+
 export function useSetPartnerCommission(adminId: string, memberId: string) {
   const queryClient = useQueryClient();
   return useMutation({

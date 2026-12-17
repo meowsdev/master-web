@@ -13,6 +13,11 @@ export const platformSettingsService = {
   setPlatformOrderCommission: async (rate: number) =>
     (await apiClient.patch<{ rate: number }>('/admin/platform-settings/platform-order-commission', { rate })).data,
 
+  /** How much a partner may owe and still accept work, in taka (partners without a limit of their own). */
+  getPartnerDueLimit: async () => (await apiClient.get<{ limit: number }>('/admin/platform-settings/partner-due-limit')).data,
+  setPartnerDueLimit: async (limit: number) =>
+    (await apiClient.patch<{ limit: number }>('/admin/platform-settings/partner-due-limit', { limit })).data,
+
   getPartnerOrderCharge: async () => (await apiClient.get<PartnerOrderCharge>('/admin/platform-settings/partner-order-charge')).data,
   setPartnerOrderCharge: async (setting: PartnerOrderCharge) =>
     (await apiClient.patch<PartnerOrderCharge>('/admin/platform-settings/partner-order-charge', setting)).data,

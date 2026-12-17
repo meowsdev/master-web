@@ -12,6 +12,7 @@ import { ClientSections } from './ClientSections';
 import { Fact, Section, StatusBadges, formatDate } from './MemberParts';
 import { MemberActions } from './MemberActions';
 import { PartnerCommissionControl } from './PartnerCommissionControl';
+import { PartnerDueLimitControl } from './PartnerDueLimitControl';
 import { PartnerAutoApproveControl } from './PartnerAutoApproveControl';
 import { PartnerSetupControl } from './PartnerSetupControl';
 import { PartnerSections } from './PartnerSections';
@@ -103,6 +104,18 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
               globalCommissionRate={member.partner.globalCommissionRate}
               ownOrderChargeRate={member.partner.ownOrderChargeRate}
               globalOwnOrderChargeRate={member.partner.globalOwnOrderChargeRate}
+              canChange={canSetCommission}
+            />
+          )}
+          {member.partner && (
+            <PartnerDueLimitControl
+              adminId={adminId}
+              memberId={member.id}
+              dueAmount={member.partner.dueAmount}
+              dueLimit={member.partner.dueLimit}
+              dueLimitIsCustom={member.partner.dueLimitIsCustom}
+              globalDueLimit={member.partner.globalDueLimit}
+              isCompanyEmployee={Boolean(member.partner.isCompanyEmployee)}
               canChange={canSetCommission}
             />
           )}
