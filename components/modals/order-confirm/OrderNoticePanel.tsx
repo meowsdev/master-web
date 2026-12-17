@@ -1,0 +1,51 @@
+'use client';
+
+import { useMutation } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { SidePanelShell } from '@/components/modals/SidePanelShell';
+import { OrderConfirmNotice, orderConfirmFlowService } from '@/services/order-confirm-flow.service';
+
+/*
+ * The notice every client reads after confirming an order (owner, 2026-12-17), whether they paid an advance or
+ * skipped it: the price, the time and how much work is needed may change once our partner has seen it. The words
+ * and the points are an admin's, from Settings.
+ *
+ * Agreeing is the way on, and that is what is kept on the order; the ✕ only puts the notice away. Either way the
+ * order stands, and the order's own details open right after (useOrderDetailsPanel waits for this panel).
+ */
+export function OrderNoticePanel({ orderId, notice, onAgreed, onDismiss }: { orderId: string; notice: OrderConfirmNotice; onAgreed: () => void; onDismiss: () => void }) {
+  const agree = useMutation({
+    mutationFn: () => orderConfirmFlowService.agree(orderId),
+    onSuccess: onAgreed,
+    onError: () => toast.error('That could not be saved. Please try again.'),
+  });
+
+  return (
+    <SidePanelShell title={notice.noticeTitle} onClose={onDismiss}>
+      <div className="pb-[24px]">
+        <p className="text-[14px] font-medium leading-relaxed text-ink">{notice.noticeLead}</p>
+
+        <ul className="mt-[16px] flex flex-col gap-[12px]">
+          {notice.points.map((point, index) => (
+            <li key={point} className="flex items-start gap-[10px]">
+              <span className="chip-soft flex size-[24px] shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-ink">{index + 1}</span>
+              <span className="text-[13px] font-medium leading-relaxed text-ink">{point}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* In the middle, a clear gap below the points: as wide as its words, white with the brand's gradient border. */}
+        <div className="mt-[36px] flex justify-center">
+          <button
+            type="button"
+            disabled={agree.isPending}
+            onClick={() => agree.mutate()}
+            className="h-[40px] w-fit cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
+          >
+            {agree.isPending ? 'Saving...' : notice.agreeLabel}
+          </button>
+        </div>
+      </div>
+    </SidePanelShell>
+  );
+}

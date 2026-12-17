@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Building03Icon, CustomerSupportIcon, DashboardSquare01Icon, Image01Icon, LegalDocument01Icon, SmartPhone01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { Building03Icon, CustomerSupportIcon, DashboardSquare01Icon, Image01Icon, LegalDocument01Icon, Note01Icon, SmartPhone01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { COMPANY_SECTIONS, CompanySectionKey } from './CompanySectionPanel';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -28,7 +28,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
   const openTarget = useOrderPanelStore((state) => state.orderId);
   const openKind = useOrderPanelStore((state) => state.kind);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const open = (kind: 'adminCompanyProfile' | 'adminCompanySection' | 'adminPartnerTerms' | 'adminWelcomeBanner' | 'adminSitePage', target: string | null = null) => {
+  const open = (kind: 'adminCompanyProfile' | 'adminCompanySection' | 'adminPartnerTerms' | 'adminWelcomeBanner' | 'adminSitePage' | 'adminOrderConfirmNotice', target: string | null = null) => {
     openPanel(target, kind);
     onOpened();
   };
@@ -81,6 +81,16 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
               hint="The rules a partner agrees to work by"
               isOpen={openKind === 'adminPartnerTerms'}
               onClick={() => open('adminPartnerTerms')}
+            />
+          )}
+          {/* What the client sees the moment they confirm an order: the advance offer and the notice. */}
+          {canEditCompanyProfile && (
+            <SettingRow
+              icon={Note01Icon}
+              title="After an order is confirmed"
+              hint="The advance offer and the notice the client agrees to"
+              isOpen={openKind === 'adminOrderConfirmNotice'}
+              onClick={() => open('adminOrderConfirmNotice')}
             />
           )}
           {canManageWelcomeBanner && (

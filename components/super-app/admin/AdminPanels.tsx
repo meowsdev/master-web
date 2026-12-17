@@ -18,6 +18,7 @@ import { LevelTargetsPanel, PartnerLevelPanel } from './levels/LevelPanels';
 import { DispatchRankingPanel } from './dispatch/DispatchRankingPanel';
 import { CompanyProfileEditor } from '@/components/modals/profile/CompanyProfileEditor';
 import { CompanySectionPanel, isCompanySectionKey } from './settings/CompanySectionPanel';
+import { OrderConfirmNoticePanel } from './settings/OrderConfirmNoticePanel';
 import { SitePageEditorPanel } from './site-pages/SitePageEditorPanel';
 import { sitePageInfo } from './site-pages/site-page-list';
 import { CounselorHandoverPanel } from './staff/CounselorHandoverPanel';
@@ -86,6 +87,8 @@ export function AdminPanels() {
     if (page) return <SitePageEditorPanel key={page.key} pageKey={page.key} onClose={close} />;
   }
   if (kind === 'adminPartnerTerms' && adminId) return <PartnerTermsEditorPanel adminId={adminId} onClose={close} />;
+  // Settings: the advance offer and the notice a client sees right after confirming an order (owner, 2026-12-17).
+  if (kind === 'adminOrderConfirmNotice' && canEditCompanyProfile) return <OrderConfirmNoticePanel onClose={close} />;
   // The admin fills in and verifies a partner's KYC (target holds the partner's user id).
   if (kind === 'adminKycFill' && target && adminId) return <AdminKycFillPanel key={target} adminId={adminId} memberId={target} onClose={() => open(target, 'adminMember')} />;
   // One panel per partner: a different partner gets fresh state.
