@@ -100,8 +100,8 @@ function LevelBadge({ level, size, isReached }: { level: PartnerLevel; size: num
 /** Level 0 · Level 1 · Level 2 · Top Rated, joined by a dotted line, with a marker over the level held now. */
 function LevelSteps({ current, levels }: { current: PartnerLevel; levels: PartnerLevelProgress['levels'] }) {
   return (
-    <ol className="relative mt-[18px] grid grid-cols-4">
-      <span className="absolute left-[12.5%] right-[12.5%] top-[30px] border-t-2 border-dotted border-muted/50" aria-hidden />
+    <ol className="relative mt-[16px] grid grid-cols-4 border-t border-line pt-[14px]">
+      <span className="absolute left-[12.5%] right-[12.5%] top-[42px] border-t border-dotted border-muted/50" aria-hidden />
       {LEVEL_STEPS.map((level) => {
         const isCurrent = level === current;
         const isReached = levels.find((item) => item.level === level)?.isReached ?? false;
@@ -119,10 +119,11 @@ function LevelSteps({ current, levels }: { current: PartnerLevel; levels: Partne
   );
 }
 
+/** One short green line: every condition is met, so the next review moves the level up. */
 function QualifiesBox({ label }: { label: string }) {
   return (
-    <p className="mt-[14px] flex items-center gap-[8px] rounded-[10px] bg-secondary/40 px-[12px] py-[12px] text-[13px] font-semibold text-ink">
-      <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.5} className="text-primary" />
+    <p className="mt-[12px] flex items-center gap-[8px] rounded-[12px] bg-secondary px-[12px] py-[10px] text-[13px] font-semibold text-ink">
+      <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.5} className="shrink-0 text-primary" />
       {label}
     </p>
   );
@@ -180,78 +181,41 @@ function TargetsForm({ metricKey, targets, isSaving, onSave, onCancel }: { metri
   );
 }
 
-function MetricCard({ metric, windowDays, goalLabel, qualifiesLabel }: { metric: Metric; windowDays: number; goalLabel: string; qualifiesLabel: string }) {
+/*
+ * One condition, in a single row: a tick when it is met, the figure against its target, and a bar showing how far
+ * along it is. The "?" keeps the explanation out of the way until it is wanted.
+ */
+function MetricRow({ metric, windowDays }: { metric: Metric; windowDays: number }) {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const info = METRIC_INFO[metric.key];
-  const scale = info.scale;
+  const done = metric.target > 0 ? Math.min(100, Math.max(0, ((metric.value ?? 0) / metric.target) * 100)) : 100;
 
   return (
-    <section className={cardClass}>
+    <li className="px-[14px] py-[11px]">
       <div className="flex items-center justify-between gap-[8px]">
-        <h5 className="flex items-center gap-[6px] text-[16px] font-semibold text-ink">
-          {info.title}
+        <span className="flex min-w-0 items-center gap-[5px] text-[13px] font-semibold text-ink">
+          {metric.isMet && <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={3} className="shrink-0 text-primary" />}
+          <span className="truncate">{info.title}</span>
           <button
             type="button"
             onClick={() => setIsHelpOpen((open) => !open)}
             aria-expanded={isHelpOpen}
             aria-label={`What is ${info.title}?`}
-            className="flex cursor-pointer items-center text-muted hover:text-ink"
+            className="flex shrink-0 cursor-pointer items-center text-muted hover:text-ink"
           >
-            <HugeiconsIcon icon={HelpCircleIcon} size={17} />
+            <HugeiconsIcon icon={HelpCircleIcon} size={15} />
           </button>
-        </h5>
-        {scale ? (
-          <span className="text-[20px] font-semibold text-ink">{metric.value === null ? '-' : formatValue(metric.key, metric.value)}</span>
-        ) : (
-          <span className="text-[16px] font-semibold text-ink">
-            {formatValue(metric.key, metric.value ?? 0)}
-            <span className="font-medium text-muted"> / {formatValue(metric.key, metric.target)}</span>
-          </span>
-        )}
+        </span>
+        <span className="shrink-0 text-[13px] font-semibold text-ink">
+          {metric.value === null ? '-' : formatValue(metric.key, metric.value)}
+          <span className="font-medium text-muted"> / {formatValue(metric.key, metric.target)}</span>
+        </span>
       </div>
-
+      <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-surface" role="progressbar" aria-label={info.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done)}>
+        <div className={`h-full rounded-full ${metric.isMet ? 'bg-primary' : 'bg-secondary'}`} style={{ width: `${done}%` }} />
+      </div>
       {isHelpOpen && <p className="mt-[8px] rounded-[10px] bg-surface p-[10px] text-[12px] font-medium leading-relaxed text-ink">{helpText(metric.key, windowDays)}</p>}
-
-      {scale ? (
-        <>
-          <ScaleBar value={metric.value} target={metric.target} max={scale.max} label={info.title} />
-          <div className="mt-[14px] flex items-center justify-between border-t border-line pt-[12px] text-[13px]">
-            <span className="border-l-2 border-primary pl-[8px] font-medium text-ink">{goalLabel}</span>
-            <span className="font-semibold text-ink">{formatValue(metric.key, metric.target)}</span>
-          </div>
-        </>
-      ) : (
-        <dl className="mt-[14px] flex flex-col gap-[10px] text-[13px]">
-          {TARGET_ROWS.map((row) => (
-            <div key={row.key} className="flex items-center justify-between">
-              <dt className="font-medium text-muted">{row.label}</dt>
-              <dd className="font-semibold text-ink">{formatValue(metric.key, metric.targets[row.key])}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      {metric.isMet && <QualifiesBox label={qualifiesLabel} />}
-    </section>
-  );
-}
-
-/** 0 … max with the filled part up to the value and a marker at the target, labelled under the bar. */
-function ScaleBar({ value, target, max, label }: { value: number | null; target: number; max: number; label: string }) {
-  const percent = (number: number) => Math.min(100, Math.max(0, (number / max) * 100));
-  const targetPercent = percent(target);
-  return (
-    <div className="mt-[14px]">
-      <div className="relative h-[8px] rounded-full bg-surface" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value ?? undefined}>
-        {value !== null && <div className="h-full rounded-full bg-primary" style={{ width: `${percent(value)}%` }} />}
-        <span className="absolute top-[-4px] h-[16px] w-[2px] -translate-x-1/2 rounded-full bg-primary" style={{ left: `${targetPercent}%` }} aria-hidden />
-      </div>
-      <div className="relative mt-[6px] h-[14px] text-[11px] font-medium text-muted">
-        <span className="absolute left-0">{formatNumber(0)}</span>
-        <span className="absolute -translate-x-1/2" style={{ left: `${targetPercent}%` }}>{formatNumber(target, 1)}</span>
-        <span className="absolute right-0">{formatNumber(max)}</span>
-      </div>
-    </div>
+    </li>
   );
 }
 
@@ -309,32 +273,37 @@ function LevelForm({ data, admin, onClose }: { data: PartnerLevelProgress; admin
  */
 export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?: LevelAdminControls }) {
   const [isEditingLevel, setIsEditingLevel] = useState(false);
-  // At Top Rated there is no next level: the targets shown are the ones that keep it.
-  const goalLabel = data.nextLevel ? 'Needed for the next level' : 'Needed to stay top rated';
-  const qualifiesLabel = data.nextLevel ? 'Qualifies for the next level' : 'Qualifies to stay top rated';
+  // At Top Rated there is no next level: the conditions shown are the ones that keep it.
+  const goal = data.nextLevel ? `To reach ${LEVEL_SHORT_LABEL[data.nextLevel]}` : 'To stay top rated';
+  const metCount = data.metrics.filter((metric) => metric.isMet).length;
+  const isAllMet = metCount === data.metrics.length;
 
   return (
     <div className="pb-[24px]">
-      <div className="flex flex-col items-center pt-[4px]">
-        <LevelBadge level={data.level} size={92} isReached />
-        <p className="mt-[8px] flex items-center gap-[6px] text-[20px] font-semibold text-ink">
-          {LEVEL_LABEL[data.level]}
-          {data.isLevelLocked && (
-            <span title="Locked by an admin" className="flex text-muted">
-              <HugeiconsIcon icon={LockIcon} size={16} />
+      {/* Where they stand: the level held, when it is looked at again, and the four levels in a row. */}
+      <div className="rounded-[14px] border border-line bg-white p-[16px]">
+        <div className="flex items-center gap-[12px]">
+          <LevelBadge level={data.level} size={48} isReached />
+          <span className="flex min-w-0 flex-col">
+            <span className="flex items-center gap-[6px] text-[17px] font-semibold leading-tight text-ink">
+              {LEVEL_LABEL[data.level]}
+              {data.isLevelLocked && (
+                <span title="Locked by an admin" className="flex text-muted">
+                  <HugeiconsIcon icon={LockIcon} size={15} />
+                </span>
+              )}
+            </span>
+            <span className="text-[12px] font-medium text-muted">Reviewed again on {formatLongDate(data.nextEvaluationAt)}</span>
+          </span>
+          {admin && !isEditingLevel && (
+            <span className="ml-auto">
+              <EditButton label="Edit the level" onClick={() => setIsEditingLevel(true)} />
             </span>
           )}
-        </p>
-        <p className="text-[12px] font-medium text-muted">Next review: {formatLongDate(data.nextEvaluationAt)}</p>
-        {admin && !isEditingLevel && (
-          <span className="mt-[6px]">
-            <EditButton label="Edit the level" onClick={() => setIsEditingLevel(true)} />
-          </span>
-        )}
+        </div>
         {admin && isEditingLevel && <LevelForm data={data} admin={admin} onClose={() => setIsEditingLevel(false)} />}
+        <LevelSteps current={data.level} levels={data.levels} />
       </div>
-
-      <LevelSteps current={data.level} levels={data.levels} />
 
       {data.isLevelLocked && (
         <p className="mt-[16px] rounded-[12px] border border-secondary bg-white p-[12px] text-[13px] font-medium text-ink">
@@ -349,15 +318,25 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
         </p>
       )}
 
-      <h4 className="mb-[12px] mt-[24px] text-[18px] font-semibold text-ink">Performance</h4>
-      <div className="flex flex-col gap-[14px]">
-        {data.metrics.map((metric) => (
-          <MetricCard key={metric.key} metric={metric} windowDays={data.windowDays} goalLabel={goalLabel} qualifiesLabel={qualifiesLabel} />
-        ))}
+      {/* Every condition in one card: the goal and the score on top, then a row each. */}
+      <div className="mt-[18px] overflow-hidden rounded-[14px] border border-line bg-white">
+        <div className="flex items-center justify-between gap-[8px] border-b border-line px-[14px] py-[10px]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.4px] text-muted">{goal}</span>
+          <span className="text-[12px] font-semibold text-ink">
+            <span className={isAllMet ? 'text-primary' : undefined}>{formatNumber(metCount)}</span> of {formatNumber(data.metrics.length)} done
+          </span>
+        </div>
+        <ul className="divide-y divide-line">
+          {data.metrics.map((metric) => (
+            <MetricRow key={metric.key} metric={metric} windowDays={data.windowDays} />
+          ))}
+        </ul>
       </div>
 
-      <p className="mt-[16px] text-[12px] font-medium leading-relaxed text-muted">
-        The level is set on the 1st of each month. All six conditions must be met to move up a level. The success score and the response rate are worked out from the last {formatNumber(data.windowDays)} days of work; the rest are totals so far.
+      {isAllMet && <QualifiesBox label={data.nextLevel ? 'Every condition is met. You move up at the next review.' : 'Every condition is met. You keep Top rated at the next review.'} />}
+
+      <p className="mt-[12px] text-center text-[12px] font-medium text-muted">
+        Reviewed on the 1st · all six needed · score and response: last {formatNumber(data.windowDays)} days
       </p>
     </div>
   );

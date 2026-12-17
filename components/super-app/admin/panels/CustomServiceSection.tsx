@@ -139,7 +139,7 @@ export function WorkTimeField({ value, onChange }: { value: string; onChange: (v
           inputMode="decimal"
           value={value}
           onChange={(event) => onChange(sanitizeHoursInput(event.target.value))}
-          placeholder="Work time in hours (optional), for example 3 or 1.5"
+          placeholder="Work hours"
           className={fieldControlClass}
         />
       </OrderField>

@@ -89,14 +89,14 @@ export function CustomProblemSection({
   return (
     <FormPart step={1} title="Problem" hint="What happened" isDone={isDone}>
       {/* The kind first, exactly as in the services list: it decides which categories the chips below show. */}
-      <div className="pb-[4px]">
+      <div className="pb-[14px]">
         <ServiceKindTabs activeKind={problem.serviceKind} onSelect={problem.selectKind} />
       </div>
 
       {/* Categories, like the sidebar filters but with their icons; scroll sideways for more. */}
       <ChipRow
         label="Categories"
-        rowClassName="py-[4px]"
+        rowClassName="pt-[4px] pb-[14px]"
         activeId={problem.groupId}
         chips={problem.groups.map((group) => ({
           id: group.id,

@@ -183,7 +183,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
           onConfirm={() => verify.mutate()}
           confirmLabel="Save and verify"
           intro="Read the terms below out to the partner. If they agree, tick the box and save."
-          acceptLabel="The partner has read or heard all the terms above, understood them and accepted them. Full responsibility for their work and conduct is their own."
+          acceptLabel="The partner has been told these terms and accepts them. Their work and conduct are their own responsibility."
         />
       </SidePanelShell>
     );

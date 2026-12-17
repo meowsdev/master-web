@@ -12,9 +12,9 @@ import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSec
 import { PartnerSkillsSection } from '@/components/modals/profile/PartnerSkillsSection';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { usePartnerAreas } from '@/hooks/usePartnerAreas';
-import { useServiceAreaLabel } from '@/hooks/useServiceAreaLabel';
-import { EmergencyContact, KycGender, MyKyc, partnerKycService } from '@/services/partner-kyc.service';
+import { EmergencyContact, KycDraftBody, KycGender, MyKyc, partnerKycService } from '@/services/partner-kyc.service';
 import { serviceAssigneeService } from '@/services/service-assignee.service';
+import { setProfilePhotoIfNone } from '@/lib/profile-photo';
 import type { ServiceKind } from '@/types/catalog.types';
 import { KycImage } from './KycImage';
 import { PartnerKindTabs } from './PartnerKindTabs';
@@ -82,6 +82,34 @@ export interface KycDraft {
 }
 
 /** The form so far, from what was sent before (a rejected or pending one) or from the account. */
+/*
+ * What a half-filled form sends (owner, 2026-12-17). The whole draft goes every time, so Save on any step keeps
+ * everything typed so far; the server checks nothing until the form is sent.
+ */
+function toDraftBody(draft: KycDraft): KycDraftBody {
+  return {
+    fullName: draft.fullName,
+    fatherName: draft.fatherName,
+    motherName: draft.motherName,
+    gender: draft.gender,
+    districtId: draft.districtId ?? undefined,
+    upazilaId: draft.upazilaId ?? undefined,
+    postCode: draft.postCode,
+    addressDetail: draft.addressDetail,
+    nidNumber: draft.nidNumber,
+    tradeLicenseNo: draft.tradeLicenseNo,
+    nidFrontKey: draft.nidFrontKey,
+    nidBackKey: draft.nidBackKey,
+    selfieKey: draft.selfieKey,
+    bio: draft.bio,
+    experienceYears: /^\d{1,2}$/.test(draft.experienceYears.trim()) ? Number(draft.experienceYears) : undefined,
+    portfolioLinks: draft.links.filter((link) => link.trim()),
+    cvLink: draft.cvLink,
+    cvFileKey: draft.cvFileKey,
+    emergencyContacts: draft.contacts.map((contact) => ({ name: contact.name, relation: contact.relation, phone: contact.phone })),
+  };
+}
+
 function startingDraft(info: MyKyc): KycDraft {
   const kyc = info.kyc;
   return {
@@ -176,6 +204,16 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
     onSuccess: (result) => queryClient.setQueryData(myKycQueryKey(userId), result),
     onError: (error) => toast.error(apiError(error, 'That could not be changed, please try again.')),
   });
+  // Each step's own Save: what is typed stays on the server, so the applicant can stop here and carry on later.
+  const saveDraft = useMutation({
+    mutationFn: () => partnerKycService.saveDraft(toDraftBody(draft)),
+    onSuccess: (result) => {
+      queryClient.setQueryData(myKycQueryKey(userId), result);
+      toast.success('Saved. You can carry on later.');
+    },
+    onError: (error) => toast.error(apiError(error, 'It could not be saved, please try again.')),
+  });
+
   const isDigital = kind === 'DIGITAL';
   const steps = stepsFor(kind);
   const { data: areas } = usePartnerAreas(userId, { enabled: !isDigital });
@@ -273,7 +311,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         Step {STEP_NUMBERS[draft.step]}: {steps[draft.step]}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
-      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} />}
+      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} isMine />}
       {draft.step === 2 && (
         <>
           {/* Home & Field or Digital: everything before this step is the same for both (owner, 2026-12-17). */}
@@ -302,9 +340,21 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         )}
         <button
           type="button"
+          disabled={saveDraft.isPending}
+          onClick={() => saveDraft.mutate()}
+          className="h-[40px] w-[104px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
+        >
+          {saveDraft.isPending ? 'Saving...' : 'Save'}
+        </button>
+        <button
+          type="button"
           disabled={missing.length > 0}
           onClick={() => {
-            if (!isLast) return setDraft({ step: draft.step + 1 });
+            // Moving on keeps this step too, so nothing is lost if they close the panel on the next one.
+            if (!isLast) {
+              saveDraft.mutate();
+              return setDraft({ step: draft.step + 1 });
+            }
             // Not sent yet: the terms come first, read and accepted every time.
             setHasAcceptedTerms(false);
             setIsReadingTerms(true);
@@ -329,7 +379,7 @@ export function PartnerTermsView({
   onBack,
   onConfirm,
   intro = 'Read the terms below carefully before you submit.',
-  acceptLabel = 'I have read, understood and accept all the terms above. The work I do and the way I behave are entirely my own responsibility.',
+  acceptLabel = 'I accept these terms. My work and conduct are my own responsibility.',
   confirmLabel = 'Submit & Confirm',
 }: {
   terms: PartnerTerms | null;
@@ -351,29 +401,34 @@ export function PartnerTermsView({
       {/* The terms are the office's own text and come only from the database: before they are published there is
           nothing to accept, and nothing can be sent (owner, 2026-12-17). */}
       {!isLoadingTerms && !terms && (
-        <p className="text-[14px] font-medium text-[#d64545]">The partner terms have not been published yet, so this cannot be sent. Please try again once the office has published them.</p>
+        <p className="text-[14px] font-medium text-[#d64545]">The office has not published the partner terms yet. You can submit once they do.</p>
       )}
       {terms && <TermsText terms={terms} />}
 
-      <label className="mt-[16px] flex cursor-pointer items-start gap-[10px] rounded-[12px] bg-surface p-[12px]">
-        <input type="checkbox" checked={hasAccepted} onChange={(event) => onAcceptedChange(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
-        <span className="text-[13px] font-semibold leading-relaxed text-ink">{acceptLabel}</span>
-      </label>
+      {/* Nothing published means nothing to accept: the box and the submit button would only look broken. */}
+      {terms && (
+        <label className="mt-[16px] flex cursor-pointer items-start gap-[10px] rounded-[12px] bg-surface p-[12px]">
+          <input type="checkbox" checked={hasAccepted} onChange={(event) => onAcceptedChange(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
+          <span className="text-[13px] font-semibold leading-relaxed text-ink">{acceptLabel}</span>
+        </label>
+      )}
 
       <div className="mt-[20px] flex items-center gap-[10px]">
         <button type="button" disabled={isSending} onClick={onBack} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">
           Back
         </button>
-        <button
-          type="button"
-          disabled={!hasAccepted || isSending || !terms}
-          onClick={onConfirm}
-          className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
-        >
-          {isSending ? 'Submitting...' : confirmLabel}
-        </button>
+        {terms && (
+          <button
+            type="button"
+            disabled={!hasAccepted || isSending}
+            onClick={onConfirm}
+            className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+          >
+            {isSending ? 'Submitting...' : confirmLabel}
+          </button>
+        )}
       </div>
-      {!hasAccepted && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Tick the box accepting the terms before you submit.</p>}
+      {terms && !hasAccepted && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Tick the box accepting the terms before you submit.</p>}
     </div>
   );
 }
@@ -722,7 +777,7 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
 }
 
 /* Step 2: the NID number, both sides of the card and a photo of the partner. */
-export function DocumentsStep({ draft, setDraft, upload = partnerKycService.uploadDocument }: StepProps & { upload?: KycUpload }) {
+export function DocumentsStep({ draft, setDraft, upload = partnerKycService.uploadDocument, isMine = false }: StepProps & { upload?: KycUpload; isMine?: boolean }) {
   return (
     <>
       <OrderField icon={IdentityCardIcon}>
@@ -735,9 +790,9 @@ export function DocumentsStep({ draft, setDraft, upload = partnerKycService.uplo
       <div className="mt-[18px] grid grid-cols-3 gap-[8px]">
         <DocumentUpload label="NID front" fileKey={draft.nidFrontKey} upload={upload} onUploaded={(nidFrontKey) => setDraft({ nidFrontKey })} />
         <DocumentUpload label="NID back" fileKey={draft.nidBackKey} upload={upload} onUploaded={(nidBackKey) => setDraft({ nidBackKey })} />
-        <DocumentUpload label="Your photo" fileKey={draft.selfieKey} upload={upload} onUploaded={(selfieKey) => setDraft({ selfieKey })} isPhoto />
+        <DocumentUpload label="Your photo" fileKey={draft.selfieKey} upload={upload} onUploaded={(selfieKey) => setDraft({ selfieKey })} isPhoto isMine={isMine} />
       </div>
-      <p className="mt-[8px] text-[12px] font-medium text-muted">The photos have to be clear enough to read. Only you and an admin can see them.</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">Keep them clear. The NID pictures stay private; your photo becomes your profile picture.</p>
     </>
   );
 }
@@ -746,12 +801,10 @@ export function DocumentsStep({ draft, setDraft, upload = partnerKycService.uplo
 export function ContactsStep({ draft, setDraft }: StepProps) {
   const setContact = (index: number, change: Partial<EmergencyContact>) =>
     setDraft({ contacts: draft.contacts.map((contact, i) => (i === index ? { ...contact, ...change } : contact)) });
-  const homeArea = useServiceAreaLabel(draft.districtId, draft.upazilaId);
-  const gender = GENDERS.find((item) => item.value === draft.gender)?.label;
+
 
   return (
     <>
-      <p className="mt-[4px] text-[12px] font-medium text-muted">If you cannot be reached on your own number, these family numbers are called. Do not give your own number. ({draft.contacts.length}/3)</p>
       {draft.contacts.map((contact, index) => (
         <div key={index} className="mt-[10px] rounded-[12px] border border-line bg-white px-[12px] pb-[12px]">
           <div className="flex items-center justify-between pt-[10px]">
@@ -779,22 +832,27 @@ export function ContactsStep({ draft, setDraft }: StepProps) {
         </button>
       )}
 
-      {/* A last look before sending. */}
-      <div className="mt-[20px] rounded-[12px] bg-surface p-[12px] text-[13px] font-medium text-ink">
-        <p className="mb-[6px] text-[13px] font-semibold">Check these before you submit</p>
-        <p>{draft.fullName} · {gender}</p>
-        <p className="text-muted">Father: {draft.fatherName} · Mother: {draft.motherName}</p>
-        <p className="text-muted">Phone: {draft.contactPhone} · NID: {draft.nidNumber}</p>
-        <p className="text-muted">Address: {[draft.addressDetail, homeArea, draft.postCode].filter(Boolean).join(', ')}</p>
-      </div>
+
     </>
   );
 }
 
 /* One private picture: tap to choose, it uploads at once and shows from the server. */
-function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, upload: uploadFile }: { label: string; fileKey: string; onUploaded: (key: string) => void; isPhoto?: boolean; upload: KycUpload }) {
+function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, isMine = false, upload: uploadFile }: { label: string; fileKey: string; onUploaded: (key: string) => void; isPhoto?: boolean; isMine?: boolean; upload: KycUpload }) {
   const upload = useMutation({
-    mutationFn: uploadFile,
+    mutationFn: async (file: File) => {
+      const result = await uploadFile(file);
+      // Their own face: it becomes the profile picture too, when the account has none. Never when an admin fills
+      // the form in for someone else, or the admin's own picture would be the one set.
+      if (isPhoto && isMine) {
+        try {
+          await setProfilePhotoIfNone(file);
+        } catch {
+          // The verification matters more than the avatar: a failure here is not worth an error.
+        }
+      }
+      return result;
+    },
     onSuccess: (result) => onUploaded(result.key),
     onError: (error) => toast.error(apiError(error, 'The photo was not uploaded.')),
   });

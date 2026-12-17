@@ -47,17 +47,17 @@ const apiErrorMessage = (error: unknown) => {
 /* One line under the number: a known client (details filled in), a new number, or a number that is not a client. */
 export function ClientLookupNote({ lookup }: { lookup: ClientLookup }) {
   if (!lookup.found) {
-    return <p className="mt-[8px] text-[12px] font-medium text-muted">A new number: placing the order creates a new client account.</p>;
+    return <p className="mt-[8px] text-[12px] font-medium text-muted">New number · a client account will be created.</p>;
   }
   if (lookup.role !== 'CLIENT') {
-    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">This number belongs to a {lookup.role.toLowerCase()}, not a client. No order can be placed on it.</p>;
+    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">This is a {lookup.role.toLowerCase()}&apos;s number, not a client&apos;s.</p>;
   }
   if (lookup.status !== 'ACTIVE') {
     return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">This client is blocked.</p>;
   }
   return (
     <p className="mt-[8px] rounded-[8px] bg-secondary px-[10px] py-[6px] text-[12px] font-semibold text-ink">
-      ✓ An existing client{lookup.name ? `: ${lookup.name}` : ''}. The name and address are filled in; change them if you need to.
+      ✓ Existing client{lookup.name ? `: ${lookup.name}` : ''} · name and address filled in
     </p>
   );
 }
@@ -305,14 +305,15 @@ export function AdminCreateOrderPanel({
       <div className="pb-[24px]">
         {isCustom ? <CustomProblemPicture problem={problem} /> : <ServiceAvatar category={state.category} subService={state.subService} />}
 
-        <div className="mb-[8px] pt-[40px]">
+        {/* Who the order is for: its own block, set apart from the service below it. */}
+        <div className="mb-[28px] pt-[40px]">
           <PhoneNumberField value={clientPhone} onChange={changePhone} />
           {lookup && <ClientLookupNote lookup={lookup} />}
           {isPartner && (
             <p className="mt-[8px] text-[12px] font-medium text-muted">
               {isSpecialist
-                ? "The order is created in your partner's name and the work is given to you."
-                : 'The order comes straight to you and is not sent to any other partner.'}
+                ? "Created in your partner's name · the work is yours"
+                : 'Comes straight to you · no other partner sees it'}
             </p>
           )}
           <OrderField icon={UserIcon}>
@@ -329,9 +330,7 @@ export function AdminCreateOrderPanel({
             <FormPart step={2} title="Price" hint="Optional" isDone={customPrice !== null}>
               <CustomPriceField value={custom.price} onChange={(price) => setCustom({ ...custom, price })} isOptional />
               {custom.price === '' && (
-                <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-                  With no price the order stays &quot;price pending&quot;: after the visit the partner sends a price in the chat, and the price is whatever the client accepts.
-                </p>
+                <p className="mt-[8px] text-[12px] font-medium text-muted">No price? The partner sends one in the chat after the visit.</p>
               )}
               {/* Digital work is delivered by a deadline, not by hours on site (owner, 2026-12-12). */}
               {!isDigital && <WorkTimeField value={workHours} onChange={setWorkHours} />}
@@ -340,14 +339,14 @@ export function AdminCreateOrderPanel({
             {isHold && (
               <FormPart step={3} title="Status" hint="Unassigned" isDone>
                 <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
-                  The order stays <span className="font-semibold text-ink">Unassigned</span>: it is not sent to any partner and nobody gets a notification. At the follow-up time, talk to the client in the chat; if they agree, use &quot;Send to a partner&quot; from the +, set the visit day and give it to a partner, otherwise cancel it from the status.
+                  Stays <span className="font-semibold text-ink">Unassigned</span> · no partner, no notification. Later, talk to the client and use &quot;Send to a partner&quot; from the +, or cancel it.
                 </p>
                 <textarea
                   value={holdReason}
                   onChange={(event) => setHoldReason(event.target.value)}
                   maxLength={300}
                   rows={2}
-                  placeholder="Reason (optional), for example: the client will give a time later"
+                  placeholder="Reason (optional)"
                   className="mt-[10px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
                 />
               </FormPart>
@@ -360,14 +359,14 @@ export function AdminCreateOrderPanel({
           <FormPart step={2} title="Quotation" hint="What will be done" isDone={isDigitalTotalOk && isDigitalDaysOk}>
             <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: what will be done</h3>
             <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">
-              Write as points what is included (for example: login page, shopping cart, admin panel). Not separate prices — give the total below.
+              What is included, as points. No separate prices: give the total below.
             </p>
             <textarea
               value={problem.description}
               onChange={(event) => problem.setDescription(event.target.value)}
               maxLength={1000}
               rows={10}
-              placeholder={'For example:\n- e-commerce website\n- login and registration pages\n- shopping cart and checkout\n- admin panel'}
+              placeholder={'- e-commerce website\n- login and registration\n- cart and checkout\n- admin panel'}
               className="w-full resize-y rounded-[8px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
             />
             <div className="mt-[14px]">
@@ -378,7 +377,7 @@ export function AdminCreateOrderPanel({
                 inputMode="numeric"
                 value={digitalDaysText}
                 onChange={(event) => setDigitalDaysText(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3))}
-                placeholder="In how many days the work finishes (for example 60)"
+                placeholder="In how many days (e.g. 60)"
                 aria-label="How many days"
                 className={fieldControlClass}
               />
@@ -395,14 +394,13 @@ export function AdminCreateOrderPanel({
         {isQuotation && !isDigitalQuote && (
           <FormPart step={2} title="Quotation" hint="What is needed" isDone={quoteProblem === null}>
             <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: what is needed</h3>
-            <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">Every part, tool or task, how many and at what rate.</p>
             <QuoteItemsEditor rows={quoteRows} onChange={setQuoteRows} />
             <textarea
               value={quoteNote}
               onChange={(event) => setQuoteNote(event.target.value)}
               maxLength={500}
               rows={2}
-              placeholder="A note to the client (optional): warranty, how many days the work takes"
+              placeholder="Note to the client (optional)"
               className="mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
             />
             <WorkTimeField value={workHours} onChange={setWorkHours} />
@@ -429,12 +427,13 @@ export function AdminCreateOrderPanel({
             )
           : state.quote && <OrderQuoteSummary quote={state.quote} />}
 
-        <div className="mt-[28px] flex justify-center">
+        {/* The one action of this whole panel: full width, in the warm gradient kept for creating an order. */}
+        <div className="mt-[28px]">
           <button
             type="button"
             onClick={isCustom ? submitCustom : state.submit}
             disabled={!canSubmit}
-            className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+            className="btn-warm h-[48px] w-full cursor-pointer rounded-[12px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isSubmitting ? 'Creating order...' : isQuotation ? 'Send the quotation' : isHold ? 'Keep it Unassigned' : 'Create order'}
           </button>

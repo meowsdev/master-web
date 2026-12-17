@@ -10,7 +10,10 @@ import { PAYOUT_METHOD_LABEL, WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, 
 
 const inputClass = 'h-[40px] w-full rounded-[8px] border border-line bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 const labelClass = 'mb-[4px] mt-[10px] block text-[13px] font-semibold text-ink';
-const primaryButton = 'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled';
+/* Money buttons are solid black, like Pay Now (owner, 2026-12-05). */
+const moneyButton =
+  'btn-solid-ink h-[40px] cursor-pointer rounded-[10px] bg-ink px-[16px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40';
+const cardLabel = 'text-[11px] font-semibold uppercase tracking-[0.4px] text-muted';
 const METHOD_CHIPS = (['BKASH', 'NAGAD', 'BANK'] as const).map((id) => ({ id, label: PAYOUT_METHOD_LABEL[id] }));
 
 type Clearance = { amount: number; availableAt: string };
@@ -19,7 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** "in 3 more days" / "today", counted in whole days (same as the backend's message). */
 const daysLeft = (iso: string) => {
   const days = Math.ceil((new Date(iso).getTime() - Date.now()) / DAY_MS);
-  return days <= 0 ? 'today' : `in ${formatNumber(days)} more days`;
+  return days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${formatNumber(days)} days`;
 };
 
 /** The held money grouped by the day it becomes withdrawable. */
@@ -31,15 +34,15 @@ function clearanceByDay(steps: Clearance[]) {
 
 /** Why more than `available` cannot go now: "You can withdraw at most ৳500 now. The remaining ৳1500 in 3 more days ...". */
 function heldText(available: number, steps: Clearance[]) {
-  const nowPart = available > 0 ? `You can withdraw at most ${formatTaka(available)} now.` : 'No money can be withdrawn right now.';
+  const nowPart = available > 0 ? `You can withdraw ${formatTaka(available)} now.` : 'Nothing can be withdrawn right now.';
   const days = clearanceByDay(steps);
   const held = days.reduce((sum, day) => sum + day.amount, 0);
   if (held <= 0) return nowPart;
   const when =
     days.length === 1
-      ? `The remaining ${formatTaka(held)} can be withdrawn ${days[0].when}`
-      : `The remaining ${formatTaka(held)}: ${days.map((day) => `${formatTaka(day.amount)} ${day.when}`).join(', ')}`;
-  return `${nowPart} ${when}, because the revision period for that money has not ended yet.`;
+      ? `The rest, ${formatTaka(held)}, ${days[0].when}`
+      : `The rest, ${formatTaka(held)}: ${days.map((day) => `${formatTaka(day.amount)} ${day.when}`).join(', ')}`;
+  return `${nowPart} ${when}: its revision period has not ended yet.`;
 }
 
 /*
@@ -59,24 +62,30 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
   const canWithdraw = !hasPending && totalBalance >= wallet.minWithdrawal;
 
   return (
-    <div className="mb-[12px] rounded-[14px] border border-line bg-white p-[16px]">
-      <div className="flex items-start justify-between gap-[12px]">
+    <div className="mb-[12px] overflow-hidden rounded-[14px] border border-line bg-white">
+      {/* The balance, then the three figures that explain it, then one line of rules: three bands, no clutter. */}
+      <div className="flex items-center justify-between gap-[12px] p-[16px]">
         <span className="flex flex-col">
-          <span className="text-[13px] font-semibold text-muted">Total balance</span>
-          <span className="text-[26px] font-semibold tracking-[-0.5px] text-primary">{formatTaka(totalBalance)}</span>
-          <span className="text-[13px] font-medium text-ink">{formatTaka(wallet.availableForWithdrawal)} can be withdrawn now</span>
+          <span className={cardLabel}>Total balance</span>
+          <span className="mt-[2px] text-[28px] font-semibold leading-none tracking-[-0.6px] text-ink">{formatTaka(totalBalance)}</span>
         </span>
         {!isFormOpen && (
-          <button type="button" disabled={!canWithdraw} onClick={() => setIsFormOpen(true)} className={primaryButton}>
+          <button type="button" disabled={!canWithdraw} onClick={() => setIsFormOpen(true)} className={moneyButton}>
             Withdraw
           </button>
         )}
       </div>
 
+      <dl className="grid grid-cols-3 divide-x divide-line border-t border-line">
+        <Figure label="Available" value={formatTaka(wallet.availableForWithdrawal)} isLead />
+        <Figure label="Requested" value={formatTaka(wallet.pendingWithdrawal)} />
+        <Figure label="Withdrawn" value={formatTaka(wallet.withdrawn)} />
+      </dl>
+
       {wallet.pendingClearance > 0 && (
-        <div className="mt-[10px] rounded-[10px] bg-surface px-[12px] py-[10px] text-[12px] font-medium text-muted">
+        <div className="border-t border-line bg-surface px-[16px] py-[10px] text-[12px] font-medium text-muted">
           <p>
-            Revision period running: <span className="font-semibold text-ink">{formatTaka(wallet.pendingClearance)}</span> (in the balance, withdrawable once the period ends)
+            On hold <span className="font-semibold text-ink">{formatTaka(wallet.pendingClearance)}</span> · frees up when the revision period ends
           </p>
           {heldDays.length > 0 && (
             <ul className="mt-[4px] flex flex-col gap-[2px]">
@@ -91,24 +100,14 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
         </div>
       )}
 
-      <dl className="mt-[10px] grid grid-cols-2 gap-[8px] text-[12px] font-medium">
-        <div>
-          <dt className="text-muted">In a request</dt>
-          <dd className="text-[14px] font-semibold text-ink">{formatTaka(wallet.pendingWithdrawal)}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Withdrawn in total</dt>
-          <dd className="text-[14px] font-semibold text-ink">{formatTaka(wallet.withdrawn)}</dd>
-        </div>
-      </dl>
-
       {!isFormOpen && (
-        <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
+        <p className="border-t border-line px-[16px] py-[10px] text-[12px] font-medium text-muted">
           {hasPending
-            ? 'One request is waiting. You can withdraw again once it is finished.'
-            : `Money from online payments reaches the balance at once; it can be withdrawn after the job's ${formatNumber(wallet.clearanceDays)}-day revision period ends. The smallest withdrawal is ${formatTaka(wallet.minWithdrawal)}.`}
+            ? 'A request is pending. You can withdraw again once it is settled.'
+            : `Paid instantly · withdrawable after ${formatNumber(wallet.clearanceDays)} days · min ${formatTaka(wallet.minWithdrawal)}`}
         </p>
       )}
+      <div className={`px-[16px] ${isFormOpen || withdrawals.length > 0 ? 'pb-[16px]' : ''}`}>
 
       {isFormOpen && (
         <WithdrawForm
@@ -124,7 +123,7 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
 
       {withdrawals.length > 0 && (
         <>
-          <p className="mb-[8px] mt-[18px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted">Withdrawal history</p>
+          <p className="mb-[8px] mt-[16px] text-[11px] font-semibold uppercase tracking-[0.4px] text-muted">Withdrawal history</p>
           <ul className="flex flex-col gap-[8px]">
             {withdrawals.slice(0, 10).map((item) => (
               <li key={item.id} className="rounded-[12px] border border-line p-[10px]">
@@ -152,6 +151,17 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
           </ul>
         </>
       )}
+      </div>
+    </div>
+  );
+}
+
+/** One figure under the balance: label on top, amount below, the one that matters in the brand green. */
+function Figure({ label, value, isLead = false }: { label: string; value: string; isLead?: boolean }) {
+  return (
+    <div className="px-[12px] py-[10px]">
+      <dt className={cardLabel}>{label}</dt>
+      <dd className={`mt-[2px] text-[15px] font-semibold ${isLead ? 'text-primary' : 'text-ink'}`}>{value}</dd>
     </div>
   );
 }
@@ -178,7 +188,7 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
     !Number.isInteger(value) || value <= 0 ? 'Write a whole amount' : value < minimum ? `At least ${formatTaka(minimum)}` : value > total ? `Your balance is ${formatTaka(total)}` : null;
   // In the balance but still in its revision period: say how much can go now and when the rest can.
   const heldWarning = !amountError && value > available ? heldText(available, clearances) : null;
-  const numberError = !isBank && accountNumber !== '' && !/^01[3-9]\d{8}$/.test(accountNumber.trim()) ? 'Write an 11-digit number, for example 01712345678' : null;
+  const numberError = !isBank && accountNumber !== '' && !/^01[3-9]\d{8}$/.test(accountNumber.trim()) ? 'Write an 11-digit number' : null;
   const isReady =
     !amountError && !heldWarning && !numberError && accountNumber.trim() !== '' && accountName.trim() !== '' && (!isBank || bankName.trim() !== '') && !isSending;
 
@@ -240,7 +250,7 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
               ...(isBank ? { bankName: bankName.trim(), ...(branchName.trim() ? { branchName: branchName.trim() } : {}) } : {}),
             })
           }
-          className={primaryButton}
+          className={moneyButton}
         >
           {isSending ? 'Sending...' : 'Send the request'}
         </button>

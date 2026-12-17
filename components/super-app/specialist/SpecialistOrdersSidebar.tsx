@@ -81,7 +81,7 @@ export function SpecialistOrdersSidebar({ user, onOrderOpened, onOpenAuth, onOpe
         </div>
         {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading your jobs...</p>}
         {!isLoading && visibleOrders.length === 0 && (
-          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{orders.length === 0 ? 'No jobs yet. Your partner will assign orders to you.' : 'No jobs match.'}</p>
+          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{orders.length === 0 ? 'No jobs yet.' : 'No jobs match.'}</p>
         )}
         {visibleOrders.map((order) => (
           <OrderHistoryListItem

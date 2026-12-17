@@ -203,9 +203,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
       {mustComplete && (
         <div className="w-full rounded-[12px] border border-line bg-surface p-[14px]">
           <p className="text-[14px] font-semibold text-ink">Fill in your profile to start working</p>
-          <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">
-            Jobs and everything else open once this is done. Still needed: {missing.join(', ')}.
-          </p>
+        
         </div>
       )}
       <CreateAccountForm

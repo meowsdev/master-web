@@ -37,11 +37,12 @@ export function EarningsTab({ userId }: { userId: string }) {
       <WithdrawCard userId={userId} wallet={data.wallet} />
       <PayHistoryCard userId={userId} />
 
+      {/* What they actually kept: the same three bands as the balance card above, in the brand's soft green. */}
       <div className="rounded-[14px] bg-secondary p-[16px]">
-        <p className="text-[13px] font-semibold text-ink">Total net income</p>
-        <p className="mt-[2px] text-[28px] font-semibold tracking-[-0.6px] text-ink">{formatTaka(summary.netIncome)}</p>
-        <p className="mt-[4px] text-[12px] font-medium text-ink">
-          From {formatNumber(summary.completedOrders)} finished jobs, after parts and commission, tips included
+        <p className="text-[11px] font-semibold uppercase tracking-[0.4px] text-ink/70">Net income</p>
+        <p className="mt-[2px] text-[28px] font-semibold leading-none tracking-[-0.6px] text-ink">{formatTaka(summary.netIncome)}</p>
+        <p className="mt-[8px] text-[12px] font-medium text-ink/70">
+          {formatNumber(summary.completedOrders)} jobs · tips in, parts and commission out
         </p>
       </div>
 
@@ -49,15 +50,15 @@ export function EarningsTab({ userId }: { userId: string }) {
         <StatTile
           label="This month"
           value={formatTaka(summary.thisMonth)}
-          hint={summary.lastMonth > 0 || summary.thisMonth > 0 ? `${change >= 0 ? '+' : ''}${formatTaka(change)} against last month` : undefined}
+          hint={summary.lastMonth > 0 || summary.thisMonth > 0 ? `${change >= 0 ? '+' : ''}${formatTaka(change)} vs last month` : undefined}
         />
         <StatTile label="Expected income" value={formatTaka(summary.expectedEarnings)} hint={`${formatNumber(summary.activeOrders)} running jobs`} />
-        <StatTile label="Average order value" value={formatTaka(summary.averageOrderValue)} />
+        <StatTile label="Average order" value={formatTaka(summary.averageOrderValue)} />
         <StatTile label="Tips" value={formatTaka(summary.tips)} />
-        <StatTile label="Income taken in cash" value={formatTaka(summary.cashIncome)} hint="Paid by the client on site" />
-        <StatTile label="Income taken online" value={formatTaka(summary.onlineIncome)} hint="Added to the balance" />
-        <StatTile label="Platform commission" value={formatTaka(summary.commissionPaid)} />
-        <StatTile label="Parts / costs" value={formatTaka(summary.costsTotal ?? 0)} hint="Spent on the work, not income" />
+        <StatTile label="Cash income" value={formatTaka(summary.cashIncome)} hint="Taken on site" />
+        <StatTile label="Online income" value={formatTaka(summary.onlineIncome)} hint="In your balance" />
+        <StatTile label="Commission" value={formatTaka(summary.commissionPaid)} />
+        <StatTile label="Parts / costs" value={formatTaka(summary.costsTotal ?? 0)} hint="Spent on the job, not income" />
         <StatTile
           label="Due"
           value={summary.dueAmount > 0 ? formatTaka(summary.dueAmount) : 'None'}
@@ -84,7 +85,7 @@ export function EarningsTab({ userId }: { userId: string }) {
 
       <p className={sectionTitleClass}>Recent transactions</p>
       {transactions.length === 0 ? (
-        <p className="rounded-[12px] bg-surface p-[14px] text-[13px] font-medium text-muted">No job is finished yet. The first finished job shows here.</p>
+        <p className="rounded-[12px] bg-surface p-[14px] text-[13px] font-medium text-muted">No finished jobs yet.</p>
       ) : (
         <ul className="flex flex-col gap-[8px]">
           {transactions.map((row) => (
@@ -120,7 +121,7 @@ function PayHistoryCard({ userId }: { userId: string }) {
   if (payments.length === 0) return null;
   return (
     <div className="mb-[12px] rounded-[14px] border border-line bg-white p-[16px]">
-      <p className="mb-[8px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted">Payment history (dues paid)</p>
+      <p className="mb-[8px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted">Dues paid</p>
       <DuePaymentHistory payments={payments} />
     </div>
   );

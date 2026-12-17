@@ -26,10 +26,8 @@ export function AddSpecialistForm({ userId, onDone, onCancel }: { userId: string
 
   return (
     <div className="rounded-[12px] border border-line bg-white p-[14px]">
-      <p className="mb-[8px] text-[14px] font-semibold text-ink">Add a new specialist</p>
-      <p className="mb-[8px] text-[12px] font-medium leading-relaxed text-muted">
-        The specialist logs into the app with this number. Once added, you can assign them to any order.
-      </p>
+      <p className="mb-[8px] text-[14px] font-semibold text-ink pb-5  ">Add a new specialist</p>
+
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>
         <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name" className={fieldControlClass} />

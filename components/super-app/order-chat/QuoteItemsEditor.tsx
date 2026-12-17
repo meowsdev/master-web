@@ -45,7 +45,7 @@ export const quoteRowLabel = (row: QuoteItemRow) => (quoteRowNeedsName(row) ? ro
 
 /** What is wrong with the lines, in the words the form uses, or null when they can be sent. */
 export function quoteRowsProblem(rows: QuoteItemRow[]): string | null {
-  if (rows.some((row) => quoteRowNeedsName(row) && row.name.trim().length < 2)) return 'Write what is needed on every line (at least 2 characters).';
+  if (rows.some((row) => quoteRowNeedsName(row) && row.name.trim().length < 2)) return '';
   if (rows.some((row) => !(toNumber(row.quantity) > 0) || row.unitPrice.trim() === '' || quoteRowAmount(row) < 1)) return 'Give a quantity and a rate on every line (at least ৳1 in total).';
   if (quoteRowsTotals(rows).total <= 0) return 'Keep at least one line marked as needed.';
   return null;
@@ -123,7 +123,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               value={row.name}
               onChange={(event) => updateRow(index, { name: event.target.value })}
               maxLength={100}
-              placeholder={row.type === 'PARTS' ? 'Name of the part (e.g. compressor capacitor)' : row.type === 'TOOLS' ? 'Name of the tool' : 'What is needed'}
+              placeholder={row.type === 'PARTS' ? 'Name of the part' : row.type === 'TOOLS' ? 'Name of the tool' : 'What is needed'}
               className={inputClass}
             />
           )}
@@ -146,7 +146,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
           </div>
           <label className="flex w-fit cursor-pointer items-center gap-[8px] text-[13px] font-medium text-ink">
             <input type="checkbox" checked={row.isOptional} onChange={(event) => updateRow(index, { isOptional: event.target.checked })} className="size-[16px] cursor-pointer accent-primary" />
-            May or may not be needed (not counted in the total)
+            Optional · not in the total
           </label>
         </div>
         );

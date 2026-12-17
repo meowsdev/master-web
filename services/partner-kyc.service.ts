@@ -38,6 +38,29 @@ export interface PartnerKyc {
   rejectReason: string | null;
 }
 
+/** What one step of the form sends while it is being saved half way: everything optional. */
+export interface KycDraftBody {
+  fullName?: string;
+  fatherName?: string;
+  motherName?: string;
+  gender?: KycGender | '';
+  districtId?: number;
+  upazilaId?: number;
+  postCode?: string;
+  addressDetail?: string;
+  nidNumber?: string;
+  tradeLicenseNo?: string;
+  nidFrontKey?: string;
+  nidBackKey?: string;
+  selfieKey?: string;
+  bio?: string;
+  experienceYears?: number;
+  portfolioLinks?: string[];
+  cvLink?: string;
+  cvFileKey?: string;
+  emergencyContacts?: Array<{ name?: string; relation?: string; phone?: string }>;
+}
+
 export interface MyKyc {
   kyc: PartnerKyc | null;
   /** Approved, or a partner from before KYC still in their grace period. */
@@ -108,6 +131,13 @@ export const partnerKycService = {
    * `kind` is the sort of work they signed up for (docs/digital-service.md); left out, Home & Field as before.
    */
   apply: async (kind?: ServiceKind) => (await apiClient.post<MyKyc>('/partner-kyc/apply', kind ? { kind } : {})).data,
+
+  /**
+   * Saves the form half way (owner, 2026-12-17): one step's Save button keeps what is typed so far, so the
+   * applicant can stop and come back to the next step later. Nothing is sent for review; a field left out keeps
+   * whatever was saved before it.
+   */
+  saveDraft: async (body: KycDraftBody) => (await apiClient.patch<MyKyc>('/partner-kyc/me/draft', body)).data,
 
   /** A digital partner's CV (PDF or a picture of it): sent as it is, never shrunk, and kept private like the rest. */
   uploadCv: async (file: File) => {
