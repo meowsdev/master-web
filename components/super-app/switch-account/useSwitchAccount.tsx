@@ -7,7 +7,6 @@ import { authService } from '@/services/auth.service';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User, UserRole } from '@/types/auth.types';
-import type { ServiceKind } from '@/types/catalog.types';
 import { myKycQueryKey } from '../kyc/PartnerKycPanel';
 
 /** What the Switch Account dialog is asking. CHOOSE: which side (a specialist has three). */
@@ -17,11 +16,6 @@ export type SwitchPrompt = 'BECOME_PARTNER' | 'TO_PARTNER' | 'TO_CLIENT' | 'TO_S
 export interface SwitchOption {
   role: UserRole;
   label: string;
-  /**
-   * Only on "become a partner" choices (docs/digital-service.md): which kind of partner this choice signs them
-   * up as. Picking one opens the verification form for that kind straight away.
-   */
-  kind?: ServiceKind;
 }
 
 const OPTION_LABEL: Partial<Record<UserRole, string>> = {
@@ -30,14 +24,14 @@ const OPTION_LABEL: Partial<Record<UserRole, string>> = {
   [UserRole.SPECIALIST]: 'Switch to Specialist',
 };
 
-/** No partner side yet: the two kinds of partner they may become (docs/digital-service.md). */
-const BECOME_PARTNER_OPTIONS: SwitchOption[] = [
-  { role: UserRole.PARTNER, kind: 'HOME', label: 'Become a Home & Field partner' },
-  { role: UserRole.PARTNER, kind: 'DIGITAL', label: 'Become a Digital partner' },
-];
+/**
+ * No partner side yet: one choice (owner, 2026-12-17). Which kind of partner they are — Home & Field or Digital —
+ * is asked inside the verification form itself, at the step where the two part ways (docs/digital-service.md).
+ */
+const BECOME_PARTNER_OPTION: SwitchOption = { role: UserRole.PARTNER, label: 'Become a Partner' };
 
-/** The dropdown's React key: the two partner choices share a role, so the kind is part of it. */
-export const switchOptionKey = (option: SwitchOption) => `${option.role}:${option.kind ?? ''}`;
+/** The dropdown's React key. */
+export const switchOptionKey = (option: SwitchOption) => option.role;
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -61,9 +55,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
   const openKyc = () => useOrderPanelStore.getState().open(null, 'partnerKyc');
 
   /*
-   * The dropdown under Switch Account. Every side they already have is one line; the partner side, when they do
-   * not have one yet, is two lines instead — the two kinds of partner (owner, 2026-12-12). Picking a kind opens
-   * the verification form for that kind, with no question in between.
+   * The dropdown under Switch Account: one line per side, "Become a Partner" when there is no partner side yet.
    */
   const hasThreeSides = user?.role === UserRole.SPECIALIST || Boolean(user?.availableRoles?.includes(UserRole.SPECIALIST));
   const hasPartnerSide = Boolean(user?.availableRoles?.includes(UserRole.PARTNER));
@@ -72,7 +64,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
     const sides: SwitchOption[] = [];
     if (user.role !== UserRole.PARTNER) {
       if (hasPartnerSide) sides.push({ role: UserRole.PARTNER, label: OPTION_LABEL[UserRole.PARTNER]! });
-      else sides.push(...BECOME_PARTNER_OPTIONS);
+      else sides.push(BECOME_PARTNER_OPTION);
     }
     if (user.role !== UserRole.CLIENT) sides.push({ role: UserRole.CLIENT, label: OPTION_LABEL[UserRole.CLIENT]! });
     if (user.role !== UserRole.SPECIALIST && hasThreeSides) sides.push({ role: UserRole.SPECIALIST, label: OPTION_LABEL[UserRole.SPECIALIST]! });
@@ -91,22 +83,6 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
     } else setPrompt('BECOME_PARTNER');
   };
 
-  /*
-   * "Become a Home & Field partner" / "Become a Digital partner": nothing is asked, the verification form opens on that
-   * path. Already a partner: the switch question instead. A form already sent: where it stands.
-   */
-  const becomePartner = async (me: User, kind: ServiceKind) => {
-    if (me.availableRoles?.includes(UserRole.PARTNER)) return setPrompt('TO_PARTNER');
-    const existing = await partnerKycService.getMine().catch((error: unknown) => (isNotFound(error) ? null : Promise.reject(error)));
-    if (existing?.kyc) {
-      queryClient.setQueryData(myKycQueryKey(me.id), existing);
-      openKyc();
-      return;
-    }
-    queryClient.setQueryData(myKycQueryKey(me.id), await partnerKycService.apply(kind));
-    openKyc();
-  };
-
   const start = async () => {
     if (!user || isBusy) return;
     if (options) return setPrompt('CHOOSE');
@@ -123,13 +99,12 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
   };
 
   /** A choice from the menu: asks the server first (an approval may have just happened), then the one question. */
-  const choose = async ({ role, kind }: SwitchOption) => {
+  const choose = async ({ role }: SwitchOption) => {
     if (!user || isBusy) return;
     setIsBusy(true);
     try {
       const me = await authService.getMe();
-      if (kind) await becomePartner(me, kind);
-      else if (role === UserRole.PARTNER) await towardPartner(me);
+      if (role === UserRole.PARTNER) await towardPartner(me);
       else setPrompt(role === UserRole.SPECIALIST ? 'TO_SPECIALIST' : 'TO_CLIENT');
     } catch (error) {
       toast.error(apiError(error, 'The switch is not possible right now, try again shortly.'));
@@ -143,8 +118,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
     setIsBusy(true);
     try {
       if (prompt === 'BECOME_PARTNER') {
-        // The fallback path (no dropdown): Home & Field, as it always was. The dropdown's two choices go
-        // through becomePartner instead and carry their own kind.
+        // The form opens as Home & Field; which kind they really are is chosen inside it, at step 3.
         queryClient.setQueryData(myKycQueryKey(user.id), await partnerKycService.apply());
         setPrompt(null);
         openKyc();

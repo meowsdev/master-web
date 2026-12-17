@@ -17,6 +17,7 @@ import { EmergencyContact, KycGender, MyKyc, partnerKycService } from '@/service
 import { serviceAssigneeService } from '@/services/service-assignee.service';
 import type { ServiceKind } from '@/types/catalog.types';
 import { KycImage } from './KycImage';
+import { PartnerKindTabs } from './PartnerKindTabs';
 import { KycStatusCard } from './KycStatusCard';
 import { PartnerTerms, partnerTermsService } from '@/services/partner-terms.service';
 import { TermsText } from './TermsText';
@@ -169,8 +170,14 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
   useEffect(() => {
     useKycDraftStore.getState().save(userId, draft);
   }, [userId, draft]);
-  // Which of the two kinds of partner this is: it decides step 3 and what has to be filled in there.
+  // Which of the two kinds of partner this is: it decides step 3 and what has to be filled in there. It is the
+  // applicant's own choice, made on the tabs at step 3 (owner, 2026-12-17), and kept on the partner profile.
   const kind: ServiceKind = info.kind ?? 'HOME';
+  const changeKind = useMutation({
+    mutationFn: (next: ServiceKind) => partnerKycService.apply(next),
+    onSuccess: (result) => queryClient.setQueryData(myKycQueryKey(userId), result),
+    onError: (error) => toast.error(apiError(error, 'That could not be changed, please try again.')),
+  });
   const isDigital = kind === 'DIGITAL';
   const steps = stepsFor(kind);
   const { data: areas } = usePartnerAreas(userId, { enabled: !isDigital });
@@ -269,20 +276,25 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
       {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} />}
-      {draft.step === 2 &&
-        (isDigital ? (
-          <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} />
-        ) : (
-          <>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">Choose the upazilas you can travel to and work in. Only orders from those areas come to you.</p>
-            <div className="mt-[8px]">
-              <PartnerAreasSection userId={userId} />
-            </div>
-            {/* And what they can do, Home & Field categories only (owner, 2026-12-12). It saves on its own
-                button, like the areas above it. */}
-            <PartnerSkillsSection userId={userId} kind="HOME" />
-          </>
-        ))}
+      {draft.step === 2 && (
+        <>
+          {/* Home & Field or Digital: everything before this step is the same for both (owner, 2026-12-17). */}
+          <PartnerKindTabs kind={kind} isChanging={changeKind.isPending} onChange={(next) => changeKind.mutate(next)} />
+          {isDigital ? (
+            <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} />
+          ) : (
+            <>
+              <p className="mt-[4px] text-[12px] font-medium text-muted">Choose the upazilas you can travel to and work in. Only orders from those areas come to you.</p>
+              <div className="mt-[8px]">
+                <PartnerAreasSection userId={userId} />
+              </div>
+              {/* And what they can do, Home & Field categories only (owner, 2026-12-12). It saves on its own
+                  button, like the areas above it. */}
+              <PartnerSkillsSection userId={userId} kind="HOME" />
+            </>
+          )}
+        </>
+      )}
       {draft.step === 3 && <ContactsStep draft={draft} setDraft={setDraft} />}
 
       <div className="mt-[28px] flex items-center gap-[10px]">
