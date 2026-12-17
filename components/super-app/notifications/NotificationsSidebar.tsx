@@ -107,7 +107,7 @@ export function NotificationsSidebar({
         {isLoading && <LoadingState />}
         {!isLoading && visible.length === 0 && (
           <p className="p-[24px] text-center text-[14px] font-medium leading-relaxed text-muted">
-            {items.length === 0 ? 'No notification yet. New requests, approvals and order news are kept here.' : 'Nothing matched.'}
+            {items.length === 0 ? 'No notification yet.' : 'Nothing matched.'}
           </p>
         )}
         {visible.map((item) => (

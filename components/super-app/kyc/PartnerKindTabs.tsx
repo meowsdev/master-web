@@ -17,7 +17,7 @@ const KINDS: ReadonlyArray<{ id: ServiceKind; label: string }> = [
 export function PartnerKindTabs({ kind, isChanging, onChange }: { kind: ServiceKind; isChanging: boolean; onChange: (kind: ServiceKind) => void }) {
   return (
     <div className="mt-[10px]">
-      <p className="text-[13px] font-semibold text-ink">What kind of partner do you want to be?</p>
+      <p className="text-[13px] font-semibold text-ink">Partner type</p>
       <ChipRow
         chips={KINDS}
         activeId={kind}
@@ -28,9 +28,7 @@ export function PartnerKindTabs({ kind, isChanging, onChange }: { kind: ServiceK
         }}
       />
       <p className="text-[12px] font-medium leading-relaxed text-muted">
-        {kind === 'DIGITAL'
-          ? 'Digital: you deliver the work online, from anywhere. Tell us what you are good at and show your work.'
-          : "Home & Field: you go to the client's address. Choose the areas you can travel to and the work you can do."}
+        {kind === 'DIGITAL' ? 'You work online, from anywhere.' : "You go to the client's address."}
       </p>
     </div>
   );

@@ -269,7 +269,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
     <>
       <StepBar steps={steps} current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
-      <h3 className="mt-[18px] text-[16px] font-semibold text-ink">
+      <h3 className="mt-[24px] text-[15px] font-semibold text-ink">
         Step {STEP_NUMBERS[draft.step]}: {steps[draft.step]}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
@@ -282,7 +282,6 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
             <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} />
           ) : (
             <>
-              <p className="mt-[4px] text-[12px] font-medium text-muted">Choose the upazilas you can travel to and work in. Only orders from those areas come to you.</p>
               <div className="mt-[8px]">
                 <PartnerAreasSection userId={userId} />
               </div>
@@ -297,7 +296,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
 
       <div className="mt-[28px] flex items-center gap-[10px]">
         {draft.step > 0 && (
-          <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
+          <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] w-[104px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink">
             Back
           </button>
         )}
@@ -310,7 +309,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
             setHasAcceptedTerms(false);
             setIsReadingTerms(true);
           }}
-          className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+          className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
         >
           {isLast ? (info.kyc ? 'Submit again' : 'Submit') : 'Next'}
         </button>
@@ -410,15 +409,15 @@ export function StepBar({
                 onClick={() => onOpen(index)}
                 aria-current={isCurrent ? 'step' : undefined}
                 aria-label={`Step ${STEP_NUMBERS[index]}: ${label}`}
-                className={`flex size-[30px] shrink-0 items-center justify-center rounded-full text-[13px] font-semibold transition-colors ${
-                  isCurrent ? 'bg-primary text-white ring-4 ring-secondary' : done ? 'bg-secondary text-ink' : 'border border-chip bg-white text-muted'
+                className={`flex size-[28px] shrink-0 items-center justify-center rounded-full text-[12px] font-semibold transition-colors ${
+                  done ? 'bg-primary text-white' : isCurrent ? 'border border-chip bg-white text-ink' : 'border border-line bg-white text-faint'
                 } ${isOpenable ? 'cursor-pointer' : 'cursor-default'}`}
               >
                 {done ? '✓' : STEP_NUMBERS[index]}
               </button>
-              <span className={`h-[2px] flex-1 ${index === steps.length - 1 ? 'opacity-0' : index < current ? 'bg-primary' : 'bg-line'}`} />
+              <span className={`h-[1px] flex-1 ${index === steps.length - 1 ? 'opacity-0' : index < current ? 'bg-primary' : 'bg-line'}`} />
             </div>
-            <span className={`mt-[6px] text-center text-[11px] font-semibold leading-[14px] ${isCurrent ? 'text-ink' : 'text-muted'}`}>{label}</span>
+            <span className={`mt-[8px] text-center text-[11px] leading-[14px] ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-faint'}`}>{label}</span>
           </li>
         );
       })}
@@ -436,26 +435,26 @@ export function kycMissingByStep(draft: KycDraft, hasServiceAreas: boolean, kind
     kind === 'DIGITAL'
       ? [
           // Saved with the picker's own button, like a Home & Field partner's areas.
-          !hasSkills && 'at least one skill (tap Save services)',
-          draft.bio.trim().length < 20 && 'about yourself (at least 20 characters)',
+          !hasSkills && 'a service (tap Save services)',
+          draft.bio.trim().length < 20 && 'about yourself (20+ characters)',
           !/^\d{1,2}$/.test(draft.experienceYears.trim()) && 'years of experience',
           // Every link is optional; only what was typed has to be a real link.
-          draft.links.some((link) => link.trim() && !isWebLink(link)) && 'the links have to start with http:// or https://',
-          !draft.cvLink.trim() && !draft.cvFileKey && 'a CV link or a CV file',
+          draft.links.some((link) => link.trim() && !isWebLink(link)) && 'links must start with https://',
+          !draft.cvLink.trim() && !draft.cvFileKey && 'a CV',
           draft.cvLink.trim() && !isWebLink(draft.cvLink) && 'a valid CV link',
         ]
-      : [!hasServiceAreas && 'at least one service area'];
+      : [!hasServiceAreas && 'a service area'];
   return [
     [
       draft.fullName.trim().length < 2 && 'name',
-      draft.fatherName.trim().length < 2 && "father's name",
-      draft.motherName.trim().length < 2 && "mother's name",
+      draft.fatherName.trim().length < 2 && 'father',
+      draft.motherName.trim().length < 2 && 'mother',
       !draft.gender && 'gender',
-      (!draft.districtId || !draft.upazilaId) && 'district and upazila',
+      (!draft.districtId || !draft.upazilaId) && 'district, upazila',
       !/^\d{4}$/.test(draft.postCode) && 'post code',
-      draft.addressDetail.trim().length < 3 && 'full address',
+      draft.addressDetail.trim().length < 3 && 'address',
     ],
-    [!isNid(draft.nidNumber) && 'NID number', !draft.nidFrontKey && 'photo of the NID front', !draft.nidBackKey && 'photo of the NID back', !draft.selfieKey && 'your own photo'],
+    [!isNid(draft.nidNumber) && 'NID number', !draft.nidFrontKey && 'NID front', !draft.nidBackKey && 'NID back', !draft.selfieKey && 'your photo'],
     thirdStep,
     [draft.contacts.some((contact) => contact.name.trim().length < 2 || !contact.relation || !isBdMobile(contact.phone)) && 'emergency contacts'],
   ].map((items) => items.filter((item): item is string => Boolean(item)));
@@ -528,18 +527,14 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
 
   return (
     <>
-      <p className="mt-[4px] text-[12px] font-medium text-muted">
-        You deliver your work online, so no service area is needed. Give your work, your experience, links to your work and your CV; an admin checks them.
-      </p>
-
-      <label className="mt-[14px] block">
+      <label className="mt-[18px] block">
         <span className="text-[13px] font-semibold text-ink">About yourself</span>
         <textarea
           value={draft.bio}
           onChange={(event) => setDraft({ bio: event.target.value })}
           rows={4}
           maxLength={600}
-          placeholder="What kind of work you do, which tools or skills you are good at, what you have done before"
+          placeholder="Your work, skills and what you have done"
           className="mt-[6px] w-full rounded-[10px] border border-line bg-white p-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary"
         />
       </label>
@@ -555,14 +550,13 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
           onChange={(event) => setDraft({ experienceYears: event.target.value.replace(/\D/g, '').slice(0, 2) })}
           inputMode="numeric"
           aria-label="Years of experience"
-          placeholder="How many years of experience"
+          placeholder="Years of experience"
           className={fieldControlClass}
         />
       </OrderField>
 
       {/* Every link is optional: a box at a time, added with the button (owner, 2026-12-12). */}
-      <p className="mt-[20px] text-[13px] font-semibold text-ink">Links to your work (optional)</p>
-      <p className="mt-[2px] text-[12px] font-medium text-muted">Portfolio, LinkedIn, Behance, GitHub — give whatever you have. A link has to start with https://.</p>
+      <p className="mt-[24px] text-[13px] font-semibold text-ink">Work links (optional)</p>
       {draft.links.map((link, index) => (
         <div key={`link-${index}`} className="flex items-center gap-[8px]">
           <div className="min-w-0 flex-1">
@@ -601,8 +595,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
         </button>
       )}
 
-      <p className="mt-[20px] text-[13px] font-semibold text-ink">CV</p>
-      <p className="mt-[2px] text-[12px] font-medium text-muted">Give a link to your CV, or upload a file (PDF or image, at most 5MB). Either one is enough.</p>
+      <p className="mt-[24px] text-[13px] font-semibold text-ink">CV — a link or a file</p>
       <OrderField icon={Link01Icon}>
         <input
           value={draft.cvLink}
@@ -610,14 +603,14 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
           maxLength={300}
           inputMode="url"
           aria-label="CV link"
-          placeholder="CV link (Google Drive, Dropbox and so on)"
+          placeholder="CV link"
           className={fieldControlClass}
         />
       </OrderField>
       <label className="mt-[10px] flex h-[44px] w-full cursor-pointer items-center gap-[8px] rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink hover:bg-surface">
         <HugeiconsIcon icon={File01Icon} size={18} className="shrink-0" />
         <span className="min-w-0 truncate">
-          {isUploadingCv ? 'Uploading...' : draft.cvFileKey ? 'CV file uploaded — tap to change it' : 'Upload a CV file'}
+          {isUploadingCv ? 'Uploading...' : draft.cvFileKey ? 'CV uploaded — tap to change' : 'Upload a CV (max 5MB)'}
         </span>
         <input
           type="file"
@@ -636,7 +629,6 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
         </button>
       )}
 
-      <p className="mt-[16px] text-[12px] font-medium text-muted">Once you are approved, choose which services you take from “Services I offer” on your profile.</p>
     </>
   );
 }
@@ -647,7 +639,7 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
   return (
     <>
       <OrderField icon={UserIcon}>
-        <input value={draft.fullName} onChange={(event) => setDraft({ fullName: event.target.value })} maxLength={100} placeholder="Your name (as on the NID)" className={fieldControlClass} />
+        <input value={draft.fullName} onChange={(event) => setDraft({ fullName: event.target.value })} maxLength={100} placeholder="Full name (as on NID)" className={fieldControlClass} />
       </OrderField>
       <OrderField icon={UserIcon}>
         <input value={draft.fatherName} onChange={(event) => setDraft({ fatherName: event.target.value })} maxLength={100} placeholder="Father's name" className={fieldControlClass} />
@@ -673,7 +665,7 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
             {isPhoneLocked && <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />}
           </OrderField>
           <p className="mt-[4px] text-[12px] font-medium text-muted">
-            {isPhoneLocked ? 'The account was created with this number, so it can no longer be changed.' : 'The partner logs in with an OTP on this number.'}
+            {isPhoneLocked ? 'The account was made with this number, so it cannot change' : 'The partner logs in with an OTP on this number'}
           </p>
         </>
       ) : (
@@ -683,11 +675,11 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
             <input value={draft.contactPhone} readOnly aria-readonly="true" aria-label="Phone number" className={`${fieldControlClass} cursor-not-allowed text-muted`} />
             <HugeiconsIcon icon={LockIcon} size={16} className="shrink-0 text-muted" />
           </OrderField>
-          <p className="mt-[4px] text-[12px] font-medium text-muted">The login number; it cannot be changed.</p>
+          <p className="mt-[6px] text-[12px] font-medium text-muted">Login number, cannot be changed</p>
         </>
       )}
 
-      <p className="mt-[20px] text-[13px] font-semibold text-ink">Gender</p>
+      <p className="mt-[28px] text-[13px] font-semibold text-ink">Gender</p>
       <div className="mt-[8px] flex gap-[8px]" role="radiogroup" aria-label="Gender">
         {GENDERS.map((gender) => (
           <button
@@ -703,7 +695,7 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
         ))}
       </div>
 
-      <p className="mt-[20px] text-[13px] font-semibold text-ink">Address (as on the NID)</p>
+      <p className="mt-[28px] text-[13px] font-semibold text-ink">Address (as on NID)</p>
       <OrderSelect
         icon={Location01Icon}
         placeholder="District"
@@ -720,10 +712,10 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
         onChange={(value) => setDraft({ upazilaId: value ? Number(value) : null })}
       />
       <OrderField icon={Location01Icon}>
-        <input value={draft.postCode} onChange={(event) => setDraft({ postCode: event.target.value.replace(/\D/g, '').slice(0, 4) })} inputMode="numeric" placeholder="Post code (4 digits)" className={fieldControlClass} />
+        <input value={draft.postCode} onChange={(event) => setDraft({ postCode: event.target.value.replace(/\D/g, '').slice(0, 4) })} inputMode="numeric" placeholder="Post code" className={fieldControlClass} />
       </OrderField>
       <OrderField icon={Home01Icon}>
-        <input value={draft.addressDetail} onChange={(event) => setDraft({ addressDetail: event.target.value })} maxLength={300} placeholder="Village / road / house number" className={fieldControlClass} />
+        <input value={draft.addressDetail} onChange={(event) => setDraft({ addressDetail: event.target.value })} maxLength={300} placeholder="Village, road, house" className={fieldControlClass} />
       </OrderField>
     </>
   );
@@ -734,7 +726,7 @@ export function DocumentsStep({ draft, setDraft, upload = partnerKycService.uplo
   return (
     <>
       <OrderField icon={IdentityCardIcon}>
-        <input value={draft.nidNumber} onChange={(event) => setDraft({ nidNumber: event.target.value.replace(/[^\d\s]/g, '') })} inputMode="numeric" maxLength={20} placeholder="NID number (10, 13 or 17 digits)" className={fieldControlClass} />
+        <input value={draft.nidNumber} onChange={(event) => setDraft({ nidNumber: event.target.value.replace(/[^\d\s]/g, '') })} inputMode="numeric" maxLength={20} placeholder="NID number" className={fieldControlClass} />
       </OrderField>
       {draft.nidNumber.trim() !== '' && !isNid(draft.nidNumber) && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">An NID number has 10, 13 or 17 digits.</p>}
       <OrderField icon={IdentityCardIcon}>

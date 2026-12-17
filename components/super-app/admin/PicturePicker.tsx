@@ -1,9 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from 'sonner';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Camera01Icon } from '@hugeicons/core-free-icons';
 import { adminService } from '@/services/admin.service';
 
 const isImageSource = (value: string) => /^(https?:)?\//.test(value);
@@ -20,8 +19,9 @@ interface PicturePickerProps {
 }
 
 /*
- * The picture of a service or main service, like the profile photo: a 120px grey camera circle. Pressing it uploads
- * an image; the circle then shows it. Pictures saved before (old icons included) keep showing as they are.
+ * The picture of a service or main service, like the profile photo: a 120px circle, a pulsing skeleton while it is
+ * empty. Pressing it uploads an image; the circle then shows it. Pictures saved before (old icons included) keep
+ * showing as they are.
  */
 export function PicturePicker({ value, onChange }: PicturePickerProps) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -53,7 +53,8 @@ export function PicturePicker({ value, onChange }: PicturePickerProps) {
         ) : value ? (
           <span aria-hidden>{value}</span>
         ) : (
-          <HugeiconsIcon icon={Camera01Icon} size={40} strokeWidth={1.5} className="text-ink" />
+          // Nothing uploaded yet: a skeleton that keeps pulsing, never a stand-in camera (owner, 2026-12-17).
+          <Skeleton className="size-full rounded-full" />
         )}
         {isBusy && <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-[13px] font-semibold text-white">Uploading...</span>}
       </button>

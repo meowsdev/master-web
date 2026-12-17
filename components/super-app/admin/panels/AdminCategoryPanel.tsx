@@ -138,29 +138,29 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
         </OrderField>
 
         <section className="mt-[28px] flex flex-col gap-[10px]">
-          <TabHeading title="Overview" hint="What is included and what is not, one per line. It shows on every package of this service." />
+          <TabHeading title="Overview" hint="One per line. Shows on every package." />
           <label className="flex flex-col gap-[4px]">
             <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
               <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> Included
             </span>
-            <textarea value={includedText} onChange={(event) => setIncludedText(event.target.value)} rows={3} placeholder={'For example:\nfilter cleaning\ngas pressure check'} className={inputClass} />
+            <textarea value={includedText} onChange={(event) => setIncludedText(event.target.value)} rows={3} placeholder={'filter cleaning\ngas pressure check'} className={inputClass} />
           </label>
           <label className="flex flex-col gap-[4px]">
             <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
               <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> Excluded
             </span>
-            <textarea value={excludedText} onChange={(event) => setExcludedText(event.target.value)} rows={2} placeholder={'For example:\nthe price of parts'} className={inputClass} />
+            <textarea value={excludedText} onChange={(event) => setExcludedText(event.target.value)} rows={2} placeholder={'price of parts'} className={inputClass} />
           </label>
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="How to Order" hint="The steps to order, one per line (at most 10). Left empty, the app's default 3 steps show." />
-          <textarea value={howToOrderText} onChange={(event) => setHowToOrderText(event.target.value)} rows={3} placeholder={'For example:\nchoose the service and an option\ngive the address and time\nconfirm the order'} className={inputClass} />
+          <TabHeading title="How to Order" hint="One step per line (max 10). Empty = default steps." />
+          <textarea value={howToOrderText} onChange={(event) => setHowToOrderText(event.target.value)} rows={3} placeholder={'choose the service\ngive address and time\nconfirm the order'} className={inputClass} />
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="Details" hint="A full description of the service. It shows on every package of this service." />
-          <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={5} maxLength={10000} placeholder="What the service is, how it is done, how long it takes..." className={inputClass} />
+          <TabHeading title="Details" hint="Shows on every package." />
+          <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={5} maxLength={10000} placeholder="What it is, how it is done, how long it takes" className={inputClass} />
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">

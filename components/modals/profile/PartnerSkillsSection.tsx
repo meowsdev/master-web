@@ -112,8 +112,8 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
     <section className="w-full border-t border-line pt-[24px]">
       <h4 className="text-[16px] font-semibold text-ink">Services I offer</h4>
       <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">
-        Choose a category, then tick the services under it that you provide. New orders reach you only for these.
-        {hasLoadedSaved && selectedIds.size === 0 && <span className="font-semibold text-[#b7791f]"> You have none ticked, so you get no new orders.</span>}
+        Pick a category, tick what you do.
+        {hasLoadedSaved && selectedIds.size === 0 && <span className="font-semibold text-[#b7791f]"> None ticked: no orders.</span>}
       </p>
 
       <select value={openGroupId ?? ''} onChange={(event) => setGroupId(event.target.value || null)} className={`mt-[12px] ${selectClass}`} aria-label="Category">

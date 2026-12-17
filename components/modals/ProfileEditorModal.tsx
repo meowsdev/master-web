@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { railIconClass } from '@/components/super-app/RailIconButton';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
@@ -118,11 +119,9 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
       aria-label="Sound notifications"
       title={soundEnabled ? 'Sound on' : 'Sound off'}
       onClick={onToggleSound}
-      className={`flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-colors ${
-        soundEnabled ? 'bg-secondary/40 text-primary hover:bg-secondary' : 'bg-surface text-muted hover:bg-line'
-      }`}
+      className={railIconClass(false)}
     >
-      <HugeiconsIcon icon={soundEnabled ? Notification01Icon : NotificationOff01Icon} size={20} strokeWidth={1.8} />
+      <HugeiconsIcon icon={soundEnabled ? Notification01Icon : NotificationOff01Icon} size={22} strokeWidth={1.7} />
     </button>
   );
 
@@ -138,11 +137,9 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
           onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
           aria-label={mode === 'view' ? 'Edit profile' : 'Cancel editing'}
           title={mode === 'view' ? 'Edit profile' : 'Cancel'}
-          className={`flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-colors ${
-            mode === 'view' ? 'bg-secondary/40 text-primary hover:bg-secondary' : 'bg-surface text-ink hover:bg-line'
-          }`}
+          className={railIconClass(false)}
         >
-          <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={20} strokeWidth={1.8} />
+          <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={22} strokeWidth={1.7} />
         </button>
         )}
         {soundButton}

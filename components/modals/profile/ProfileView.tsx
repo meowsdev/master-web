@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CameraAdd01Icon } from '@hugeicons/core-free-icons';
-import { AtSign, BadgeCheck, Camera, Check, Home, MapPin, User as UserIcon } from 'lucide-react';
+import { AtSign, BadgeCheck, Check, Home, MapPin, User as UserIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { AuthField } from '@/components/modals/auth/AuthField';
@@ -43,7 +43,9 @@ export function ProfilePhoto({
   const picture = photoUrl ? (
     <Image src={photoUrl} alt={isLogo ? 'Company logo' : 'Profile photo'} width={120} height={120} unoptimized className="size-full object-cover" />
   ) : (
-    <Camera className="size-[40px] text-ink" strokeWidth={1.5} />
+    // No picture yet: a skeleton that keeps pulsing, never a stand-in camera (owner, 2026-12-17). Hovering still
+    // shows the camera + mark over it, and pressing it opens the file chooser as before.
+    <Skeleton className="size-full rounded-full" />
   );
 
   // Only being looked at (a company logo in Support, the landing, a profile): the picture if there is one, and
@@ -120,7 +122,7 @@ export function ProfileView({ user }: { user: User }) {
         <AuthField icon={BadgeCheck} type="text" value={districtName} placeholder="District" readOnly />
         <AuthField icon={MapPin} type="text" value={upazilaName} placeholder="Upazila" readOnly />
         {/* Saved from the last order; the Place Order form starts with it. */}
-        <AuthField icon={Home} type="text" value={savedAddress} placeholder="Address (saved with your first order)" readOnly />
+        <AuthField icon={Home} type="text" value={savedAddress} placeholder="Detail Address" readOnly />
       </div>
 
       {/* A partner sees what they offer and where, read-only; the edit icon opens the editable sections. */}
@@ -138,7 +140,7 @@ function ProfileStats({ user }: { user: User }) {
 
   return (
     <section className="flex w-full flex-col gap-[16px]">
-      <h4 className="text-[16px] font-semibold tracking-[-0.32px] text-ink">What I have done</h4>
+      <h4 className="text-[16px] font-semibold tracking-[-0.32px] text-ink">Activity</h4>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">The details could not be loaded.</p>}
       {data && (
@@ -150,9 +152,9 @@ function ProfileStats({ user }: { user: User }) {
           </div>
 
           <h4 className="pt-[8px] text-[16px] font-semibold tracking-[-0.32px] text-ink">
-            {isClient ? 'What partners said' : 'What clients said'}
+            {isClient ? 'Reviews from partners' : 'Reviews from clients'}
           </h4>
-          <ReviewList reviews={data.reviews} emptyText="No reviews yet." />
+          <ReviewList reviews={data.reviews} emptyText="No reviews yet" />
         </>
       )}
     </section>

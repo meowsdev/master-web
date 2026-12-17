@@ -37,8 +37,8 @@ export function PartnerKycBanner({ userId }: { userId: string }) {
   const isWaiting = data.kyc?.status === 'PENDING';
 
   return (
-    <div className={`mt-[8px] rounded-[12px] p-[12px] ${isWaiting ? 'bg-[#fff4e5]' : 'bg-[#fdecec]'}`}>
-      <button type="button" onClick={openPartnerKyc} className="mt-[8px] h-[32px] cursor-pointer rounded-[8px] bg-primary px-[12px] text-[13px] font-semibold text-white hover:bg-primary/90">
+    <div className="mt-[8px] flex justify-center rounded-[12px] p-[12px]">
+      <button type="button" onClick={openPartnerKyc} className="h-[32px] cursor-pointer rounded-[8px] bg-primary px-[12px] text-[13px] font-semibold text-white hover:bg-primary/90">
         {isWaiting ? 'See what you submitted' : 'Verify now'}
       </button>
     </div>

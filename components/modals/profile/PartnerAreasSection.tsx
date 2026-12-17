@@ -62,8 +62,8 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
     <section className="w-full border-t border-line pt-[24px]">
       <h4 className="text-[16px] font-semibold text-ink">Where I work</h4>
       <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">
-        Pick the upazilas where you take orders. New orders are offered to partners of the client&apos;s upazila first, then of the same district.
-        {hasLoadedSaved && selected.size === 0 && <span className="font-semibold text-[#b7791f]"> You have no area, so you get no new orders.</span>}
+        Orders come to you from these upazilas only.
+        {hasLoadedSaved && selected.size === 0 && <span className="font-semibold text-[#b7791f]"> None chosen: no orders.</span>}
       </p>
 
       <select value={districtId ?? ''} onChange={(event) => setDistrictId(event.target.value ? Number(event.target.value) : null)} className={`mt-[12px] ${selectClass}`} aria-label="District">

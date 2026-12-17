@@ -86,7 +86,7 @@ export function TabHeading({ title, hint }: { title: string; hint: string }) {
   );
 }
 
-const fallbackHint = (kind: 'main' | 'sub') => (kind === 'sub' ? ' It shows only on this package, below the options.' : ' It shows on every sub-service of this one.');
+const fallbackHint = (kind: 'main' | 'sub') => (kind === 'sub' ? ' Shows on this package only.' : ' Shows on every package.');
 
 function save(kind: 'main' | 'sub', id: string, body: { included?: string[]; excluded?: string[]; details?: string; howToOrder?: string[] }) {
   return kind === 'main' ? catalogAdminService.updateMainService(id, body) : catalogAdminService.updateSubService(id, body);
@@ -98,18 +98,18 @@ export function OverviewTab({ kind, id, included, excluded }: { kind: 'main' | '
   const action = useAction(() => save(kind, id, { included: lines(inText), excluded: lines(outText) }), 'Overview saved');
   return (
     <div className="flex flex-col gap-[10px]">
-      <TabHeading title="Overview" hint={`What is included and what is not, one per line.${fallbackHint(kind)}`} />
+      <TabHeading title="Overview" hint={`One per line.${fallbackHint(kind)}`} />
       <label className="flex flex-col gap-[4px]">
         <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
           <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> Included
         </span>
-        <textarea value={inText} onChange={(event) => setInText(event.target.value)} rows={4} placeholder={'For example:\nfilter cleaning\ngas pressure check'} className={inputClass} />
+        <textarea value={inText} onChange={(event) => setInText(event.target.value)} rows={4} placeholder={'filter cleaning\ngas pressure check'} className={inputClass} />
       </label>
       <label className="flex flex-col gap-[4px]">
         <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
           <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> Excluded
         </span>
-        <textarea value={outText} onChange={(event) => setOutText(event.target.value)} rows={3} placeholder={'For example:\nthe price of parts'} className={inputClass} />
+        <textarea value={outText} onChange={(event) => setOutText(event.target.value)} rows={3} placeholder={'price of parts'} className={inputClass} />
       </label>
       <button type="button" onClick={() => action.mutate(undefined)} disabled={action.isPending} className={primaryButton}>
         {action.isPending ? 'Saving...' : 'Save Overview'}
@@ -124,8 +124,8 @@ export function HowToOrderTab({ id, steps }: { id: string; steps: string[] }) {
   const preview = lines(text);
   return (
     <div className="flex flex-col gap-[10px]">
-      <TabHeading title="How to order" hint="The steps to order, one per line. Left empty, the app's default 3 steps show." />
-      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} placeholder={'For example:\nchoose the service and an option\ngive the address and time\nconfirm the order'} className={inputClass} />
+      <TabHeading title="How to order" hint="One step per line. Empty = default steps." />
+      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} placeholder={'choose the service\ngive address and time\nconfirm the order'} className={inputClass} />
       {preview.length > 0 && (
         <ol className="flex flex-col gap-[6px]">
           {preview.map((step, index) => (
@@ -156,8 +156,8 @@ export function DetailsTab({ kind, id, details }: { kind: 'main' | 'sub'; id: st
   const action = useAction(() => save(kind, id, { details: text.trim() }), 'Details saved');
   return (
     <div className="flex flex-col gap-[10px]">
-      <TabHeading title="Details" hint={`A full description of the service.${fallbackHint(kind)}`} />
-      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={6} placeholder="What the service is, how it is done, how long it takes..." className={inputClass} />
+      <TabHeading title="Details" hint={`${fallbackHint(kind).trim()}`} />
+      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={6} placeholder="What it is, how it is done, how long it takes" className={inputClass} />
       <button type="button" onClick={() => action.mutate(undefined)} disabled={action.isPending} className={primaryButton}>
         {action.isPending ? 'Saving...' : 'Save Details'}
       </button>
