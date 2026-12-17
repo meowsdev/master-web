@@ -58,11 +58,11 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center justify-between gap-[8px]">
-          <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{identity.name || 'Support'}</span>
+          <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{identity.name || <Skeleton className="h-[14px] w-[110px] rounded-[4px]" />}</span>
           {lastMessage && <time className={`shrink-0 text-[12px] font-medium ${unreadCount > 0 ? 'text-brand-red' : 'text-muted'}`}>{formatDay(lastMessage.createdAt)}</time>}
         </span>
         <span className="flex items-center justify-between gap-[8px]">
-          <span className={`truncate text-[13px] ${unreadCount > 0 ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{lastCall ? <CallLogPreview log={lastCall} isCaller={lastCall.caller.userId === userId} wasIn={lastCall.outcome === 'COMPLETED'} /> : supportMessagePreview(lastMessage) ?? 'Chat with our team'}</span>
+          <span className={`truncate text-[13px] ${unreadCount > 0 ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{lastCall ? <CallLogPreview log={lastCall} isCaller={lastCall.caller.userId === userId} wasIn={lastCall.outcome === 'COMPLETED'} /> : (supportMessagePreview(lastMessage) ?? identity.tagline) || <Skeleton className="mt-[4px] h-[10px] w-[150px] rounded-[4px]" />}</span>
           {unreadCount > 0 && (
             <span className="btn-warm flex min-w-[20px] shrink-0 items-center justify-center rounded-full px-[6px] py-[1px] text-[12px] font-bold text-white">{unreadCount}</span>
           )}

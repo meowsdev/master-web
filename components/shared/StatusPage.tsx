@@ -12,6 +12,14 @@ interface StatusPageProps {
   footnote?: string;
 }
 
+/*
+ * A 1px yellow -> green -> blue ring with nothing inside it (owner, 2026-12-17): the card's own colour fills the
+ * middle, the gradient only draws the line. Written here rather than with `border-chip bg-white`, whose shared rule
+ * draws 1.5px.
+ */
+const gradientRing =
+  'border border-transparent [background:linear-gradient(#ffffff,#ffffff)_padding-box,var(--gradient-primary)_border-box] dark:[background:linear-gradient(#202c33,#202c33)_padding-box,var(--gradient-primary)_border-box]';
+
 /**
  * Shared full-screen status layout (404, error, ...) in the app's
  * WhatsApp-style tokens, so every fallback page looks identical.
@@ -25,12 +33,12 @@ export default function StatusPage({
   footnote,
 }: StatusPageProps) {
   return (
-    <main className="whatsapp-wallpaper flex h-screen w-screen items-center justify-center overflow-y-auto bg-surface px-4 dark:bg-[#0b141a]">
+    <main className="flex h-screen w-screen items-center justify-center overflow-y-auto bg-surface px-4 dark:bg-[#0b141a]">
       <section
         role="alert"
-        className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg dark:bg-[#202c33]"
+        className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-[#202c33]"
       >
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-primary dark:bg-[#005c4b] dark:text-[#ADE3CF]">
+        <div className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full text-primary ${gradientRing}`}>
           <Icon className="h-8 w-8" aria-hidden />
         </div>
         {code && (
@@ -59,7 +67,9 @@ export default function StatusPage({
   );
 }
 
+/** Try again: the same ring, no fill. */
 export const primaryBtn =
-  'inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+  `inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-[#111b21] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-[#F7F5F3] ${gradientRing}`;
+/** Home: the plain outlined button it has always been, and the gradient ring when a pointer is on it. */
 export const secondaryBtn =
-  'inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-[#111b21] transition hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-[#313d45] dark:text-[#F7F5F3] dark:hover:bg-[#111b21]';
+  `inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-[#111b21] transition hover:border-transparent hover:[background:linear-gradient(#ffffff,#ffffff)_padding-box,var(--gradient-primary)_border-box] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-[#313d45] dark:text-[#F7F5F3] dark:hover:[background:linear-gradient(#202c33,#202c33)_padding-box,var(--gradient-primary)_border-box]`;

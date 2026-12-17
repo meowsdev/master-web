@@ -133,8 +133,7 @@ export function ServiceList({
           </div>
         ) : allDbServicesCount === 0 ? (
           <div className="p-8 text-center space-y-2">
-            <p className={`text-sm ${textPrimary}`}>No services found in database.</p>
-            <p className={`text-xs ${textSecondary}`}>Add services in database to display them here.</p>
+            <p className={`text-sm ${textPrimary}`}>No services found.</p>
           </div>
         ) : services.length === 0 ? (
           <div className="p-8 text-center space-y-3">

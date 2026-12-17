@@ -349,7 +349,11 @@ export function PartnerTermsView({
     <div className="mt-[16px]">
       <p className="mb-[10px] text-[12px] font-medium text-muted">{intro}</p>
       {isLoadingTerms && <p className="text-[14px] font-medium text-muted">Loading the terms...</p>}
-      {!isLoadingTerms && !terms && <p className="text-[14px] font-medium text-[#d64545]">The terms could not be loaded. Please try again in a little while.</p>}
+      {/* The terms are the office's own text and come only from the database: before they are published there is
+          nothing to accept, and nothing can be sent (owner, 2026-12-17). */}
+      {!isLoadingTerms && !terms && (
+        <p className="text-[14px] font-medium text-[#d64545]">The partner terms have not been published yet, so this cannot be sent. Please try again once the office has published them.</p>
+      )}
       {terms && <TermsText terms={terms} />}
 
       <label className="mt-[16px] flex cursor-pointer items-start gap-[10px] rounded-[12px] bg-surface p-[12px]">

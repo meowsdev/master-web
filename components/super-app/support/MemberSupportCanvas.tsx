@@ -124,7 +124,7 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
       isViewerSupport={false}
       onBack={onBack}
       onOpenProfile={() => openPanel(null, 'companyProfile')}
-      emptyHint={isGuest ? 'Log in to message our team. Only a number and an OTP are needed, and the reply comes here.' : 'Write to our team. We will reply here.'}
+      emptyHint={isGuest ? 'Log in to message us' : 'Send a message to start'}
     />
     {runningOrders && onOpenOrders && (
       <SupportCallGateDialog

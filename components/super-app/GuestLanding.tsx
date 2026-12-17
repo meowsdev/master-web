@@ -10,6 +10,7 @@ import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
 import { CompanyShowcase, showcaseOf } from '@/lib/company-showcase';
 import { FOOTER_PAGES, SITE_PAGE_PATH } from '@/lib/site-page-links';
+import { copyrightLine } from '@/lib/copyright';
 import { PaymentBanner } from '@/components/site/PaymentBanner';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
@@ -45,8 +46,19 @@ export function useLandingPages(): LandingPageItem[] {
   const contactInfo = contact.data?.contact;
   const hasContact = Boolean(contactInfo && [contactInfo.address, contactInfo.phone, contactInfo.email, contactInfo.hours].some((value) => value.trim()));
 
+  // Who we are, only once an admin has put something there: an empty company profile would leave a bare circle and
+  // nothing else (owner, 2026-12-17). The same rule the pages below it already follow.
+  const hasBrand = Boolean(
+    company.logoUrl ||
+      company.name?.trim() ||
+      company.tagline?.trim() ||
+      showcase.hotline.phone ||
+      showcase.stats.length > 0 ||
+      Object.values(showcase.social).some((link) => link?.trim()),
+  );
+
   const pages: (LandingPageItem | false)[] = [
-    {
+    hasBrand && {
       id: 'brand',
       node: (
         <PageBody isCentered>
@@ -360,7 +372,7 @@ function LandingFooter({ companyName, app }: { companyName: string; app: Company
         <PaymentBanner />
         <div className="flex flex-col gap-[16px] border-t border-line pt-[20px] sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[13px] font-medium text-muted">
-            © {new Date().getFullYear()} {companyName}
+            {copyrightLine(companyName)}
           </p>
           {(app.appStoreUrl || app.playStoreUrl) && (
             <div className="flex flex-wrap items-center gap-[12px]">

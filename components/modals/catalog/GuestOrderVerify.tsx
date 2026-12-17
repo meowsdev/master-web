@@ -130,8 +130,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
 
   return (
     <FormPart step={3} title="Your number" hint="Verify and the order is placed" isDone={false}>
-      <p className="mt-[14px] text-[14px] font-semibold text-ink">Verify your mobile number to place the order</p>
-      <p className="text-[12px] text-muted">An OTP goes to that number. Verify it and your account opens and the order is placed.</p>
+      <p className="mt-[14px] text-[14px] font-semibold text-ink">Verify your number to order</p>
       <OrderField icon={UserIcon}>
         <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} placeholder="Your name (optional)" className={fieldControlClass} />
       </OrderField>
@@ -153,7 +152,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
           }}
         />
       </div>
-      {!isFormReady && missingHint && <p className="mt-[10px] text-[12px] font-medium text-muted">Still needed: {missingHint}</p>}
+      {!isFormReady && missingHint && <p className="mt-[10px] text-[12px] font-medium text-muted">Needed: {missingHint}</p>}
     </FormPart>
   );
 }

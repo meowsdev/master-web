@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AppStoreIcon, PlayStoreIcon } from '@hugeicons/core-free-icons';
@@ -69,8 +70,10 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
   return (
     <div className="flex w-full flex-col gap-[56px]">
       <div className="flex w-full flex-col items-center gap-[8px] text-center">
-        <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{profile.name || 'Support'}</h2>
-        <p className="text-[15px] font-medium text-muted">{profile.tagline || 'Chat with our team'}</p>
+        {/* Name and tagline come from the database: a skeleton until they are there, never a made-up default
+            (owner, 2026-12-17). */}
+        <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{profile.name || <Skeleton className="h-[18px] w-[160px] rounded-[4px]" />}</h2>
+        <p className="text-[15px] font-medium text-muted">{profile.tagline || <Skeleton className="h-[12px] w-[220px] rounded-[4px]" />}</p>
       </div>
       <CompanyQuickContact hotline={showcase.hotline.phone} whatsapp={showcase.social.whatsapp} />
       <CompanyPageTabs onOpen={onOpenPage} />

@@ -23,7 +23,7 @@ export function PartnerTermsGate({ userId }: { userId: string }) {
   const [hasAccepted, setHasAccepted] = useState(false);
 
   const accept = useMutation({
-    mutationFn: () => partnerTermsService.accept(data!.terms.version),
+    mutationFn: () => partnerTermsService.accept(terms!.version),
     onSuccess: (result) => {
       queryClient.setQueryData(queryKey, result);
       toast.success('You accepted the new terms. Thank you.');
@@ -36,17 +36,19 @@ export function PartnerTermsGate({ userId }: { userId: string }) {
     },
   });
 
-  if (!data?.needsAcceptance) return null;
+  // Nothing to accept while an admin has published no terms (owner, 2026-12-17).
+  const terms = data?.terms ?? null;
+  if (!data?.needsAcceptance || !terms) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-[16px]">
-      <div role="dialog" aria-modal="true" aria-label={data.terms.title} className="flex max-h-[90vh] w-full max-w-[560px] flex-col rounded-[16px] bg-white text-ink shadow-xl">
+      <div role="dialog" aria-modal="true" aria-label={terms.title} className="flex max-h-[90vh] w-full max-w-[560px] flex-col rounded-[16px] bg-white text-ink shadow-xl">
         <div className="shrink-0 border-b border-line px-[20px] py-[14px]">
           <p className="text-[13px] font-semibold text-primary">The terms have been updated</p>
           <p className="mt-[2px] text-[12px] font-medium text-muted">Read and accept the new terms to carry on working.</p>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-[20px] py-[16px]">
-          <TermsText terms={data.terms} />
+          <TermsText terms={terms} />
           <label className="mt-[16px] flex cursor-pointer items-start gap-[10px] rounded-[12px] bg-surface p-[12px]">
             <input type="checkbox" checked={hasAccepted} onChange={(event) => setHasAccepted(event.target.checked)} className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-primary" />
             <span className="text-[13px] font-semibold leading-relaxed text-ink">I have read, understood and accept all the terms above. The work I do and the way I behave are entirely my own responsibility.</span>

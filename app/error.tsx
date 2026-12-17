@@ -23,7 +23,7 @@ export default function Error({
     <StatusPage
       icon={TriangleAlert}
       title="Something went wrong"
-      description="An unexpected error occurred. Please try again, or go back to the home page."
+      description="Please try again, or go back home."
       footnote={error.digest ? `Reference: ${error.digest}` : undefined}
       actions={
         <>

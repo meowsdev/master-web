@@ -38,7 +38,7 @@ export function useCustomProblem(initialMainServiceId: string | null = null) {
   const headerPicture = (chosenMain && (chosenMain.iconUrl || chosenMain.imageUrl)) || groups.find((group) => group.id === groupId)?.iconUrl || null;
 
   const isDone = Boolean(chosenMainServiceId && description.trim().length >= 5);
-  const missing = [!chosenMainServiceId && 'Service', description.trim().length < 5 && 'Problem description'].filter((field): field is string => Boolean(field));
+  const missing = [!chosenMainServiceId && 'Service', description.trim().length < 5 && 'Problem'].filter((field): field is string => Boolean(field));
 
   const selectGroup = (id: string) => {
     if (id === groupId) return;
@@ -110,7 +110,7 @@ export function CustomProblemSection({
       {/* The category's main services, picked from a dropdown the same way as the district (no prices). */}
       <OrderSelect
         icon={CheckmarkCircle02Icon}
-        placeholder={problem.mainOptions.length === 0 ? 'This category has no service yet' : 'Choose a service'}
+        placeholder={problem.mainOptions.length === 0 ? 'No service here yet' : 'Choose a service'}
         value={problem.chosenMainServiceId || null}
         options={problem.mainOptions.map((main) => ({ value: main.id, label: main.name }))}
         onChange={(value) => problem.setChosenMainServiceId(value ? String(value) : '')}
@@ -121,7 +121,7 @@ export function CustomProblemSection({
           onChange={(event) => problem.setDescription(event.target.value)}
           maxLength={1000}
           rows={4}
-          placeholder="Describe the problem (for example: the AC turns on but does not cool, the outdoor unit makes a noise)"
+          placeholder="What is the problem? "
           className="mt-[14px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
         />
       )}

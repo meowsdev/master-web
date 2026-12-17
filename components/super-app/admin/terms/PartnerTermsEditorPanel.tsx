@@ -25,12 +25,12 @@ const MODES = [
   { id: 'HISTORY', label: 'Earlier versions' },
 ] as const;
 
-const toDraft = (terms: PartnerTerms): DraftSection[] => terms.sections.map((section) => ({ heading: section.heading, pointsText: section.points.join('\n') }));
+const toDraft = (terms: PartnerTerms | null): DraftSection[] => (terms?.sections ?? []).map((section) => ({ heading: section.heading, pointsText: section.points.join('\n') }));
 const toSections = (draft: DraftSection[]) =>
   draft
     .map((section) => ({ heading: section.heading.trim(), points: section.pointsText.split('\n').map((line) => line.trim()).filter(Boolean) }))
     .filter((section) => section.heading && section.points.length > 0);
-const formatDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'the original text');
+const formatDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'the original text');
 
 const apiError = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -50,21 +50,22 @@ export function PartnerTermsEditorPanel({ adminId, onClose }: { adminId: string;
     <SidePanelShell title="Partner terms" onClose={onClose}>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">The terms could not be fetched.</p>}
-      {/* Keyed by the newest version: after a publish the editor starts again from it. */}
-      {versions && versions.length > 0 && <Editor key={versions[0].version} adminId={adminId} versions={versions} />}
+      {/* Keyed by the newest version: after a publish the editor starts again from it. An empty list is the
+          ordinary start, not an error: nothing is published until an admin writes it here (owner, 2026-12-17). */}
+      {versions && <Editor key={versions[0]?.version ?? 0} adminId={adminId} versions={versions} />}
     </SidePanelShell>
   );
 }
 
 function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms[] }) {
   const queryClient = useQueryClient();
-  const current = versions[0];
+  const current = versions[0] ?? null;
   const [mode, setMode] = useState<Mode>('EDIT');
-  const [title, setTitle] = useState(current.title);
+  const [title, setTitle] = useState(current?.title ?? '');
   const [sections, setSections] = useState<DraftSection[]>(() => toDraft(current));
   const [isConfirming, setIsConfirming] = useState(false);
   const cleaned = toSections(sections);
-  const isChanged = title.trim() !== current.title || JSON.stringify(cleaned) !== JSON.stringify(current.sections);
+  const isChanged = title.trim() !== (current?.title ?? '') || JSON.stringify(cleaned) !== JSON.stringify(current?.sections ?? []);
   const canPublish = isChanged && title.trim().length > 0 && cleaned.length > 0;
 
   const publish = useMutation({
@@ -83,7 +84,15 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
   return (
     <div className="pb-[24px]">
       <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
-        <span className="font-semibold text-ink">Version {current.version}</span> is in force ({formatDate(current.publishedAt)}). Changing and publishing here makes a new version; the earlier ones are not deleted, so who agreed to which text can always be shown.
+        {current ? (
+          <>
+            <span className="font-semibold text-ink">Version {current.version}</span> is in force ({formatDate(current.publishedAt)}). Changing and publishing here makes a new version; the earlier ones are not deleted, so who agreed to which text can always be shown.
+          </>
+        ) : (
+          <>
+            <span className="font-semibold text-ink">No terms are published yet.</span> Partners cannot send a verification until these are written and published here. Later changes make new versions; the earlier ones are never deleted, so who agreed to which text can always be shown.
+          </>
+        )}
       </p>
       <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="Terms editor" rowClassName="px-0 py-[12px]" />
 
@@ -142,7 +151,7 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
             <>
               <p className="text-[13px] font-semibold text-ink">Publish it?</p>
               <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">
-                This becomes version {current.version + 1}. Every approved partner is asked to read and accept the new terms the next time they open the app; new applicants see these when they submit their KYC.
+                This becomes version {(current?.version ?? 0) + 1}. Every approved partner is asked to read and accept the new terms the next time they open the app; new applicants see these when they submit their KYC.
               </p>
               <div className="mt-[10px] flex gap-[8px]">
                 <button type="button" disabled={publish.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">

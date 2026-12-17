@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { FOOTER_PAGES, SITE_PAGE_PATH } from '@/lib/site-page-links';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { sitePagesService } from '@/services/site-pages.service';
+import { copyrightLine } from '@/lib/copyright';
 import { PaymentBanner } from './PaymentBanner';
 
 /*
@@ -51,7 +52,7 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap items-center gap-[8px] border-t border-line pt-[16px]">
           <span className="ml-auto text-[12px] font-medium text-muted">
-            © {new Date().getFullYear()} {company?.name ?? ''}
+            {copyrightLine(company?.name)}
           </span>
         </div>
       </div>

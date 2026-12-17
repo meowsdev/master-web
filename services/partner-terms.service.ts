@@ -10,22 +10,32 @@ export interface PartnerTerms {
   version: number;
   title: string;
   sections: TermsSection[];
-  /** null for the built-in version 1. */
-  publishedAt: string | null;
+  publishedAt: string;
 }
 
 export interface MyTerms {
-  terms: PartnerTerms;
+  /** null until an admin has published terms: the text comes only from the database (owner, 2026-12-17). */
+  terms: PartnerTerms | null;
   acceptedVersion: number | null;
   /** A verified partner who has not accepted the current version yet. */
   needsAcceptance: boolean;
 }
 
+/*
+ * No terms published: the API answers with an empty body, which axios hands over as '' — neither null nor an
+ * object, so `data?.sections` would still blow up. Everything here gives back a real PartnerTerms or null.
+ */
+const asTerms = (data: unknown): PartnerTerms | null =>
+  data && typeof data === 'object' && Array.isArray((data as PartnerTerms).sections) ? (data as PartnerTerms) : null;
+
 export const partnerTermsService = {
-  current: async () => (await apiClient.get<PartnerTerms>('/partner-terms/current')).data,
+  current: async () => asTerms((await apiClient.get<PartnerTerms | null>('/partner-terms/current')).data),
   /** Anyone, logged out too: the terms in force, read-only (Company Info in Support). */
-  publicCurrent: async () => (await apiClient.get<PartnerTerms>('/partner-terms/public')).data,
-  mine: async () => (await apiClient.get<MyTerms>('/partner-terms/me')).data,
+  publicCurrent: async () => asTerms((await apiClient.get<PartnerTerms | null>('/partner-terms/public')).data),
+  mine: async () => {
+    const data = (await apiClient.get<MyTerms>('/partner-terms/me')).data;
+    return { ...data, terms: asTerms(data.terms) };
+  },
   accept: async (version: number) => (await apiClient.post<MyTerms>('/partner-terms/accept', { version })).data,
   /** Admin: every version, newest first. */
   versions: async () => (await apiClient.get<PartnerTerms[]>('/admin/partner-terms')).data,

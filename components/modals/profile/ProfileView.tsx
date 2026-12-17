@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CameraAdd01Icon } from '@hugeicons/core-free-icons';
 import { AtSign, BadgeCheck, Camera, Check, Home, MapPin, User as UserIcon } from 'lucide-react';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { AuthField } from '@/components/modals/auth/AuthField';
 import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
@@ -45,8 +46,15 @@ export function ProfilePhoto({
     <Camera className="size-[40px] text-ink" strokeWidth={1.5} />
   );
 
+  // Only being looked at (a company logo in Support, the landing, a profile): the picture if there is one, and
+  // until then a skeleton that keeps pulsing like the name and tagline beside it — never a still grey circle and
+  // never a stand-in icon (owner, 2026-12-17).
   if (!onPick) {
-    return <div className="flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface">{picture}</div>;
+    return photoUrl ? (
+      <div className="flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface">{picture}</div>
+    ) : (
+      <Skeleton className="size-[120px] shrink-0 rounded-full" />
+    );
   }
 
   return (

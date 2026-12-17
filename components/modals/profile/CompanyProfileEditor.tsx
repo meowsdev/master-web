@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, ReactNode, useRef, useState } from 'react';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -101,8 +102,8 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
           {/* Only what this editor changes (owner, 2026-12-07): the logo above, the name and the tagline, as members
               see them. The other parts have their own rows in Settings. */}
           <div className="flex w-full flex-col items-center gap-[8px] text-center">
-            <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{data.name || 'Support'}</h2>
-            <p className="text-[15px] font-medium text-muted">{data.tagline || 'Chat with our team'}</p>
+            <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{data.name || <Skeleton className="h-[18px] w-[160px] rounded-[4px]" />}</h2>
+            <p className="text-[15px] font-medium text-muted">{data.tagline || <Skeleton className="h-[12px] w-[220px] rounded-[4px]" />}</p>
           </div>
         </div>
       )}

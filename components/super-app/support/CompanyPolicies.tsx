@@ -7,6 +7,7 @@ import { ArrowRight01Icon, Call02Icon, Clock01Icon, LinkSquare02Icon, Location01
 import { FOOTER_PAGES, SITE_PAGE_PATH } from '@/lib/site-page-links';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
+import { copyrightLine } from '@/lib/copyright';
 import { PaymentBanner } from '@/components/site/PaymentBanner';
 import { TermsText } from '@/components/super-app/kyc/TermsText';
 import { partnerTermsService } from '@/services/partner-terms.service';
@@ -95,7 +96,7 @@ export function CompanyPageTabs({ onOpen }: { onOpen?: (key: CompanyPageKey) => 
   const partnerTerms = usePartnerTerms(showsPartnerTerms);
 
   const isShown = (key: CompanyPageKey) => {
-    if (key === 'PARTNER_TERMS') return showsPartnerTerms && Boolean(partnerTerms.data?.sections.length);
+    if (key === 'PARTNER_TERMS') return showsPartnerTerms && Boolean(partnerTerms.data?.sections?.length);
     if (key === 'DELETE_ACCOUNT' && !isLoggedIn) return false;
     return Boolean(pages[key].data);
   };
@@ -204,7 +205,7 @@ export function CompanyDrawerFooter() {
       {/* SSLCommerz's own Payment Channels banner, at the very end (owner, 2026-12-08). */}
       <PaymentBanner isCompactOnly />
       <p className="text-[12px] font-medium text-muted">
-        © {new Date().getFullYear()} {company?.name ?? ''}
+        {copyrightLine(company?.name)}
       </p>
     </footer>
   );
