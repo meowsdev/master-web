@@ -135,35 +135,39 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
         </ul>
       )}
 
+      {/*
+        * The action on its own (owner, 2026-12-18): no box drawn around it, and the button is only as wide as its
+        * words. The box stays for the "Publish it?" question, which is a panel of text, not a frame round a button.
+        */}
       {mode !== 'HISTORY' && (
-        <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[12px]">
-          {isConfirming ? (
-            <>
-              <p className="text-[13px] font-semibold text-ink">Publish it?</p>
-              <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">
-                This becomes version {(current?.version ?? 0) + 1}. Every approved partner is asked to read and accept the new terms the next time they open the app; new applicants see these when they submit their KYC.
-              </p>
-              <div className="mt-[10px] flex gap-[8px]">
-                <button type="button" disabled={publish.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">
-                  Not now
-                </button>
-                <button type="button" disabled={publish.isPending} onClick={() => publish.mutate()} className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-                  {publish.isPending ? 'Publishing...' : 'Yes, publish it'}
-                </button>
-              </div>
-            </>
-          ) : (
+        isConfirming ? (
+          <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[12px]">
+            <p className="text-[13px] font-semibold text-ink">Publish it?</p>
+            <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">
+              This becomes version {(current?.version ?? 0) + 1}. Every approved partner is asked to read and accept the new terms the next time they open the app; new applicants see these when they submit their KYC.
+            </p>
+            <div className="mt-[10px] flex flex-wrap gap-[8px]">
+              <button type="button" disabled={publish.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:opacity-50">
+                Not now
+              </button>
+              <button type="button" disabled={publish.isPending} onClick={() => publish.mutate()} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white disabled:bg-primary-disabled">
+                {publish.isPending ? 'Publishing...' : 'Yes, publish it'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-[20px] flex flex-col items-start gap-[6px]">
             <button
               type="button"
               disabled={!canPublish}
               onClick={() => setIsConfirming(true)}
-              className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+              className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
               Publish as a new version
             </button>
-          )}
-          {!isChanged && !isConfirming && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">It can only be published once something changes.</p>}
-        </div>
+            {!isChanged && <p className="text-[12px] font-medium text-muted">It can only be published once something changes.</p>}
+          </div>
+        )
       )}
     </div>
   );

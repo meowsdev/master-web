@@ -347,31 +347,32 @@ function Composer({ adminId, channel, initialRole, onSent }: { adminId: string; 
       )}
       {when === 'LATER' && !isScheduleValid && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">Choose a time in the future.</p>}
 
-      <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[12px]">
-        {isConfirming ? (
-          <>
-            <p className="text-[13px] font-semibold text-ink">{when === 'NOW' ? `Send to ${count} people now?` : `Send to ${count} people at ${scheduleDate ? dateTime(scheduleDate.toISOString()) : ''}?`}</p>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">A sent message cannot be taken back. A scheduled one can be cancelled before it goes out.</p>
-            <div className="mt-[10px] flex gap-[8px]">
-              <button type="button" disabled={send.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:opacity-50">
-                No
-              </button>
-              <button type="button" disabled={send.isPending} onClick={() => send.mutate()} className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-                {send.isPending ? 'Sending...' : 'Yes, send it'}
-              </button>
-            </div>
-          </>
-        ) : (
+      {/* The action on its own: no box drawn round it, and only as wide as its words (owner, 2026-12-18). */}
+      {isConfirming ? (
+        <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[12px]">
+          <p className="text-[13px] font-semibold text-ink">{when === 'NOW' ? `Send to ${count} people now?` : `Send to ${count} people at ${scheduleDate ? dateTime(scheduleDate.toISOString()) : ''}?`}</p>
+          <p className="mt-[4px] text-[12px] font-medium text-muted">A sent message cannot be taken back. A scheduled one can be cancelled before it goes out.</p>
+          <div className="mt-[10px] flex flex-wrap gap-[8px]">
+            <button type="button" disabled={send.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:opacity-50">
+              No
+            </button>
+            <button type="button" disabled={send.isPending} onClick={() => send.mutate()} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white disabled:bg-primary-disabled">
+              {send.isPending ? 'Sending...' : 'Yes, send it'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-[20px] flex">
           <button
             type="button"
             disabled={!canSend}
             onClick={() => setIsConfirming(true)}
-            className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+            className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
             {when === 'NOW' ? 'Send' : 'Schedule it'}
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

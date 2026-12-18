@@ -184,17 +184,18 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
 
       {mode === 'PREVIEW' && <SitePageView page={draft} />}
 
-      <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[12px]">
+      {/* The action on its own: no box drawn round it, and only as wide as its word (owner, 2026-12-18). */}
+      <div className="mt-[20px] flex flex-col items-start gap-[6px]">
         <button
           type="button"
           disabled={!canSave || save.isPending}
           onClick={() => save.mutate()}
-          className="h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+          className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
           {save.isPending ? 'Saving...' : 'Save'}
         </button>
-        {!isChanged && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">It can only be saved once something changes.</p>}
-        {isChanged && !draft.title && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">Write a title.</p>}
+        {!isChanged && <p className="text-[12px] font-medium text-muted">It can only be saved once something changes.</p>}
+        {isChanged && !draft.title && <p className="text-[12px] font-medium text-muted">Write a title.</p>}
       </div>
     </div>
   );
