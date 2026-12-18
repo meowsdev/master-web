@@ -25,6 +25,7 @@ import {
 } from '@/services/company-profile.service';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { PANEL_ICON_COLUMN_CLASS, PanelIconButton } from '@/components/super-app/PanelIconButton';
 // Before the shrink (lib/image-compress): a camera photo of up to 20MB is made small before upload.
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
@@ -60,18 +61,13 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const { data, isLoading, isError } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get });
 
+  // The same corner button every profile panel has (PanelIconButton), not a look of its own (owner, 2026-12-18).
   const modeButton = (
-    <button
-      type="button"
+    <PanelIconButton
+      icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon}
+      label={mode === 'view' ? 'Edit company profile' : 'Back to preview'}
       onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
-      aria-label={mode === 'view' ? 'Edit company profile' : 'Back to preview'}
-      title={mode === 'view' ? 'Edit company profile' : 'Preview'}
-      className={`flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-colors ${
-        mode === 'view' ? 'bg-secondary/40 text-primary hover:bg-secondary' : 'bg-surface text-ink hover:bg-line'
-      }`}
-    >
-      <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={20} strokeWidth={1.8} />
-    </button>
+    />
   );
 
   return (
@@ -95,12 +91,7 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">Company profile could not be loaded. Try again later.</p>}
       {data && mode === 'view' && (
-        <div className="flex w-full flex-col gap-[16px]">
-          <p className="rounded-[10px] bg-secondary/40 px-[12px] py-[8px] text-center text-[13px] font-medium text-ink">
-            Clients, specialists and partners see this at the top of their Support chat.
-          </p>
-          {/* Only what this editor changes (owner, 2026-12-07): the logo above, the name and the tagline, as members
-              see them. The other parts have their own rows in Settings. */}
+        <div className="flex w-full flex-col gap-[16px]">     
           <div className="flex w-full flex-col items-center gap-[8px] text-center">
             <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{data.name || <Skeleton className="h-[18px] w-[160px] rounded-[4px]" />}</h2>
             <p className="text-[15px] font-medium text-muted">{data.tagline || <Skeleton className="h-[12px] w-[220px] rounded-[4px]" />}</p>
@@ -156,7 +147,7 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
       <div className="col-start-2">
         <ProfilePhoto photoUrl={logoUrl} onPick={canChange ? (file) => void changeLogo(file) : undefined} isUploading={isUploading} label="Change company logo" isLogo />
       </div>
-      <div className="flex flex-col items-end gap-[10px] justify-self-end">{sideButtons}</div>
+      <div className={`${PANEL_ICON_COLUMN_CLASS} justify-self-end`}>{sideButtons}</div>
     </div>
   );
 }

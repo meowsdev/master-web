@@ -83,17 +83,7 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
 
   return (
     <div className="pb-[24px]">
-      <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
-        {current ? (
-          <>
-            <span className="font-semibold text-ink">Version {current.version}</span> is in force ({formatDate(current.publishedAt)}). Changing and publishing here makes a new version; the earlier ones are not deleted, so who agreed to which text can always be shown.
-          </>
-        ) : (
-          <>
-            <span className="font-semibold text-ink">No terms are published yet.</span> Partners cannot send a verification until these are written and published here. Later changes make new versions; the earlier ones are never deleted, so who agreed to which text can always be shown.
-          </>
-        )}
-      </p>
+     
       <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="Terms editor" rowClassName="px-0 py-[12px]" />
 
       {mode === 'EDIT' && (
@@ -122,7 +112,7 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
             <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2.5} />
             Add a new section
           </button>
-          <p className="mt-[8px] text-[12px] font-medium text-muted">Write each point on its own line. Empty sections and empty lines are dropped.</p>
+         
         </>
       )}
 

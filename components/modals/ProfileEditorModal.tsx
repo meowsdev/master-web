@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { railIconClass } from '@/components/super-app/RailIconButton';
+import { PANEL_ICON_COLUMN_CLASS, PanelIconButton } from '@/components/super-app/PanelIconButton';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
@@ -112,35 +112,27 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
    * The column fits beside the photo on phones too.
    */
   const soundButton = onToggleSound && (
-    <button
-      type="button"
+    <PanelIconButton
+      icon={soundEnabled ? Notification01Icon : NotificationOff01Icon}
+      label={soundEnabled ? 'Sound on' : 'Sound off'}
       role="switch"
-      aria-checked={Boolean(soundEnabled)}
-      aria-label="Sound notifications"
-      title={soundEnabled ? 'Sound on' : 'Sound off'}
+      isActive={Boolean(soundEnabled)}
       onClick={onToggleSound}
-      className={railIconClass(false)}
-    >
-      <HugeiconsIcon icon={soundEnabled ? Notification01Icon : NotificationOff01Icon} size={22} strokeWidth={1.7} />
-    </button>
+    />
   );
 
 
   const avatarRow = (
     <div className="relative flex w-full justify-center">
       <ProfilePhoto photoUrl={user.profilePhoto ?? null} onPick={(file) => void changePhoto(file)} isUploading={isUploadingPhoto} />
-      <div className="absolute right-0 top-0 flex flex-col items-end gap-[10px]">
+      <div className={`absolute right-0 top-0 ${PANEL_ICON_COLUMN_CLASS}`}>
         {/* Nothing to switch to while the profile has to be completed: the form is the only screen. */}
         {!mustComplete && (
-        <button
-          type="button"
-          onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
-          aria-label={mode === 'view' ? 'Edit profile' : 'Cancel editing'}
-          title={mode === 'view' ? 'Edit profile' : 'Cancel'}
-          className={railIconClass(false)}
-        >
-          <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={22} strokeWidth={1.7} />
-        </button>
+          <PanelIconButton
+            icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon}
+            label={mode === 'view' ? 'Edit profile' : 'Cancel editing'}
+            onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
+          />
         )}
         {soundButton}
       </div>
