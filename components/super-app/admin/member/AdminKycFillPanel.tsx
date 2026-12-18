@@ -10,19 +10,12 @@ import { OrderSelect } from '@/components/modals/place-order/OrderField';
 import { useAdminMember } from '@/hooks/useAdminMember';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { KycGender, MemberKyc, partnerKycService } from '@/services/partner-kyc.service';
-import {
-  STEP_NUMBERS,
-  ContactsStep,
-  DocumentsStep,
-  KycDraft,
-  PersonalStep,
-  PartnerTermsView,
-  STEPS,
-  StepBar,
-  emptyKycDraft,
-  kycMissingByStep,
-  localPhone,
-} from '../../kyc/PartnerKycPanel';
+import { KycDraft, STEPS, STEP_NUMBERS, emptyKycDraft, kycMissingByStep, localPhone } from '../../kyc/kyc-draft';
+import { PartnerTermsView } from '../../kyc/PartnerTermsView';
+import { StepBar } from '../../kyc/StepBar';
+import { ContactsStep } from '../../kyc/steps/ContactsStep';
+import { DocumentsStep } from '../../kyc/steps/DocumentsStep';
+import { PersonalStep } from '../../kyc/steps/PersonalStep';
 import { partnerTermsService } from '@/services/partner-terms.service';
 
 import { LoadingState } from '@/components/ui/BrandLoader';

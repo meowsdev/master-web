@@ -23,8 +23,9 @@ import { PartnerPunctualitySection } from './PartnerPunctualitySection';
 import { PartnerKycSection } from './PartnerKycSection';
 import { ModeratedReviewList } from './ModeratedReviewList';
 import { SpecialistPartnerControl } from './SpecialistPartnerControl';
+import { roleLabelsFor } from '@/lib/role-labels';
 
-const ROLE_LABEL = { PARTNER: 'Partner', SPECIALIST: 'Specialist', CLIENT: 'Client' } as const;
+const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST', 'CLIENT');
 
 /*
  * Right-hand "details" panel of a partner, specialist or client, opened from the name in a support

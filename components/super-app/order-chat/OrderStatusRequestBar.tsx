@@ -6,8 +6,9 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Clock01Icon } from '@hugeicons/core-free-icons';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { Order, OrderStatus } from '@/types/order.types';
+import { roleLabelsFor } from '@/lib/role-labels';
 
-const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist', CLIENT: 'Client' };
+const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST', 'CLIENT');
 
 const barButtonClass = 'h-[34px] shrink-0 cursor-pointer rounded-[10px] px-[14px] text-[13px] font-semibold disabled:cursor-not-allowed';
 

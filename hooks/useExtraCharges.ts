@@ -1,11 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { extraChargeService } from '@/services/extra-charge.service';
+import { apiErrorMessage } from '@/lib/api-error';
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return Array.isArray(message) ? message[0] : message || fallback;
-};
 
 /**
  * Extra-charge requests of one order, plus the client's approve/reject actions.
@@ -19,7 +16,7 @@ export function useExtraCharges(orderId: string, userId: string) {
   const { data: requests = [] } = useQuery({
     queryKey: requestsKey,
     queryFn: () => extraChargeService.list(orderId),
-    refetchInterval: 4000,
+    refetchInterval: 15000,
   });
 
   const refreshAfterAnswer = () => {

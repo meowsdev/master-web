@@ -13,6 +13,7 @@ import { formatLongDate } from '../../partner/earnings/earnings-format';
 import { WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, payoutDestination } from '../../partner/earnings/withdrawal-labels';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { SidebarEmpty, SidebarError, SidebarScroll } from '../../SidebarList';
 const STATUSES: WithdrawalStatus[] = ['PENDING', 'PAID', 'REJECTED', 'CANCELLED'];
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = STATUSES.map((status) => WITHDRAWAL_STATUS_LABEL[status]);
@@ -55,15 +56,15 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <SidebarScroll>
         {!list.isLoading && (
           <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">
             Pending in total: {formatTaka(waitingTotal)} · showing {visible.length.toLocaleString('en-GB')}
           </p>
         )}
         {list.isLoading && <LoadingState />}
-        {list.isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">It could not be loaded.</p>}
-        {!list.isLoading && !list.isError && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">There is no withdrawal request.</p>}
+        {list.isError && <SidebarError>It could not be loaded.</SidebarError>}
+        {!list.isLoading && !list.isError && visible.length === 0 && <SidebarEmpty>There is no withdrawal request.</SidebarEmpty>}
         {visible.map((item) => {
           const name = partnerDisplayName(item.partner);
           return (
@@ -92,7 +93,7 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
             </button>
           );
         })}
-      </div>
+      </SidebarScroll>
     </>
   );
 }

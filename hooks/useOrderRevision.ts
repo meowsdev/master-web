@@ -4,11 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { FinishRevisionRequest, orderCompletionService } from '@/services/order-completion.service';
 import { revisionService } from '@/services/revision.service';
+import { apiErrorMessage } from '@/lib/api-error';
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || fallback;
-};
 
 /** Every order list and order screen, so whoever is looking sees the revision at once. */
 const isOrderQuery = (key: readonly unknown[]) => typeof key[0] === 'string' && key[0].includes('order');

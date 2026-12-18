@@ -5,14 +5,8 @@ import { Order, OrderPerson, OrderPersonRole } from '@/types/order.types';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { SupportAvatar } from '../support/SupportAvatar';
+import { ORDER_PEOPLE_LABEL } from '@/lib/role-labels';
 
-const ROLE_LABEL: Record<OrderPersonRole, string> = {
-  CLIENT: 'Client',
-  PARTNER: 'Partner',
-  SPECIALIST: 'Specialist',
-  COUNSELOR: 'Counselor',
-  ADMIN: 'Office',
-};
 
 /**
  * Who each role sees on the avatar row, first one by name and photo, the rest as small photos (owner, 2026-12-10):
@@ -53,7 +47,7 @@ interface PersonButtonProps {
 }
 
 function PersonButton({ person, sizeClass, className = '', asSpan, onOpen, children }: PersonButtonProps) {
-  const title = `${ROLE_LABEL[person.role]}: ${person.name ?? ''}`.trim();
+  const title = `${ORDER_PEOPLE_LABEL[person.role]}: ${person.name ?? ''}`.trim();
   const open = (event: MouseEvent | KeyboardEvent) => {
     event.stopPropagation();
     event.preventDefault();
@@ -107,7 +101,7 @@ export function OrderPeopleStack({ order, variant = 'header' }: OrderPeopleStack
     <span className="flex min-w-0 shrink items-center gap-[8px]">
       <PersonButton person={lead} asSpan={asSpan} onOpen={openProfile} sizeClass={isRow ? 'size-[18px] text-[10px]!' : 'size-[28px] text-[13px]!'}>
         {/* Phones: the photo only (the title needs the room); the name is in its tooltip. */}
-        <span className={`truncate text-ink ${isRow ? 'text-[13px] font-medium' : 'hidden max-w-[140px] text-[14px] font-semibold sm:inline'}`}>{lead.name ?? ROLE_LABEL[lead.role]}</span>
+        <span className={`truncate text-ink ${isRow ? 'text-[13px] font-medium' : 'hidden max-w-[140px] text-[14px] font-semibold sm:inline'}`}>{lead.name ?? ORDER_PEOPLE_LABEL[lead.role]}</span>
       </PersonButton>
       {others.length > 0 && (
         <span className="flex shrink-0 items-center">

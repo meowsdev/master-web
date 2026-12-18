@@ -15,6 +15,7 @@ import { chatUnreadKey, useChatUnread } from './useChatUnread';
 import { supportUnreadKey, useMySupportThread, useSupportUnreadForStaff } from './useSupportChat';
 import { notificationsKey, notificationsUnreadKey } from './useNotifications';
 import { AppNotification } from '@/types/notification.types';
+import { roleLabelsFor } from '@/lib/role-labels';
 
 interface ChatNotificationsProps {
   userId?: string | null;
@@ -22,15 +23,7 @@ interface ChatNotificationsProps {
   playSound: (type: 'receive') => void;
 }
 
-const ROLE_LABEL: Record<string, string> = {
-  CLIENT: 'Client',
-  PARTNER: 'Partner',
-  SPECIALIST: 'Specialist',
-  ADMIN: 'Admin',
-  MANAGER: 'Manager',
-  COUNSELOR: 'Counselor',
-  SUPPORT: 'Support',
-};
+const ROLE_LABEL = roleLabelsFor('CLIENT', 'PARTNER', 'SPECIALIST', 'ADMIN', 'MANAGER', 'COUNSELOR', 'SUPPORT');
 
 const isWatching = () => typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus();
 
@@ -113,6 +106,11 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       refreshUnread();
       refreshSupport();
       void queryClient.invalidateQueries({ queryKey: notificationsUnreadKey(userId) });
+      // The chat on screen is read again too: its own clock is only a slow fallback (useOrderChat,
+      // useSupportChat), so a message that arrived while the connection was down must come in now.
+      const { orderId, supportThreadId } = useOpenChatStore.getState();
+      if (orderId) void queryClient.invalidateQueries({ queryKey: ['order-chat-messages', userId, orderId] });
+      if (supportThreadId) void queryClient.invalidateQueries({ queryKey: ['support-messages', userId, supportThreadId] });
     };
     // An admin paid or rejected this partner's withdrawal (the words came as a Support message): their lists refresh.
     const refreshWithdrawals = () => {

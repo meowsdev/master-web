@@ -19,6 +19,7 @@ import { StatTile } from '../../partner/earnings/StatTile';
 import { formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-format';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { SidebarEmpty, SidebarError } from '../../SidebarList';
 type Tab = 'SUMMARY' | 'MONTHLY' | 'PARTNERS';
 const TABS = [
   { id: 'SUMMARY', label: 'Summary' },
@@ -48,7 +49,7 @@ export function AdminEarningsSidebar({ user, onPartnerOpened }: { user: User; on
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[24px]">
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">The earnings could not be loaded.</p>}
+        {isError && <SidebarError>The earnings could not be loaded.</SidebarError>}
         {data && tab === 'SUMMARY' && <Summary report={data} />}
         {data && tab === 'MONTHLY' && <Monthly report={data} />}
         {data && tab === 'PARTNERS' && <Partners report={data} onPartnerOpened={onPartnerOpened} />}
@@ -125,7 +126,7 @@ function Monthly({ report }: { report: AdminEarningsReport }) {
 
 function Partners({ report, onPartnerOpened }: { report: AdminEarningsReport; onPartnerOpened: () => void }) {
   const openPanel = useOrderPanelStore((state) => state.open);
-  if (report.partners.length === 0) return <p className="p-[24px] text-center text-[14px] font-medium text-muted">No order is finished yet.</p>;
+  if (report.partners.length === 0) return <SidebarEmpty>No order is finished yet.</SidebarEmpty>;
 
   return (
     <div className="mt-[4px] flex flex-col">

@@ -12,16 +12,7 @@ import { LevelPill } from '@/components/super-app/partner/earnings/LevelTab';
 import { MemberVerifyTick } from '@/components/super-app/MemberVerifyTick';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
-const ROLE_LABELS: Record<string, string> = {
-  CLIENT: 'Client',
-  PARTNER: 'Partner',
-  SPECIALIST: 'Specialist',
-  ADMIN: 'Admin',
-  MANAGER: 'Manager',
-  SUPPORT: 'Support',
-  HR: 'HR',
-  COUNSELOR: 'Counselor',
-};
+import { roleLabel } from '@/lib/role-labels';
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
@@ -72,7 +63,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
             {data.role === 'PARTNER' && data.level ? (
               <LevelPill level={data.level} />
             ) : (
-              <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{ROLE_LABELS[data.role] ?? data.role}</span>
+              <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{roleLabel(data.role) ?? data.role}</span>
             )}
             {place && <span className="text-[13px] font-medium text-muted">{place}</span>}
           </div>

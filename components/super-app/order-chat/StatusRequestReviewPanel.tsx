@@ -11,26 +11,15 @@ import { formatFollowUpAt } from '@/lib/follow-up';
 import { CompletionReview } from './CompletionReviewPanel';
 import { EMPTY_AMOUNT_ROW, sumAmountRows, toAmountRows } from './AmountRowsEditor';
 import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, ClientPaidQuestion, isCostsReady, isPaidReady, PaidAnswer, paidPayload, paidText } from './CloseQuestions';
+import { roleLabelsFor } from '@/lib/role-labels';
+import { apiErrorMessage } from '@/lib/api-error';
+import { ReviewRow, commissionOf } from './review-panel-parts';
 
 const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer'];
-const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist' };
+const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST');
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || fallback;
-};
 
-/** Same rule as the backend (commissionFor): the order's percent of the amount, rounded to the taka. */
-const commissionOf = (amount: number, percent: number) => Math.round((amount * percent) / 100);
 
-function Row({ label, value, isStrong = false }: { label: string; value: string; isStrong?: boolean }) {
-  return (
-    <div className={`flex justify-between gap-[12px] ${isStrong ? 'mt-[8px] border-t border-line pt-[8px] text-[15px] font-semibold text-ink' : 'mt-[6px]'}`}>
-      <span>{label}</span>
-      <span className="text-right">{value}</span>
-    </div>
-  );
-}
 
 /** The requester's answer, as the form's starting values (the admin may change any of it). */
 function sentPaid(request: PendingOrderStatusRequest): PaidAnswer {
@@ -142,8 +131,8 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
       )}
 
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-        <Row label="Asked by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
-        <Row label="What was asked" value={asked} />
+        <ReviewRow label="Asked by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
+        <ReviewRow label="What was asked" value={asked} />
         <p className="mt-[8px] text-ink">Reason: &ldquo;{request.reason}&rdquo;</p>
         {/* A hold's follow-up with the client: it goes on the order when approved (the partner's to keep). */}
         {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">Follow-up: {formatFollowUpAt(request.followUpAt)}</p>}
@@ -168,12 +157,12 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
           <p className="font-semibold text-ink">The amounts once you approve</p>
           {paidAmount > 0 ? (
             <>
-              <Row label="Money the client paid (cash)" value={formatTaka(paidAmount)} />
-              {costsTotal > 0 && <Row label="Cost of parts" value={`− ${formatTaka(costsTotal)}`} />}
-              {costsTotal > 0 && <Row label="What is left (the commission base)" value={formatTaka(profit)} />}
-              <Row label="Platform commission rate" value={percentLabel} />
-              <Row label="The platform gets (taken from the partner’s wallet)" value={formatTaka(commission)} isStrong />
-              <Row label={costsTotal > 0 ? 'The partner gets (costs + their share)' : 'The partner gets'} value={formatTaka(paidAmount - commission)} />
+              <ReviewRow label="Money the client paid (cash)" value={formatTaka(paidAmount)} />
+              {costsTotal > 0 && <ReviewRow label="Cost of parts" value={`− ${formatTaka(costsTotal)}`} />}
+              {costsTotal > 0 && <ReviewRow label="What is left (the commission base)" value={formatTaka(profit)} />}
+              <ReviewRow label="Platform commission rate" value={percentLabel} />
+              <ReviewRow label="The platform gets (taken from the partner’s wallet)" value={formatTaka(commission)} isStrong />
+              <ReviewRow label={costsTotal > 0 ? 'The partner gets (costs + their share)' : 'The partner gets'} value={formatTaka(paidAmount - commission)} />
             </>
           ) : (
             <p className="mt-[6px]">{paid.paid === false ? 'No commission will be taken.' : 'Without an answer about the money there is nothing to work out.'}</p>

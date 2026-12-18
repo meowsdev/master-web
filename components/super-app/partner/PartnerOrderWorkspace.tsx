@@ -2,7 +2,7 @@
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useOrderReadState } from '@/hooks/useOrderReadState';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderInvoice } from '@/hooks/useOrderInvoice';
 import { useOrderChat } from '@/hooks/useOrderChat';
@@ -15,9 +15,7 @@ import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { AdvancePaymentCard } from '../order-chat/AdvancePaymentCard';
 import { PaymentAttemptCard } from '../order-chat/PaymentAttemptCard';
 import { ExtraChargeCard } from '../order-chat/ExtraChargeCard';
-import { MessageBubble } from '../order-chat/MessageBubble';
 import { withDaySeparators } from '../order-chat/DaySeparator';
-import { ChatHistoryScroll } from '../order-chat/ChatHistoryScroll';
 import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
 import { ClientAvatar } from './ClientAvatar';
 import { ClientRatingCard } from './ClientRatingCard';
@@ -26,7 +24,6 @@ import { OrderDeliveryCard } from '../order-chat/OrderDeliveryCard';
 import { QuoteCard } from '../order-chat/QuoteCard';
 import { OrderTimingCard } from '../order-chat/OrderTimingCard';
 import { useScheduleChangeItems } from '../order-chat/ScheduleChangeCard';
-import { ScheduleChangeDialog } from '../order-chat/ScheduleChangeDialog';
 import { canChangeSchedule } from '@/lib/schedule-change';
 import { deliveryCardAt, useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
@@ -44,6 +41,9 @@ import { PartnerPaymentNote } from './PartnerPaymentNote';
 import { partnerOrderTitle } from './partner-order-filters';
 import { RevisionCard } from '../order-chat/RevisionCard';
 import { ExpenseClaimsCard } from '../order-chat/ExpenseClaimsCard';
+import { OrderChatTimeline } from '../order-chat/OrderChatTimeline';
+import { OrderMessageEntry } from '../order-chat/OrderMessageEntry';
+import { OrderScheduleChangeDialog } from '../order-chat/OrderScheduleChangeDialog';
 
 interface PartnerOrderWorkspaceProps {
   order: Order;
@@ -101,7 +101,7 @@ export function PartnerOrderWorkspace({ order, userId, onBack, onUpdateStatus, i
         // The client's review, read-only (it arrives only once published: blind reviews).
         return <ReceivedReviewCard order={order} viewer="PARTNER" />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} readState={readState} />;
+        return <OrderMessageEntry message={entry.message} order={order} userId={userId} unread={unread} readState={readState} />;
       default:
         return null;
     }
@@ -129,8 +129,6 @@ export function PartnerOrderWorkspace({ order, userId, onBack, onUpdateStatus, i
   // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
   // A day pill before the first thing of each day, the way WhatsApp reads (owner, 2026-12-10).
   const items = withDaySeparators(onlyLoaded(allItems, messages, older.hasMore));
-  const lastKey = items.at(-1)?.key;
-  const lastMessage = messages.at(-1);
 
   return (
     <>
@@ -177,26 +175,12 @@ export function PartnerOrderWorkspace({ order, userId, onBack, onUpdateStatus, i
       {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
       <OngoingCallBar scope="ORDER" scopeId={order.id} />
 
-      <ChatHistoryScroll
-        className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]"
-        firstKey={items[0]?.key}
-        lastKey={lastKey}
-        lastIsMine={Boolean(lastMessage && lastKey === `message-${lastMessage.id}` && lastMessage.senderId === userId)}
-        hasOlder={older.hasMore}
-        isLoadingOlder={older.isLoading}
-        onLoadOlder={older.load}
-      >
-        {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
-      </ChatHistoryScroll>
+      <OrderChatTimeline items={items} messages={messages} userId={userId} older={older} />
 
       <PartnerOrderComposer order={order} draft={draft} onDraftChange={setDraft} onSubmit={submit} canSend={canSend} onSendVoice={sendVoice} isSendingVoice={isSendingVoice} onSendImage={sendImage} isSendingImage={isSendingImage} onChooseAction={(kind) => openPanel(order.id, kind)} canAssignWorker={isPartnerViewer} invoice={invoice} arrival={{ canMark: Boolean(order.timing?.canMarkArrived), isPending: markArrived.isPending, mark: () => markArrived.mutate() }} schedule={{ canChange: canChangeSchedule(order), isWaiting: Boolean(schedule.pending), change: () => setIsChangingSchedule(true) }} />
       <PartnerOrderPanels order={order} userId={userId} viewer={viewer} />
       {isChangingSchedule && (
-        <ScheduleChangeDialog
-          order={order}
-          onClose={() => setIsChangingSchedule(false)}
-          onConfirm={(date, timeSlot) => schedule.request.mutate({ scheduledDate: date, timeSlot })}
-        />
+        <OrderScheduleChangeDialog order={order} userId={userId} onClose={() => setIsChangingSchedule(false)} />
       )}
     </>
   );

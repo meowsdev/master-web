@@ -7,7 +7,7 @@ import { authService } from '@/services/auth.service';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User, UserRole } from '@/types/auth.types';
-import { myKycQueryKey } from '../kyc/PartnerKycPanel';
+import { myKycQueryKey } from '../kyc/kyc-draft';
 
 /** What the Switch Account dialog is asking. CHOOSE: which side (a specialist has three). */
 export type SwitchPrompt = 'BECOME_PARTNER' | 'TO_PARTNER' | 'TO_CLIENT' | 'TO_SPECIALIST' | 'CHOOSE';

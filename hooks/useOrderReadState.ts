@@ -13,7 +13,7 @@ export function useOrderReadState(orderId: string | null | undefined, isEnabled 
     queryKey: ['order-read-state', orderId],
     queryFn: () => chatService.getOrderReadState(orderId!),
     enabled: Boolean(orderId) && isEnabled,
-    refetchInterval: 10000,
+    refetchInterval: 20000,
     staleTime: 5000,
   });
   return data;

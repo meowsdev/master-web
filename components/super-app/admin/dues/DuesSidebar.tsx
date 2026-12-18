@@ -16,6 +16,7 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { formatNumber } from '../../partner/earnings/earnings-format';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { SidebarEmpty, SidebarError } from '../../SidebarList';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = ['Reminder needed', 'Orders blocked'] as const;
 const DUE_SUB_CHIPS = ['All', ...FILTERS].map((id) => ({ id, label: id }));
@@ -147,7 +148,7 @@ export function DuesListBody({
           <ChipRow label="Due filter" chips={DUE_SUB_CHIPS} activeId={innerFilter} onSelect={setInnerFilter} rowClassName="pb-[6px] pt-[2px]" />
         )}
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">The due list could not be loaded.</p>}
+        {isError && <SidebarError>The due list could not be loaded.</SidebarError>}
 
         {data && (
           <div className="mb-[8px] mt-[4px] rounded-[14px] bg-[#fdecec] p-[14px]">
@@ -189,7 +190,7 @@ export function DuesListBody({
           </div>
         )}
 
-        {!summaryOnly && data && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{data.count === 0 ? 'No partner owes anything.' : 'Nobody matches this filter.'}</p>}
+        {!summaryOnly && data && visible.length === 0 && <SidebarEmpty>{data.count === 0 ? 'No partner owes anything.' : 'Nobody matches this filter.'}</SidebarEmpty>}
 
         {!summaryOnly && visible.map((row) => (
           <div key={row.partnerId} className={`flex items-center gap-[8px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${openMemberId === row.userId ? 'bg-surface' : ''}`}>

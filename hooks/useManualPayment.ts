@@ -4,13 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ManualPaymentProof, manualPaymentService } from '@/services/manual-payment.service';
 import { adminPendingRequestsKey, adminRequestCountsKey } from './useAdminRequests';
+import { apiErrorMessage } from '@/lib/api-error';
 
 export const myManualPaymentsKey = (orderId?: string) => ['manual-payments-mine', orderId ?? 'all'] as const;
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'The payment could not be sent.';
-};
 
 /** The company's bKash number. It changes almost never, so it is kept for the session. */
 export function useBkashNumber() {
@@ -55,7 +52,7 @@ export function useSubmitManualPayment(orderId?: string, onDone?: () => void) {
       void queryClient.invalidateQueries({ queryKey: myManualPaymentsKey(undefined) });
       onDone?.();
     },
-    onError: (error) => toast.error(apiErrorMessage(error)),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The payment could not be sent.')),
   });
 }
 
@@ -71,6 +68,6 @@ export function useDecideManualPayment(staffId: string | undefined) {
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });
     },
-    onError: (error) => toast.error(apiErrorMessage(error)),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The payment could not be sent.')),
   });
 }

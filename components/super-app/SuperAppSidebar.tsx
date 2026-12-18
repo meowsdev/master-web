@@ -5,7 +5,8 @@ import { SupportDirectorySidebar } from './support/SupportDirectorySidebar';
 import { supportRoleForTab, supportTabForRole } from './support/support-tabs';
 import { SupportHubTop } from './support/SupportHubTop';
 import { SpecialistOrdersSidebar } from './specialist/SpecialistOrdersSidebar';
-import { PartnerOrdersSidebar } from './partner/PartnerOrdersSidebar';
+import { JobsSidebar } from './order-history/JobsSidebar';
+import { PartnerProfileHeader } from './partner/PartnerProfileHeader';
 import { AdminOrdersSidebar } from './admin/AdminOrdersSidebar';
 import { AdminServicesSidebar } from './admin/AdminServicesSidebar';
 import { StaffSidebar } from './admin/staff/StaffSidebar';
@@ -192,15 +193,17 @@ export function SuperAppSidebar({
         <SpecialistOrdersSidebar user={user} onOrderOpened={() => { onLeaveSupport(); setMobileView('CHAT'); }} onOpenAuth={openAuth} onOpenSupport={onOpenSupport} isSupportOpen={isSupportOpen} />
       ) : isPartner && user ? (
         /* Partner: profile with due + Pay Now, search, chips, one row per order */
-        <PartnerOrdersSidebar
+        <JobsSidebar
+          variant="PARTNER"
           user={user}
           orders={partnerOrders}
           isLoading={isPartnerOrdersLoading}
-          activeOrderId={activeOrderId}
+          selectedOrderId={activeOrderId}
           onSelectOrder={(order) => {
             setActiveOrderId(order.id);
             setMobileView('CHAT');
           }}
+          profileSlot={<PartnerProfileHeader user={user} />}
           onOpenAuth={openAuth}
           onOpenSupport={onOpenSupport}
           isSupportOpen={isSupportOpen}

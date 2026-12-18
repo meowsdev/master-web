@@ -1,26 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { CreditCardIcon, Invoice01Icon, UserIcon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
-import { Order } from '@/types/order.types';
+import { Order, isSettled } from '@/types/order.types';
 import { PaymentMethods } from '../payment/PaymentMethods';
 import { PaymentSummaryCard } from './PaymentSummaryCard';
 import { useSettleWithNothingDue } from '@/hooks/useOrderPayment';
+import { CardLine } from './CardLine';
 
 const TIP_PRESETS = [50, 100];
 /** Same limit the backend enforces (MAX_TIP_AMOUNT). */
 const MAX_TIP = 5000;
 
-function Line({ icon, children }: { icon: IconSvgElement; children: React.ReactNode }) {
-  return (
-    <li className="flex items-center gap-[10px] text-[14px] font-semibold text-ink">
-      <HugeiconsIcon icon={icon} size={18} className="shrink-0" />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-    </li>
-  );
-}
 
 /*
  * "Service completed" card, shown once the partner finishes.
@@ -30,7 +23,6 @@ function Line({ icon, children }: { icon: IconSvgElement; children: React.ReactN
  * - Online, paid: payment success and a disabled "Paid" button.
  */
 export function CompletionCard({ order }: { order: Order }) {
-  const payment = order.paymentAndTip;
   // The chip and the typed amount are kept apart. Deriving the box from the total made "500" -> backspace
   // -> "50" match the ৳50 chip and blank the whole box.
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
@@ -39,9 +31,9 @@ export function CompletionCard({ order }: { order: Order }) {
   const [isPaying, setIsPaying] = useState(false);
   const settle = useSettleWithNothingDue(order.id);
 
-  if (!payment) return null;
+  if (!isSettled(order)) return null;
 
-  const isAwaitingPayment = payment.paymentMode === 'ONLINE' && payment.confirmationStatus === 'PENDING';
+  const isAwaitingPayment = order.paymentMode === 'ONLINE' && order.confirmationStatus === 'PENDING';
   const payableAmount = Number(order.dueAmount) + tipAmount;
   /*
    * The bill is already settled and no tip was added, so there is nothing to send: a bKash send money is at
@@ -60,9 +52,9 @@ export function CompletionCard({ order }: { order: Order }) {
       <h3 className="text-[14px] font-semibold">The service is complete!</h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <Line icon={Invoice01Icon}>Bill summary: service and parts: {formatTaka(order.totalPrice)}</Line>
-        {advanceTotal > 0 && <Line icon={Wallet01Icon}>Advance paid: −{formatTaka(advanceTotal)} • due: {formatTaka(order.dueAmount)}</Line>}
-        <Line icon={CreditCardIcon}>Paid by: online</Line>
+        <CardLine icon={Invoice01Icon}>Bill summary: service and parts: {formatTaka(order.totalPrice)}</CardLine>
+        {advanceTotal > 0 && <CardLine icon={Wallet01Icon}>Advance paid: −{formatTaka(advanceTotal)} • due: {formatTaka(order.dueAmount)}</CardLine>}
+        <CardLine icon={CreditCardIcon}>Paid by: online</CardLine>
         <li className="flex flex-wrap items-center gap-[8px] text-[14px] font-semibold">
           <HugeiconsIcon icon={UserIcon} size={18} className="shrink-0" />
           <span>Tip the specialist:</span>

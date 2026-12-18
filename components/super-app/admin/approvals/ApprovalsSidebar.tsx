@@ -14,6 +14,8 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { roleLabelsFor } from '@/lib/role-labels';
+import { SidebarEmpty, SidebarError, SidebarScroll } from '../../SidebarList';
 const TYPE_LABEL: Record<PendingRequestType, string> = {
   COMPLETED: 'Work done',
   HOLD: 'Hold',
@@ -34,7 +36,7 @@ const TYPES: PendingRequestType[] = ['COMPLETED', 'HOLD', 'CANCELLED', 'EXPENSE'
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = TYPES.map((type) => TYPE_LABEL[type]);
 
-const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist', ADMIN: 'Admin' };
+const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST', 'ADMIN');
 
 const shortTime = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -111,11 +113,11 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
         profileSlot={profileSlot ?? <StaffSidebarHeader user={user} />}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <SidebarScroll>
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">It could not be loaded.</p>}
+        {isError && <SidebarError>It could not be loaded.</SidebarError>}
         {!isLoading && !isError && visible.length === 0 && (
-          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{requests.length === 0 ? 'Nothing is waiting for approval.' : 'Nothing matched.'}</p>
+          <SidebarEmpty>{requests.length === 0 ? 'Nothing is waiting for approval.' : 'Nothing matched.'}</SidebarEmpty>
         )}
         {visible.map((request) => {
           const name = request.requestedByName || 'Partner';
@@ -206,7 +208,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
             </div>
           );
         })}
-      </div>
+      </SidebarScroll>
     </>
   );
 }

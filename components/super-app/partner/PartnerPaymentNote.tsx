@@ -1,12 +1,11 @@
-import { Order } from '@/types/order.types';
+import { Order, isSettled } from '@/types/order.types';
 import { PaymentSummaryCard } from '../order-chat/PaymentSummaryCard';
 
 /* The partner's view of the payment: a waiting note while the client has not paid, then the bill / tip / total card. */
 export function PartnerPaymentNote({ order, viewer = 'PARTNER' }: { order: Order; viewer?: 'PARTNER' | 'ADMIN' }) {
-  const payment = order.paymentAndTip;
-  if (!payment) return null;
+  if (!isSettled(order)) return null;
 
-  const isWaiting = payment.paymentMode === 'ONLINE' && payment.confirmationStatus === 'PENDING';
+  const isWaiting = order.paymentMode === 'ONLINE' && order.confirmationStatus === 'PENDING';
   if (!isWaiting) return <PaymentSummaryCard order={order} viewer={viewer} />;
 
   return (

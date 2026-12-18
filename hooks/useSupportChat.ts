@@ -7,9 +7,10 @@ import { useOpenChatStore } from '@/store/useOpenChatStore';
 import { SendSupportMessageInput, SupportMemberRole, SupportMessage } from '@/types/support-chat.types';
 import { CHAT_PAGE_SIZE } from './useOrderChat';
 
-// New messages arrive by polling: support chat is low-traffic, so no socket room is needed for it.
-const OPEN_CHAT_POLL_MS = 4000;
-const LIST_POLL_MS = 15000;
+// A new support message arrives by socket (supportNotification, useChatNotifications); these clocks are the
+// fallback for a dropped connection, not the way messages normally come in.
+const OPEN_CHAT_POLL_MS = 20000;
+const LIST_POLL_MS = 30000;
 const NO_MESSAGES: SupportMessage[] = [];
 
 /* Every query key carries the user id (AGENTS.md §7) so one account never reads another's cache. */
@@ -24,24 +25,29 @@ export function useSupportDirectory(userId: string, role: SupportMemberRole, sea
 
 export const supportUnreadKey = (userId: string | undefined) => ['support-unread', userId];
 
-/** Staff: unread member messages per list (partners, specialists, clients), for the rail's counts. */
+/**
+ * Staff: unread member messages per list (partners, specialists, clients), for the rail's counts. No clock: the
+ * backend sends `supportNotification` and `supportRead` to every support-staff account, and a reconnect refreshes
+ * it (useChatNotifications).
+ */
 export function useSupportUnreadForStaff(userId: string | undefined, isEnabled: boolean) {
   return useQuery({
     queryKey: supportUnreadKey(userId),
     queryFn: supportChatService.getUnreadForStaff,
     enabled: Boolean(userId) && isEnabled,
     staleTime: 30_000,
-    refetchInterval: 60_000,
   });
 }
 
-/** A partner/client's own thread id and unread count, for the rail's dot. */
+/**
+ * A partner/client's own thread id and unread count, for the rail's dot. No clock: a staff reply reaches this
+ * member as `supportNotification`, and reading their thread refreshes it here.
+ */
 export function useMySupportThread(userId: string, isEnabled: boolean) {
   return useQuery({
     queryKey: ['support-mine', userId],
     queryFn: supportChatService.getMine,
     enabled: isEnabled,
-    refetchInterval: LIST_POLL_MS,
   });
 }
 

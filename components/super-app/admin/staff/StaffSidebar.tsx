@@ -9,6 +9,7 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { SidebarEmpty, SidebarScroll } from '../../SidebarList';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = ['Manager', 'Support', 'HR', 'Counselor', 'Closed'] as const;
 
@@ -45,10 +46,10 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
         profileSlot={<StaffSidebarHeader user={user} action={{ label: 'Add a new staff member', onClick: () => openPanel(null, 'adminAddStaff') }} />}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <SidebarScroll>
         {!isLoading && <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">Staff in total: {visible.length.toLocaleString('en-GB')}</p>}
         {isLoading && <LoadingState />}
-        {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">No staff member was found.</p>}
+        {!isLoading && visible.length === 0 && <SidebarEmpty>No staff member was found.</SidebarEmpty>}
         {visible.map((person) => {
           const name = person.name || person.mobileNumber;
           const isOff = person.status !== 'ACTIVE';
@@ -76,7 +77,7 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
             </button>
           );
         })}
-      </div>
+      </SidebarScroll>
     </>
   );
 }

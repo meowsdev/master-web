@@ -9,6 +9,7 @@ import { uploadedFileSrc } from '@/lib/voice-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogBubble } from '@/components/call/CallLogBubble';
 import { useAuthStore } from '@/store/useAuthStore';
+import { roleLabelsFor } from '@/lib/role-labels';
 
 /** Only our own chat photo uploads are shown (the backend accepts no other path for a photo). */
 const isChatImagePath = (path: string | null | undefined): path is string => Boolean(path && /^\/uploads\/chat-images\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path));
@@ -22,15 +23,7 @@ const nameColor = (senderId: string) => {
   return NAME_COLORS[Math.abs(hash) % NAME_COLORS.length];
 };
 
-const ROLE_LABELS: Record<string, string> = {
-  CLIENT: 'Client',
-  PARTNER: 'Partner',
-  SPECIALIST: 'Specialist',
-  ADMIN: 'Admin',
-  MANAGER: 'Manager',
-  SUPPORT: 'Support',
-  COUNSELOR: 'Counselor',
-};
+const ROLE_LABELS = roleLabelsFor('CLIENT', 'PARTNER', 'SPECIALIST', 'ADMIN', 'MANAGER', 'SUPPORT', 'COUNSELOR');
 
 /** What an unread message shows: the highlight, and on the first one the "N unread" line above it. */
 export interface BubbleUnread {

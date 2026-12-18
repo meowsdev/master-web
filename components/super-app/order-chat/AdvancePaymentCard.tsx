@@ -1,18 +1,11 @@
-import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { CreditCardIcon, Invoice01Icon, Money01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { Order } from '@/types/order.types';
+import { paymentMethodLabelsFor } from '@/lib/payment-labels';
+import { CardLine } from './CardLine';
 
-function Line({ icon, children }: { icon: IconSvgElement; children: React.ReactNode }) {
-  return (
-    <li className="flex items-center gap-[10px] text-[14px] font-semibold text-ink">
-      <HugeiconsIcon icon={icon} size={18} className="shrink-0" />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-    </li>
-  );
-}
 
-const METHOD_LABEL: Record<string, string> = { BKASH: 'bKash', NAGAD: 'Nagad', CARD: 'Card' };
+const METHOD_LABEL = paymentMethodLabelsFor('BKASH', 'NAGAD', 'CARD');
 const formatTime = (isoDate: string) =>
   new Date(isoDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
 
@@ -38,10 +31,10 @@ export function AdvancePaymentCard({ order, index, viewer }: { order: Order; ind
       <h3 className="text-[14px] font-semibold">{isMine ? 'Advance payment complete' : 'The client paid an advance'}</h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <Line icon={Money01Icon}>This payment: {formatTaka(paidNow)}</Line>
-        <Line icon={CreditCardIcon}>Paid by: online ({METHOD_LABEL[payment.method] ?? payment.method})</Line>
-        <Line icon={Invoice01Icon}>Total bill: {formatTaka(billAtPayment)}</Line>
-        <Line icon={Wallet01Icon}>Paid so far: {formatTaka(paidSoFar)}</Line>
+        <CardLine icon={Money01Icon}>This payment: {formatTaka(paidNow)}</CardLine>
+        <CardLine icon={CreditCardIcon}>Paid by: online ({METHOD_LABEL[payment.method] ?? payment.method})</CardLine>
+        <CardLine icon={Invoice01Icon}>Total bill: {formatTaka(billAtPayment)}</CardLine>
+        <CardLine icon={Wallet01Icon}>Paid so far: {formatTaka(paidSoFar)}</CardLine>
       </ul>
 
       <footer className="mt-[16px] flex items-end justify-between">

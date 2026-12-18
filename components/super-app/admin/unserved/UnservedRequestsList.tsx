@@ -4,6 +4,7 @@ import { UnservedOrderRequest } from '@/services/unserved-order-requests.service
 import { UNSERVED_STATUS_LABEL, unservedPlace } from './useUnservedRequests';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { SidebarEmpty } from '../../SidebarList';
 
 const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 
@@ -13,7 +14,7 @@ const formatDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { d
  */
 export function UnservedRequestsList({ requests, isLoading, selectedId, onSelect }: { requests: UnservedOrderRequest[]; isLoading: boolean; selectedId: string | null; onSelect: (id: string) => void }) {
   if (isLoading) return <LoadingState />;
-  if (requests.length === 0) return <p className="p-[24px] text-center text-[14px] font-medium text-muted">There is no order from an uncovered area.</p>;
+  if (requests.length === 0) return <SidebarEmpty>There is no order from an uncovered area.</SidebarEmpty>;
 
   return (
     <>

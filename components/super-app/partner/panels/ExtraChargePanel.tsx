@@ -9,11 +9,8 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { extraChargeService } from '@/services/extra-charge.service';
 import { Order } from '@/types/order.types';
 import { AmountRow, AmountRowsEditor, EMPTY_AMOUNT_ROW, sumAmountRows, toAmountItems } from '../../order-chat/AmountRowsEditor';
+import { apiErrorMessage } from '@/lib/api-error';
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'Could not send the extra charge';
-};
 
 /*
  * Extra charge, as a right-hand panel. Nothing changes the order price here: the request goes to the
@@ -41,7 +38,7 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
       queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders', userId] });
       onClose();
     } catch (error) {
-      toast.error(apiErrorMessage(error));
+      toast.error(apiErrorMessage(error, 'Could not send the extra charge'));
     } finally {
       setIsSubmitting(false);
     }

@@ -4,6 +4,7 @@ import { QUOTE_ITEM_TYPE_LABEL } from '@/components/super-app/order-chat/QuoteIt
 import type { OrderQuote, OrderQuoteItem } from '@/types/catalog.types';
 import type { Order } from '@/types/order.types';
 import type { ExtraChargeRequest } from '@/types/extra-charge.types';
+import { paymentMethodLabelsFor } from '@/lib/payment-labels';
 
 interface QuotationApproval {
   name: string | null;
@@ -393,7 +394,7 @@ export function invoiceFromOrder(order: Order, quotes: OrderQuote[], extraCharge
   const advances = (order.advancePayments ?? []).map((payment) => ({ at: payment.createdAt, method: payment.method, amount: toNumber(payment.amount) }));
   const advancesTotal = advances.reduce((sum, advance) => sum + advance.amount, 0);
   // The backend records the whole bill as paid at settlement (advances included), so only the rest is new money.
-  const paidAtCompletion = Math.max(0, Math.round((toNumber(order.paymentAndTip?.serviceAmountPaid) - advancesTotal) * 100) / 100);
+  const paidAtCompletion = Math.max(0, Math.round((toNumber(order.serviceAmountPaid) - advancesTotal) * 100) / 100);
 
   return {
     code: `#${order.referenceCode}`,
@@ -419,8 +420,8 @@ export function invoiceFromOrder(order: Order, quotes: OrderQuote[], extraCharge
     grandTotal,
     advances,
     paidAtCompletion,
-    paymentMode: order.paymentAndTip?.paymentMode ?? null,
-    tip: toNumber(order.paymentAndTip?.tipAmount),
+    paymentMode: order.paymentMode ?? null,
+    tip: toNumber(order.tipAmount),
     due: toNumber(order.dueAmount),
   };
 }
@@ -483,7 +484,7 @@ const INVOICE_STYLE = `
   @media print { .inv { padding: 0; } }
 `;
 
-const METHOD_LABEL: Record<string, string> = { CASH: 'Cash', ONLINE: 'Online', BKASH: 'bKash', NAGAD: 'Nagad' };
+const METHOD_LABEL = paymentMethodLabelsFor('CASH', 'ONLINE', 'BKASH', 'NAGAD');
 const methodLabel = (method: string | null) => (method ? (METHOD_LABEL[method.toUpperCase()] ?? method) : '');
 
 export function invoiceMemoHtml(invoice: InvoiceMemo): string {

@@ -6,14 +6,9 @@ import { ordersService } from '@/services/orders.service';
 import { OrderStatusLogEntry, OrderStatusRequestEntry } from '@/types/order.types';
 import { ORDER_STATUS_BOX_LABEL } from './OrderStatusBox';
 import { paidText } from './CloseQuestions';
+import { roleLabelsFor } from '@/lib/role-labels';
 
-const ROLE_LABEL: Record<string, string> = {
-  ADMIN: 'Admin',
-  MANAGER: 'Manager',
-  COUNSELOR: 'Counselor',
-  PARTNER: 'Partner',
-  SPECIALIST: 'Specialist',
-};
+const ROLE_LABEL = roleLabelsFor('ADMIN', 'MANAGER', 'COUNSELOR', 'PARTNER', 'SPECIALIST');
 
 /**
  * The bubble's title and text. A status move reads "In progress → Cancelled", a hold "Hold" / "Resume". A row where
@@ -60,13 +55,13 @@ export function useStatusHistoryItems(orderId: string, showRequests = false): Ti
   const { data: entries = [] } = useQuery({
     queryKey: ['order-status-log', orderId],
     queryFn: () => ordersService.getStatusLog(orderId),
-    refetchInterval: 15_000,
+    refetchInterval: 30_000,
   });
   const { data: requests = [] } = useQuery<OrderStatusRequestEntry[]>({
     queryKey: ['order-status-requests', orderId],
     queryFn: () => ordersService.getStatusRequests(orderId),
     enabled: showRequests,
-    refetchInterval: 15_000,
+    refetchInterval: 30_000,
   });
 
   const bubbles: Array<Bubble & { key: string }> = [

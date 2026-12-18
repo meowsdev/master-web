@@ -22,6 +22,7 @@ import { isPhoneScreen } from '@/lib/is-phone';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { ServiceKindTabs, kindOf } from '../ServiceKindTabs';
 import type { ServiceKind } from '@/types/catalog.types';
+import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
 
 const NO_CATEGORY = 'No category';
 
@@ -161,9 +162,9 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
         profileSlot={<StaffSidebarHeader user={user} action={canEdit ? { label: 'New main service', onClick: newMainService } : undefined} />}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[24px]">
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading services...</p>}
-        {!isLoading && visibleEntries.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">No services match.</p>}
+      <SidebarScroll bottom="24px">
+        {isLoading && <SidebarLoading>Loading services...</SidebarLoading>}
+        {!isLoading && visibleEntries.length === 0 && <SidebarEmpty>No services match.</SidebarEmpty>}
         {visibleEntries.map((entry) => (
           <div key={entry.id} className={entry.isActive ? '' : 'opacity-60'}>
             <ServiceListItem service={entry} isSelected={entry.id === selectedId} onSelect={select} isDarkMode={false} />
@@ -179,7 +180,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
           Add New Services
         </button>
         )}
-      </div>
+      </SidebarScroll>
 
       {chipMenu && (
         <CategoryChipMenu

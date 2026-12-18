@@ -6,14 +6,8 @@ import { ChatReadPerson } from '@/services/chat.service';
 import { useMessageSeenStore } from '@/store/useMessageSeenStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { SupportAvatar } from '../support/SupportAvatar';
+import { ORDER_PEOPLE_LABEL } from '@/lib/role-labels';
 
-const ROLE_LABEL: Record<ChatReadPerson['role'], string> = {
-  CLIENT: 'Client',
-  PARTNER: 'Partner',
-  SPECIALIST: 'Specialist',
-  COUNSELOR: 'Counselor',
-  ADMIN: 'Office',
-};
 
 const seenAt = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
@@ -28,9 +22,9 @@ function PersonRow({ person, at }: { person: ChatReadPerson; at?: string | null 
     >
       <SupportAvatar name={person.name ?? ''} photo={person.photoUrl} sizeClass="size-[36px] text-[14px]!" />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[14px] font-semibold text-ink">{person.name ?? ROLE_LABEL[person.role]}</span>
+        <span className="truncate text-[14px] font-semibold text-ink">{person.name ?? ORDER_PEOPLE_LABEL[person.role]}</span>
         <span className="truncate text-[12px] font-medium text-muted">
-          {ROLE_LABEL[person.role]}
+          {ORDER_PEOPLE_LABEL[person.role]}
           {at ? ` · ${seenAt(at)}` : ''}
         </span>
       </span>

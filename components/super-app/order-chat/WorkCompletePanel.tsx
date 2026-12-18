@@ -14,6 +14,7 @@ import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { isDigitalOrder } from '@/hooks/useOrderDelivery';
 import { workExamples } from '@/lib/work-examples';
 import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
   { mode: 'ONLINE', title: 'Online payment', hint: 'A payment card goes to the client. The order completes when they press "Accept & Pay".' },
@@ -63,10 +64,6 @@ function PaymentModePicker({ order, value, onChange, isStaff = false }: { order:
   );
 }
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'Something went wrong completing the order.';
-};
 
 /*
  * "Work done" as a right-hand panel: how the client pays and, for cash, whether they gave a tip.
@@ -275,7 +272,7 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
       ]);
       onClose();
     } catch (error) {
-      toast.error(apiErrorMessage(error));
+      toast.error(apiErrorMessage(error, 'Something went wrong completing the order.'));
     } finally {
       setIsSubmitting(false);
     }

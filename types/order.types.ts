@@ -84,14 +84,31 @@ export interface ServiceRevision {
   updatedAt: string;
 }
 
-/** Payment record of an order. ONLINE means the partner asked for online payment and the client has not paid yet. */
-export interface OrderPaymentAndTip {
-  paymentMode: PaymentMode | 'ONLINE';
+/**
+ * An order's settlement: how it was paid, the bill that was paid, the tip, and whether the client has
+ * confirmed it. ONLINE means the partner asked for online payment and the client has not paid yet.
+ *
+ * These used to arrive as a nested `paymentAndTip` object, because the backend kept them in a table of
+ * their own. They are columns of the order now, so they arrive beside its other fields (owner,
+ * 2026-12-18). `paymentCreatedAt` is null until the order is settled: that is the check that replaces
+ * asking whether `paymentAndTip` was there.
+ */
+export interface OrderSettlement {
+  paymentMode: PaymentMode | 'ONLINE' | null;
   serviceAmountPaid: string | number;
   tipAmount: string | number;
   confirmationStatus: 'PENDING' | 'CONFIRMED' | 'DISPUTED' | 'EXPIRED';
-  createdAt: string;
-  updatedAt?: string;
+  /** Null until the order has been settled. */
+  paymentCreatedAt: string | null;
+  paymentUpdatedAt?: string | null;
+}
+
+/** Has this order been settled? The old question "is there a paymentAndTip object?". */
+export function isSettled(order: {
+  paymentCreatedAt?: string | null;
+  paymentMode?: PaymentMode | 'ONLINE' | null;
+}): boolean {
+  return Boolean(order.paymentCreatedAt && order.paymentMode);
 }
 
 /** Who is handling an order, as the backend words it for the client. */
@@ -282,7 +299,13 @@ export interface Order {
   reviewsPublishedAt?: string | null;
   /** The other side has reviewed (what they said stays hidden until yours is in or the time is up). */
   counterpartReviewed?: boolean;
-  paymentAndTip?: OrderPaymentAndTip | null;
+  paymentMode?: PaymentMode | 'ONLINE' | null;
+  serviceAmountPaid?: string | number;
+  tipAmount?: string | number;
+  confirmationStatus?: 'PENDING' | 'CONFIRMED' | 'DISPUTED' | 'EXPIRED';
+  /** Null until the order has been settled (was: no `paymentAndTip` object). */
+  paymentCreatedAt?: string | null;
+  paymentUpdatedAt?: string | null;
   /** Early payments (before the final settlement), oldest first. */
   advancePayments?: Array<{
     amount: string | number;

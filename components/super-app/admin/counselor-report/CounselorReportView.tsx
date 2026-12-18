@@ -9,6 +9,7 @@ import { CounselorOrderState, CounselorReport } from '@/types/counselor-report.t
 import { ChipRow } from '../../ChipRow';
 import { StatTile } from '../../partner/earnings/StatTile';
 import { formatLongDate, formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-format';
+import { SidebarError } from '../../SidebarList';
 
 const ALL_TIME = 'ALL';
 
@@ -46,7 +47,7 @@ export function CounselorReportView({ viewerId, counselorId }: { viewerId: strin
     <div className="pb-[24px]">
       <ChipRow chips={chips} activeId={period} onSelect={setPeriod} label="Period" rowClassName="pb-[12px]" />
       {isLoading && <LoadingState label="Loading the figures" />}
-      {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">The figures could not be loaded.</p>}
+      {isError && <SidebarError>The figures could not be loaded.</SidebarError>}
       {data && <ReportBody report={data} />}
     </div>
   );

@@ -12,8 +12,8 @@ export const notificationsUnreadKey = (userId: string | undefined) => ['notifica
 const EMPTY: NotificationsPage = { items: [], hasMore: false, unreadCount: 0 };
 
 /**
- * The bell's count. The socket refreshes it the moment something arrives (useChatNotifications); the minute timer
- * is only there for when the socket is down.
+ * The bell's count. It needs no clock of its own: the `notification` socket event refreshes it the moment
+ * something arrives, and a reconnect picks up whatever came while the connection was down (useChatNotifications).
  */
 export function useNotificationUnread() {
   const userId = useAuthStore((state) => state.user?.id);
@@ -22,7 +22,6 @@ export function useNotificationUnread() {
     queryFn: notificationsService.unreadCount,
     enabled: Boolean(userId),
     staleTime: 30_000,
-    refetchInterval: 60_000,
   });
   return data ?? 0;
 }

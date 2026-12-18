@@ -10,7 +10,7 @@ export function useAdminMember(adminId: string, memberId: string) {
   return useQuery({
     queryKey: ['admin-member', adminId, memberId],
     queryFn: () => adminMembersService.getDetails(memberId),
-    refetchInterval: 15000,
+    refetchInterval: 60000,
   });
 }
 

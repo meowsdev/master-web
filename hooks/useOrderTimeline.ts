@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ExtraChargeRequest } from '@/types/extra-charge.types';
 import { Message } from '@/types/chat.types';
-import { Order } from '@/types/order.types';
+import { Order, isSettled } from '@/types/order.types';
 
 export type TimelineEntry =
   | { key: string; at: number; kind: 'order' }
@@ -37,9 +37,9 @@ export function useOrderTimeline(order: Order, messages: Message[], extraCharges
       // An online payment that did not go through stays as history, next to the receipts (owner, 2026-12-17).
       entries.push({ key: `attempt-${attempt.tranId}`, at: toTime(attempt.createdAt), kind: 'paymentAttempt', index });
     });
-    if (order.paymentAndTip) {
+    if (isSettled(order)) {
       // Latest change: a revision's extra charges reuse this card, and it must show where the client is now.
-      const paymentAt = order.paymentAndTip.updatedAt ?? order.paymentAndTip.createdAt;
+      const paymentAt = order.paymentUpdatedAt ?? order.paymentCreatedAt;
       entries.push({ key: 'completion', at: toTime(paymentAt), kind: 'completion' });
     }
     if (order.isReviewPending || order.partnerReview) {

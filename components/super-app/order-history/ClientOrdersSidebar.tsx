@@ -1,7 +1,5 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { useRequestedOrderChip } from '@/store/useOrderListChipRequest';
 import { useMyOrders } from '@/hooks/useMyOrders';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { Order } from '@/types/order.types';
@@ -9,8 +7,9 @@ import { User } from '@/types/auth.types';
 import { ClientSidebarTop } from '../ClientSidebarTop';
 import { buildOrderTabLabel } from '../order-chat/order-labels';
 import { OrderHistoryListItem } from './OrderHistoryListItem';
-import { useOrderActivityStore } from '@/store/useOrderActivityStore';
-import { CLIENT_ORDER_LIST_CHIPS, compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '../order-list-filters';
+import { CLIENT_ORDER_LIST_CHIPS } from '../order-list-filters';
+import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
+import { useOrderListFiltering } from '@/hooks/useOrderListFiltering';
 
 interface ClientOrdersSidebarProps {
   user: User;
@@ -27,23 +26,12 @@ interface ClientOrdersSidebarProps {
  */
 export function ClientOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpenProfile, onOrderOpened }: ClientOrdersSidebarProps) {
   const { data: orders = [], isLoading } = useMyOrders(user.id);
-  const chipCounts = useMemo(() => countOrdersByChip(orders), [orders]);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
   const selectOrder = useOrderHistoryStore((state) => state.select);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilterChip, setActiveFilterChip] = useState('All');
-  // Support's call question ("about my order? yes") opens this list on the running orders.
-  useRequestedOrderChip(setActiveFilterChip);
-
-  // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).
-  const activityBumps = useOrderActivityStore((state) => state.bumps);
-  const visibleOrders = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return orders
-      .filter((order) => matchesOrderListFilter(order, activeFilterChip))
-      .filter((order) => !query || `${buildOrderTabLabel(order)} ${order.service?.name ?? ''} ${order.service?.category?.name ?? ''}`.toLowerCase().includes(query))
-      .sort(compareOrdersForChip(activeFilterChip, activityBumps));
-  }, [orders, searchQuery, activeFilterChip, activityBumps]);
+  const { searchQuery, setSearchQuery, activeFilterChip, setActiveFilterChip, chipCounts, visibleOrders } = useOrderListFiltering({
+    orders,
+    searchTextOf: (order) => `${buildOrderTabLabel(order)} ${order.service?.name ?? ''} ${order.service?.category?.name ?? ''}`,
+  });
 
   const handleSelect = (order: Order) => {
     selectOrder(user.id, order.id);
@@ -70,17 +58,17 @@ export function ClientOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpenP
         searchPlaceholder="Search orders..."
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading orders...</p>}
+      <SidebarScroll>
+        {isLoading && <SidebarLoading>Loading orders...</SidebarLoading>}
         {!isLoading && visibleOrders.length === 0 && (
-          <p className="p-[24px] text-center text-[14px] font-medium text-muted">
+          <SidebarEmpty>
             {orders.length === 0 ? 'You have not placed any order yet.' : 'No orders match.'}
-          </p>
+          </SidebarEmpty>
         )}
         {visibleOrders.map((order) => (
           <OrderHistoryListItem key={order.id} order={order} isSelected={order.id === openOrderId} onSelect={handleSelect} isClientList />
         ))}
-      </div>
+      </SidebarScroll>
     </>
   );
 }

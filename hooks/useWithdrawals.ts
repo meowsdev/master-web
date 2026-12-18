@@ -21,7 +21,9 @@ export function useMyWithdrawals(userId: string) {
     void queryClient.invalidateQueries({ queryKey: ['partner-wallet', userId] });
   };
 
-  const list = useQuery({ queryKey: ['partner-withdrawals', userId], queryFn: partnerWalletService.listWithdrawals, refetchInterval: 30000 });
+  // No clock: an admin paying or rejecting sends `withdrawalUpdated` to this partner (useChatNotifications), and
+  // the partner's own request or take-back refreshes it above.
+  const list = useQuery({ queryKey: ['partner-withdrawals', userId], queryFn: partnerWalletService.listWithdrawals });
 
   const request = useMutation({
     mutationFn: (input: NewWithdrawal) => partnerWalletService.requestWithdrawal(input),

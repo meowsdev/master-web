@@ -53,7 +53,7 @@ export function workCompleteState(order: Order): { label: string; isEnabled: boo
    */
   const nothingLeftToPay = Number(order.dueAmount ?? 0) <= 0;
   const isWaitingForOnlinePayment =
-    order.paymentAndTip?.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED && !nothingLeftToPay;
+    order.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED && !nothingLeftToPay;
   const isInRevision = Boolean(openRevision(order));
   // A cash Work Complete already sent: it waits for an admin's approval.
   const isWaitingForApproval = Boolean(waitingCompletion(order));
@@ -104,7 +104,7 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
 
   const isRunning = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   const isInProgress = order.orderStatus === OrderStatus.IN_PROGRESS;
-  const isWaitingForOnlinePayment = order.paymentAndTip?.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED;
+  const isWaitingForOnlinePayment = order.paymentMode === 'ONLINE' && order.orderStatus !== OrderStatus.COMPLETED;
   // A client's custom order has no price yet: the partner sends one after the visit, and the job cannot be
   // completed until the client accepts it.
   const isPricePending = Boolean(order.isPricePending);

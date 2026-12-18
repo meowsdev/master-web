@@ -3,7 +3,7 @@
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { useCall } from '@/hooks/useCall';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Calendar03Icon, Invoice03Icon } from '@hugeicons/core-free-icons';
 import { toast } from 'sonner';
@@ -27,19 +27,20 @@ import { ExtraChargeCard } from './ExtraChargeCard';
 import { QuoteCard } from './QuoteCard';
 import { OrderTimingCard } from './OrderTimingCard';
 import { useScheduleChangeItems } from './ScheduleChangeCard';
-import { ScheduleChangeDialog } from './ScheduleChangeDialog';
 import { canChangeSchedule, scheduleChangeLabel } from '@/lib/schedule-change';
 import { deliveryCardAt, useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
-import { MessageBubble } from './MessageBubble';
 import { withDaySeparators } from './DaySeparator';
-import { ChatHistoryScroll } from './ChatHistoryScroll';
 import { OrderChatComposer } from './OrderChatComposer';
 import { ReviewCard } from './ReviewCard';
 import { OrderDeliveryCard } from './OrderDeliveryCard';
 import { OrderDetailCard } from './OrderDetailCard';
 import { OrderCompletionCheckBanner, OrderHoldBanner } from './OrderHoldBar';
 import { useStatusHistoryItems } from './OrderStatusHistory';
+import { apiErrorMessage } from '@/lib/api-error';
+import { OrderChatTimeline } from './OrderChatTimeline';
+import { OrderMessageEntry } from './OrderMessageEntry';
+import { OrderScheduleChangeDialog } from './OrderScheduleChangeDialog';
 
 interface OrderChatPanelProps {
   order: Order;
@@ -47,10 +48,6 @@ interface OrderChatPanelProps {
   onOpenOrders?: () => void;
 }
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return Array.isArray(message) ? message[0] : message || fallback;
-};
 
 /*
  * One order's tab: the order card, then the chat between the client and whoever is
@@ -111,7 +108,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       case 'review':
         return <ReviewCard order={order} userId={userId} />;
       case 'message':
-        return <MessageBubble message={entry.message} isMine={entry.message.senderId === userId} unread={{ isUnread: unread.ids.has(entry.message.id), firstOfCount: entry.message.id === unread.firstId ? unread.count : undefined }} senderPhoto={order.people?.find((person) => person.userId === entry.message.senderId)?.photoUrl ?? null} readState={readState} />;
+        return <OrderMessageEntry message={entry.message} order={order} userId={userId} unread={unread} readState={readState} />;
     }
   };
 
@@ -136,8 +133,6 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   // Paged history (ChatHistoryScroll): what is older than the loaded messages waits until the reader scrolls up.
   // A day pill before the first thing of each day, the way WhatsApp reads (owner, 2026-12-10).
   const items = withDaySeparators(onlyLoaded(allItems, messages, older.hasMore));
-  const lastKey = items.at(-1)?.key;
-  const lastMessage = messages.at(-1);
 
   return (
     <>
@@ -147,17 +142,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
       <OrderCompletionCheckBanner order={order} />
       {/* A group call runs in this order and this person is not in it: "Ongoing call · Join now". */}
       <OngoingCallBar scope="ORDER" scopeId={order.id} />
-      <ChatHistoryScroll
-        className="flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto bg-surface p-[16px]"
-        firstKey={items[0]?.key}
-        lastKey={lastKey}
-        lastIsMine={Boolean(lastMessage && lastKey === `message-${lastMessage.id}` && lastMessage.senderId === userId)}
-        hasOlder={older.hasMore}
-        isLoadingOlder={older.isLoading}
-        onLoadOlder={older.load}
-      >
-        {items.map((item) => <Fragment key={item.key}>{item.node}</Fragment>)}
-      </ChatHistoryScroll>
+      <OrderChatTimeline items={items} messages={messages} userId={userId} older={older} />
 
       <ClientOrderPanels order={order} />
       <OrderChatComposer
@@ -180,11 +165,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
         onCall={() => void startCall({ scope: 'ORDER', scopeId: order.id })}
       />
       {isChangingSchedule && (
-        <ScheduleChangeDialog
-          order={order}
-          onClose={() => setIsChangingSchedule(false)}
-          onConfirm={(date, timeSlot) => schedule.request.mutate({ scheduledDate: date, timeSlot })}
-        />
+        <OrderScheduleChangeDialog order={order} userId={userId} onClose={() => setIsChangingSchedule(false)} />
       )}
     </>
   );

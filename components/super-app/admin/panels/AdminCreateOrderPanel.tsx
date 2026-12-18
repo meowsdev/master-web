@@ -22,6 +22,7 @@ import { FormPart } from '@/components/modals/place-order/FormPart';
 import { CustomPriceField, CustomServiceForm, EMPTY_CUSTOM_SERVICE, WorkTimeField, parseCustomOrderPrice, parseWorkTime } from './CustomServiceSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from '@/components/modals/catalog/CustomProblemSection';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems } from '../../order-chat/QuoteItemsEditor';
+import { apiErrorMessage } from '@/lib/api-error';
 
 /** "In how many days" → the delivery deadline as a date, read in the office's own day, never a day in the past. */
 export function deadlineFromDays(days: number): string {
@@ -39,10 +40,6 @@ export function deadlineFromDays(days: number): string {
  */
 export type OrderKind = 'EXISTING' | 'CUSTOM' | 'QUOTATION' | 'HOLD';
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'The order could not be created.';
-};
 
 /* One line under the number: a known client (details filled in), a new number, or a number that is not a client. */
 export function ClientLookupNote({ lookup }: { lookup: ClientLookup }) {
@@ -260,7 +257,7 @@ export function AdminCreateOrderPanel({
           );
       handlePlaced(order);
     } catch (error) {
-      if (!showAreaNotCovered(error)) toast.error(apiErrorMessage(error));
+      if (!showAreaNotCovered(error)) toast.error(apiErrorMessage(error, 'The order could not be created.'));
     } finally {
       setIsPlacingCustom(false);
     }

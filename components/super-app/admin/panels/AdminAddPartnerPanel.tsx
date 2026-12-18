@@ -11,18 +11,12 @@ import { KycGender, partnerKycService } from '@/services/partner-kyc.service';
 import { partnerTermsService } from '@/services/partner-terms.service';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { AreaPicker } from '../member/AdminKycFillPanel';
-import {
-  STEP_NUMBERS,
-  ContactsStep,
-  DocumentsStep,
-  KycDraft,
-  PersonalStep,
-  PartnerTermsView,
-  STEPS,
-  StepBar,
-  emptyKycDraft,
-  kycMissingByStep,
-} from '../../kyc/PartnerKycPanel';
+import { KycDraft, STEPS, STEP_NUMBERS, emptyKycDraft, kycMissingByStep } from '../../kyc/kyc-draft';
+import { PartnerTermsView } from '../../kyc/PartnerTermsView';
+import { StepBar } from '../../kyc/StepBar';
+import { ContactsStep } from '../../kyc/steps/ContactsStep';
+import { DocumentsStep } from '../../kyc/steps/DocumentsStep';
+import { PersonalStep } from '../../kyc/steps/PersonalStep';
 
 type Area = { districtId: number; upazilaId: number; name?: string | null };
 

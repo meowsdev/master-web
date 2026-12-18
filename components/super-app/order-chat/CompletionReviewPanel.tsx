@@ -9,27 +9,15 @@ import { ordersService } from '@/services/orders.service';
 import { Order, OrderStatusRequestEntry, PendingOrderStatusRequest } from '@/types/order.types';
 import { EMPTY_AMOUNT_ROW, sumAmountRows, toAmountRows } from './AmountRowsEditor';
 import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, isCostsReady } from './CloseQuestions';
+import { roleLabelsFor } from '@/lib/role-labels';
+import { apiErrorMessage } from '@/lib/api-error';
+import { ReviewRow, commissionOf, digitsOnly } from './review-panel-parts';
 
 const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer', 'partner-wallet', 'expense-claims'];
-const ROLE_LABEL: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist' };
+const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST');
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || fallback;
-};
 
-/** Same rule as the backend (commissionFor): the order's percent of the amount, rounded to the taka. */
-const commissionOf = (amount: number, percent: number) => Math.round((amount * percent) / 100);
-const digitsOnly = (text: string, max: number) => text.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, max);
 
-function Row({ label, value, isStrong = false }: { label: string; value: string; isStrong?: boolean }) {
-  return (
-    <div className={`flex justify-between gap-[12px] ${isStrong ? 'mt-[8px] border-t border-line pt-[8px] text-[15px] font-semibold text-ink' : 'mt-[6px]'}`}>
-      <span>{label}</span>
-      <span className="text-right">{value}</span>
-    </div>
-  );
-}
 
 function sentCosts(request: PendingOrderStatusRequest): CostsAnswer {
   const items = request.expenseItems ?? [];
@@ -120,8 +108,8 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
       )}
 
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-        <Row label="Sent by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
-        <Row label="Warned before" value={warnings > 0 ? `${warnings.toLocaleString('en-GB')} time${warnings === 1 ? '' : 's'}` : 'Never'} />
+        <ReviewRow label="Sent by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
+        <ReviewRow label="Warned before" value={warnings > 0 ? `${warnings.toLocaleString('en-GB')} time${warnings === 1 ? '' : 's'}` : 'Never'} />
         <p className="mt-[8px] text-ink">What was done: &ldquo;{request.reason}&rdquo;</p>
         <p className="mt-[8px]">
           {who} wrote: bill {formatTaka(sentBill)}
@@ -166,12 +154,12 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
 
       <div className="mt-[12px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
         <p className="font-semibold text-ink">The amounts once you approve</p>
-        <Row label="Bill" value={formatTaka(bill)} />
-        {advancePaid > 0 && <Row label="Already paid in the app (advance)" value={`− ${formatTaka(advancePaid)}`} />}
-        <Row label="Taken in cash" value={formatTaka(cash)} />
-        {costsTotal > 0 && <Row label="Cost of parts" value={`− ${formatTaka(costsTotal)}`} />}
-        <Row label="Platform commission rate" value={`${percent.toLocaleString('en-GB', { maximumFractionDigits: 2 })}%`} />
-        <Row label="The platform gets (added to the partner’s due)" value={formatTaka(commission)} isStrong />
+        <ReviewRow label="Bill" value={formatTaka(bill)} />
+        {advancePaid > 0 && <ReviewRow label="Already paid in the app (advance)" value={`− ${formatTaka(advancePaid)}`} />}
+        <ReviewRow label="Taken in cash" value={formatTaka(cash)} />
+        {costsTotal > 0 && <ReviewRow label="Cost of parts" value={`− ${formatTaka(costsTotal)}`} />}
+        <ReviewRow label="Platform commission rate" value={`${percent.toLocaleString('en-GB', { maximumFractionDigits: 2 })}%`} />
+        <ReviewRow label="The platform gets (added to the partner’s due)" value={formatTaka(commission)} isStrong />
       </div>
 
       <label className="mt-[12px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line p-[10px]">

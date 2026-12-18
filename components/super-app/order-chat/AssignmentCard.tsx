@@ -2,11 +2,11 @@
 
 import { ReactNode } from 'react';
 import { avatarTone } from '@/lib/avatar-tone';
-import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Alert02Icon, Calendar03Icon, Store01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus } from '@/types/order.types';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { buildOrderTabLabel, formatScheduleLine, formatMessageTime } from './order-labels';
+import { CardLine } from './CardLine';
 
 const STATUS_TEXT: Partial<Record<OrderStatus, string>> = {
   [OrderStatus.ACCEPTED]: 'Active',
@@ -15,15 +15,6 @@ const STATUS_TEXT: Partial<Record<OrderStatus, string>> = {
   [OrderStatus.CANCELLED]: 'Cancel',
 };
 
-function Line({ icon, children }: { icon: IconSvgElement; children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-[10px] text-[14px] font-semibold text-ink">
-      <HugeiconsIcon icon={icon} size={18} className="mt-[2px] shrink-0" />
-      {/* A long name with no spaces wraps inside the card instead of running under the photo. */}
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-    </li>
-  );
-}
 
 /** A name that opens the person's profile on the right, like a sender's name in the chat (WhatsApp's contact info). */
 function ProfileLink({ userId, children }: { userId?: string | null; children: ReactNode }) {
@@ -61,30 +52,30 @@ export function AssignmentCard({ order }: { order: Order }) {
             {card.partner ? (
               <>
                 {card.partner.name && (
-                  <Line icon={UserIcon}>
+                  <CardLine align="start" icon={UserIcon}>
                     Partner: <ProfileLink userId={card.partner.userId}>{card.partner.name}</ProfileLink>
-                  </Line>
+                  </CardLine>
                 )}
                 {card.specialist?.name && (
-                  <Line icon={Wrench01Icon}>
+                  <CardLine align="start" icon={Wrench01Icon}>
                     Specialist: <ProfileLink userId={card.specialist.userId}>{card.specialist.name}</ProfileLink>
-                  </Line>
+                  </CardLine>
                 )}
               </>
             ) : (
-              card.name && <Line icon={UserIcon}>{roleLabel}: {card.name}</Line>
+              card.name && <CardLine align="start" icon={UserIcon}>{roleLabel}: {card.name}</CardLine>
             )}
-            {card.workshopAddress && <Line icon={Alert02Icon}>Workshop: {card.workshopAddress}</Line>}
+            {card.workshopAddress && <CardLine align="start" icon={Alert02Icon}>Workshop: {card.workshopAddress}</CardLine>}
             {/* The shop is the partner's: its profile shows the shop's services, areas and reviews. */}
             {card.shopName && (
-              <Line icon={Store01Icon}>
+              <CardLine align="start" icon={Store01Icon}>
                 Shop name: <ProfileLink userId={card.partner?.userId}>{card.shopName}</ProfileLink>
-              </Line>
+              </CardLine>
             )}
             {detail && (
-              <Line icon={Calendar03Icon}>
+              <CardLine align="start" icon={Calendar03Icon}>
                 {formatScheduleLine(detail)}
-              </Line>
+              </CardLine>
             )}
           </ul>
         </div>

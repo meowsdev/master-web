@@ -4,13 +4,10 @@ import { useRef, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from 'sonner';
 import { adminService } from '@/services/admin.service';
+import { apiErrorMessage } from '@/lib/api-error';
 
 const isImageSource = (value: string) => /^(https?:)?\//.test(value);
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'The picture could not be saved';
-};
 
 interface PicturePickerProps {
   /** The stored picture: a link, an old emoji, or empty. */
@@ -32,7 +29,7 @@ export function PicturePicker({ value, onChange }: PicturePickerProps) {
     try {
       onChange(await adminService.uploadServicePicture(file));
     } catch (error) {
-      toast.error(apiErrorMessage(error));
+      toast.error(apiErrorMessage(error, 'The picture could not be saved'));
     } finally {
       setIsBusy(false);
     }

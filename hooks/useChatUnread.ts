@@ -10,8 +10,8 @@ const EMPTY: ChatUnread = { orders: {}, total: 0 };
 export const chatUnreadKey = (userId: string | undefined) => ['chat-unread', userId];
 
 /**
- * The signed-in person's unread chat messages, per order. Refreshed at once by the socket (useChatNotifications)
- * and, in case the socket is down, every minute.
+ * The signed-in person's unread chat messages, per order. It needs no clock of its own: `chatNotification`,
+ * `chatRead` and a reconnect all refresh it (useChatNotifications), and reading a chat refreshes it here.
  */
 export function useChatUnread(): ChatUnread & { isLoaded: boolean } {
   const userId = useAuthStore((state) => state.user?.id);
@@ -20,7 +20,6 @@ export function useChatUnread(): ChatUnread & { isLoaded: boolean } {
     queryFn: chatService.getUnread,
     enabled: Boolean(userId),
     staleTime: 30_000,
-    refetchInterval: 60_000,
   });
   return { ...(data ?? EMPTY), isLoaded: data !== undefined };
 }

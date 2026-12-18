@@ -13,11 +13,8 @@ import { PicturePicker } from '../PicturePicker';
 import { inputClass, lines, TabHeading } from './ServiceContentEditor';
 import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
+import { apiErrorMessage } from '@/lib/api-error';
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'The main service could not be created';
-};
 
 interface DraftFaq {
   question: string;
@@ -104,7 +101,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
       onClose();
       openMainService(category.id);
     },
-    onError: (error) => toast.error(apiErrorMessage(error)),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The main service could not be created')),
   });
 
   return (

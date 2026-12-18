@@ -10,14 +10,11 @@ import { Order, OrderStatus } from '@/types/order.types';
 import { CostsQuestion, ClientPaidQuestion, EMPTY_COSTS, EMPTY_PAID, costsPayload, isCostsReady, isPaidReady, paidPayload } from './CloseQuestions';
 import { sumAmountRows } from './AmountRowsEditor';
 import { HoldFollowUp, HoldFollowUpField } from './HoldFollowUpField';
+import { apiErrorMessage } from '@/lib/api-error';
 
 /** Every role's order list and this order's history; each refreshes after a change. */
 const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer'];
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'The status could not be changed';
-};
 
 /*
  * The status box's form, in the right-hand panel: why the status changes (everyone sees it in the status history)
@@ -69,7 +66,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
       toast.success(chosen.needsApproval ? (chosen.isClientRequest ? 'Your request was sent' : 'Sent for an admin’s approval') : 'The status was changed');
       onClose();
     },
-    onError: (error) => toast.error(apiErrorMessage(error)),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The status could not be changed')),
   });
 
   const missing = [

@@ -14,6 +14,7 @@ import { useAdminCatalog } from '../useAdminCatalog';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { hoursTextToMinutes, minutesToHoursText, sanitizeHoursInput } from '@/lib/duration';
 import { PriceUnit, Service } from '@/types/service.types';
+import { apiErrorMessage } from '@/lib/api-error';
 
 /** Countable services let the client pick how many (2 ACs = 2 x base price) when ordering. */
 const PRICE_UNIT_OPTIONS: Array<{ value: PriceUnit; label: string }> = [
@@ -22,10 +23,6 @@ const PRICE_UNIT_OPTIONS: Array<{ value: PriceUnit; label: string }> = [
   { value: 'PER_SQFT', label: 'Countable: per sq ft' },
 ];
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'The service could not be saved';
-};
 
 function Toggle({ label, isOn, onChange }: { label: string; isOn: boolean; onChange: (isOn: boolean) => void }) {
   return (
@@ -98,7 +95,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
       // After creating, the panel stays open on the new service so it can be refined.
       openPanel(savedId, 'adminService');
     },
-    onError: (error) => toast.error(apiErrorMessage(error)),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The service could not be saved')),
   });
 
   return (

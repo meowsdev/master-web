@@ -3,12 +3,14 @@
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import type { DueCashPayment } from '@/services/partner-wallet.service';
 import { formatLongDate } from './earnings-format';
+import { roleLabelsFor } from '@/lib/role-labels';
+import { paymentMethodLabelsFor } from '@/lib/payment-labels';
 
-const METHOD_LABEL = { CASH: 'Cash', BKASH: 'bKash', NAGAD: 'Nagad', CARD: 'Card' } as const;
+const METHOD_LABEL = paymentMethodLabelsFor('CASH', 'BKASH', 'NAGAD', 'CARD');
 const STATUS_LABEL = { PENDING: 'Pending', CONFIRMED: 'Deposited', REJECTED: 'Rejected' } as const;
 /** Waiting = warning amber, done = primary, rejected = danger (palette exceptions in CLAUDE.md). */
 const STATUS_CLASS = { PENDING: 'bg-[#fff4e5] text-[#b7791f]', CONFIRMED: 'bg-secondary text-ink', REJECTED: 'bg-[#fdecec] text-[#d64545]' } as const;
-const ROLE_LABEL: Record<string, string> = { ADMIN: 'Admin', COUNSELOR: 'Counselor' };
+const ROLE_LABEL = roleLabelsFor('ADMIN', 'COUNSELOR');
 
 const person = (who: { name: string | null; role: string } | null) => (who ? `${ROLE_LABEL[who.role] ?? ''} ${who.name ?? ''}`.trim() : 'Admin');
 

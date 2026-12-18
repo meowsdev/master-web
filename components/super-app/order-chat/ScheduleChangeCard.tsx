@@ -5,19 +5,10 @@ import { useOrderScheduleChange } from '@/hooks/useOrderScheduleChange';
 import { OrderScheduleChange } from '@/types/order-schedule.types';
 import { Order } from '@/types/order.types';
 import { chatActionClass, chatActionPlainClass } from './chat-action';
+import { roleLabel } from '@/lib/role-labels';
 
 const badgeClass = 'shrink-0 rounded-full px-[8px] py-[2px] text-[11px] font-semibold';
 
-const ROLE_LABEL: Record<string, string> = {
-  CLIENT: 'Client',
-  PARTNER: 'Partner',
-  SPECIALIST: 'Specialist',
-  ADMIN: 'Admin',
-  MANAGER: 'Manager',
-  SUPPORT: 'Support',
-  HR: 'HR',
-  COUNSELOR: 'Counselor',
-};
 
 /** "2026-12-14" → "14 December" (Bangla words, English digits), read as a calendar day. */
 const dayText = (iso: string) =>
@@ -77,7 +68,7 @@ function ScheduleChangeRow({
   isAnswering: boolean;
   onAnswer: (approve: boolean) => void;
 }) {
-  const who = change.isMine ? 'You' : (change.requestedByName || ROLE_LABEL[change.requestedByRole] || 'Someone');
+  const who = change.isMine ? 'You' : (change.requestedByName || roleLabel(change.requestedByRole) || 'Someone');
   // No hour window on either side: this is a digital order's delivery deadline, not a visit.
   const isDeadline = !change.fromSlot && !change.toSlot;
   const isWaiting = change.state === 'PENDING';

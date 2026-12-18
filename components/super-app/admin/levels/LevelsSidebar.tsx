@@ -15,6 +15,7 @@ import { LEVEL_SHORT_LABEL as LEVEL_LABEL, formatNumber } from '../../partner/ea
 import { LevelChip } from '../../partner/earnings/LevelTab';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { SidebarEmpty, SidebarError, SidebarScroll } from '../../SidebarList';
 const LEVELS: PartnerLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
 const LOCKED_FILTER = 'Locked';
 /** The sidebar adds its own "All" chip first. */
@@ -122,7 +123,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <SidebarScroll>
         {/* Settings: one row per page, each saying in one line what it is for. */}
         <section className="mt-[4px] overflow-hidden rounded-[14px] border border-line bg-white">
           <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">Settings (one set for every partner)</p>
@@ -205,8 +206,8 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         )}
 
         {isLoading && <LoadingState />}
-        {isError && <p className="p-[16px] text-center text-[14px] font-medium text-[#d64545]">The partner list could not be loaded.</p>}
-        {!isLoading && visible.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">Nobody matches this filter.</p>}
+        {isError && <SidebarError>The partner list could not be loaded.</SidebarError>}
+        {!isLoading && visible.length === 0 && <SidebarEmpty>Nobody matches this filter.</SidebarEmpty>}
 
         {visible.map((row) => {
           const isOpen = openKind === 'adminPartnerLevel' && openTarget === row.userId;
@@ -249,7 +250,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
             </div>
           );
         })}
-      </div>
+      </SidebarScroll>
 
       {isBulkMode && selected.size > 0 && (
         <div className="shrink-0 border-t border-line bg-white px-[16px] py-[12px]">

@@ -6,11 +6,8 @@ import { toast } from 'sonner';
 import { reviewService } from '@/services/review.service';
 import { Order } from '@/types/order.types';
 import { isReviewOpen, ReviewCardShell, ReviewComment, ReviewCommentInput, ReviewSubmitButton, ReviewWindowNote, StarRow } from './ReviewCardParts';
+import { apiErrorMessage } from '@/lib/api-error';
 
-const apiErrorMessage = (error: unknown) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || 'The review could not be sent';
-};
 
 /*
  * The client's one review of a completed order (blind: the partner side sees it only once both reviewed, or 72
@@ -29,7 +26,7 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
       toast.success('Thank you for your review!');
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] });
     },
-    onError: (error) => toast.error(apiErrorMessage(error)),
+    onError: (error) => toast.error(apiErrorMessage(error, 'The review could not be sent')),
   });
 
   if (sentReview) {

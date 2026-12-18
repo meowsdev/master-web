@@ -13,15 +13,12 @@ import { useOpenChatStore } from '@/store/useOpenChatStore';
 import { useReadOrderNotifications } from './useNotifications';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { chatUnreadKey, useChatUnread } from './useChatUnread';
+import { apiErrorMessage } from '@/lib/api-error';
 
 /** Messages per page: the newest this many open the chat; scrolling up loads this many older at a time. */
 export const CHAT_PAGE_SIZE = 15;
 const NO_MESSAGES: Message[] = [];
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return Array.isArray(message) ? message[0] : message || fallback;
-};
 
 /**
  * The messages of one order's tab, and sending into it, for either side of the chat.
@@ -61,7 +58,8 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'P
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => (page.length < CHAT_PAGE_SIZE ? undefined : page[page.length - 1]?.id),
     enabled: Boolean(conversation),
-    refetchInterval: 4000,
+    // Fallback only: chatNotification (useChatNotifications) brings a new message in at once.
+    refetchInterval: 20000,
   });
   const pages = messagesQuery.data?.pages;
   // Oldest first, as the timeline reads them.

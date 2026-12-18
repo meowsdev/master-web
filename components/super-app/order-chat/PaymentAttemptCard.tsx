@@ -2,6 +2,7 @@ import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Alert02Icon, Clock01Icon, CreditCardIcon, Money01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { Order } from '@/types/order.types';
+import { CardLine } from './CardLine';
 
 /*
  * An online payment that did not go through, kept in the chat as history (owner, 2026-12-17): the client, the
@@ -36,14 +37,6 @@ const LOOKS: Record<string, { title: string; note: string; tone: string; iconCla
 const formatTime = (isoDate: string) =>
   new Date(isoDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
 
-function Line({ icon, children }: { icon: IconSvgElement; children: React.ReactNode }) {
-  return (
-    <li className="flex items-center gap-[10px] text-[14px] font-semibold text-ink">
-      <HugeiconsIcon icon={icon} size={18} className="shrink-0" />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-    </li>
-  );
-}
 
 export function PaymentAttemptCard({ order, index }: { order: Order; index: number }) {
   const attempt = order.gatewayPayments?.[index];
@@ -58,8 +51,8 @@ export function PaymentAttemptCard({ order, index }: { order: Order; index: numb
       </h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <Line icon={Money01Icon}>Amount: {formatTaka(Number(attempt.amount))}</Line>
-        <Line icon={CreditCardIcon}>Paid by: online (SSLCommerz)</Line>
+        <CardLine icon={Money01Icon}>Amount: {formatTaka(Number(attempt.amount))}</CardLine>
+        <CardLine icon={CreditCardIcon}>Paid by: online (SSLCommerz)</CardLine>
       </ul>
 
       <p className="mt-[12px] text-[12px] font-medium leading-relaxed text-muted">

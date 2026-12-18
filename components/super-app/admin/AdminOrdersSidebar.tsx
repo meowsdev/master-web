@@ -24,6 +24,7 @@ import { ApprovalsSidebar } from './approvals/ApprovalsSidebar';
 import { useAdminRequestCounts } from '@/hooks/useAdminRequests';
 import { StaffOrdersView, useStaffOrdersViewStore } from '@/store/useStaffOrdersViewStore';
 import { useUnservedRequests } from './unserved/useUnservedRequests';
+import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
 
 
 /** Every order on the platform, newest first. The backend returns all of them for an admin. */
@@ -32,7 +33,8 @@ export function useAdminOrders(userId: string | undefined) {
     queryKey: ['admin-orders', userId],
     queryFn: () => ordersService.getOrders(),
     enabled: Boolean(userId),
-    refetchInterval: 5000,
+    // Fallback: adminRequest / counselor:order-assigned cover new requests, not a partner's status change.
+    refetchInterval: 20000,
   });
 }
 
@@ -133,7 +135,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         profileSlot={header}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <SidebarScroll>
         {/* Today's follow-ups (due or overdue: Unassigned and running holds) in the list shown (a counselor's own on
             My orders): one tap shows just them, soonest first; tapped again, back to All. */}
         {(followUpsToday > 0 || activeFilterChip === FOLLOW_UP_TODAY_FILTER) && (
@@ -146,8 +148,8 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
             <span className="text-[12px] underline">{activeFilterChip === FOLLOW_UP_TODAY_FILTER ? 'All orders' : 'View'}</span>
           </button>
         )}
-        {activeFilterChip !== UNSERVED_CHIP && isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading orders...</p>}
-        {activeFilterChip !== UNSERVED_CHIP && !isLoading && visibleOrders.length === 0 && <p className="p-[24px] text-center text-[14px] font-medium text-muted">{orders.length === 0 ? 'No orders yet.' : 'No orders match.'}</p>}
+        {activeFilterChip !== UNSERVED_CHIP && isLoading && <SidebarLoading>Loading orders...</SidebarLoading>}
+        {activeFilterChip !== UNSERVED_CHIP && !isLoading && visibleOrders.length === 0 && <SidebarEmpty>{orders.length === 0 ? 'No orders yet.' : 'No orders match.'}</SidebarEmpty>}
         {visibleOrders.map((order) => (
           <OrderHistoryListItem
             key={order.id}
@@ -172,7 +174,7 @@ export function AdminOrdersSidebar({ user, onOrderOpened, onOpenAuth }: { user: 
         {activeFilterChip === UNSERVED_CHIP && (isLoadingUnserved || visibleUnserved.length > 0 || visibleOrders.length === 0) && (
           <UnservedRequestsList requests={visibleUnserved} isLoading={isLoadingUnserved} selectedId={panelKind === 'adminUnserved' ? panelTarget : null} onSelect={(id) => openPanel(id, 'adminUnserved')} />
         )}
-      </div>
+      </SidebarScroll>
     </>
   );
 }

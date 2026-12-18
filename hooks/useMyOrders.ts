@@ -15,6 +15,7 @@ export function useMyOrders(userId: string | undefined) {
     queryFn: () => ordersService.getOrders(),
     enabled: Boolean(userId),
     staleTime: 10000,
-    refetchInterval: 5000,
+    // The other side's status changes have no socket event, so this clock is the only way they arrive.
+    refetchInterval: 20000,
   });
 }

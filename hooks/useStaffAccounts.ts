@@ -3,11 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { adminStaffService, AssignableRole, StaffRole } from '@/services/admin-staff.service';
+import { apiErrorMessage } from '@/lib/api-error';
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || fallback;
-};
 
 /** Bengali names of the positions, used on every staff screen. */
 export const STAFF_ROLE_LABEL: Record<string, string> = {

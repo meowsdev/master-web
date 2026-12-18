@@ -14,7 +14,7 @@ export function usePartnerWallet(userId: string | undefined) {
     queryKey: key,
     queryFn: partnerWalletService.getSummary,
     enabled: Boolean(userId),
-    refetchInterval: 15000,
+    refetchInterval: 60000,
   });
 
   const payDue = useMutation({

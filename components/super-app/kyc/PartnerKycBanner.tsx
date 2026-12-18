@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
-import { myKycQueryKey } from './PartnerKycPanel';
+import { myKycQueryKey } from './kyc-draft';
 
 const autoOpenedKey = (userId: string) => `kyc-auto-opened:${userId}`;
 

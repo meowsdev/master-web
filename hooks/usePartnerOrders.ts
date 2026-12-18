@@ -31,7 +31,8 @@ export function usePartnerOrders({ isPartner, userId, playSound }: UsePartnerOrd
     queryKey: ['partner-assigned-orders', userId],
     queryFn: () => ordersService.getOrders(),
     enabled: isPartner && Boolean(userId),
-    refetchInterval: isPartner ? 3000 : false,
+    // Fallback only: orderOffer / orderAssigned / orderRemoved (usePartnerOfferAlerts) bring a new order in at once.
+    refetchInterval: isPartner ? 30000 : false,
     staleTime: 1000 * 2,
   });
 

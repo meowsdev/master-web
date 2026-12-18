@@ -24,5 +24,5 @@ export const isDeliveredAwaitingAccept = (order: Order) =>
   isDigital(order) &&
   order.orderStatus === OrderStatus.IN_PROGRESS &&
   !order.completedAt &&
-  order.paymentAndTip?.paymentMode === 'ONLINE' &&
-  order.paymentAndTip.confirmationStatus === 'PENDING';
+  order.paymentMode === 'ONLINE' &&
+  order.confirmationStatus === 'PENDING';

@@ -10,7 +10,7 @@ export function useAssignablePartners(adminId: string, orderId: string) {
     queryKey: ['admin-assignable', adminId, orderId],
     queryFn: () => adminOrdersService.getAssignablePartners(orderId),
     // The order may be taken by a partner while the admin looks; a fresh list tells them in time.
-    refetchInterval: 10000,
+    refetchInterval: 20000,
   });
 }
 

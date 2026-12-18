@@ -3,7 +3,7 @@
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useServiceAreaLabel } from '@/hooks/useServiceAreaLabel';
-import { Order, OrderStatus, OrderUserProfile, ServiceRevision } from '@/types/order.types';
+import { Order, OrderStatus, OrderUserProfile, ServiceRevision, isSettled } from '@/types/order.types';
 import { Fact, Section } from '../admin/member/MemberParts';
 import { ORDER_STATUS_LABEL } from '../order-history/order-status';
 import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
@@ -276,8 +276,8 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         {Number(order.advancePaid) > 0 && <Fact label="Paid in advance">{formatTaka(order.advancePaid)}</Fact>}
         <Fact label="Due">{formatTaka(order.dueAmount)}</Fact>
         <Fact label="Status">{PAYMENT_STATUS_TEXT[order.paymentStatus] ?? order.paymentStatus}</Fact>
-        {order.paymentAndTip && <Fact label="Paid by">{order.paymentAndTip.paymentMode}</Fact>}
-        {order.paymentAndTip && Number(order.paymentAndTip.tipAmount) > 0 && <Fact label="Tip">{formatTaka(order.paymentAndTip.tipAmount)}</Fact>}
+        {isSettled(order) && <Fact label="Paid by">{order.paymentMode}</Fact>}
+        {isSettled(order) && Number(order.tipAmount ?? 0) > 0 && <Fact label="Tip">{formatTaka(order.tipAmount ?? 0)}</Fact>}
         {/* Who took the money: office information, never shown to the client or the partner (owner, 2026-12-12). */}
         {isStaffViewer && <PaymentReceivedBy orderId={order.id} />}
       </Section>

@@ -4,11 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { expenseClaimService } from '@/services/expense-claim.service';
 import { ExpenseItem } from '@/types/expense-claim.types';
+import { apiErrorMessage } from '@/lib/api-error';
 
-const apiErrorMessage = (error: unknown, fallback: string) => {
-  const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) || fallback;
-};
 
 /**
  * An order's job-cost claims and what can be done with them: the partner / specialist sends,
@@ -21,13 +18,13 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const { data: claims = [] } = useQuery({
     queryKey: key,
     queryFn: () => expenseClaimService.list(orderId),
-    refetchInterval: 10000,
+    refetchInterval: 30000,
   });
 
   const { data: status } = useQuery({
     queryKey: [...key, 'status'],
     queryFn: () => expenseClaimService.status(orderId),
-    refetchInterval: 10000,
+    refetchInterval: 30000,
   });
 
   // The commission (and a cash partner's due) changes on approval, so the order lists and wallet refresh too.

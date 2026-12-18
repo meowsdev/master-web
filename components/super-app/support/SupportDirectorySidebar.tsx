@@ -25,6 +25,8 @@ import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
 import { phoneSearchTerm, usePhoneTabJump } from './usePhoneTabJump';
 import { EMPTY_LOCATION_FILTER, isLocationFilterSet, matchesLocation, SupportLocationFilter, useDistricts } from './SupportLocationFilter';
+import { roleLabelsFor } from '@/lib/role-labels';
+import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
 
 const LEVEL_KEYS = Object.keys(LEVEL_FILTERS) as Array<keyof typeof LEVEL_FILTERS>;
 
@@ -55,7 +57,7 @@ const LABELS: Record<SupportMemberRole, { plural: string; placeholder: string }>
   CLIENT: { plural: 'clients', placeholder: 'Search clients...' },
 };
 
-const ROLE_LABELS: Record<string, string> = { PARTNER: 'Partner', SPECIALIST: 'Specialist', CLIENT: 'Client' };
+const ROLE_LABELS = roleLabelsFor('PARTNER', 'SPECIALIST', 'CLIENT');
 
 /* Staff's left list: every partner or client, people you already talk to first, with an unread badge. */
 export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth, topSlot, searchQuery: sharedSearch, onSearchChange, onSwitchRole }: SupportDirectorySidebarProps) {
@@ -167,7 +169,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         }
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <SidebarScroll>
         {/* Due: the total owed and a reminder to everyone listed, above the partners' own cards. */}
         {isDueView && <DuesListBody userId={user.id} searchQuery={searchQuery} summaryOnly />}
         {!isLoading && isRequestsView && (
@@ -180,9 +182,9 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
             {isFiltered ? `Showing ${visibleMembers.length} of ${members.length} ${labels.plural}` : `Total: ${members.length} ${labels.plural}`}
           </p>
         )}
-        {isLoading && <p className="p-[16px] text-center text-[14px] font-medium text-muted">Loading {labels.plural}...</p>}
+        {isLoading && <SidebarLoading>Loading {labels.plural}...</SidebarLoading>}
         {!isLoading && visibleMembers.length === 0 && (
-          <p className="p-[24px] text-center text-[14px] font-medium text-muted">{isRequestsView ? 'No application is waiting.' : isDueView ? 'No partner owes anything.' : isOrderBlockedView ? 'Nobody has orders blocked.' : `No ${labels.plural} found.`}</p>
+          <SidebarEmpty>{isRequestsView ? 'No application is waiting.' : isDueView ? 'No partner owes anything.' : isOrderBlockedView ? 'Nobody has orders blocked.' : `No ${labels.plural} found.`}</SidebarEmpty>
         )}
         {visibleMembers.map((member) => {
           const due = isDueView || isOrderBlockedView ? dueByUserId.get(member.id) : undefined;
@@ -252,7 +254,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
             </button>
           );
         })}
-      </div>
+      </SidebarScroll>
     </>
   );
 }

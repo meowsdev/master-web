@@ -9,6 +9,7 @@ import { User } from '@/types/auth.types';
 import { AppNotification } from '@/types/notification.types';
 import { ClientSidebarTop } from '../ClientSidebarTop';
 import { SupportAvatar } from '../support/SupportAvatar';
+import { SidebarScroll } from '../SidebarList';
 
 const ALL = 'All';
 const UNREAD = 'Unread';
@@ -103,7 +104,7 @@ export function NotificationsSidebar({
         )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]">
+      <SidebarScroll>
         {isLoading && <LoadingState />}
         {!isLoading && visible.length === 0 && (
           <p className="p-[24px] text-center text-[14px] font-medium leading-relaxed text-muted">
@@ -134,7 +135,7 @@ export function NotificationsSidebar({
             </span>
           </button>
         ))}
-      </div>
+      </SidebarScroll>
     </>
   );
 }
