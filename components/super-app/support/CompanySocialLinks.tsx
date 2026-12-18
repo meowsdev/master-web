@@ -29,8 +29,15 @@ export const SOCIAL_ICON: Record<SocialNetwork, IconSvgElement> = {
 };
 
 /*
+ * How many icons stand in one column beside the logo (owner, 2026-12-18): up to four make a single column; more than
+ * that split into two even columns, the taller one first. 4 = 4, 5 = 3 + 2, 6 = 3 + 3, 7 = 4 + 3, 8 = 4 + 4. This
+ * replaces a full column of six with a stub of two beside it.
+ */
+const columnRows = (count: number) => (count <= 4 ? count : Math.ceil(count / 2));
+
+/*
  * The company's social media, one small round icon per network that has a link, stacked down the right side beside
- * the logo (a second column starts after six). Nothing shows when no link is set. Each opens in a new tab.
+ * the logo in one or two even columns. Nothing shows when no link is set. Each opens in a new tab.
  */
 export function CompanySocialLinks({ social, layout = 'column' }: { social: CompanyShowcase['social']; layout?: 'column' | 'row' }) {
   const links = SOCIAL_NETWORKS.filter((network) => social[network]);
@@ -40,7 +47,8 @@ export function CompanySocialLinks({ social, layout = 'column' }: { social: Comp
   return (
     <nav
       aria-label="Social media"
-      className={isRow ? 'flex flex-wrap justify-center gap-[10px]' : 'grid grid-flow-col grid-rows-[repeat(6,auto)] justify-end gap-[8px]'}
+      style={isRow ? undefined : { gridTemplateRows: `repeat(${columnRows(links.length)}, auto)` }}
+      className={isRow ? 'flex flex-wrap justify-center gap-[10px]' : 'grid grid-flow-col justify-end gap-[8px]'}
     >
       {links.map((network) => (
         <a
