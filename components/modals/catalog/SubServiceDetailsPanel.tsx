@@ -173,7 +173,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
     <section className="rounded-[14px] border border-line bg-white p-[16px]">
       <div className="mb-[8px] flex items-center justify-between gap-[8px]">
         <p className="flex items-center gap-[8px] text-[15px] font-semibold text-ink">
-          <HugeiconsIcon icon={InformationCircleIcon} size={20} className="text-primary" />
+          <HugeiconsIcon icon={InformationCircleIcon} size={20} className="text-muted" />
           About this package
         </p>
         {canEdit && (

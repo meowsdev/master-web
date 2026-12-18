@@ -8,17 +8,14 @@ import { LoadingState } from '@/components/ui/BrandLoader';
 import { ORDER_CONFIRM_NOTICE_KEY, OrderConfirmSettings, orderConfirmFlowService } from '@/services/order-confirm-flow.service';
 import { PointListEditor } from './PointListEditor';
 
-const inputClass = 'h-[40px] w-full rounded-[8px] border border-line bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
-const areaClass = 'w-full rounded-[8px] border border-line bg-white p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none focus:border-primary';
-
 /*
- * Settings > "After an order is confirmed" (owner, 2026-12-17). An admin writes every word the client sees about
- * a placed order: the notice they agree to right after confirming it (the price and the amount of work may change
- * after the visit), and the offer to pay now that greets them while the order is running. Switched off, a client
- * sees neither.
+ * Settings > "After an order is confirmed" (owner, 2026-12-17). Two panels the client sees about a placed order:
+ * the notice they agree to right after confirming it, and the offer to pay now that greets them while the order
+ * runs. Switched off, a client sees neither.
  *
- * The two amounts below belong to an order whose price is not set yet (a custom job the partner prices after the
- * visit): what is asked for, and the most a client may pay while there is still no bill to measure it against.
+ * Only the lists are an admin's to write (owner, 2026-12-18): the points of the notice and what the client gets for
+ * paying early. Headings, first lines, button labels and the amount asked for are fixed in the code, the same on
+ * every order, so there is nothing here to retype and nothing to get wrong.
  */
 export function OrderConfirmNoticePanel({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -55,8 +52,6 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
     },
   });
 
-  const isAmountOrderWrong = form.pricePendingAdvance > form.pricePendingAdvanceMax;
-
   return (
     <div className="flex flex-col gap-[20px]">
       <Row title="Show these panels" hint="Off: no notice, no pay offer">
@@ -74,75 +69,28 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
       </Row>
 
       <Section title="1 · The notice" hint="Opens on confirm. The order stands either way.">
-        <Field label="Heading">
-          <input value={form.notice.noticeTitle} onChange={(event) => set('noticeTitle', event.target.value)} className={inputClass} aria-label="Notice heading" />
-        </Field>
-        <Field label="First words">
-          <textarea value={form.notice.noticeLead} onChange={(event) => set('noticeLead', event.target.value)} rows={2} className={areaClass} aria-label="Notice text" />
-        </Field>
         <Field label="The points they agree to">
           <PointListEditor points={form.notice.points} onChange={(points) => set('points', points)} addLabel="Add a point" />
         </Field>
-        <Field label="Agree button">
-          <input value={form.notice.agreeLabel} onChange={(event) => set('agreeLabel', event.target.value)} className={inputClass} aria-label="Agree button" />
-        </Field>
       </Section>
 
-      <Section title="2 · Pay now, while the order runs" hint="Shown once each time the client opens the site or the app, from the moment a partner accepts the order until nothing is owed or the work is done. Closing or skipping it ends it until they come back.">
-        <Field label="Heading">
-          <input value={form.notice.advanceTitle} onChange={(event) => set('advanceTitle', event.target.value)} className={inputClass} aria-label="Advance panel heading" />
-        </Field>
-        <Field label="First words">
-          <textarea value={form.notice.advanceLead} onChange={(event) => set('advanceLead', event.target.value)} rows={3} className={areaClass} aria-label="Advance panel text" />
-        </Field>
+      <Section title="2 · Pay now, while the order runs" hint="Shown once each visit while the order runs and money is owed.">
         <Field label="What they get for paying early">
           <PointListEditor points={form.notice.benefits} onChange={(benefits) => set('benefits', benefits)} addLabel="Add a benefit" />
         </Field>
-        <div className="flex gap-[10px]">
-          <Field label="Pay button">
-            <input value={form.notice.payLabel} onChange={(event) => set('payLabel', event.target.value)} className={inputClass} aria-label="Pay button" />
-          </Field>
-          <Field label="Skip button">
-            <input value={form.notice.skipLabel} onChange={(event) => set('skipLabel', event.target.value)} className={inputClass} aria-label="Skip button" />
-          </Field>
-        </div>
       </Section>
 
-      <Section title="An order with no price yet" hint="A custom job our partner prices after seeing the work. There is no bill, so these two amounts take its place.">
-        <div className="flex gap-[10px]">
-          <Field label="Advance asked for (৳)">
-            <input
-              type="number"
-              min={0}
-              value={form.pricePendingAdvance}
-              onChange={(event) => setForm((current) => ({ ...current, pricePendingAdvance: Number(event.target.value) || 0 }))}
-              className={inputClass}
-              aria-label="Advance asked for"
-            />
-          </Field>
-          <Field label="Most they may pay (৳)">
-            <input
-              type="number"
-              min={0}
-              value={form.pricePendingAdvanceMax}
-              onChange={(event) => setForm((current) => ({ ...current, pricePendingAdvanceMax: Number(event.target.value) || 0 }))}
-              className={inputClass}
-              aria-label="Most they may pay"
-            />
-          </Field>
-        </div>
-        {isAmountOrderWrong && <p className="text-[12px] font-medium text-[#d64545]">The advance asked for cannot be more than the most they may pay.</p>}
-      </Section>
-
+      {/* What the client is asked for is the bill itself; only a job with no price yet has a figure of its own. */}
       <p className="text-[12px] font-medium leading-relaxed text-muted">
-        An order nobody has been found for yet (Unassigned, or placed where no partner works) is never asked for money, whatever is written here.
+        The client is asked for the order&apos;s own price, and may change it. A custom job with no price yet is asked for ৳300. An order
+        nobody has been found for yet is never asked for money.
       </p>
 
       <button
         type="button"
-        disabled={save.isPending || isAmountOrderWrong}
+        disabled={save.isPending}
         onClick={() => save.mutate()}
-        className="h-[40px] cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+        className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled"
       >
         {save.isPending ? 'Saving...' : 'Save'}
       </button>

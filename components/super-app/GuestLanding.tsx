@@ -62,20 +62,32 @@ export function useLandingPages(): LandingPageItem[] {
       id: 'brand',
       node: (
         <PageBody isCentered>
-          {/* The logo, then the social icons in one line under it (owner, 2026-12-08; the drawer keeps its column). */}
-          <ProfilePhoto photoUrl={company.logoUrl} isLogo />
-          <CompanySocialLinks social={showcase.social} layout="row" />
-          <div className="flex flex-col items-center gap-[8px] text-center">
-            {company.name && <h2 className="text-[28px] font-bold tracking-[-0.6px] text-ink">{company.name}</h2>}
-            {company.tagline && <p className="max-w-[520px] text-[16px] font-medium text-muted">{company.tagline}</p>}
-          </div>
-          <CompanyQuickContact hotline={showcase.hotline.phone} whatsapp={showcase.social.whatsapp} />
-          {/* Our numbers on the same page as who we are (owner, 2026-12-08), not a page of their own. */}
-          {showcase.stats.length > 0 && (
-            <div className="mt-[12px] w-full">
-              <ShowcaseStats stats={showcase.stats} />
+          {/*
+           * Who we are, read top to bottom (owner, 2026-12-18): the logo with the name and tagline as one lockup,
+           * then the one thing to do (call / WhatsApp), then the numbers that back it up, and the social icons last,
+           * in one line (owner, 2026-12-08; the drawer keeps its column). Each part is its own group: 32px between
+           * them, 8–16px inside.
+           */}
+          <div className="flex w-full flex-col items-center gap-[32px]">
+            <div className="flex flex-col items-center gap-[18px]">
+              <ProfilePhoto photoUrl={company.logoUrl} isLogo />
+              <div className="flex flex-col items-center gap-[6px] text-center">
+                {company.name && <h2 className="text-[30px] font-bold leading-[1.2] tracking-[-0.8px] text-ink">{company.name}</h2>}
+                {company.tagline && <p className="max-w-[460px] text-[15px] font-medium leading-[1.55] text-muted">{company.tagline}</p>}
+              </div>
             </div>
-          )}
+            {/* The pair of buttons keeps a readable width instead of stretching the whole page. */}
+            <div className="w-full max-w-[400px]">
+              <CompanyQuickContact hotline={showcase.hotline.phone} whatsapp={showcase.social.whatsapp} />
+            </div>
+            {/* Our numbers on the same page as who we are (owner, 2026-12-08), not a page of their own. */}
+            {showcase.stats.length > 0 && (
+              <div className="w-full max-w-[560px]">
+                <ShowcaseStats stats={showcase.stats} />
+              </div>
+            )}
+            <CompanySocialLinks social={showcase.social} layout="row" />
+          </div>
         </PageBody>
       ),
     },

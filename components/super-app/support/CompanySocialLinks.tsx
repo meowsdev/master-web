@@ -40,7 +40,7 @@ export function CompanySocialLinks({ social, layout = 'column' }: { social: Comp
   return (
     <nav
       aria-label="Social media"
-      className={isRow ? 'flex flex-wrap justify-center gap-[12px]' : 'grid grid-flow-col grid-rows-[repeat(6,auto)] justify-end gap-[8px]'}
+      className={isRow ? 'flex flex-wrap justify-center gap-[10px]' : 'grid grid-flow-col grid-rows-[repeat(6,auto)] justify-end gap-[8px]'}
     >
       {links.map((network) => (
         <a
@@ -50,9 +50,10 @@ export function CompanySocialLinks({ social, layout = 'column' }: { social: Comp
           rel="noopener noreferrer"
           title={SOCIAL_LABEL[network]}
           aria-label={SOCIAL_LABEL[network]}
-          className={`flex items-center justify-center rounded-full border border-line bg-white text-ink transition-transform hover:scale-105 hover:text-primary ${isRow ? 'size-[44px]' : 'size-[34px] shadow-sm'}`}
+          // Quiet by default (owner, 2026-12-18): the row must not shout louder than the company's name above it.
+          className={`flex items-center justify-center rounded-full border border-line bg-white text-muted transition-colors hover:border-chip hover:text-ink ${isRow ? 'size-[38px]' : 'size-[34px] shadow-sm'}`}
         >
-          <HugeiconsIcon icon={SOCIAL_ICON[network]} size={isRow ? 22 : 18} strokeWidth={1.8} />
+          <HugeiconsIcon icon={SOCIAL_ICON[network]} size={isRow ? 19 : 18} strokeWidth={1.8} />
         </a>
       ))}
     </nav>

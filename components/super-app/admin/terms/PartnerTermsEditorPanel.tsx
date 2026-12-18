@@ -83,7 +83,6 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
 
   return (
     <div className="pb-[24px]">
-     
       <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="Terms editor" rowClassName="px-0 py-[12px]" />
 
       {mode === 'EDIT' && (

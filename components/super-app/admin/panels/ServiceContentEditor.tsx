@@ -130,7 +130,7 @@ export function HowToOrderTab({ id, steps }: { id: string; steps: string[] }) {
         <ol className="flex flex-col gap-[6px]">
           {preview.map((step, index) => (
             <li key={index} className="flex items-center gap-[8px] text-[13px] text-ink">
-              <span className="btn-outline-gradient flex size-[22px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold">{index + 1}</span>
+              <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-ink/5 text-[12px] font-bold text-muted">{index + 1}</span>
               {step}
             </li>
           ))}

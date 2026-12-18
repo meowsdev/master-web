@@ -109,10 +109,7 @@ export function WelcomeBannerManager() {
     <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">
       <div className="flex items-center justify-between gap-[8px]">
         <div className="flex flex-col">
-          <h3 className="text-[16px] font-semibold text-ink">The banner before login</h3>
-          <span className="text-[12px] font-medium text-muted">
-            A photo, audio or a YouTube video. At most {WELCOME_SLIDES_MAX} can be kept, and visitors see the newest {WELCOME_SLIDES_PUBLIC}.
-          </span>
+     
         </div>
         {!pendingAudio && youtubeLink === null && (
           <div className="flex shrink-0 items-center gap-[8px]">
@@ -137,13 +134,7 @@ export function WelcomeBannerManager() {
           event.target.value = '';
         }}
       />
-      {isFull && <p className="text-[12px] font-medium text-[#b7791f]">There are already {WELCOME_SLIDES_MAX}. Delete an old one to add a new one.</p>}
-      <p className="text-[11px] font-medium text-muted/80">
-        A photo up to {WELCOME_SLIDE_MAX_MB.IMAGE} MB, audio up to {WELCOME_SLIDE_MAX_MB.AUDIO} MB; a video is not uploaded, give a YouTube link. The banner is square (500×500), so the middle is what shows; the store buttons sit on the left.
-      </p>
-      <p className="text-[11px] font-medium text-muted/80">
-        A YouTube video plays on its own, muted; the next slide comes as soon as it ends, so it stays for as long as the video runs. Photos change every 4 seconds.
-      </p>
+    
 
       {youtubeLink !== null && (
         <div className="rounded-[12px] border border-line bg-surface p-[12px]">
@@ -205,7 +196,6 @@ export function WelcomeBannerManager() {
       )}
 
       {isLoading && <LoadingState />}
-      {!isLoading && slides.length === 0 && <p className="text-[13px] font-medium text-muted">Nothing here yet; visitors still see the earlier picture.</p>}
       <ul className="grid grid-cols-2 gap-[10px]">
         {slides.map((slide, position) => {
           const isShown = position < WELCOME_SLIDES_PUBLIC;

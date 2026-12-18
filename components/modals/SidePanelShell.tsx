@@ -26,6 +26,11 @@ interface SidePanelShellProps {
   blockOutside?: boolean;
   /** The App Store / Google Play badges at the bottom: only on the public panels (sign-in, service info), not on work panels. */
   showStoreBadges?: boolean;
+  /**
+   * true: another panel opening does not close this one. For a panel whose closing is an answer (the "pay now?"
+   * reminder): being pushed aside is not the client saying no, and it must not be taken for one (owner, 2026-12-18).
+   */
+  stayOpenForOthers?: boolean;
   /** Lighter text after the title, e.g. "( 3 Options available)". */
   titleNote?: string;
   /** Pinned under the scrolling body, e.g. the Tap to Schedule button. */
@@ -43,12 +48,12 @@ let lastPanelId = 0;
  * only in place of one another. Not closed this way: a panel that cannot be closed (unfinished sign-up) and one that
  * blocks the screen (sign-in), since nothing can be clicked past them.
  */
-function useOnlyOnePanelOpen(onClose: (() => void) | undefined, blockOutside: boolean) {
+function useOnlyOnePanelOpen(onClose: (() => void) | undefined, blockOutside: boolean, stayOpenForOthers: boolean) {
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
-  const isProtected = blockOutside || !onClose;
+  const isProtected = blockOutside || stayOpenForOthers || !onClose;
 
   useEffect(() => {
     const id = ++lastPanelId;
@@ -68,8 +73,8 @@ function useOnlyOnePanelOpen(onClose: (() => void) | undefined, blockOutside: bo
  * (Figma: 570px wide, 65px header with ✕ + title, store badges at the bottom of the public panels).
  * There is no click-outside-to-close: only the ✕ closes it.
  */
-export function SidePanelShell({ title, onClose, children, blockOutside = false, showStoreBadges = false, titleNote, footer, headerAction }: SidePanelShellProps) {
-  useOnlyOnePanelOpen(onClose, blockOutside);
+export function SidePanelShell({ title, onClose, children, blockOutside = false, showStoreBadges = false, stayOpenForOthers = false, titleNote, footer, headerAction }: SidePanelShellProps) {
+  useOnlyOnePanelOpen(onClose, blockOutside, stayOpenForOthers);
   // The middle canvas makes room beside any open panel (MainCanvasArea); a blocking one also holds back the
   // panels that open by themselves, so it is never covered.
   useRegisterSidePanel(blockOutside);

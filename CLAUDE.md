@@ -95,6 +95,28 @@ shows while the rest still loads.
   waiting.
 - A small wait inside a button or field keeps its own small spinner or text (`Uploading...`).
 
+# Reading order and grouping (mandatory)
+
+A screen is read before it is used. Owner's standing rule (2026-12-18): a heading must never look like the lines
+under it, and every part of a screen must sit in a group of its own.
+
+- **Three levels, never two the same.** One panel, card or section uses:
+  - *Section heading*: `text-[13px] font-semibold uppercase tracking-[0.5px] text-muted`
+  - *Lead* (the one sentence that carries the point): `text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink`
+  - *Body / list items / hints*: `text-[13px] font-normal leading-relaxed text-muted`
+  A heading and its body sharing a size **and** a weight is a bug: nothing reads as the heading then.
+- **Group, then space.** Each part is its own `<section>`. Between sections: **24px** (`mt-[24px]`). Inside one:
+  **8–12px** (`gap-[10px]`). The gap above a heading is what says a new part has begun, so never separate sections
+  by a line of text alone.
+- **Quiet supports loud.** Only one thing in a group is `text-ink` and semibold; everything beside it is `text-muted`
+  and normal. Bullets, ticks and numbers are `text-muted`, never the brand green (it is for actions).
+- **Short lines.** A heading, a lead or a list item is about **seven words**, never a paragraph. See the same rule for
+  hints and notes further down.
+
+This applies to new screens and to any screen you touch. The order-confirm panels
+(`components/modals/order-confirm/`) carry the classes at the top of `OrderAdvanceOfferPanel.tsx` as the worked
+example; reuse those names rather than writing the sizes again.
+
 # Icons (mandatory)
 
 - Every UI icon comes from Hugeicons (https://hugeicons.com/icons), through `@hugeicons/core-free-icons` and

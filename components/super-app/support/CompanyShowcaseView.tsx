@@ -32,21 +32,23 @@ export function SectionHeading({ eyebrow, title }: { eyebrow: string; title?: st
 }
 
 /*
- * The big numbers: partners, orders served, 5-star ratings... Two side by side; an odd one out at the end takes the
- * full width (3 = 2 + 1 wide, 5 = 2 + 2 + 1 wide). White cards with a 1px brand gradient frame (owner, 2026-12-08: borders are always 1px).
+ * The big numbers: partners, orders served, 5-star ratings... One white panel cut into cells by hairlines, two side by
+ * side; an odd one out at the end takes the full width (3 = 2 + 1 wide, 5 = 2 + 2 + 1 wide). One frame around the lot
+ * instead of a brand gradient around each card (owner, 2026-12-18: four rainbow frames read as noise, and the
+ * gradient belongs to actions). The hairlines are the panel's own background showing through a 1px grid gap.
  */
 export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
   if (stats.length === 0) return null;
   const isOdd = stats.length % 2 === 1;
   return (
-    <section aria-label="Our numbers" className="grid grid-cols-2 gap-[8px]">
+    <section aria-label="Our numbers" className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line">
       {stats.map((stat, index) => (
         <div
           key={index}
-          className={`gradient-frame flex flex-col border border-transparent bg-white items-center justify-center gap-[2px] rounded-[14px] px-[8px] py-[14px] text-center ${isOdd && index === stats.length - 1 ? 'col-span-2' : ''}`}
+          className={`flex flex-col items-center justify-center gap-[4px] bg-white px-[10px] py-[18px] text-center ${isOdd && index === stats.length - 1 ? 'col-span-2' : ''}`}
         >
-          <span className="text-[22px] font-bold leading-tight tracking-[-0.5px] text-ink">{stat.value}</span>
-          <span className="text-[12px] font-medium text-muted">{stat.label}</span>
+          <span className="text-[24px] font-bold leading-none tracking-[-0.6px] text-ink">{stat.value}</span>
+          <span className="text-[12px] font-medium leading-[1.35] text-muted">{stat.label}</span>
         </div>
       ))}
     </section>

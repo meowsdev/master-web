@@ -23,16 +23,18 @@ export function OrderNoticePanel({ orderId, notice, onAgreed, onDismiss }: { ord
   return (
     <SidePanelShell title={notice.noticeTitle} onClose={onDismiss}>
       <div className="pb-[24px]">
-        <p className="text-[14px] font-medium leading-relaxed text-ink">{notice.noticeLead}</p>
-
-        <ul className="mt-[16px] flex flex-col gap-[12px]">
-          {notice.points.map((point, index) => (
-            <li key={point} className="flex items-start gap-[10px]">
-              <span className="chip-soft flex size-[24px] shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-ink">{index + 1}</span>
-              <span className="text-[13px] font-medium leading-relaxed text-ink">{point}</span>
-            </li>
-          ))}
-        </ul>
+        {/* The lead carries the point and reads first; the points sit under it quieter, so the two never look alike. */}
+        <section className="flex flex-col gap-[12px]">
+          <p className="text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{notice.noticeLead}</p>
+          <ul className="flex flex-col gap-[12px]">
+            {notice.points.map((point, index) => (
+              <li key={point} className="flex items-start gap-[10px]">
+                <span className="chip-soft flex size-[24px] shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-ink">{index + 1}</span>
+                <span className="text-[13px] font-normal leading-relaxed text-muted">{point}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* In the middle, a clear gap below the points: as wide as its words, white with the brand's gradient border. */}
         <div className="mt-[36px] flex justify-center">

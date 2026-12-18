@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CameraAdd01Icon } from '@hugeicons/core-free-icons';
 import { AtSign, BadgeCheck, Check, Home, MapPin, User as UserIcon } from 'lucide-react';
@@ -40,8 +40,20 @@ export function ProfilePhoto({
   isLogo?: boolean;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
-  const picture = photoUrl ? (
-    <Image src={photoUrl} alt={isLogo ? 'Company logo' : 'Profile photo'} width={120} height={120} unoptimized className="size-full object-cover" />
+  // A link that does not load (a deleted upload, a host that is down) must not leave the alt text sitting on the
+  // page: it falls back to the same skeleton as a picture that was never uploaded.
+  const [hasFailed, setHasFailed] = useState(false);
+  const hasPicture = Boolean(photoUrl) && !hasFailed;
+  const picture = photoUrl && !hasFailed ? (
+    <Image
+      src={photoUrl}
+      alt={isLogo ? 'Company logo' : 'Profile photo'}
+      width={120}
+      height={120}
+      unoptimized
+      onError={() => setHasFailed(true)}
+      className="size-full object-cover"
+    />
   ) : (
     // No picture yet: a skeleton that keeps pulsing, never a stand-in camera (owner, 2026-12-17). Hovering still
     // shows the camera + mark over it, and pressing it opens the file chooser as before.
@@ -52,8 +64,8 @@ export function ProfilePhoto({
   // until then a skeleton that keeps pulsing like the name and tagline beside it — never a still grey circle and
   // never a stand-in icon (owner, 2026-12-17).
   if (!onPick) {
-    return photoUrl ? (
-      <div className="flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface">{picture}</div>
+    return hasPicture ? (
+      <div className="flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-[0_2px_10px_rgba(32,41,57,0.06)]">{picture}</div>
     ) : (
       <Skeleton className="size-[120px] shrink-0 rounded-full" />
     );

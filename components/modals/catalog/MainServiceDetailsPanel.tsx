@@ -224,7 +224,8 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
               const [head, ...rest] = step.split(':');
               return (
                 <li key={`${index}-${step}`} className="flex gap-[12px]">
-                  <span className="btn-outline-gradient flex size-[28px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold">{index + 1}</span>
+                  {/* The step number is quiet grey, like the panel icons: the gradient belongs to actions (owner, 2026-12-18). */}
+                  <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-ink/5 text-[13px] font-bold text-muted">{index + 1}</span>
                   <p className="pt-[3px] text-[14px] leading-relaxed text-ink">
                     {rest.length ? (
                       <>

@@ -3,9 +3,16 @@ import { create } from 'zustand';
 interface OrderConfirmFlowState {
   /** The order whose notice is open, null when none is. */
   orderId: string | null;
+  /**
+   * True while the "would you like to pay now?" reminder is on screen. The Order details panel waits for it, just
+   * as it waits for the notice (owner, 2026-12-18): otherwise the details panel opens on top of the reminder, the
+   * "only one panel at a time" rule closes the reminder, and the client never gets to read it.
+   */
+  isAdvanceReminderOpen: boolean;
   /** The order was just confirmed: the notice opens. */
   start: (orderId: string) => void;
   close: () => void;
+  setAdvanceReminderOpen: (isOpen: boolean) => void;
 }
 
 /**
@@ -15,6 +22,8 @@ interface OrderConfirmFlowState {
  */
 export const useOrderConfirmFlowStore = create<OrderConfirmFlowState>((set) => ({
   orderId: null,
+  isAdvanceReminderOpen: false,
   start: (orderId) => set({ orderId }),
   close: () => set({ orderId: null }),
+  setAdvanceReminderOpen: (isOpen) => set({ isAdvanceReminderOpen: isOpen }),
 }));
