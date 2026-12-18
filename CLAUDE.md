@@ -117,6 +117,32 @@ This applies to new screens and to any screen you touch. The order-confirm panel
 (`components/modals/order-confirm/`) carry the classes at the top of `OrderAdvanceOfferPanel.tsx` as the worked
 example; reuse those names rather than writing the sizes again.
 
+# Restyling a screen (mandatory)
+
+The standing rule (owner, 2026-12-18): when the owner says a screen looks bad, or asks for a design change, apply
+every rule below without being asked again. They are what turned the logged-out landing's brand page from noise into
+a page (`components/super-app/GuestLanding.tsx`, `ShowcaseStats` in `CompanyShowcaseView.tsx`): read those two as the
+worked example.
+
+- **One loud thing per screen.** The brand gradient marks what to *do*: buttons, the chosen card, the + . Data never
+  wears it. Four gradient-framed cards side by side read as four rainbows, not as four numbers. A set of data cards is
+  one white panel with one 1px `border-line` around the lot, cut into cells by hairlines (`grid gap-px bg-line`, cells
+  `bg-white`), never one frame per card.
+- **Group, then space.** Never one flat stack at a single gap: that is why nothing reads as the main thing. Build
+  a screen out of 3–5 groups, **24–32px** between them, **6–16px** inside one. Logo + name + tagline are *one* group,
+  not three things in a row.
+- **Rank, then style.** Decide what the visitor should read first, do next, and only glance at. The first thing is
+  big and `text-ink`; the last thing is small, `text-muted` and borderless. Secondary rows (social icons, meta, chips)
+  must never be larger or darker than the name they sit under; when in doubt, make them smaller and grey.
+- **Cap the width of a row of actions.** A pair of buttons centred on a wide page gets `max-w-[400px]`; a panel of
+  numbers `max-w-[560px]`. Full-width-everything is what makes a page look unfinished.
+- **A picture that fails is a skeleton.** Not alt text, not a grey box, not an icon: `onError` falls back to the same
+  `Skeleton` as a picture that was never uploaded (`ProfilePhoto`). Alt text sitting on a page is always a bug.
+- **Type scale, not invented sizes.** Use the three levels of *Reading order and grouping* above. A page's own title
+  may go to 30px bold `tracking-[-0.8px]`; nothing else invents a size.
+- **Say what you moved.** Reordering a part the owner once placed is allowed when it serves the reading order, but it
+  goes in the reply in one line, with the offer to put it back.
+
 # Icons (mandatory)
 
 - Every UI icon comes from Hugeicons (https://hugeicons.com/icons), through `@hugeicons/core-free-icons` and

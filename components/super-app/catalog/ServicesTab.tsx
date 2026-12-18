@@ -439,13 +439,16 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
   );
 }
 
-/** Admin: the Custom card for every main service: its picture, two lines (with how long each may be) and background. */
+/*
+ * Admin: the Custom card for every main service. Three things are edited here and nothing else (owner, 2026-12-18):
+ * the picture, the first line and the second line. The background colour stays as it was saved and is carried
+ * through every Save untouched, so an older colour is never lost by editing the wording.
+ */
 function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: { title: string; subtitle: string; color: string; iconUrl: string | null; onSave: (wording: CustomCardWording) => Promise<unknown>; onClose: () => void }) {
   const [draftTitle, setDraftTitle] = useState(title);
   const [draftSubtitle, setDraftSubtitle] = useState(subtitle);
-  // '' = white (no colour saved).
-  const [draftColor, setDraftColor] = useState(color);
-  const isColorValid = draftColor === '' || HEX_COLOR.test(draftColor);
+  // '' = white (no colour saved). Not editable here any more; kept so Save writes back what is already stored.
+  const savedColor = color || null;
   // The picture: uploaded as soon as it is picked (like a profile photo), saved with the rest on Save.
   const [draftIcon, setDraftIcon] = useState(iconUrl);
   const [isUploading, setIsUploading] = useState(false);
@@ -486,12 +489,11 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (!isColorValid) return;
-        if (!isColorValid || isUploading) return;
-        void save({ title: draftTitle.trim(), subtitle: draftSubtitle.trim(), color: draftColor || null, iconUrl: draftIcon });
+        if (isUploading) return;
+        void save({ title: draftTitle.trim(), subtitle: draftSubtitle.trim(), color: savedColor, iconUrl: draftIcon });
       }}
-      style={{ backgroundColor: cardBackground(isColorValid ? draftColor : color) }}
-      className="gradient-frame flex w-full flex-col gap-[10px] rounded-[4px] border border-line p-[12px]"
+      style={{ backgroundColor: cardBackground(savedColor) }}
+      className="gradient-frame flex w-full flex-col gap-[20px] rounded-[4px] border border-line p-[16px]"
     >
       <p className="text-[14px] font-semibold text-ink">Custom card (the same on every service)</p>
       {/* The picture beside the two lines, shown as the card will show it. */}
@@ -519,53 +521,30 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
           </div>
         </div>
       </div>
-      <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
-        <span className="flex justify-between">
-          Header (first line) <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
-        </span>
-        <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={CUSTOM_TITLE_HINT} className={field} />
-      </label>
-      <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
-        <span className="flex justify-between">
-          Sub-header (second line) <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
-        </span>
-        <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder={CUSTOM_SUBTITLE_HINT} className={field} />
-      </label>
-      {/* The background: any colour (picker or #RRGGBB); the form itself shows it live. */}
-      <div className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
-        Background colour
-        <div className="flex items-center gap-[8px]">
-          <input
-            type="color"
-            value={HEX_COLOR.test(draftColor) ? draftColor : '#ffffff'}
-            onChange={(event) => setDraftColor(event.target.value.toUpperCase())}
-            aria-label="Pick a background colour"
-            className="h-[40px] w-[48px] shrink-0 cursor-pointer rounded-[8px] border border-line bg-white p-[3px]"
-          />
-          <input
-            value={draftColor}
-            onChange={(event) => setDraftColor(event.target.value.trim().toUpperCase())}
-            maxLength={7}
-            placeholder="#FFFFFF (white)"
-            aria-invalid={!isColorValid}
-            className={`${field} max-w-[150px] font-mono ${isColorValid ? '' : 'border-[#d64545]'}`}
-          />
-          <button type="button" onClick={() => setDraftColor('')} disabled={draftColor === ''} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-            White
-          </button>
-        </div>
-        {!isColorValid && <span className="text-[#d64545]">Give the colour as #RRGGBB, for example #FFFBE7</span>}
-        <span>Use a light colour so the text stays easy to read.</span>
+      {/* The two lines are one group: the card's wording. */}
+      <div className="flex flex-col gap-[12px]">
+        <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
+          <span className="flex justify-between">
+            Header (first line) <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
+          </span>
+          <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={CUSTOM_TITLE_HINT} className={field} />
+        </label>
+        <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
+          <span className="flex justify-between">
+            Sub-header (second line) <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
+          </span>
+          <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder={CUSTOM_SUBTITLE_HINT} className={field} />
+        </label>
       </div>
-      <p className="text-[12px] font-medium text-muted">A line left empty shows as a grey skeleton on the card, so write both. What you write has to be true: the visit is free, the price comes after the visit, and there is no charge if the price is turned down.</p>
+      {/* Clear leaves the colour alone: only the three things edited here are emptied. */}
       <div className="flex flex-wrap justify-end gap-[8px]">
-        <button type="button" onClick={() => void save({ title: '', subtitle: '', color: null, iconUrl: null })} disabled={isSaving || isUploading || (!title && !subtitle && !color && !iconUrl)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-          Clear everything
+        <button type="button" onClick={() => void save({ title: '', subtitle: '', color: savedColor, iconUrl: null })} disabled={isSaving || isUploading || (!title && !subtitle && !iconUrl)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
+          Clear
         </button>
         <button type="button" onClick={onClose} disabled={isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink">
           Cancel
         </button>
-        <button type="submit" disabled={isSaving || isUploading || !isColorValid} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
+        <button type="submit" disabled={isSaving || isUploading} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
           {isSaving ? 'Saving...' : 'Save'}
         </button>
       </div>
