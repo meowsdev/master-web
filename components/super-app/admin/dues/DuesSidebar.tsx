@@ -169,7 +169,7 @@ export function DuesListBody({
                   onChange={(event) => setMessage(event.target.value)}
                   maxLength={500}
                   rows={3}
-                  placeholder="You can write your own words (optional). Left empty, the standard message goes out. The amount owed is added by itself."
+                  placeholder="Your own words (optional). The amount is added by itself."
                   className="w-full rounded-[8px] border border-line bg-white p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
                   aria-label="Reminder message"
                 />

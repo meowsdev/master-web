@@ -14,13 +14,13 @@ import { SupportAvatar } from '../../support/SupportAvatar';
 
 const MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
   { mode: 'OFFER', title: 'Offer', text: 'By the system rule the offer goes to 5 partners at a time (by ranking, starting fresh). Whoever accepts first gets the order; if nobody takes it, the next 5.' },
-  { mode: 'ASSIGN', title: 'Assign directly', text: 'Pick a partner from the list: the order is theirs at once and the work starts, as if they had accepted it.' },
+  { mode: 'ASSIGN', title: 'Assign directly', text: 'Pick a partner: the order is theirs at once and the work starts.' },
 ];
 
 /** Reassigning a running order: the old partner stays until the change happens. */
 const REASSIGN_MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
   { mode: 'ASSIGN', title: 'Give it directly', text: 'The order is the new partner\'s right away. The previous partner and their specialist are removed at once.' },
-  { mode: 'OFFER', title: 'Send an offer', text: 'It only changes if the new partner accepts within 15 minutes. Until then the previous partner stays.' },
+  { mode: 'OFFER', title: 'Send an offer', text: 'Changes only if the new partner accepts within 15 minutes.' },
 ];
 
 const displayName = (partner: AssignablePartner) => partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber;
@@ -106,7 +106,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
               onChange={(event) => setReason(event.target.value)}
               maxLength={300}
               rows={2}
-              placeholder="Why are you changing it? (for example: 3 hours late, not answering the phone)"
+              placeholder="Why? e.g. 3 hours late, not answering"
               className="mb-[12px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
           </>

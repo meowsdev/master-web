@@ -14,7 +14,8 @@ import {
 import { useRegisterSidePanel } from '@/store/useSidePanelPresence';
 
 interface SidePanelShellProps {
-  title: string;
+  /** The panel's heading. A node (a Skeleton) while the name is still coming from the server. */
+  title: ReactNode;
   /** Omit to make the panel impossible to dismiss (sign-up not finished yet). */
   onClose?: () => void;
   children: ReactNode;
@@ -76,7 +77,7 @@ export function SidePanelShell({ title, onClose, children, blockOutside = false,
     <div className={blockOutside ? SIDE_PANEL_BLOCKING_OVERLAY_CLASS : SIDE_PANEL_OVERLAY_CLASS}>
       <aside
         role="dialog"
-        aria-label={title}
+        aria-label={typeof title === 'string' ? title : undefined}
         className={`auth-drawer-slide-in flex h-full ${SIDE_PANEL_CLASS} flex-col border-l border-line bg-white`}
         style={{ fontFamily: 'var(--font-brand)' }}
       >

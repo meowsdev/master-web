@@ -22,16 +22,16 @@ import { PunctualityWatchList } from './PunctualityWatchList';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 const FACTOR_TEXT: Record<RankingFactor, { title: string; hint: string }> = {
-  responseRate: { title: '⚡ Response rate', hint: 'How many offers they answered in time over the last 60 days' },
+  responseRate: { title: '⚡ Response rate', hint: 'Offers answered in time, last 60 days' },
   responseSpeed: { title: '⏱ Response speed', hint: 'How fast they answer after getting an offer' },
-  successScore: { title: '✅ Quality of work', hint: 'Finished properly, no quality revision, few cancellations (success score)' },
+  successScore: { title: '✅ Quality of work', hint: 'Finished properly, few revisions or cancellations' },
   rating: { title: '⭐ Client rating', hint: 'The average of public reviews' },
-  behaviour: { title: '🤝 Behaviour with the platform', hint: 'Pays dues on time; a negative wallet or reminders lower it' },
+  behaviour: { title: '🤝 Behaviour with the platform', hint: 'Dues paid on time; a negative wallet lowers it' },
   level: { title: '🏅 Level', hint: 'From new partner to top rated' },
   experience: { title: '📦 Experience', hint: 'Total finished orders (full marks at 50)' },
-  workload: { title: '⚖️ Workload', hint: 'Fewer running orders means they come first, so work spreads around' },
-  newcomer: { title: '🌱 A chance for newcomers', hint: 'Puts a new partner with fewer than 5 orders slightly ahead' },
-  punctuality: { title: '⏰ Punctuality', hint: 'Arriving and finishing on time (last 60 days); repeated lateness brings fewer orders' },
+  workload: { title: '⚖️ Workload', hint: 'Fewer running orders come first' },
+  newcomer: { title: '🌱 A chance for newcomers', hint: 'A new partner (under 5 orders) comes slightly ahead' },
+  punctuality: { title: '⏰ Punctuality', hint: 'On time over the last 60 days' },
 };
 
 const PRESETS: ReadonlyArray<{ id: RankingPresetId | 'CUSTOM'; label: string }> = [

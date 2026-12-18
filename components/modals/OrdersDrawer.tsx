@@ -13,6 +13,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { ordersService } from '@/services/orders.service';
 import { revisionService } from '@/services/revision.service';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -347,9 +348,12 @@ export function OrdersDrawer({
 
                   {/* Service Name & Date */}
                   <div>
-                    <h4 className={`text-sm font-bold ${textPrimary}`}>
-                      {order.service?.name || 'On-Demand Service Fix'}
-                    </h4>
+                    {/* The service's real name, or a skeleton: never an invented one (owner's rule). */}
+                    {order.service?.name ? (
+                      <h4 className={`text-sm font-bold ${textPrimary}`}>{order.service.name}</h4>
+                    ) : (
+                      <Skeleton className="h-[20px] w-[160px] rounded-[4px]" />
+                    )}
                     <p className={`text-[11px] mt-0.5 flex items-center gap-1 ${textSecondary}`}>
                       <Calendar className="w-3 h-3" />
                       <span>

@@ -164,7 +164,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="FAQ" hint="Questions and answers. They show on every package of this service." />
+          <TabHeading title="FAQ" hint="Shown on every package of this service" />
           {faqs.map((faq, index) => (
             <div key={index} className="flex items-start gap-[8px] rounded-[8px] bg-surface p-[10px]">
               <div className="min-w-0 flex-1">

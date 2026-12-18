@@ -17,19 +17,19 @@ export const COMPANY_SECTIONS = {
     name: 'Support',
     hint: 'The support chat picture, heading and sub-heading',
     parts: ['support'] as ShowcasePart[],
-    note: 'This is what clients, partners and specialists see above their Support chat and in the chat list. Any field left empty falls back to the company profile logo, name or tagline.',
+    note: 'Support only. The company profile is separate and never stands in for it.',
   },
   APP: {
     name: 'App download',
     hint: 'The Google Play and App Store links',
     parts: ['app'] as ShowcasePart[],
-    note: 'The app download section in Support. Without a link, that store\'s button does not show.',
+    note: 'No link, no button.',
   },
   SECTIONS: {
     name: 'Support page sections',
     hint: 'Numbers, why us, how it works, what clients say',
     parts: ['stats', 'whyUs', 'howItWorks', 'stories'] as ShowcasePart[],
-    note: 'Everyone, logged in or not, sees these on the right in this order when they open Support. An empty section does not show.',
+    note: 'Shown in Support, in this order. Empty sections stay hidden.',
   },
   REVIEWS: {
     name: 'Store reviews',
@@ -54,7 +54,7 @@ export function CompanyContactEditor() {
       profile={data}
       parts={['hotline', 'social']}
       title="Hotline and social media"
-      hint="Shown in Support: the hotline as a large call button at the end, and the social media icons beside the logo. Without a link, that icon does not show. This section saves on its own."
+      hint="Shown in Support. No link, no icon. Saves on its own."
     />
   );
 }

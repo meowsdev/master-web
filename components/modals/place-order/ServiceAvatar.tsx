@@ -1,8 +1,7 @@
 'use client';
 
-import { HugeiconsIcon } from '@hugeicons/react';
-import { HandHelpingIcon } from '@hugeicons/core-free-icons';
 import { OrderMainService, OrderSubService } from '@/types/order-placement.types';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface ServiceAvatarProps {
   category?: OrderMainService;
@@ -12,8 +11,8 @@ interface ServiceAvatarProps {
 const isImageSource = (value: string) => /^(https?:)?\//.test(value);
 
 /*
- * The service's profile photo at the top of the panel: the chosen sub-service's
- * own photo, else its main service's icon (an emoji today), else the brand mark.
+ * The service's profile photo at the top of the panel: the chosen sub-service's own photo, else its main service's
+ * icon (an emoji today). Neither uploaded yet = a skeleton, never a built-in mark (owner's rule).
  */
 export function ServiceAvatar({ category, subService }: ServiceAvatarProps) {
   const source = subService?.imageUrl || category?.iconUrl || null;
@@ -27,7 +26,7 @@ export function ServiceAvatar({ category, subService }: ServiceAvatarProps) {
         ) : source ? (
           <span aria-hidden>{source}</span>
         ) : (
-          <HugeiconsIcon icon={HandHelpingIcon} size={32} strokeWidth={1.6} className="text-primary" />
+          <Skeleton className="size-full rounded-full" />
         )}
       </span>
     </div>

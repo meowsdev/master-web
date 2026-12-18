@@ -17,7 +17,7 @@ import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEdito
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
   { mode: 'ONLINE', title: 'Online payment', hint: 'A payment card goes to the client. The order completes when they press "Accept & Pay".' },
-  { mode: 'CASH', title: 'Cash / offline', hint: 'You have taken the cash. The order completes once an admin checks the figures with the client and approves it.' },
+  { mode: 'CASH', title: 'Cash / offline', hint: 'Cash taken. Completes once an admin approves the figures.' },
 ];
 
 /** Staff approve the figures themselves, so their cash completion closes the order on the spot. */
@@ -143,7 +143,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
         value={reason}
         onChange={(event) => setReason(event.target.value.slice(0, 1000))}
         rows={4}
-        placeholder="For example: the gas leak was missed the first time, so it was not cooling."
+        placeholder="e.g. the gas leak was missed, so it was not cooling"
         className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       {issue && (

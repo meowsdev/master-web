@@ -57,7 +57,7 @@ export function OrderReviewModal({
         <textarea
           value={reviewText}
           onChange={(e) => onReviewChange(e.target.value)}
-          placeholder="Share details about the quality of work and punctuality..."
+          placeholder="How was the work and the timing?"
           rows={3}
           className="w-full p-3 text-xs sm:text-sm bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-ink dark:text-white"
         />

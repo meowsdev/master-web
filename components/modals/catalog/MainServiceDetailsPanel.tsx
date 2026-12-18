@@ -37,7 +37,7 @@ export function MainServiceDetailsPanel({ mainServiceId, onClose }: { mainServic
   const { data, isLoading, isError, refetch } = useMainServiceView(mainServiceId);
 
   return (
-    <SidePanelShell title={data?.name ?? 'Service details'} onClose={onClose} footer={<ScheduleCta mainServiceId={mainServiceId} />}>
+    <SidePanelShell title={data?.name ?? <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />} onClose={onClose} footer={<ScheduleCta mainServiceId={mainServiceId} />}>
       {isLoading ? (
         <div className="animate-pulse space-y-[16px]">
           <div className="h-[24px] w-2/3 rounded bg-surface" />

@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 function NewOrderContent() {
   const searchParams = useSearchParams();
@@ -23,10 +24,9 @@ function NewOrderContent() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
 
-  const [address, setAddress] = useState(
-    user?.addresses?.[0]?.addressText || 'Gulshan-2, Dhaka, Bangladesh'
-  );
-  const [preferredTime, setPreferredTime] = useState('Today, Within 2 Hours');
+  // The client's own saved address, or empty: never an invented one (owner's rule: no demo data).
+  const [address, setAddress] = useState(user?.addresses?.[0]?.addressText || '');
+  const [preferredTime, setPreferredTime] = useState('');
   const [notes, setNotes] = useState('');
 
   // Fetch Service Details
@@ -80,27 +80,33 @@ function NewOrderContent() {
                   <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-secondary text-primary dark:bg-emerald-950/60 dark:text-emerald-300">
                     Verified Service
                   </span>
-                  <h2 className="text-xl font-bold text-ink dark:text-white mt-2">
-                    {service?.name || 'Selected Verified Service'}
-                  </h2>
-                  <p className="text-xs text-muted mt-1 leading-relaxed">
-                    {service?.description ||
-                      'Comprehensive diagnostic, skilled specialist dispatch, and verified genuine parts replacement.'}
-                  </p>
+                  {/* Everything below comes from the server: a skeleton in its place until it does. */}
+                  {service?.name ? (
+                    <h2 className="text-xl font-bold text-ink dark:text-white mt-2">{service.name}</h2>
+                  ) : (
+                    <Skeleton className="mt-2 h-[28px] w-[220px] rounded-[6px]" />
+                  )}
+                  {service?.description ? (
+                    <p className="text-xs text-muted mt-1 leading-relaxed">{service.description}</p>
+                  ) : (
+                    <Skeleton className="mt-2 h-[16px] w-[280px] rounded-[4px]" />
+                  )}
                 </div>
 
                 <div className="text-right shrink-0">
                   <span className="text-[11px] text-muted block">Base Price</span>
-                  <span className="text-2xl font-black text-primary dark:text-emerald-400">
-                    ৳ {Number(service?.basePrice || 500).toFixed(0)}
-                  </span>
+                  {service?.basePrice != null ? (
+                    <span className="text-2xl font-black text-primary dark:text-emerald-400">৳ {Number(service.basePrice).toFixed(0)}</span>
+                  ) : (
+                    <Skeleton className="ml-auto mt-[4px] h-[28px] w-[90px] rounded-[6px]" />
+                  )}
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-line dark:border-zinc-800 text-xs">
                 <div className="flex items-center gap-2 text-muted dark:text-zinc-400">
                   <Clock className="w-4 h-4 text-primary" />
-                  <span>Est. {service?.durationMin || 45} mins</span>
+                  {service?.durationMin != null ? <span>Est. {service.durationMin} mins</span> : <Skeleton className="h-[14px] w-[80px] rounded-[4px]" />}
                 </div>
                 <div className="flex items-center gap-2 text-muted dark:text-zinc-400">
                   <ShieldCheck className="w-4 h-4 text-primary" />

@@ -12,8 +12,8 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 /*
  * The rail's settings tab (owner, 2026-12-07): the app's own content in one list, each opening its editor on the right.
- * - "Support": the picture, head and sub-head members see on their Support chat (owner, 2026-12-12); each field
- *   left empty falls back to the company profile's logo, name and tagline.
+ * - "Support": the picture, name and tagline members see on their Support chat. It stands alone (owner,
+ *   2026-12-18): the company profile never stands in for it.
  * - "Company Profile": logo, name, tagline (its "about" is the About Us page); moved here from the admin's own profile drawer (owner, 2026-12-07).
  *   Its other parts are rows of their own: App download, the Support page's sections, store reviews; the hotline
  *   and social media are inside "Contact Us" (one contact row). Admin (canEditCompanyProfile).
@@ -78,7 +78,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
             <SettingRow
               icon={LegalDocument01Icon}
               title="Partner terms"
-              hint="The rules a partner agrees to work by"
+              hint="The rules a partner agrees to"
               isOpen={openKind === 'adminPartnerTerms'}
               onClick={() => open('adminPartnerTerms')}
             />
@@ -88,7 +88,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
             <SettingRow
               icon={Note01Icon}
               title="After an order is confirmed"
-              hint="The advance offer and the notice the client agrees to"
+              hint="The advance offer and the client notice"
               isOpen={openKind === 'adminOrderConfirmNotice'}
               onClick={() => open('adminOrderConfirmNotice')}
             />
@@ -97,7 +97,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
             <SettingRow
               icon={Image01Icon}
               title="Banner before login"
-              hint="The pictures, video and audio a visitor sees before logging in"
+              hint="What a visitor sees before logging in"
               isOpen={openKind === 'adminWelcomeBanner'}
               onClick={() => open('adminWelcomeBanner')}
             />

@@ -196,7 +196,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
             onChange={(event) => setRejectNote(event.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Why are you sending it back? (they will see it and can fix it and send again)"
+            placeholder="Why send it back? They can fix it and send again."
             className="w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[12px] flex justify-center gap-[10px]">
@@ -220,7 +220,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
             onChange={(event) => setAdminNote(event.target.value)}
             maxLength={300}
             rows={2}
-            placeholder="Note (optional), e.g. the client said on the phone that they paid ৳4500"
+            placeholder="Note (optional)"
             className="mt-[16px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[16px] flex justify-center gap-[10px]">

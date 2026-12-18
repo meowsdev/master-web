@@ -59,7 +59,7 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
 
   return (
     <div className="flex flex-col gap-[20px]">
-      <Row title="Show these panels" hint="Off: a client sees neither the notice after confirming nor the offer to pay on a running order.">
+      <Row title="Show these panels" hint="Off: no notice, no pay offer">
         <button
           type="button"
           role="switch"
@@ -73,7 +73,7 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
         </button>
       </Row>
 
-      <Section title="1 · The notice" hint="Opens the moment the order is confirmed. The order stands whether they agree or not; they go on by agreeing.">
+      <Section title="1 · The notice" hint="Opens on confirm. The order stands either way.">
         <Field label="Heading">
           <input value={form.notice.noticeTitle} onChange={(event) => set('noticeTitle', event.target.value)} className={inputClass} aria-label="Notice heading" />
         </Field>

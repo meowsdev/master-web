@@ -14,6 +14,7 @@ import { ChipRow } from '../../ChipRow';
 import { sitePageInfo } from './site-page-list';
 import { CompanyContactEditor } from '../settings/CompanySectionPanel';
 import { SitePageView } from './SitePageView';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 type Mode = 'EDIT' | 'PREVIEW';
 const MODES = [
@@ -71,7 +72,7 @@ export function SitePageEditorPanel({ pageKey, onClose }: { pageKey: SitePageKey
   const { data: page, isLoading, isError } = useQuery({ queryKey: sitePageQueryKey(pageKey), queryFn: () => sitePagesService.get(pageKey) });
 
   return (
-    <SidePanelShell title={info?.name ?? 'Page'} onClose={onClose}>
+    <SidePanelShell title={info?.name ?? <Skeleton className="h-[18px] w-[120px] rounded-[4px]" />} onClose={onClose}>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">The page could not be fetched.</p>}
       {/* Keyed by the last save, so the form starts again from what was saved. */}
@@ -169,7 +170,7 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
                 onChange={(event) => setSection(index, { body: event.target.value })}
                 maxLength={10000}
                 rows={Math.min(12, Math.max(3, section.body.split('\n').length + 1))}
-                placeholder="The text of this section. Line breaks show exactly as you write them."
+                placeholder="The text. Line breaks show as you write them."
                 className={`${textareaClass} mt-[8px]`}
               />
             </div>

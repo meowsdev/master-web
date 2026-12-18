@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CheckmarkCircle02Icon, Delete02Icon, InformationCircleIcon, MinusSignIcon, PencilEdit01Icon, PlusSignIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { CheckmarkCircle02Icon, Delete02Icon, InformationCircleIcon, MinusSignIcon, PencilEdit01Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { DetailsTab, useAction } from '@/components/super-app/admin/panels/ServiceContentEditor';
 import { PublishToggle } from '@/components/super-app/admin/panels/PublishToggle';
@@ -18,6 +18,7 @@ import { CatalogVariant } from '@/types/catalog.types';
 import { PriceUnit } from '@/types/service.types';
 import { MainServiceInfo, useMainServiceView } from './MainServiceDetailsPanel';
 import { ScheduleCta } from './ScheduleCta';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface SubServiceDetailsPanelProps {
   mainServiceId: string;
@@ -76,7 +77,7 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
 
   return (
     <SidePanelShell
-      title={view?.name ?? 'Service details'}
+      title={view?.name ?? <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />}
       titleNote={view ? `( ${optionCount} ${optionCount === 1 ? 'Option' : 'Options'} available)` : undefined}
       onClose={onClose}
       footer={<ScheduleCta mainServiceId={mainServiceId} />}
@@ -148,12 +149,13 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-[8px] rounded-[14px] border-2 border-dashed border-secondary bg-secondary text-primary transition-colors hover:border-primary hover:bg-secondary"
+              aria-label="Add an option"
+              className="group flex min-h-[240px] cursor-pointer items-center justify-center rounded-[14px] border border-dashed border-chip bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(32,41,57,0.08)]"
             >
-              <span className="btn-raised flex size-[44px] items-center justify-center rounded-full bg-primary text-white">
-                <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2} />
+              {/* The + alone in a 1px gradient ring over nothing (owner, 2026-12-18); plus-outline draws 2px and a glow. */}
+              <span style={{ borderWidth: 1, filter: 'none' }} className="plus-outline flex size-[48px] items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105">
+                <HugeiconsIcon icon={PlusSignIcon} size={24} strokeWidth={2} />
               </span>
-              <span className="text-[15px] font-semibold">Add New</span>
             </button>
           ))}
       </div>
@@ -168,7 +170,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
   if (!canEdit && !notes && !view.description) return null;
 
   return (
-    <section className="rounded-[14px] border border-secondary bg-secondary p-[16px]">
+    <section className="rounded-[14px] border border-line bg-white p-[16px]">
       <div className="mb-[8px] flex items-center justify-between gap-[8px]">
         <p className="flex items-center gap-[8px] text-[15px] font-semibold text-ink">
           <HugeiconsIcon icon={InformationCircleIcon} size={20} className="text-primary" />
@@ -178,7 +180,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
           <button
             type="button"
             onClick={() => setIsEditing((value) => !value)}
-            className="flex cursor-pointer items-center gap-[4px] rounded-full px-[10px] py-[4px] text-[13px] font-semibold text-primary transition-colors hover:bg-secondary"
+            className="flex cursor-pointer items-center gap-[4px] rounded-full px-[10px] py-[4px] text-[13px] font-semibold text-primary transition-colors hover:bg-surface"
           >
             {isEditing ? (
               'Done'
@@ -196,7 +198,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
         <>
           {view.description && <p className="text-[14px] leading-relaxed text-ink">{view.description}</p>}
           {notes ? (
-            <p className={`whitespace-pre-line text-[14px] leading-relaxed text-ink ${view.description ? 'mt-[8px] border-t border-secondary pt-[8px]' : ''}`}>{notes}</p>
+            <p className={`whitespace-pre-line text-[14px] leading-relaxed text-ink ${view.description ? 'mt-[8px] border-t border-line pt-[8px]' : ''}`}>{notes}</p>
           ) : (
             canEdit && <p className="text-[13px] text-muted">This package has no details or disclaimer of its own yet. Press Edit to write them.</p>
           )}
@@ -270,11 +272,8 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
         {isImageSource(picture) ? (
           <Image src={picture!} alt="" fill sizes="260px" unoptimized className="object-cover" />
         ) : (
-          <span className="flex size-full items-center justify-center" aria-hidden>
-            <span className="flex size-[56px] items-center justify-center rounded-full bg-white/80 text-primary shadow-sm">
-              <HugeiconsIcon icon={Wrench01Icon} size={28} strokeWidth={1.6} />
-            </span>
-          </span>
+          // No picture uploaded yet: a skeleton, never a built-in wrench (owner's rule).
+          <Skeleton className="size-full" />
         )}
         {percentOff !== null && (
           <span className="absolute left-[8px] top-[8px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">{percentOff}% OFF</span>
@@ -323,7 +322,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
               type="button"
               onClick={add}
               disabled={!isPublished}
-              className="h-[34px] flex-1 cursor-pointer rounded-full bg-primary text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+              className="btn-warm h-[34px] flex-1 cursor-pointer rounded-full text-[14px] font-semibold text-white transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
             >
               Add
             </button>

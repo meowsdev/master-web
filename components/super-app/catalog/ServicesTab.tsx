@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Calendar03Icon, Delete02Icon, PencilEdit01Icon, PencilEdit02Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, Calendar03Icon, Delete02Icon, PencilEdit01Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
 import { useTapToSchedule } from '@/components/modals/catalog/ScheduleDialogHost';
 import { PublishToggle } from '@/components/super-app/admin/panels/PublishToggle';
 import { useAction } from '@/components/super-app/admin/panels/ServiceContentEditor';
@@ -351,7 +351,8 @@ function CustomCardIcon({ iconUrl }: { iconUrl?: string | null }) {
       {isImageSource(iconUrl) ? (
         <Image src={iconUrl!} alt="" fill sizes="64px" unoptimized className="object-cover" />
       ) : (
-        <HugeiconsIcon icon={PencilEdit02Icon} size={28} strokeWidth={1.6} />
+        // Nothing uploaded yet: a skeleton, never a built-in icon (owner's rule).
+        <Skeleton className="size-full rounded-[2px]" />
       )}
     </span>
   );
@@ -372,14 +373,17 @@ const isDarkBackground = (color: string | null | undefined) => {
 
 const CUSTOM_TITLE_MAX = 60;
 const CUSTOM_SUBTITLE_MAX = 100;
-const DEFAULT_CUSTOM_TITLE = 'Not in the list? Place a Custom order';
+/* What an admin writes in the editor is shown there as a hint only: the card itself never prints it. */
+const CUSTOM_TITLE_HINT = 'Not in the list? Place a Custom order';
+const CUSTOM_SUBTITLE_HINT = 'Visit free \u00b7 no charge if you do not like the price';
 
 /*
  * After the packages: for a problem the list does not have. Laid out exactly like a package card (two lines beside the
  * 64px picture, then the 44px Tap to Schedule bar), so the two sit level in the list. Clients: the whole card opens
- * the Custom request. Staff with service rights: a pencil rewords the two lines for this main service; left blank, the
- * standard lines show. The standard lines match the backend: the visit is free, the partner sends a price after it,
- * and rejecting that price cancels the order with nothing to pay. Wording an admin writes must stay just as true.
+ * the Custom request. Staff with service rights: a pencil writes its picture and two lines for every main service.
+ * Nothing written yet = a skeleton in that line's place (owner's rule): the card never shows built-in wording or a
+ * built-in icon of its own. What an admin writes has to stay true: the visit is free, the partner sends a price after
+ * it, and rejecting that price cancels the order with nothing to pay.
  */
 function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }: {
   title?: string | null;
@@ -405,14 +409,17 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
       <button type="button" onClick={open} className="flex w-full cursor-pointer items-center gap-[12px] p-[12px] text-left focus-visible:outline-none">
         <CustomCardIcon iconUrl={iconUrl} />
         <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
-          <span className={`truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] ${textTone}`}>{title?.trim() || DEFAULT_CUSTOM_TITLE}</span>
-          <span className={`truncate text-[13px] leading-[20px] ${textTone}`}>
-            {subtitle?.trim() || (
-              <>
-                Visit <span className={`font-bold ${textTone === 'text-white' ? 'text-white' : 'text-primary'}`}>free</span> · no charge if you do not like the price
-              </>
-            )}
-          </span>
+          {/* Each line waits for what an admin saved: a skeleton of its size until then, never standard wording. */}
+          {title?.trim() ? (
+            <span className={`truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] ${textTone}`}>{title.trim()}</span>
+          ) : (
+            <Skeleton className="h-[20px] w-[70%] rounded-[4px]" />
+          )}
+          {subtitle?.trim() ? (
+            <span className={`truncate text-[13px] leading-[20px] ${textTone}`}>{subtitle.trim()}</span>
+          ) : (
+            <Skeleton className="h-[20px] w-[90%] rounded-[4px]" />
+          )}
         </span>
       </button>
 
@@ -507,7 +514,7 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
               {isUploading ? 'Uploading...' : draftIcon ? 'Change the picture' : 'Upload a picture'}
             </button>
             <button type="button" onClick={() => setDraftIcon(null)} disabled={!draftIcon || isUploading} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              Default icon
+              No picture
             </button>
           </div>
         </div>
@@ -516,13 +523,13 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
         <span className="flex justify-between">
           Header (first line) <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
         </span>
-        <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={DEFAULT_CUSTOM_TITLE} className={field} />
+        <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={CUSTOM_TITLE_HINT} className={field} />
       </label>
       <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
         <span className="flex justify-between">
           Sub-header (second line) <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
         </span>
-        <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder="Visit free · no charge if you do not like the price" className={field} />
+        <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder={CUSTOM_SUBTITLE_HINT} className={field} />
       </label>
       {/* The background: any colour (picker or #RRGGBB); the form itself shows it live. */}
       <div className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
@@ -550,10 +557,10 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
         {!isColorValid && <span className="text-[#d64545]">Give the colour as #RRGGBB, for example #FFFBE7</span>}
         <span>Use a light colour so the text stays easy to read.</span>
       </div>
-      <p className="text-[12px] font-medium text-muted">Left empty, the standard wording shows. What you write has to be true: the visit is free, the price comes after the visit, and there is no charge if the price is turned down.</p>
+      <p className="text-[12px] font-medium text-muted">A line left empty shows as a grey skeleton on the card, so write both. What you write has to be true: the visit is free, the price comes after the visit, and there is no charge if the price is turned down.</p>
       <div className="flex flex-wrap justify-end gap-[8px]">
         <button type="button" onClick={() => void save({ title: '', subtitle: '', color: null, iconUrl: null })} disabled={isSaving || isUploading || (!title && !subtitle && !color && !iconUrl)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-          Back to standard
+          Clear everything
         </button>
         <button type="button" onClick={onClose} disabled={isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink">
           Cancel

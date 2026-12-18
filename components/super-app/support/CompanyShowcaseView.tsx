@@ -6,6 +6,7 @@ import { ArrowLeft01Icon, ArrowRight01Icon, Call02Icon, PlayIcon, QuoteDownIcon,
 import { CompanyShowcase, SHOWCASE_ICON, ShowcaseStory, videoThumbnail, youtubeId } from '@/lib/company-showcase';
 import { SupportAvatar } from './SupportAvatar';
 import { AppStoreBadge, GooglePlayBadge } from '../StoreBadges';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 /*
  * The showcase sections of the company's Support drawer, each shown only once an admin has filled it. CompanyInfoView
@@ -280,7 +281,12 @@ export function ShowcaseHotline({ hotline, whatsapp, footer }: { hotline: Compan
   const whatsappLink = whatsappHref(whatsapp, hotline.phone);
   return (
     <section className="flex flex-col gap-[12px] rounded-[16px] border border-line bg-white p-[16px] text-center">
-      <p className="text-[15px] font-semibold leading-[1.45] text-ink">{hotline.text || 'Call us whenever you need anything'}</p>
+      {/* The admin's own line, or a skeleton: the app never writes one of its own (owner's rule). */}
+      {hotline.text ? (
+        <p className="text-[15px] font-semibold leading-[1.45] text-ink">{hotline.text}</p>
+      ) : (
+        <Skeleton className="mx-auto h-[20px] w-[70%] rounded-[4px]" />
+      )}
       {/* The same call and WhatsApp buttons as under the name, side by side (owner, 2026-12-08). */}
       <div className="flex w-full gap-[8px]">
         <CallButton phone={hotline.phone} />

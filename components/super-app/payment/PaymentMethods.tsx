@@ -31,14 +31,14 @@ const METHODS: ReadonlyArray<{ id: PayMethod; label: string; logo: string; color
     label: 'SSLCommerz',
     logo: '/payment/sslcommerz.png',
     color: '#202939',
-    note: 'Card, bKash, Nagad or bank on a secure payment page. It is counted the moment it goes through.',
+    note: 'Card, bKash, Nagad or bank. Counted at once.',
   },
   {
     id: 'MANUAL',
     label: 'bKash Send Money',
     logo: '/payment/bkash.png',
     color: BKASH,
-    note: 'Send the money to our bKash number yourself, then give the transaction ID and a screenshot. The office checks it.',
+    note: 'Send money, then give the TrxID and a screenshot. The office checks it.',
   },
 ];
 

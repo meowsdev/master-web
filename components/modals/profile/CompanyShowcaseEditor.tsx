@@ -260,7 +260,7 @@ export function CompanyShowcaseEditor({
       )}
 
       {has('whyUs') && (
-      <EditorSection number={numberOf('whyUs')} title="Why us" hint="Points about safety and convenience, with icons, and one photo">
+      <EditorSection number={numberOf('whyUs')} title="Why us" hint="Points with icons, and one photo">
         <Label text="Heading">
           <input value={draft.whyUs.title} maxLength={80} placeholder="Your safety comes first with us" onChange={(e) => edit((next) => void (next.whyUs.title = e.target.value))} className={inputClass} />
         </Label>
@@ -284,7 +284,7 @@ export function CompanyShowcaseEditor({
       )}
 
       {has('howItWorks') && (
-      <EditorSection number={numberOf('howItWorks')} title="How it works" hint="The steps to get a service, and a video if you want one">
+      <EditorSection number={numberOf('howItWorks')} title="How it works" hint="The steps, and a video if you want one">
         <Label text="Heading">
           <input value={draft.howItWorks.title} maxLength={80} placeholder="The easy way to get a service" onChange={(e) => edit((next) => void (next.howItWorks.title = e.target.value))} className={inputClass} />
         </Label>
@@ -305,14 +305,14 @@ export function CompanyShowcaseEditor({
           </RowFrame>
         ))}
         <AddRowButton label="Add a step" count={draft.howItWorks.steps.length} limit={SHOWCASE_LIMITS.steps} onAdd={() => edit((next) => void next.howItWorks.steps.push({ title: '', text: '' }))} />
-        <Label text="Video link (optional)" hint="A YouTube link shows its thumbnail; tapping it opens a new tab.">
+        <Label text="Video link (optional)" hint="A YouTube link shows its thumbnail">
           <input value={draft.howItWorks.videoUrl ?? ''} maxLength={500} placeholder="https://youtu.be/..." onChange={(e) => edit((next) => void (next.howItWorks.videoUrl = e.target.value || null))} className={inputClass} />
         </Label>
       </EditorSection>
       )}
 
       {has('stories') && (
-      <EditorSection number={numberOf('stories')} title="What clients say" hint="Quotes from happy clients, with a name, a photo or a video">
+      <EditorSection number={numberOf('stories')} title="What clients say" hint="Client quotes, with a name and a photo or video">
         <Label text="Heading">
           <input value={draft.stories.title} maxLength={80} placeholder="Real clients, real stories" onChange={(e) => edit((next) => void (next.stories.title = e.target.value))} className={inputClass} />
         </Label>
@@ -351,18 +351,18 @@ export function CompanyShowcaseEditor({
       )}
 
       {/*
-        * The Support chat's own face (owner, 2026-12-12): what a client, partner or specialist sees at the top of
-        * their Support chat and in their chat list. Each field left empty keeps the company profile's value.
+        * The Support chat's own face: what a member sees at the top of their Support chat and in their chat list.
+        * It stands alone (owner, 2026-12-18): a field left empty shows as a skeleton, never the company profile's.
         */}
       {has('support') && (
-      <EditorSection number={numberOf('support')} title="The Support chat identity" hint="What clients, partners and specialists see at the top of the chat">
+      <EditorSection number={numberOf('support')} title="Support chat" hint="Shown at the top of every member's Support chat">
         <ImageField
           label="Profile picture"
           value={draft.support.logoUrl}
           onChange={(url) => edit((next) => void (next.support.logoUrl = url))}
           aspectClass="aspect-square"
         />
-        <Label text="Head (name)" hint="Left empty, the company profile's name is shown">
+        <Label text="Name">
           <input
             value={draft.support.name}
             maxLength={SUPPORT_LIMITS.name}
@@ -371,7 +371,7 @@ export function CompanyShowcaseEditor({
             className={inputClass}
           />
         </Label>
-        <Label text="Sub-head" hint="Left empty, the company profile's tagline is shown">
+        <Label text="Tagline">
           <input
             value={draft.support.tagline}
             maxLength={SUPPORT_LIMITS.tagline}
@@ -401,16 +401,16 @@ export function CompanyShowcaseEditor({
       )}
 
       {has('hotline') && (
-      <EditorSection number={numberOf('hotline')} title="Call and WhatsApp" hint="Call and WhatsApp buttons under the name in Support, and a big call button at the end">
+      <EditorSection number={numberOf('hotline')} title="Call and WhatsApp" hint="The call and WhatsApp buttons in Support">
         <Label text="Text">
           <input value={draft.hotline.text} maxLength={120} placeholder="Cannot find the service you want? Call us 24/7" onChange={(e) => edit((next) => void (next.hotline.text = e.target.value))} className={inputClass} />
         </Label>
-        <Label text="Number" hint="Digits only, e.g. 16xxx or +8801XXXXXXXXX">
+        <Label text="Number" hint="Digits only">
           <input value={draft.hotline.phone ?? ''} maxLength={40} inputMode="tel" placeholder="16xxx" onChange={(e) => edit((next) => void (next.hotline.phone = e.target.value || null))} className={inputClass} />
         </Label>
         {/* Saved with the social links (same Save), so only where those are edited too. */}
         {has('social') && (
-          <Label text="WhatsApp number" hint="A WhatsApp button beside the call button in Support; left empty, the call number opens in WhatsApp">
+          <Label text="WhatsApp number" hint="Empty = the call number is used">
             <input value={whatsappShown(draft.social.whatsapp)} maxLength={500} inputMode="tel" placeholder="01XXXXXXXXX" onChange={(e) => edit((next) => void (next.social.whatsapp = whatsappLink(e.target.value)))} className={inputClass} />
           </Label>
         )}
@@ -418,7 +418,7 @@ export function CompanyShowcaseEditor({
       )}
 
       {has('social') && (
-      <EditorSection number={numberOf('social')} title="Social media" hint="Small icons to the right of the logo; an icon without a link is not shown">
+      <EditorSection number={numberOf('social')} title="Social media" hint="Icons beside the logo. No link, no icon.">
         {/* WhatsApp is the number field in the hotline section above. */}
         {SOCIAL_NETWORKS.filter((network) => network !== 'whatsapp').map((network) => (
           <Label key={network} text={SOCIAL_LABEL[network]}>

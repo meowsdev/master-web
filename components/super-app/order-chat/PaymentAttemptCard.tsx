@@ -12,7 +12,7 @@ import { Order } from '@/types/order.types';
 const LOOKS: Record<string, { title: string; note: string; tone: string; iconClass: string; icon: IconSvgElement }> = {
   FAILED: {
     title: 'Online payment failed',
-    note: 'Nothing was taken. It can be paid again, or on bKash instead.',
+    note: 'Nothing was taken. Try again, or use bKash.',
     tone: 'bg-[#fdecec]',
     iconClass: 'text-[#d64545]',
     icon: Alert02Icon,
@@ -26,7 +26,7 @@ const LOOKS: Record<string, { title: string; note: string; tone: string; iconCla
   },
   INITIATED: {
     title: 'Online payment not finished',
-    note: 'The payment page was opened but never finished. Nothing was taken.',
+    note: 'Opened but never finished. Nothing was taken.',
     tone: 'bg-[#fff4e5]',
     iconClass: 'text-[#b7791f]',
     icon: Clock01Icon,

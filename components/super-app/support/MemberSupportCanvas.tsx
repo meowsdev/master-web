@@ -98,8 +98,8 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
   }, []);
 
   /*
-   * What the Support chat calls itself (owner, 2026-12-12): the picture, head and sub-head an admin sets in
-   * Settings > Support. Each field left empty there falls back to the company profile, as the chat always did.
+   * What the Support chat calls itself: only the picture, head and sub-head an admin sets in Settings > Support
+   * (owner, 2026-12-18). The company profile is a separate identity and never stands in for it.
    */
   const support = supportIdentity(company);
 
