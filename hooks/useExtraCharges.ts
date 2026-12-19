@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { translate } from '@/lib/i18n';
 import { extraChargeService } from '@/services/extra-charge.service';
 import { apiErrorMessage } from '@/lib/api-error';
 
@@ -27,13 +28,13 @@ export function useExtraCharges(orderId: string, userId: string) {
   const approve = useMutation({
     mutationFn: extraChargeService.approve,
     onSuccess: refreshAfterAnswer,
-    onError: (error) => toast.error(apiErrorMessage(error, 'Could not approve the extra charge')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('Could not approve the extra charge'))),
   });
 
   const reject = useMutation({
     mutationFn: extraChargeService.reject,
     onSuccess: refreshAfterAnswer,
-    onError: (error) => toast.error(apiErrorMessage(error, 'Could not reject the extra charge')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('Could not reject the extra charge'))),
   });
 
   return { requests, approve, reject, isAnswering: approve.isPending || reject.isPending };

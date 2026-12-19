@@ -30,7 +30,7 @@ export function PartnerTermsGate({ userId }: { userId: string }) {
       toast.success(translate('You accepted the new terms. Thank you.'));
     },
     onError: (error) => {
-      toast.error(apiError(error, 'They could not be accepted, please try again.'));
+      toast.error(apiError(error, translate('They could not be accepted, please try again.')));
       // Most likely an even newer version: show it.
       setHasAccepted(false);
       void queryClient.invalidateQueries({ queryKey });

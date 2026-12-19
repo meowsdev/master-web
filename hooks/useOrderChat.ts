@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { chatService } from '@/services/chat.service';
@@ -73,7 +74,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'P
       useOrderActivityStore.getState().bump(order.id);
       queryClient.invalidateQueries({ queryKey: messagesKey });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'Message could not be sent')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('Message could not be sent'))),
   });
 
   // A voice message: upload the recording, then send its path as an AUDIO message.
@@ -86,7 +87,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'P
       useOrderActivityStore.getState().bump(order.id);
       queryClient.invalidateQueries({ queryKey: messagesKey });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The voice message could not be sent')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The voice message could not be sent'))),
   });
 
   // A photo: shrink it in the browser (about 200-400 KB), upload it, then send its path as an IMAGE message, with what
@@ -104,7 +105,7 @@ export function useOrderChat(order: Order, userId: string, viewer: 'CLIENT' | 'P
       useOrderActivityStore.getState().bump(order.id);
       queryClient.invalidateQueries({ queryKey: messagesKey });
     },
-    onError: (error) => toast.error(error instanceof Error && !('response' in error) ? error.message : apiErrorMessage(error, 'The picture could not be sent')),
+    onError: (error) => toast.error(error instanceof Error && !('response' in error) ? error.message : apiErrorMessage(error, translate('The picture could not be sent'))),
   });
 
   const unread = useUnreadMarker(order.id, userId, conversation?.id, messages);

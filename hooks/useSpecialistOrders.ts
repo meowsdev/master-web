@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { ordersService } from '@/services/orders.service';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -33,7 +34,7 @@ export function useSpecialistStatusUpdate(userId: string | undefined, orderId: s
     mutationFn: (status: OrderStatus) => ordersService.updateStatus(orderId!, status),
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: specialistOrdersKey(userId) });
-      toast.success(`Order #${updated.referenceCode ?? ''} updated`);
+      toast.success(`${translate('Order')} #${updated.referenceCode ?? ''} ${translate('updated')}`);
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

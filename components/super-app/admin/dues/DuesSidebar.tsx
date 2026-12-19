@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -80,7 +81,7 @@ export function useDueReminder(userId: string) {
     mutationFn: adminDuesService.remind,
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: duesQueryKey(userId) });
-      toast.success(`A reminder was sent to ${formatNumber(result.sent)} people`);
+      toast.success(`${translate('A reminder was sent to')} ${formatNumber(result.sent)} ${translate('people')}`);
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -116,7 +117,7 @@ export function DuesListBody({
     mutationFn: adminDuesService.remind,
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: duesQueryKey(userId) });
-      toast.success(`A reminder was sent to ${formatNumber(result.sent)} people`);
+      toast.success(`${translate('A reminder was sent to')} ${formatNumber(result.sent)} ${translate('people')}`);
     },
     onError: (error) => toast.error(errorMessage(error)),
   });

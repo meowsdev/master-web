@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { orderCountdown } from '@/lib/order-countdown';
@@ -60,9 +61,9 @@ export function useArrivalReminders({ isEnabled, userId, playSound }: ArrivalRem
         reminded.add(key);
         changed = true;
         playSound('offer');
-        const service = order.service?.name ?? 'Order';
+        const service = order.service?.name ?? translate('Order');
         toast.warning(
-          `⏰ ${formatDuration(Math.ceil(countdown.ms / 60_000))} left before you must leave for the job:${service}${order.referenceCode ? ` (#${order.referenceCode})` : ''}, ${formatDhakaTime(order.timing.slotStart)}`,
+          `⏰ ${formatDuration(Math.ceil(countdown.ms / 60_000))} ${translate('left before you must leave for the job')}: ${service}${order.referenceCode ? ` (#${order.referenceCode})` : ''}, ${formatDhakaTime(order.timing.slotStart)}`,
           { duration: 20_000 },
         );
       }

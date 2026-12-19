@@ -33,7 +33,7 @@ export function useOrderQuotes(order: Pick<Order, 'id' | 'isPricePending'>, user
       toast.success(translate('The price was accepted; the work will start'));
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not accept the price')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not accept the price'))),
   });
   const reject = useMutation({
     mutationFn: catalogService.rejectQuote,
@@ -41,7 +41,7 @@ export function useOrderQuotes(order: Pick<Order, 'id' | 'isPricePending'>, user
       toast.info(translate('The price was rejected and the order cancelled. There is no charge.'));
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not reject the price')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not reject the price'))),
   });
 
   return { quotes, accept, reject, isAnswering: accept.isPending || reject.isPending, refresh };

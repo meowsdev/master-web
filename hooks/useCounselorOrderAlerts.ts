@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
@@ -36,7 +37,7 @@ export function useCounselorOrderAlerts({ isCounselor, userId, playSound }: { is
       refresh();
       const label = notice.referenceCode ? ` #${notice.referenceCode}` : '';
       if (notice.removed) {
-        toast.info(`Order${label} went to another counselor`, { duration: 6000 });
+        toast.info(`${translate('Order')}${label} ${translate('went to another counselor')}`, { duration: 6000 });
         return;
       }
       // Their own new order needs no popup: they just made it.

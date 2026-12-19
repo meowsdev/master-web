@@ -20,7 +20,7 @@ export function PlatformCommissionCard() {
     mutationFn: platformSettingsService.setPlatformOrderCommission,
     onSuccess: (saved) => {
       queryClient.setQueryData(QUERY_KEY, saved);
-      toast.success(`The global commission on platform orders is now ${saved.rate}%`);
+      toast.success(`${translate('The global commission on platform orders is now')} ${saved.rate}%`);
     },
     onError: () => toast.error(translate('It could not be saved, try again.')),
   });

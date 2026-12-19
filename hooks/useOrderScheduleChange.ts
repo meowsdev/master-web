@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
 import { orderScheduleService } from '@/services/order-schedule.service';
@@ -52,7 +53,7 @@ export function useOrderScheduleChange(order: Pick<Order, 'id' | 'orderStatus'>,
       toast.success(change.state === 'APPROVED' ? 'The new schedule is in place' : 'The schedule change request was sent');
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'The schedule could not be changed')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('The schedule could not be changed'))),
   });
 
   const respond = useMutation({
@@ -61,7 +62,7 @@ export function useOrderScheduleChange(order: Pick<Order, 'id' | 'orderStatus'>,
       toast.success(approve ? 'The new schedule is agreed' : 'The request was declined');
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'The answer could not be sent')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('The answer could not be sent'))),
   });
 
   /** The one still waiting for an answer, if any. */

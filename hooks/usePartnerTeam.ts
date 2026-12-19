@@ -22,7 +22,7 @@ export function useAddTeamSpecialist(userId: string, onAdded?: () => void) {
       void queryClient.invalidateQueries({ queryKey: ['partner-team', userId] });
       // Every order's Assign Worker list shows the new specialist too.
       void queryClient.invalidateQueries({ queryKey: ['order-specialists', userId] });
-      toast.success(`${specialist.name} joined your team.`);
+      toast.success(`${specialist.name} ${translate('joined your team.')}`);
       onAdded?.();
     },
     onError: (error: unknown) => {

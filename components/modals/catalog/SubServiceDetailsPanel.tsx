@@ -258,7 +258,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
       quantity: isCountable ? quantity : 1,
       imageUrl: picture ?? null,
     });
-    toast.success(`${subService.name} (${variant.name}) added to the cart`);
+    toast.success(`${subService.name} (${variant.name}) ${t('added to the cart')}`);
   };
   // In the cart the stepper changes the cart itself; before that it only sets how many to add.
   const shown = inCart ? inCart.quantity : quantity;

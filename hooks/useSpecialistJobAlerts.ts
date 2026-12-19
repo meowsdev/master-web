@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
@@ -41,12 +42,12 @@ export function useSpecialistJobAlerts({ isSpecialist, userId, playSound }: Spec
       refreshJobs();
       playSound('offer');
       const label = describeJob(job);
-      toast.success(`🔧 You have a new job${label ? `: ${label}` : ''}`, { duration: 8000 });
+      toast.success(`🔧 ${translate('You have a new job')}${label ? `: ${label}` : ''}`, { duration: 8000 });
     };
     const handleUnassigned = (job: JobNotice) => {
       refreshJobs();
       const label = describeJob(job);
-      toast.info(`This job was taken off you${label ? `: ${label}` : ''}`, { duration: 8000 });
+      toast.info(`${translate('This job was taken off you')}${label ? `: ${label}` : ''}`, { duration: 8000 });
     };
 
     socket.on('jobAssigned', handleAssigned);

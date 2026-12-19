@@ -96,7 +96,7 @@ export function WelcomeBannerManager() {
     const kind = kindOf(file);
     if (kind === 'VIDEO') return toast.error(translate('A video is not uploaded, give a YouTube link'));
     if (!kind) return toast.error(translate('Only an image or an audio file can be given'));
-    if (file.size > WELCOME_SLIDE_MAX_MB[kind] * 1024 * 1024) return toast.error(`A ${KIND_LABEL[kind]} can be at most ${WELCOME_SLIDE_MAX_MB[kind]} MB`);
+    if (file.size > WELCOME_SLIDE_MAX_MB[kind] * 1024 * 1024) return toast.error(`${translate('A')} ${translate(KIND_LABEL[kind])} ${translate('can be at most')} ${WELCOME_SLIDE_MAX_MB[kind]} MB`);
     // Audio waits for an optional cover picture; a picture or video goes up at once.
     if (kind === 'AUDIO') setPendingAudio(file);
     else add.mutate({ file });

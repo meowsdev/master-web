@@ -280,7 +280,7 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
 
       playSound('receive');
-      toast.success(`Order #${orderId} marked as COMPLETED! 🎉`);
+      toast.success(`${translate('Order')} #${orderId} ${translate('marked as COMPLETED!')} 🎉`);
     } catch (err: unknown) {
       const errorMsg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||

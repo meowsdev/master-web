@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from 'sonner';
 import { adminService } from '@/services/admin.service';
@@ -55,7 +56,7 @@ export function PicturePicker({ value, onChange, shape = 'circle', inherited, in
     try {
       onChange(await adminService.uploadServicePicture(file));
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'The picture could not be saved'));
+      toast.error(apiErrorMessage(error, translate('The picture could not be saved')));
     } finally {
       setIsBusy(false);
     }

@@ -27,7 +27,7 @@ export function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, is
       return result;
     },
     onSuccess: (result) => onUploaded(result.key),
-    onError: (error) => toast.error(apiErrorMessage(error, 'The photo was not uploaded.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The photo was not uploaded.'))),
   });
 
   return (

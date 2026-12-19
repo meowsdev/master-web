@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Order } from '@/types/order.types';
@@ -43,7 +44,7 @@ export function useClientOrderTabSelection({ userId, activeService, dbServices, 
       selectService(orderedService);
       setSelection({ categoryId: orderedService.categoryId, orderId: order.id });
     }
-    toast.success(`Order #${order.referenceCode} placed`);
+    toast.success(`${translate('Order')} #${order.referenceCode} ${translate('placed')}`);
     // The order is saved; now the advance offer and the notice to agree to (owner, 2026-12-17).
     startConfirmFlow(order.id);
   };

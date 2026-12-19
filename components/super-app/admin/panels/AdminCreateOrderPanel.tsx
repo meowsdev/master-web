@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
@@ -104,7 +105,7 @@ export function AdminCreateOrderPanel({
       // Open it in the list right away, so the admin sees where it went.
       selectOrder(adminId, order.id);
     }
-    toast.success(`Order #${order.referenceCode} created`);
+    toast.success(`${translate('Order')} #${order.referenceCode} ${translate('created')}`);
     onClose();
   };
 
@@ -257,7 +258,7 @@ export function AdminCreateOrderPanel({
           );
       handlePlaced(order);
     } catch (error) {
-      if (!showAreaNotCovered(error)) toast.error(apiErrorMessage(error, 'The order could not be created.'));
+      if (!showAreaNotCovered(error)) toast.error(apiErrorMessage(error, translate('The order could not be created.')));
     } finally {
       setIsPlacingCustom(false);
     }

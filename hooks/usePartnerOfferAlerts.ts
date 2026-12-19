@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
@@ -35,12 +36,12 @@ export function usePartnerOfferAlerts({ isPartner, userId, pendingCount, playSou
     const handleAssigned = (info: { referenceCode?: string | null; serviceName?: string | null }) => {
       refreshOrders();
       playSound('offer');
-      toast.info(`📌 An order was assigned to you${info.serviceName ? `: ${info.serviceName}` : ''}${info.referenceCode ? ` (#${info.referenceCode})` : ''}`, { duration: 8000 });
+      toast.info(`📌 ${translate('An order was assigned to you')}${info.serviceName ? `: ${info.serviceName}` : ''}${info.referenceCode ? ` (#${info.referenceCode})` : ''}`, { duration: 8000 });
     };
     // An admin gave one of this partner's orders to someone else (they had not arrived): it leaves their list.
     const handleRemoved = (info: { referenceCode?: string | null }) => {
       refreshOrders();
-      toast.warning(`Order${info.referenceCode ? ` #${info.referenceCode}` : ''} went to another partner. It will no longer be in your list.`, { duration: 10000 });
+      toast.warning(`${translate('Order')}${info.referenceCode ? ` #${info.referenceCode}` : ''} ${translate('went to another partner. It will no longer be in your list.')}`, { duration: 10000 });
     };
     socket.on('orderOffer', refreshOrders);
     socket.on('orderAssigned', handleAssigned);

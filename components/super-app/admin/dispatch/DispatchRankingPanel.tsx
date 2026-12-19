@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Location01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
@@ -86,12 +87,12 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
       toast.success(result.isEnabled ? 'Saved. New orders now go by score.' : 'Saved. New orders go by rating (the old rule).');
       void queryClient.invalidateQueries({ queryKey: ['admin-dispatch-ranking', adminId] });
     },
-    onError: (error) => toast.error(apiError(error, 'It could not be saved.')),
+    onError: (error) => toast.error(apiError(error, translate('It could not be saved.'))),
   });
   const refresh = useMutation({
     mutationFn: dispatchRankingService.refresh,
-    onSuccess: (result) => toast.success(`The figures for ${result.refreshed} partners were refreshed${result.failed ? `, and ${result.failed} failed` : ''}.`),
-    onError: (error) => toast.error(apiError(error, 'It could not be refreshed.')),
+    onSuccess: (result) => toast.success(`${translate('The figures for')} ${result.refreshed} ${translate('partners were refreshed')}${result.failed ? `, ${translate('and')} ${result.failed} ${translate('failed')}` : ''}.`),
+    onError: (error) => toast.error(apiError(error, translate('It could not be refreshed.'))),
   });
 
   return (
@@ -191,7 +192,7 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
   const preview = useMutation({
     mutationFn: () =>
       dispatchRankingService.preview({ serviceId, weights, ...(districtId && upazilaId ? { districtId, upazilaId } : {}) }),
-    onError: (error) => toast.error(apiError(error, 'The preview could not be fetched.')),
+    onError: (error) => toast.error(apiError(error, translate('The preview could not be fetched.'))),
   });
 
   return (

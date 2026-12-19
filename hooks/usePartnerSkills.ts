@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { serviceAssigneeService } from '@/services/service-assignee.service';
 import { servicesService } from '@/services/services.service';
@@ -28,14 +29,14 @@ export function useSavePartnerSkills(userId: string) {
       const skipped = new Set(sentIds).size - saved.length;
       if (skipped > 0) {
         void queryClient.invalidateQueries({ queryKey: ['partner-skill-services'] });
-        toast.warning(`Saved ${saved.length} service(s). ${skipped} could not be saved because they were removed or turned off. Please check your list again.`);
+        toast.warning(`${translate('Saved')} ${saved.length} ${translate('service(s).')} ${skipped} ${translate('could not be saved because they were removed or turned off. Please check your list again.')}`);
         return;
       }
-      toast.success(`Saved: you will get new orders for ${saved.length} service(s)`);
+      toast.success(`${translate('Saved: you will get new orders for')} ${saved.length} ${translate('service(s)')}`);
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save your services');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save your services'));
     },
   });
 }

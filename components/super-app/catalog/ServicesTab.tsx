@@ -474,7 +474,7 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
     try {
       setDraftIcon(await adminService.uploadServicePicture(file));
     } catch (error) {
-      toast.error(orderErrorMessage(error, 'The picture was not uploaded'));
+      toast.error(orderErrorMessage(error, translate('The picture was not uploaded')));
     } finally {
       setIsUploading(false);
     }

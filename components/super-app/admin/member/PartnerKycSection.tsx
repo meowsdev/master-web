@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
@@ -57,7 +58,7 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
       // Approved: they now have a level (Level 0) and show in the Levels list.
       void queryClient.invalidateQueries({ queryKey: ['level-partners'] });
     },
-    onError: (error) => toast.error(apiError(error, 'It could not be done.')),
+    onError: (error) => toast.error(apiError(error, translate('It could not be done.'))),
   });
 
   return (

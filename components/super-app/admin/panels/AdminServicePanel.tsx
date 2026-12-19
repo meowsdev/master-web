@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Alert02Icon, CalculatorIcon, Note01Icon, Time02Icon, Wallet01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
@@ -95,7 +96,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
       // After creating, the panel stays open on the new service so it can be refined.
       openPanel(savedId, 'adminService');
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The service could not be saved')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The service could not be saved'))),
   });
 
   return (

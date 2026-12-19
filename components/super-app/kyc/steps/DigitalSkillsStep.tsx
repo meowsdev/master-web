@@ -25,7 +25,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
       const { key } = await partnerKycService.uploadCv(file);
       setDraft({ cvFileKey: key });
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'The CV was not uploaded, please try again'));
+      toast.error(apiErrorMessage(error, translate('The CV was not uploaded, please try again')));
     } finally {
       setIsUploadingCv(false);
     }

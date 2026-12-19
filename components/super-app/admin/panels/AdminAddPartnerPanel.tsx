@@ -94,7 +94,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         setHasPartnerSide(true);
         return true;
       } catch (error) {
-        toast.error(apiError(error, 'The partner side could not be opened.'));
+        toast.error(apiError(error, translate('The partner side could not be opened.')));
         return false;
       } finally {
         setIsCreating(false);
@@ -115,7 +115,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       toast.success(translate('The account was created. Fill in the remaining steps.'));
       return true;
     } catch (error) {
-      toast.error(apiError(error, 'The account could not be created.'));
+      toast.error(apiError(error, translate('The account could not be created.')));
       return false;
     } finally {
       setIsCreating(false);
@@ -161,7 +161,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         toast.info(translate('The terms have changed. Read the new ones and accept them again.'));
         return;
       }
-      toast.error(apiError(error, 'It could not be saved.'));
+      toast.error(apiError(error, translate('It could not be saved.')));
     },
   });
 

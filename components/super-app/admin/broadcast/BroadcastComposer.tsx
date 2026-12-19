@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
@@ -124,7 +125,7 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
       void queryClient.invalidateQueries({ queryKey: ['broadcasts', adminId] });
       onSent();
     },
-    onError: (error) => toast.error(apiError(error, 'It could not be sent.')),
+    onError: (error) => toast.error(apiError(error, translate('It could not be sent.'))),
   });
 
   return (

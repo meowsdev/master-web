@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ordersService } from '@/services/orders.service';
@@ -60,7 +61,7 @@ export function usePartnerOrders({ isPartner, userId, playSound }: UsePartnerOrd
         playSound('offer');
 
         toast.info(
-          `🔔 You have ${currentPendingIds.size} pending job dispatch(es) waiting! Tap to review & accept.`,
+          `🔔 ${translate('You have')} ${currentPendingIds.size} ${translate('pending job dispatch(es) waiting! Tap to review & accept.')}`,
           { duration: 7000 }
         );
       }
@@ -77,9 +78,9 @@ export function usePartnerOrders({ isPartner, userId, playSound }: UsePartnerOrd
       playSound('offer');
 
       toast.info(
-        `🔔 New Job Dispatch: "${newOrder?.service?.name || 'On-Demand Service'}" (৳${
+        `🔔 ${translate('New Job Dispatch')}: “${newOrder?.service?.name || translate('On-Demand Service')}” (৳${
           newOrder?.totalPrice || 500
-        })! Tap to accept.`,
+        })! ${translate('Tap to accept.')}`,
         { duration: 7000 }
       );
     }
@@ -97,12 +98,12 @@ export function usePartnerOrders({ isPartner, userId, playSound }: UsePartnerOrd
       queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] });
       queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
       // The order number the partner sees on screen, and the status in words.
-      toast.success(`Order #${updated.referenceCode ?? updated.id.slice(0, 8).toUpperCase()}: ${ORDER_STATUS_LABEL[updated.orderStatus]?.text ?? updated.orderStatus}`);
+      toast.success(`${translate('Order')} #${updated.referenceCode ?? updated.id.slice(0, 8).toUpperCase()}: ${translate(ORDER_STATUS_LABEL[updated.orderStatus]?.text ?? updated.orderStatus)}`);
     },
     onError: (err: unknown) => {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Failed to update order status';
+        translate('Failed to update order status');
       toast.error(msg);
     },
   });

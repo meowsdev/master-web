@@ -57,7 +57,7 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
       void queryClient.invalidateQueries({ queryKey: ['order-quotes', userId, order.id] });
       onClose();
     } catch (error) {
-      toast.error(orderErrorMessage(error, 'Could not send the price'));
+      toast.error(orderErrorMessage(error, translate('Could not send the price')));
     } finally {
       setIsSubmitting(false);
     }
@@ -137,7 +137,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
       void queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] });
       onClose();
     } catch (error) {
-      toast.error(orderErrorMessage(error, 'Could not send the price'));
+      toast.error(orderErrorMessage(error, translate('Could not send the price')));
     } finally {
       setIsSubmitting(false);
     }

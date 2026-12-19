@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -71,12 +72,12 @@ function Editor({ adminId, versions }: { adminId: string; versions: PartnerTerms
   const publish = useMutation({
     mutationFn: () => partnerTermsService.publish({ title: title.trim(), sections: cleaned }),
     onSuccess: (published) => {
-      toast.success(`Version ${published.version} was published. Approved partners will be asked to accept it next time.`);
+      toast.success(`${translate('Version')} ${published.version} ${translate('was published. Approved partners will be asked to accept it next time.')}`);
       setIsConfirming(false);
       void queryClient.invalidateQueries({ queryKey: ['admin-partner-terms', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['partner-terms-current'] });
     },
-    onError: (error) => toast.error(apiError(error, 'It could not be published.')),
+    onError: (error) => toast.error(apiError(error, translate('It could not be published.'))),
   });
 
   const setSection = (index: number, change: Partial<DraftSection>) => setSections((list) => list.map((section, i) => (i === index ? { ...section, ...change } : section)));

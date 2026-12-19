@@ -35,10 +35,10 @@ export function useStaffAccounts(adminId: string | undefined) {
   const create = useMutation({
     mutationFn: adminStaffService.create,
     onSuccess: (created) => {
-      toast.success(`${created.name ?? 'The staff member'} was added. They log in with an OTP on this number.`);
+      toast.success(`${created.name ?? translate('The staff member')} ${translate('was added. They log in with an OTP on this number.')}`);
       void queryClient.invalidateQueries({ queryKey: key });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The staff member could not be added.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The staff member could not be added.'))),
   });
 
   const update = useMutation({
@@ -47,7 +47,7 @@ export function useStaffAccounts(adminId: string | undefined) {
       toast.success(translate('The changes were saved.'));
       void queryClient.invalidateQueries({ queryKey: key });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The changes could not be saved.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The changes could not be saved.'))),
   });
 
   return { staff, isLoading, create, update };

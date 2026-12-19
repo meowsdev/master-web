@@ -53,7 +53,7 @@ export function useSubmitManualPayment(orderId?: string, onDone?: () => void) {
       void queryClient.invalidateQueries({ queryKey: myManualPaymentsKey(undefined) });
       onDone?.();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The payment could not be sent.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The payment could not be sent.'))),
   });
 }
 
@@ -69,6 +69,6 @@ export function useDecideManualPayment(staffId: string | undefined) {
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The payment could not be sent.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The payment could not be sent.'))),
   });
 }

@@ -32,7 +32,7 @@ export function BroadcastHistory({ adminId, channel }: { adminId: string; channe
       toast.success(translate('It was cancelled.'));
       void queryClient.invalidateQueries({ queryKey });
     },
-    onError: (error) => toast.error(apiError(error, 'It could not be cancelled.')),
+    onError: (error) => toast.error(apiError(error, translate('It could not be cancelled.'))),
   });
 
   // Each tab shows its own: notifications sent, or Support-chat messages sent. Older rows are messages.

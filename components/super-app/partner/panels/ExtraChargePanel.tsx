@@ -39,7 +39,7 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
       queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders', userId] });
       onClose();
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Could not send the extra charge'));
+      toast.error(apiErrorMessage(error, translate('Could not send the extra charge')));
     } finally {
       setIsSubmitting(false);
     }

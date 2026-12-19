@@ -40,7 +40,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
       toast.success(claim.status === 'PARTNER_REVIEW' ? 'The expense list was sent to the partner.' : 'The expense list was sent to the admin for review.');
       refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The expenses could not be sent.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The expenses could not be sent.'))),
   });
 
   const resubmit = useMutation({
@@ -49,7 +49,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
       toast.success(translate('The corrected expenses were sent to the partner again.'));
       refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The expenses could not be sent.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The expenses could not be sent.'))),
   });
 
   const partnerAccept = useMutation({
@@ -58,7 +58,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
       toast.success(translate('The expenses were accepted and sent to the admin.'));
       refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'It could not be sent.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('It could not be sent.'))),
   });
 
   const partnerReturn = useMutation({
@@ -67,7 +67,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
       toast.info(translate('The expense list was sent back to the specialist.'));
       refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'It could not be sent back.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('It could not be sent back.'))),
   });
 
   const approve = useMutation({
@@ -76,7 +76,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
       toast.success(translate('Expenses approved. The commission has been worked out again.'));
       refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'It could not be approved.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('It could not be approved.'))),
   });
 
   const reject = useMutation({
@@ -85,7 +85,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
       toast.info(translate('The expense list was sent back to the partner.'));
       refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'It could not be sent back.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('It could not be sent back.'))),
   });
 
   // The backend decides: none waiting, and nothing approved yet or a revision billed extra work since.

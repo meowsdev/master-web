@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogAdminService } from '@/services/catalog-admin.service';
 import { toast } from 'sonner';
@@ -94,14 +95,14 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
       ['admin-categories', 'order-catalog', 'admin-catalog-tree', 'super-app-services', 'admin-catalog-ungrouped', 'catalog-main-service'].forEach((key) =>
         queryClient.invalidateQueries({ queryKey: [key] }),
       );
-      if (failed.length) toast.error(`${category.name} was created, but these were not saved: ${failed.join(', ')}. Add them again on the right.`);
-      else toast.success(`${category.name} created. Add a package with "Add New Package" in the middle.`);
+      if (failed.length) toast.error(`${category.name} ${translate('was created, but these were not saved')}: ${failed.join(', ')}. ${translate('Add them again on the right.')}`);
+      else toast.success(`${category.name} ${translate('created. Add a package with “Add New Package” in the middle.')}`);
       // The new main service opens in the middle, with its details (Overview, FAQ, ...) on the right.
       selectMainService(category.id);
       onClose();
       openMainService(category.id);
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The main service could not be created')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The main service could not be created'))),
   });
 
   return (

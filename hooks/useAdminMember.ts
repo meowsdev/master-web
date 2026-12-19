@@ -168,7 +168,7 @@ export function useAddPartnerSpecialist(adminId: string, partnerUserId: string, 
     mutationFn: (input: { mobileNumber: string; name: string }) => adminMembersService.addPartnerSpecialist(partnerUserId, input),
     onSuccess: (specialist) => {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
-      toast.success(`${specialist.name} joined the partner's team`);
+      toast.success(`${specialist.name} ${translate('joined the partner’s team')}`);
       onAdded?.();
     },
     onError: (error: unknown) => toast.error(apiMessage(error, 'It could not be added')),

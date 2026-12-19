@@ -22,7 +22,7 @@ export function PartnerDueLimitCard() {
     mutationFn: platformSettingsService.setPartnerDueLimit,
     onSuccess: (saved) => {
       queryClient.setQueryData(QUERY_KEY, saved);
-      toast.success(`Partners may now owe up to ${formatTaka(saved.limit)} and still take work`);
+      toast.success(`${translate('Partners may now owe up to')} ${formatTaka(saved.limit)} ${translate('and still take work')}`);
     },
     onError: () => toast.error(translate('It could not be saved, try again.')),
   });

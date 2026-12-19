@@ -28,7 +28,7 @@ export function BkashNumberCard() {
     onSuccess: (next) => {
       queryClient.setQueryData(['bkash-number'], next);
       setNumberText(null);
-      toast.success(`The bKash number is now ${next}`);
+      toast.success(`${translate('The bKash number is now')} ${next}`);
     },
     onError: () => toast.error(translate('It could not be saved, try again.')),
   });

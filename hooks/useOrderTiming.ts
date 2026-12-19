@@ -37,7 +37,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
       toast.success(translate('Arrival marked; the work time has started'));
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not mark arrival')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not mark arrival'))),
   });
 
   const requestExtension = useMutation({
@@ -46,7 +46,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
       toast.success(translate('The request was sent to the client'));
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not send the request')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not send the request'))),
   });
 
   const respond = useMutation({
@@ -55,7 +55,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
       toast.success(accept ? 'The time was extended' : 'The request was declined');
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not answer')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not answer'))),
   });
 
   const disputeArrival = useMutation({
@@ -64,7 +64,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
       toast.success(translate('Reported; an admin will look into it'));
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not send')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not send'))),
   });
 
   const resolveDispute = useMutation({
@@ -73,7 +73,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
       toast.success(translate('The decision was saved'));
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not save')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not save'))),
   });
 
   return { extensions, markArrived, requestExtension, respond, disputeArrival, resolveDispute };

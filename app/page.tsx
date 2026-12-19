@@ -83,7 +83,7 @@ export default function SuperAppPage() {
     setSoundEnabled((prev) => {
       const next = !prev;
       try { localStorage.setItem('superapp_sound', String(next)); } catch {}
-      toast.info(`Sound: ${next ? 'ON' : 'OFF'}`);
+      toast.info(`${translate('Sound')}: ${translate(next ? 'ON' : 'OFF')}`);
       return next;
     });
   }, []);

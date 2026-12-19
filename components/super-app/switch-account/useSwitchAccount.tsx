@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { authService } from '@/services/auth.service';
@@ -92,7 +93,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       if (me.role === UserRole.PARTNER) setPrompt('TO_CLIENT');
       else if (me.role === UserRole.CLIENT) await towardPartner(me);
     } catch (error) {
-      toast.error(apiError(error, 'The switch is not possible right now, try again shortly.'));
+      toast.error(apiError(error, translate('The switch is not possible right now, try again shortly.')));
     } finally {
       setIsBusy(false);
     }
@@ -107,7 +108,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       if (role === UserRole.PARTNER) await towardPartner(me);
       else setPrompt(role === UserRole.SPECIALIST ? 'TO_SPECIALIST' : 'TO_CLIENT');
     } catch (error) {
-      toast.error(apiError(error, 'The switch is not possible right now, try again shortly.'));
+      toast.error(apiError(error, translate('The switch is not possible right now, try again shortly.')));
     } finally {
       setIsBusy(false);
     }
@@ -132,7 +133,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       onSwitched(me);
       toast.success(me.role === UserRole.PARTNER ? 'You are in the partner account.' : me.role === UserRole.SPECIALIST ? 'You are in the specialist account.' : 'You are in the client account.');
     } catch (error) {
-      toast.error(apiError(error, 'The switch did not work.'));
+      toast.error(apiError(error, translate('The switch did not work.')));
     } finally {
       setIsBusy(false);
     }

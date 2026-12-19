@@ -107,9 +107,9 @@ function Editor({ pageKey, page }: { pageKey: SitePageKey; page: SitePage | null
       void queryClient.invalidateQueries({ queryKey: ['admin-site-pages'] });
       // Support's "About us" reads the About Us page.
       void queryClient.invalidateQueries({ queryKey: ['site-page', pageKey] });
-      toast.success(`${info?.name ?? 'The page'} was saved`);
+      toast.success(`${info?.name ?? translate('The page')} ${translate('was saved')}`);
     },
-    onError: (error) => toast.error(apiError(error, 'It was not saved')),
+    onError: (error) => toast.error(apiError(error, translate('It was not saved'))),
   });
 
   const setSection = (index: number, change: Partial<SitePageSection>) => setSections((list) => list.map((section, i) => (i === index ? { ...section, ...change } : section)));

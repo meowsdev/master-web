@@ -90,7 +90,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
           void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });
           selectOrder(staffId, order.id);
         }
-        toast.success(`Order #${order.referenceCode} created for ${client.name.trim()}`);
+        toast.success(`${t('Order')} #${order.referenceCode} ${t('created for')} ${client.name.trim()}`);
         onClose();
         return;
       }

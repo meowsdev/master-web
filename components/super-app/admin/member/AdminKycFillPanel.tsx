@@ -130,7 +130,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         toast.info(translate('The terms have changed. Read the new ones and accept them again.'));
         return;
       }
-      toast.error(apiError(error, 'It could not be saved.'));
+      toast.error(apiError(error, translate('It could not be saved.')));
     },
   });
 

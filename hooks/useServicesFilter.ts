@@ -124,7 +124,7 @@ export function useServicesFilter({
 
     setActiveFilterChip(newFilter.name);
     setIsFilterModalOpen(false);
-    toast.success(`Filter list "${trimmed}" created with ${serviceIds.length} services!`);
+    toast.success(`${translate('Filter list')} “${trimmed}” ${translate('created with')} ${serviceIds.length} ${translate('services')}!`);
   };
 
   // Delete a custom filter list
@@ -141,7 +141,7 @@ export function useServicesFilter({
     if (target && activeFilterChip === target.name) {
       setActiveFilterChip('All');
     }
-    toast.info(`Filter list removed`);
+    toast.info(translate('Filter list removed'));
   };
 
   // Toggle saving a service to the "Save" list

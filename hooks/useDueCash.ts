@@ -117,8 +117,8 @@ export function useDueCashAnsweredSocket(userId: string | undefined) {
       void queryClient.invalidateQueries({ queryKey: ['partner-due-cash', userId] });
       void queryClient.invalidateQueries({ queryKey: ['partner-due-payments', userId] });
       const amount = `৳${event.amount.toLocaleString('en-US')}`;
-      if (event.status === 'CONFIRMED') toast.success(`Cash ${amount} accepted${event.referenceCode ? ` (#${event.referenceCode})` : ''}. The due has dropped.`);
-      else toast.error(`The request for cash ${amount} was cancelled${event.referenceCode ? ` (#${event.referenceCode})` : ''}.`);
+      if (event.status === 'CONFIRMED') toast.success(`${translate('Cash')} ${amount} ${translate('accepted')}${event.referenceCode ? ` (#${event.referenceCode})` : ''}. ${translate('The due has dropped.')}`);
+      else toast.error(`${translate('The request for cash')} ${amount} ${translate('was cancelled')}${event.referenceCode ? ` (#${event.referenceCode})` : ''}.`);
     };
     socket.on('dueCashUpdated', handle);
     return () => {

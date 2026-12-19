@@ -89,7 +89,7 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
         toast.success(translate('Partner added. Now fill in their KYC and verify them.'));
         useOrderPanelStore.getState().open(memberId, 'adminKycFill');
       } else {
-        toast.success(`${LABEL[role]} added`);
+        toast.success(`${translate(LABEL[role])} ${translate('added')}`);
         onDone();
       }
     } catch (error) {

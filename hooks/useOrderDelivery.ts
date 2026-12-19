@@ -47,7 +47,7 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
       void queryClient.invalidateQueries({ queryKey: ['order', order.id] });
       ORDER_LIST_KEYS.forEach((key) => void queryClient.invalidateQueries({ queryKey: [key] }));
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'The link could not be sent')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('The link could not be sent'))),
   });
 
   const items = data?.items ?? [];

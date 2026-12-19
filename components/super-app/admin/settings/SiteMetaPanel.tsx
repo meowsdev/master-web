@@ -51,7 +51,7 @@ function Editor({ saved, onSaved }: { saved: SiteMeta; onSaved: () => void }) {
       toast.success(translate('Saved'));
       onSaved();
     },
-    onError: (error: unknown) => toast.error(apiErrorMessage(error, 'Could not save')),
+    onError: (error: unknown) => toast.error(apiErrorMessage(error, translate('Could not save'))),
   });
 
   return (

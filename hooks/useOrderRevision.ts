@@ -22,7 +22,7 @@ export function useOrderRevision(orderId: string) {
       toast.success(translate('The order was sent for revision. The partner will do the work again.'));
       void refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The revision could not be sent.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The revision could not be sent.'))),
   });
 
   const finish = useMutation({
@@ -31,7 +31,7 @@ export function useOrderRevision(orderId: string) {
       toast.success(body.paymentMode === 'ONLINE' ? 'A payment request was sent to the client.' : 'The revision is complete.');
       void refresh();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The revision could not be finished.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The revision could not be finished.'))),
   });
 
   return { request, finish };

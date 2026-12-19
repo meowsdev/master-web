@@ -89,7 +89,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
   const changeKind = useMutation({
     mutationFn: (next: ServiceKind) => partnerKycService.apply(next),
     onSuccess: (result) => queryClient.setQueryData(myKycQueryKey(userId), result),
-    onError: (error) => toast.error(apiErrorMessage(error, 'That could not be changed, please try again.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('That could not be changed, please try again.'))),
   });
   // Each step's own Save: what is typed stays on the server, so the applicant can stop here and carry on later.
   const saveDraft = useMutation({
@@ -98,7 +98,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       queryClient.setQueryData(myKycQueryKey(userId), result);
       toast.success(translate('Saved. You can carry on later.'));
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'It could not be saved, please try again.')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('It could not be saved, please try again.'))),
   });
 
   const isDigital = kind === 'DIGITAL';
@@ -168,7 +168,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         toast.info(translate('The terms have changed. Read the new ones and accept them again.'));
         return;
       }
-      toast.error(apiErrorMessage(error, 'It could not be submitted.'));
+      toast.error(apiErrorMessage(error, translate('It could not be submitted.')));
     },
   });
 
