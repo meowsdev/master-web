@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
 import Script from "next/script";
 import AppProviders from "@/providers/AppProviders";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import { SITE_URL, getSiteMeta } from "@/lib/site-meta";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,23 +25,54 @@ const notoSansBengali = Noto_Sans_Bengali({
 });
 
 /*
- * The favicon is always the brand's own static files in public/brand, never the company logo from the backend
- * (owner's choice, 2026-12-06): the logo an admin uploads on the Company Profile shows only in Support.
- * icon.svg (any size, sharp), icon.png (48×48, for browsers without SVG icons), apple-icon.png (180×180, white).
+ * The tab icon and the share card are the ones an admin uploaded in Settings -> "Link share card"; each one they
+ * have not uploaded falls back to the brand's own static file (owner, 2026-12-19). The uploaded pictures are
+ * served through this site's own /site-icon and /share-image, because a browser will not take a favicon, and
+ * Facebook will not take a share picture, from the backend's separate (sometimes http) address.
+ *
+ * The company logo an admin sets on the Company Profile still shows only in Support: it stands in for a share
+ * picture that was never uploaded, nothing more.
+ *
+ * icon.svg (any size, sharp) stays first for browsers that take SVG, since an uploaded PNG cannot beat it for
+ * sharpness; apple-icon.png (180x180, white) is the home-screen icon.
  */
-const BRAND_ICONS: Metadata["icons"] = {
-  icon: [
-    { url: "/brand/icon.svg", type: "image/svg+xml" },
-    { url: "/brand/icon.png", type: "image/png", sizes: "48x48" },
-  ],
-  apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
-};
+function brandIcons(version: string): Metadata["icons"] {
+  return {
+    icon: [
+      { url: "/brand/icon.svg", type: "image/svg+xml" },
+      { url: `/site-icon?v=${version}`, sizes: "48x48" },
+    ],
+    apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
+  const meta = await getSiteMeta();
+  const title = meta.shareTitle || `${BRAND_NAME} | ${BRAND_TAGLINE}.`;
+  const description = meta.shareDescription || "Super app - On-demand services and instant consultation";
+  // A new picture gets a new address, so a browser that kept the old icon fetches this one at once.
+  const version = meta.updatedAt ? String(Date.parse(meta.updatedAt)) : "0";
+  const shareImage = `/share-image?v=${version}`;
+
   return {
-    title: `${BRAND_NAME} | ${BRAND_TAGLINE}.`,
-    description: "Super app - On-demand services and instant consultation",
-    icons: BRAND_ICONS,
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    icons: brandIcons(version),
+    openGraph: {
+      type: "website",
+      url: SITE_URL,
+      siteName: BRAND_NAME,
+      title,
+      description,
+      images: [{ url: shareImage, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [shareImage],
+    },
   };
 }
 

@@ -8,15 +8,26 @@ import { apiErrorMessage } from '@/lib/api-error';
 
 const isImageSource = (value: string) => /^(https?:)?\//.test(value);
 
+/**
+ * The shape the picture is shown in, which is the shape it is used in, so the admin sees the real thing:
+ * - circle: the 120px round picture of a main service or a package.
+ * - card: a small 4:3 thumbnail, for a form that sits in a card's place.
+ * - square: a 96px rounded square, for the browser tab's icon.
+ * - wide: 1200x630, the shape every link-share card is cut to.
+ */
+const SHAPES = {
+  circle: { wrap: 'flex flex-col items-center gap-[8px] pt-[22px]', frame: 'size-[120px] rounded-full text-[44px]', skeleton: 'rounded-full', isSmall: false },
+  card: { wrap: 'flex flex-col gap-[4px]', frame: 'aspect-[4/3] w-full rounded-[8px]', skeleton: '', isSmall: true },
+  square: { wrap: 'flex flex-col items-start gap-[4px]', frame: 'size-[96px] rounded-[12px]', skeleton: '', isSmall: true },
+  wide: { wrap: 'flex flex-col gap-[4px]', frame: 'aspect-[1200/630] w-full rounded-[10px]', skeleton: '', isSmall: true },
+} as const;
+
 interface PicturePickerProps {
   /** The stored picture: a link, an old emoji, or empty. */
   value: string;
   onChange: (value: string) => void;
-  /**
-   * 'circle' (the default): the 120px round picture of a main service or a package.
-   * 'card': a small 4:3 thumbnail, the shape of the card the picture ends up on, for a form that sits in a card's place.
-   */
-  shape?: 'circle' | 'card';
+  /** Which shape to show it in; see SHAPES above. 'circle' is the default. */
+  shape?: keyof typeof SHAPES;
   /**
    * The picture this thing falls back to when it has none of its own (an option falls back to its package). Shown
    * in the empty state, with a line saying where it comes from, so removing your own picture is not a blank.
@@ -34,7 +45,7 @@ interface PicturePickerProps {
 export function PicturePicker({ value, onChange, shape = 'circle', inherited, inheritedFrom }: PicturePickerProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const isCard = shape === 'card';
+  const look = SHAPES[shape];
   // Nothing of its own: show what it will actually use, so the admin sees the real card.
   const shown = value || inherited || '';
   const isInherited = !value && Boolean(inherited);
@@ -51,15 +62,13 @@ export function PicturePicker({ value, onChange, shape = 'circle', inherited, in
   };
 
   return (
-    <div className={isCard ? 'flex flex-col gap-[4px]' : 'flex flex-col items-center gap-[8px] pt-[22px]'}>
+    <div className={look.wrap}>
       <button
         type="button"
         disabled={isBusy}
         onClick={() => fileInput.current?.click()}
         aria-label={value ? 'Change picture' : 'Upload picture'}
-        className={`relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden bg-surface disabled:cursor-wait ${
-          isCard ? 'aspect-[4/3] w-full rounded-[8px]' : 'size-[120px] rounded-full text-[44px]'
-        }`}
+        className={`relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden bg-surface disabled:cursor-wait ${look.frame}`}
       >
         {shown && isImageSource(shown) ? (
           // eslint-disable-next-line @next/next/no-img-element -- picture links come from the backend's uploads or any host
@@ -67,7 +76,7 @@ export function PicturePicker({ value, onChange, shape = 'circle', inherited, in
         ) : shown ? (
           <span aria-hidden>{shown}</span>
         ) : (
-          <Skeleton className={`size-full ${isCard ? '' : 'rounded-full'}`} />
+          <Skeleton className={`size-full ${look.skeleton}`} />
         )}
         {isBusy && <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-[13px] font-semibold text-white">Uploading...</span>}
       </button>
@@ -80,7 +89,7 @@ export function PicturePicker({ value, onChange, shape = 'circle', inherited, in
             type="button"
             disabled={isBusy}
             onClick={() => onChange('')}
-            className={`cursor-pointer font-semibold text-[#d64545] disabled:cursor-not-allowed disabled:opacity-50 ${isCard ? 'self-start text-[12px]' : 'text-[13px]'}`}
+            className={`cursor-pointer font-semibold text-[#d64545] disabled:cursor-not-allowed disabled:opacity-50 ${look.isSmall ? 'self-start text-[12px]' : 'text-[13px]'}`}
           >
             {inherited ? `Use the ${inheritedFrom ?? 'parent'} picture` : 'Remove picture'}
           </button>

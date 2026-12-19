@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
-import { Building03Icon, CustomerSupportIcon, DashboardSquare01Icon, Image01Icon, LegalDocument01Icon, Note01Icon, SmartPhone01Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { Building03Icon, CustomerSupportIcon, DashboardSquare01Icon, Image01Icon, LegalDocument01Icon, Link01Icon, Note01Icon, SmartPhone01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { COMPANY_SECTIONS, CompanySectionKey } from './CompanySectionPanel';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -17,6 +17,7 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
  * - "Company Profile": logo, name, tagline (its "about" is the About Us page); moved here from the admin's own profile drawer (owner, 2026-12-07).
  *   Its other parts are rows of their own: App download, the Support page's sections, store reviews; the hotline
  *   and social media are inside "Contact Us" (one contact row). Admin (canEditCompanyProfile).
+ * - "Link share card": the title, wording and pictures a shared link shows, and the browser tab's icon (admin).
  * - "Partner terms": the terms partners accept (admin only).
  * - "Banner before login": the pictures, videos and audio visitors see before they log in (admin).
  * - The website's information pages (owner, 2026-12-07; SSLCommerz asks for them): About Us, Contact Us, Terms &
@@ -28,7 +29,7 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
   const openTarget = useOrderPanelStore((state) => state.orderId);
   const openKind = useOrderPanelStore((state) => state.kind);
   const openPanel = useOrderPanelStore((state) => state.open);
-  const open = (kind: 'adminCompanyProfile' | 'adminCompanySection' | 'adminPartnerTerms' | 'adminWelcomeBanner' | 'adminSitePage' | 'adminOrderConfirmNotice', target: string | null = null) => {
+  const open = (kind: 'adminCompanyProfile' | 'adminCompanySection' | 'adminPartnerTerms' | 'adminWelcomeBanner' | 'adminSitePage' | 'adminOrderConfirmNotice' | 'adminSiteMeta', target: string | null = null) => {
     openPanel(target, kind);
     onOpened();
   };
@@ -91,6 +92,16 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
               hint="The advance offer and the client notice"
               isOpen={openKind === 'adminOrderConfirmNotice'}
               onClick={() => open('adminOrderConfirmNotice')}
+            />
+          )}
+          {/* What Facebook, WhatsApp and the rest show when the website's address is shared. */}
+          {canEditCompanyProfile && (
+            <SettingRow
+              icon={Link01Icon}
+              title="Link share card"
+              hint="The picture and words a shared link shows"
+              isOpen={openKind === 'adminSiteMeta'}
+              onClick={() => open('adminSiteMeta')}
             />
           )}
           {canManageWelcomeBanner && (
