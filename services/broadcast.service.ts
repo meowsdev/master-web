@@ -38,6 +38,35 @@ export interface BroadcastPreview {
   sample: BroadcastPerson[];
 }
 
+/**
+ * What an SMS broadcast would cost and whether it may go out (POST /broadcasts/sms-plan). The server works these
+ * out and enforces them again when the broadcast is created, so the popup and the send can never disagree.
+ */
+export interface BroadcastSmsPlan {
+  /** Numbers that would really get it, after bad numbers and the test-number list are taken out. */
+  recipients: number;
+  invalidNumbers: number;
+  notInTestList: number;
+  /** Parts one copy costs: 1 for short English, 3 for the same length in Bangla. */
+  segmentsPerMessage: number;
+  isUnicode: boolean;
+  totalSms: number;
+  costPerSms: number;
+  totalCost: number;
+  /** The gateway balance in taka; null when it could not be read. */
+  balance: number | null;
+  balanceAccount: string | null;
+  balanceError: string | null;
+  balanceCheckedAt: string;
+  affordableSms: number;
+  affordableMessages: number;
+  balanceAfter: number | null;
+  minBalance: number;
+  /** Empty when it may go out; each line is shown as it is. */
+  blockers: string[];
+  canSend: boolean;
+}
+
 export interface Broadcast {
   id: string;
   channel: BroadcastChannel;
@@ -54,7 +83,7 @@ export interface Broadcast {
   status: 'SCHEDULED' | 'SENDING' | 'SENT' | 'CANCELLED' | 'FAILED';
   recipientCount: number;
   appSent: number;
-  /** NO_GATEWAY: SMS was asked for, but no SMS gateway is set up yet. */
+  /** SENT, PARTIAL, FAILED, LOW_BALANCE, NONE; NO_GATEWAY on rows from before the gateway was wired in. */
   smsStatus: string;
   error: string | null;
   sentAt: string | null;
@@ -68,6 +97,9 @@ export const broadcastService = {
   candidates: async (role: BroadcastAudienceRole, verification: BroadcastVerification, presence: BroadcastPresence, search: string) =>
     (await apiClient.get<BroadcastPerson[]>('/broadcasts/candidates', { params: { role, verification, presence, search: search || undefined } })).data,
   preview: async (audience: BroadcastAudience) => (await apiClient.post<BroadcastPreview>('/broadcasts/preview', audience)).data,
-  create: async (body: BroadcastAudience & { channel: BroadcastChannel; title?: string; message: string; viaApp: boolean; viaSms: boolean; scheduledAt?: string }) => (await apiClient.post<Broadcast>('/broadcasts', body)).data,
+  /** What the SMS half costs and whether it may go out. `sms` is null when this send has no SMS half. */
+  smsPlan: async (body: BroadcastAudience & { channel: BroadcastChannel; message: string; viaApp: boolean; viaSms: boolean }) =>
+    (await apiClient.post<{ recipients: number; sms: BroadcastSmsPlan | null }>('/broadcasts/sms-plan', body)).data,
+  create: async (body: BroadcastAudience & { channel: BroadcastChannel; title?: string; message: string; viaApp: boolean; viaSms: boolean; smsConfirmed?: boolean; scheduledAt?: string }) => (await apiClient.post<Broadcast>('/broadcasts', body)).data,
   cancel: async (id: string) => (await apiClient.post<Broadcast>(`/broadcasts/${id}/cancel`)).data,
 };

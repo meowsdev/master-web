@@ -7,6 +7,7 @@ import { fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { BroadcastAudience, BroadcastAudienceRole, BroadcastChannel, broadcastService } from '@/services/broadcast.service';
 import { ChipRow } from '../../ChipRow';
 import { BroadcastAudienceStep } from './BroadcastAudienceStep';
+import { BroadcastSmsCost, BroadcastSmsSummary } from './BroadcastSmsCost';
 import { MAX_MESSAGE, MAX_TITLE, WHEN, apiError, bodyClass, dateTime, leadClass, stepLabelClass, toLocalInput, useDebounced } from './broadcast-options';
 
 const inputClass = `${fieldControlClass} w-full rounded-[10px] border border-line px-[12px]`;
@@ -54,10 +55,52 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
     enabled: !(debouncedAudience.pickMode === 'SELECTED' && !debouncedAudience.includeIds?.length),
   });
 
+  // What the SMS half would cost. Asked only while SMS is chosen and there are words to send; the balance behind it
+  // is cached for a minute on the server, so typing the audience does not call the gateway over and over.
+  const debouncedMessage = useDebounced(message.trim());
+  const smsPlan = useQuery({
+    queryKey: ['broadcast-sms-plan', adminId, debouncedAudience, debouncedMessage],
+    queryFn: () => broadcastService.smsPlan({ ...debouncedAudience, channel, message: debouncedMessage, viaApp, viaSms: true }),
+    enabled: !isNotification && viaSms && debouncedMessage.length > 0,
+  });
+  const plan = smsPlan.data?.sms ?? null;
+  // Nothing is sent by SMS until the server says it may: the same rules it enforces when the broadcast is created.
+  const isSmsBlocked = viaSms && !isNotification && (plan === null || !plan.canSend);
+
   const count = audience.pickMode === 'SELECTED' && !audience.includeIds?.length ? 0 : (preview.data?.count ?? 0);
   const scheduleDate = when === 'LATER' ? new Date(scheduledAt) : null;
   const isScheduleValid = when === 'NOW' || (scheduleDate !== null && !Number.isNaN(scheduleDate.getTime()) && scheduleDate.getTime() > nowMs);
-  const canSend = message.trim().length > 0 && (!isNotification || title.trim().length > 0) && (viaApp || viaSms) && count > 0 && isScheduleValid && !preview.isFetching;
+  /**
+   * Why Send is off, in one line. A button that is simply grey and silent is a dead end: the admin cannot reach the
+   * confirmation popup to read the reason, so the reason has to sit beside the button itself.
+   */
+  const sendBlockReason =
+    message.trim().length === 0
+      ? 'Write the message first.'
+      : isNotification && title.trim().length === 0
+        ? 'Write the title first.'
+        : !viaApp && !viaSms
+          ? 'Choose how it goes out: app or SMS.'
+          : count === 0
+            ? 'Nobody matches this selection.'
+            : !isScheduleValid
+              ? 'Choose a time in the future.'
+              : viaSms && smsPlan.isFetching
+                ? 'Working out the SMS cost...'
+                : isSmsBlocked && !viaApp
+                  ? (plan?.blockers[0] ?? 'SMS cannot go out right now.')
+                  : null;
+
+  const canSend =
+    message.trim().length > 0 &&
+    (!isNotification || title.trim().length > 0) &&
+    (viaApp || viaSms) &&
+    count > 0 &&
+    isScheduleValid &&
+    !preview.isFetching &&
+    // SMS costs money: it may not be sent while the server's own check says no (no balance, message too long...).
+    !(isSmsBlocked && !viaApp) &&
+    !(viaSms && smsPlan.isFetching);
 
   const send = useMutation({
     mutationFn: () =>
@@ -68,7 +111,9 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
         message: message.trim(),
         viaApp,
         // A notification lives in the app only; SMS belongs to the Support-chat message.
-        viaSms: isNotification ? false : viaSms,
+        viaSms: isNotification ? false : viaSms && !isSmsBlocked,
+        // The admin saw the cost and pressed OK; without it the server refuses to charge for any SMS.
+        smsConfirmed: viaSms && !isSmsBlocked,
         scheduledAt: scheduleDate ? scheduleDate.toISOString() : undefined,
       }),
     onSuccess: (created) => {
@@ -120,9 +165,26 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
             note={isNotification ? 'It waits unread under their bell, with a popup if their app is open.' : 'It sits in their Support chat, with a notification.'}
           />
           {!isNotification && (
-            <Choice checked={viaSms} onChange={setViaSms} title="SMS to their mobile" note="No SMS gateway yet. Choosing it records it; no SMS goes out." noteClassName="text-[#b7791f]" isSecond />
+            <Choice
+              checked={viaSms}
+              onChange={setViaSms}
+              title="SMS to their mobile"
+              note={
+                !viaSms
+                  ? 'Costs money. You see the full cost before anything goes out.'
+                  : plan === null
+                    ? 'Write the message to see what it costs.'
+                    : plan.balance === null
+                      ? 'The gateway balance could not be read.'
+                      : `Balance Tk ${plan.balance} - about ${plan.affordableSms} SMS left.`
+              }
+              noteClassName={viaSms ? undefined : 'text-[#b7791f]'}
+              isSecond
+            />
           )}
         </div>
+        {/* How many SMS go now, what is in the gateway, what is left after - and why it cannot go, if it cannot. */}
+        {viaSms && !isNotification && <BroadcastSmsSummary plan={plan} isLoading={smsPlan.isFetching} />}
       </section>
 
       <section className="mt-[24px]">
@@ -146,12 +208,19 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
           <>
             <p className={leadClass}>{when === 'NOW' ? `Send to ${count} people now?` : `Send to ${count} people at ${scheduleDate ? dateTime(scheduleDate.toISOString()) : ''}?`}</p>
             <p className={`mt-[6px] ${bodyClass}`}>A sent message cannot be taken back. A scheduled one can be cancelled before it goes out.</p>
-            <div className="mt-[12px] flex max-w-[400px] gap-[8px]">
+            {/* The money, worked out by the server, before a single SMS is charged for (owner, 2026-12-19). */}
+            {viaSms && !isNotification && <BroadcastSmsCost plan={plan} appCount={viaApp ? count : 0} isLoading={smsPlan.isFetching} />}
+            <div className="mt-[16px] flex max-w-[400px] gap-[8px]">
               <button type="button" disabled={send.isPending} onClick={() => setIsConfirming(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:opacity-50">
                 No
               </button>
-              <button type="button" disabled={send.isPending} onClick={() => send.mutate()} className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white disabled:bg-primary-disabled">
-                {send.isPending ? 'Sending...' : 'Yes, send it'}
+              <button
+                type="button"
+                disabled={send.isPending || (isSmsBlocked && !viaApp) || (viaSms && smsPlan.isFetching)}
+                onClick={() => send.mutate()}
+                className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white disabled:bg-primary-disabled"
+              >
+                {send.isPending ? 'Sending...' : isSmsBlocked && viaApp ? 'Send in the app only' : 'Yes, send it'}
               </button>
             </div>
           </>
@@ -165,7 +234,9 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
             >
               {when === 'NOW' ? 'Send' : 'Schedule it'}
             </button>
-            <p className={`min-w-0 flex-1 truncate ${bodyClass}`}>{count > 0 ? `To ${count} ${count === 1 ? 'person' : 'people'}` : 'Nobody matches this yet'}</p>
+            <p className={`min-w-0 flex-1 ${sendBlockReason ? 'text-[13px] font-normal leading-relaxed text-[#d64545]' : `truncate ${bodyClass}`}`}>
+              {sendBlockReason ?? `To ${count} ${count === 1 ? 'person' : 'people'}`}
+            </p>
           </div>
         )}
       </div>

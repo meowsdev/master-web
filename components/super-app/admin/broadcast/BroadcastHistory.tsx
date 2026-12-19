@@ -6,6 +6,15 @@ import { LoadingState } from '@/components/ui/BrandLoader';
 import { BroadcastChannel, broadcastService } from '@/services/broadcast.service';
 import { ROLE_WORD, STATUS, apiError, bodyClass, dateTime } from './broadcast-options';
 
+/** What became of the SMS half. NO_GATEWAY is only on rows from before the gateway was wired in (2026-12-19). */
+const SMS_STATUS_LABEL: Record<string, string> = {
+  SENT: 'SMS sent',
+  PARTIAL: 'SMS: some failed',
+  FAILED: 'SMS failed',
+  LOW_BALANCE: 'SMS skipped: balance too low',
+  NO_GATEWAY: 'SMS: no gateway set up',
+};
+
 /** What has been sent before, newest first: the counts, and the way to call back a scheduled one. */
 export function BroadcastHistory({ adminId, channel }: { adminId: string; channel: BroadcastChannel }) {
   const queryClient = useQueryClient();
@@ -49,7 +58,7 @@ export function BroadcastHistory({ adminId, channel }: { adminId: string; channe
             <p className={`mt-[8px] ${bodyClass}`}>
               {row.recipientCount} people
               {row.viaApp && ` · ${row.channel === 'NOTIFICATION' ? 'notification' : 'in the app'}, ${row.appSent} received it`}
-              {row.viaSms && (row.smsStatus === 'NO_GATEWAY' ? ' · SMS: no gateway set up' : ' · SMS')}
+              {row.viaSms && ` · ${SMS_STATUS_LABEL[row.smsStatus] ?? 'SMS'}`}
             </p>
             {row.status === 'FAILED' && row.error && <p className="mt-[4px] text-[13px] font-normal text-[#d64545]">{row.error}</p>}
             {row.status === 'SCHEDULED' && (
