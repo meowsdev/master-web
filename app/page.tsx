@@ -14,6 +14,7 @@ import { usePartnerOrders } from '@/hooks/usePartnerOrders';
 import { useSpecialistJobAlerts } from '@/hooks/useSpecialistJobAlerts';
 import { useCounselorOrderAlerts } from '@/hooks/useCounselorOrderAlerts';
 import { useChatNotifications } from '@/hooks/useChatNotifications';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useCallSignals } from '@/hooks/useCall';
 import { CallScreen } from '@/components/call/CallScreen';
 import { ImageViewer } from '@/components/ui/ImageViewer';
@@ -132,6 +133,8 @@ export default function SuperAppPage() {
 
   // Every role: a new message in any of their chats rings at once (socket), with unread badges and the tab count.
   useChatNotifications({ userId: isAuthenticated ? user?.id : null, playSound });
+  // ...and with the site closed, the browser itself shows it (push), as long as they allowed notifications.
+  usePushNotifications(isAuthenticated ? user?.id : null);
   // Calls (WebRTC): incoming calls ring here for every role, and the one call screen shows on top (docs/calls.md).
   useCallSignals(isAuthenticated ? user?.id : null);
   // A specialist hears at once when their partner gives them a job or takes one off them.
