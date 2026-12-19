@@ -19,6 +19,7 @@ import { PriceUnit } from '@/types/service.types';
 import { MainServiceInfo, useMainServiceView } from './MainServiceDetailsPanel';
 import { ScheduleCta } from './ScheduleCta';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { PicturePicker } from '@/components/super-app/admin/PicturePicker';
 
 interface SubServiceDetailsPanelProps {
   mainServiceId: string;
@@ -144,7 +145,7 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
         ))}
         {canEdit &&
           (isAdding ? (
-            <VariantForm subServiceId={view.id} onDone={() => setIsAdding(false)} />
+            <VariantForm subServiceId={view.id} packageImageUrl={view.imageUrl} onDone={() => setIsAdding(false)} />
           ) : (
             <button
               type="button"
@@ -235,7 +236,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
   const picture = variant.imageUrl ?? subService.imageUrl;
   const isPublished = variant.isActive !== false;
 
-  if (isEditing && variant.id) return <VariantForm subServiceId={subService.id} variant={variant} onDone={() => setIsEditing(false)} />;
+  if (isEditing && variant.id) return <VariantForm subServiceId={subService.id} packageImageUrl={subService.imageUrl} variant={variant} onDone={() => setIsEditing(false)} />;
 
   const add = () => {
     if (!variant.id) {
@@ -361,13 +362,19 @@ const UNITS: Array<{ value: PriceUnit; label: string }> = [
   { value: 'PER_SQFT', label: '/ sqft' },
 ];
 
-/* Staff only: one option's name, price, old price and unit, in the card's place. Without a variant it adds a new one. */
-function VariantForm({ subServiceId, variant, onDone }: { subServiceId: string; variant?: CatalogVariant; onDone: () => void }) {
+/*
+ * Staff only: one option's picture, name, price, old price and unit, in the card's place. Without a variant it adds
+ * a new one. The picture is the option's own; left empty it keeps falling back to the package's, which is what the
+ * "Standard" option created with every package does (owner, 2026-12-19).
+ */
+function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subServiceId: string; packageImageUrl?: string | null; variant?: CatalogVariant; onDone: () => void }) {
+  const [imageUrl, setImageUrl] = useState(variant?.imageUrl ?? '');
   const [name, setName] = useState(variant?.name ?? '');
   const [price, setPrice] = useState(variant ? String(Number(variant.price)) : '');
   const [originalPrice, setOriginalPrice] = useState(variant?.originalPrice != null ? String(Number(variant.originalPrice)) : '');
   const [priceUnit, setPriceUnit] = useState<PriceUnit>(variant?.priceUnit ?? 'FIXED');
-  const body = { name: name.trim(), price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null, priceUnit };
+  // Empty means "no picture of its own": the card then shows the package's (VariantCard's `picture`).
+  const body = { name: name.trim(), imageUrl: imageUrl.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null, priceUnit };
   const save = useAction(
     () => (variant?.id ? catalogAdminService.updateVariant(variant.id, body) : catalogAdminService.createVariant({ ...body, serviceId: subServiceId })),
     variant ? 'Option saved' : 'Option added',
@@ -383,6 +390,7 @@ function VariantForm({ subServiceId, variant, onDone }: { subServiceId: string; 
       }}
     >
       <p className="text-[14px] font-semibold text-ink">{variant ? 'Edit option' : 'New option'}</p>
+      <PicturePicker shape="card" value={imageUrl} onChange={setImageUrl} inherited={packageImageUrl} inheritedFrom="package" />
       <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name (for example: 1 - 1.5 Ton)" className={fieldClass} />
       <input value={price} onChange={(event) => setPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="Price" className={fieldClass} />
       <input value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="Old price (optional)" className={fieldClass} />

@@ -8,21 +8,36 @@ import { apiErrorMessage } from '@/lib/api-error';
 
 const isImageSource = (value: string) => /^(https?:)?\//.test(value);
 
-
 interface PicturePickerProps {
   /** The stored picture: a link, an old emoji, or empty. */
   value: string;
   onChange: (value: string) => void;
+  /**
+   * 'circle' (the default): the 120px round picture of a main service or a package.
+   * 'card': a small 4:3 thumbnail, the shape of the card the picture ends up on, for a form that sits in a card's place.
+   */
+  shape?: 'circle' | 'card';
+  /**
+   * The picture this thing falls back to when it has none of its own (an option falls back to its package). Shown
+   * in the empty state, with a line saying where it comes from, so removing your own picture is not a blank.
+   */
+  inherited?: string | null;
+  /** Names the owner of the inherited picture, for that line: "Using the package picture". */
+  inheritedFrom?: string;
 }
 
 /*
- * The picture of a service or main service, like the profile photo: a 120px circle, a pulsing skeleton while it is
- * empty. Pressing it uploads an image; the circle then shows it. Pictures saved before (old icons included) keep
- * showing as they are.
+ * The picture of a service, a package or one of its options, like the profile photo: pressing it uploads an image,
+ * which then fills it; empty, it is a pulsing skeleton, never a stand-in camera (owner, 2026-12-17). Pictures saved
+ * before (old icons included) keep showing as they are.
  */
-export function PicturePicker({ value, onChange }: PicturePickerProps) {
+export function PicturePicker({ value, onChange, shape = 'circle', inherited, inheritedFrom }: PicturePickerProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const isCard = shape === 'card';
+  // Nothing of its own: show what it will actually use, so the admin sees the real card.
+  const shown = value || inherited || '';
+  const isInherited = !value && Boolean(inherited);
 
   const upload = async (file: File) => {
     setIsBusy(true);
@@ -36,30 +51,40 @@ export function PicturePicker({ value, onChange }: PicturePickerProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-[8px] pt-[22px]">
+    <div className={isCard ? 'flex flex-col gap-[4px]' : 'flex flex-col items-center gap-[8px] pt-[22px]'}>
       <button
         type="button"
         disabled={isBusy}
         onClick={() => fileInput.current?.click()}
         aria-label={value ? 'Change picture' : 'Upload picture'}
-        className="relative flex size-[120px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-surface text-[44px] disabled:cursor-wait"
+        className={`relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden bg-surface disabled:cursor-wait ${
+          isCard ? 'aspect-[4/3] w-full rounded-[8px]' : 'size-[120px] rounded-full text-[44px]'
+        }`}
       >
-        {value && isImageSource(value) ? (
+        {shown && isImageSource(shown) ? (
           // eslint-disable-next-line @next/next/no-img-element -- picture links come from the backend's uploads or any host
-          <img src={value} alt="" className="size-full object-cover" />
-        ) : value ? (
-          <span aria-hidden>{value}</span>
+          <img src={shown} alt="" className="size-full object-cover" />
+        ) : shown ? (
+          <span aria-hidden>{shown}</span>
         ) : (
-          // Nothing uploaded yet: a skeleton that keeps pulsing, never a stand-in camera (owner, 2026-12-17).
-          <Skeleton className="size-full rounded-full" />
+          <Skeleton className={`size-full ${isCard ? '' : 'rounded-full'}`} />
         )}
         {isBusy && <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-[13px] font-semibold text-white">Uploading...</span>}
       </button>
 
-      {value && (
-        <button type="button" disabled={isBusy} onClick={() => onChange('')} className="cursor-pointer text-[13px] font-semibold text-[#d64545] disabled:cursor-not-allowed disabled:opacity-50">
-          Remove picture
-        </button>
+      {isInherited ? (
+        <p className="text-[12px] font-medium text-muted">{`Using the ${inheritedFrom ?? 'parent'} picture. Tap to use its own.`}</p>
+      ) : (
+        value && (
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => onChange('')}
+            className={`cursor-pointer font-semibold text-[#d64545] disabled:cursor-not-allowed disabled:opacity-50 ${isCard ? 'self-start text-[12px]' : 'text-[13px]'}`}
+          >
+            {inherited ? `Use the ${inheritedFrom ?? 'parent'} picture` : 'Remove picture'}
+          </button>
+        )
       )}
 
       <input

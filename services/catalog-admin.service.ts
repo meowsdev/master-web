@@ -77,6 +77,8 @@ export interface VariantInput {
   serviceId?: string;
   name: string;
   nameBn?: string;
+  /** The option's own picture. null or left out: it keeps showing its package's. */
+  imageUrl?: string | null;
   price: number;
   originalPrice?: number | null;
   priceUnit?: PriceUnit;
