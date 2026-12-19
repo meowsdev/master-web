@@ -1,6 +1,9 @@
 import { SupportDirectoryEntry } from '@/types/support-chat.types';
 
-type StatusFields = Pick<SupportDirectoryEntry, 'status' | 'isRestricted' | 'kycStatus'>;
+type StatusFields = Pick<
+  SupportDirectoryEntry,
+  'status' | 'isRestricted' | 'kycStatus' | 'isVerified' | 'isLoggedIn' | 'isOnline'
+>;
 
 /** The filter chips under the search box, in the order staff look for trouble. "All" is added by the shared list top. */
 export const MEMBER_STATUS_FILTERS = ['Active', 'Restricted', 'Blocked', 'Banned'] as const;
@@ -15,6 +18,20 @@ export const ORDER_BLOCKED_FILTER = 'Orders blocked';
 /** Partners' level chips (staff who may see levels; owner, 2026-12-07), in level order. */
 export const LEVEL_FILTERS = { LEVEL_0: 'New seller', LEVEL_1: 'Level 1', LEVEL_2: 'Level 2', TOP_RATED: 'Top rated' } as const;
 export const PARTNER_STATUS_FILTERS = [KYC_REQUEST_FILTER, UNVERIFIED_FILTER, ...MEMBER_STATUS_FILTERS] as const;
+
+/*
+ * Who can be reached, and who proved their number (owner, 2026-12-19). On every list: clients, partners and
+ * specialists alike. Two different questions, deliberately not merged (the same pair the broadcast asks):
+ *  - Online / Offline: is an app or page open with working data this minute? A notification arrives at once.
+ *  - Logged out: is there no session left at all? Then nothing reaches them but an SMS.
+ * "OTP verified" is a third question again: did they ever prove the number, whatever they are doing now.
+ *
+ * A person an older backend says nothing about matches neither side of a pair, rather than being guessed into
+ * one: a wrong "Offline" would have staff sending an SMS to someone sitting in the app.
+ */
+export const OTP_VERIFIED_FILTER = 'OTP verified';
+export const OTP_MISSING_FILTER = 'OTP not verified';
+export const PRESENCE_FILTERS = [OTP_VERIFIED_FILTER, OTP_MISSING_FILTER, 'Online', 'Offline', 'Logged out'] as const;
 
 /**
  * The one status word shown beside a name, in the same style as an order's status (Complete, Pending...).
@@ -37,14 +54,30 @@ export function matchesMemberFilter(member: StatusFields, chip: string): boolean
       return member.kycStatus === 'REQUEST';
     case UNVERIFIED_FILTER:
       return member.kycStatus !== undefined && member.kycStatus !== 'APPROVED';
+    /*
+     * Active means usable right now (owner, 2026-12-19): the account is open, staff have not restricted it, and
+     * the person has not logged out. Someone who left the app is in "Logged out", not here, so "Active" answers
+     * the question staff actually ask — who can I reach. A row an older backend says nothing about counts as
+     * still in, the same way the faded tick does, rather than quietly emptying the list.
+     */
     case 'Active':
-      return member.status === 'ACTIVE' && !member.isRestricted;
+      return member.status === 'ACTIVE' && !member.isRestricted && member.isLoggedIn !== false;
     case 'Restricted':
       return member.isRestricted;
     case 'Blocked':
       return member.status === 'SUSPENDED';
     case 'Banned':
       return member.status === 'BANNED';
+    case OTP_VERIFIED_FILTER:
+      return member.isVerified === true;
+    case OTP_MISSING_FILTER:
+      return member.isVerified === false;
+    case 'Online':
+      return member.isOnline === true;
+    case 'Offline':
+      return member.isOnline === false;
+    case 'Logged out':
+      return member.isLoggedIn === false;
     default:
       return true;
   }

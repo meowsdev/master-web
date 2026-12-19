@@ -19,7 +19,7 @@ import { PermanentTag } from '../PermanentTag';
 import { SupportAvatar } from './SupportAvatar';
 import { formatNumber } from '../partner/earnings/earnings-format';
 import { partnerBalanceLabel } from '../admin/dues/partner-balance';
-import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PARTNER_STATUS_FILTERS } from './member-status';
+import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PARTNER_STATUS_FILTERS, PRESENCE_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
@@ -116,8 +116,10 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
     enabled: role === 'PARTNER' && canViewKyc,
     refetchInterval: 30000,
   });
-  const visibleMembers = members
-    .filter((member) => matchesLocation(member, location, districts))
+  // Everyone this list holds once the place filter has had its say: what the chips then cut down, and what their
+  // own counts are taken from, so a chip's number is the number of rows tapping it leaves.
+  const inPlace = members.filter((member) => matchesLocation(member, location, districts));
+  const visibleMembers = inPlace
     .filter((member) =>
       isDueView
         ? dueByUserId.has(member.id)
@@ -135,10 +137,16 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
           ? (dueByUserId.get(b.id)?.dueAmount ?? 0) - (dueByUserId.get(a.id)?.dueAmount ?? 0)
           : 0,
     );
+  /*
+   * Who is reachable and who proved their number, on every list (owner, 2026-12-19). They come after the account
+   * states, because staff look for trouble first and for a way to reach someone second.
+   */
   const filterNames =
     role === 'PARTNER'
-      ? [...PARTNER_STATUS_FILTERS, ...(hasLevelChips ? LEVEL_KEYS.map((level) => LEVEL_FILTERS[level]) : []), ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])]
-      : MEMBER_STATUS_FILTERS;
+      ? [...PARTNER_STATUS_FILTERS, ...PRESENCE_FILTERS, ...(hasLevelChips ? LEVEL_KEYS.map((level) => LEVEL_FILTERS[level]) : []), ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])]
+      : [...MEMBER_STATUS_FILTERS, ...PRESENCE_FILTERS];
+  const presenceCounts: Record<string, number> = {};
+  for (const chip of PRESENCE_FILTERS) presenceCounts[chip] = inPlace.filter((member) => matchesMemberFilter(member, chip)).length;
   // How many partners each level chip holds (once the levels have loaded).
   const levelCounts: Record<string, number> = {};
   if (hasLevelChips && levelRows) for (const level of LEVEL_KEYS) levelCounts[LEVEL_FILTERS[level]] = levelRows.filter((row) => row.level === level).length;
@@ -158,7 +166,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         activeFilterChip={activeFilterChip}
         onSelectFilterChip={setActiveFilterChip}
         categoryNames={[...filterNames]}
-        chipCounts={role === 'PARTNER' ? { [KYC_REQUEST_FILTER]: requestCount, ...levelCounts, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : undefined}
+        chipCounts={{ ...presenceCounts, ...(role === 'PARTNER' ? { [KYC_REQUEST_FILTER]: requestCount, ...levelCounts, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : {}) }}
         isSearchCollapsed={false}
         searchPlaceholder={labels.placeholder}
         searchToolbar={<SupportLocationFilter value={location} onChange={setLocation} />}
