@@ -7,6 +7,7 @@ import { CompanyShowcase, SHOWCASE_ICON, ShowcaseStory, videoThumbnail, youtubeI
 import { SupportAvatar } from './SupportAvatar';
 import { AppStoreBadge, GooglePlayBadge } from '../StoreBadges';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { COUNT_UP_STEP_MS, CountUp } from '@/components/ui/CountUp';
 import { PAGER_DOT_ACTIVE, PAGER_DOT_ACTIVE_STYLE, PAGER_DOT_IDLE } from '../pager-dot';
 
 /*
@@ -58,6 +59,9 @@ function ShowcaseImage({ src, className }: { src: string; className: string }) {
  * side; an odd one out at the end takes the full width (3 = 2 + 1 wide, 5 = 2 + 2 + 1 wide). One frame around the lot
  * instead of a brand gradient around each card (owner, 2026-12-18: four rainbow frames read as noise, and the
  * gradient belongs to actions). The hairlines are the panel's own background showing through a 1px grid gap.
+ *
+ * Each number counts up from zero the first time it is scrolled to (owner, 2026-12-19), one starting a moment
+ * after the one before. CountUp keeps whatever the admin typed around the number ("+", "৳", "/7") untouched.
  */
 export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
   if (stats.length === 0) return null;
@@ -69,7 +73,11 @@ export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
           key={index}
           className={`flex flex-col items-center justify-center gap-[4px] bg-white px-[10px] py-[18px] text-center ${isOdd && index === stats.length - 1 ? 'col-span-2' : ''}`}
         >
-          <span className="text-[24px] font-bold leading-none tracking-[-0.6px] text-ink">{stat.value}</span>
+          <CountUp
+            value={stat.value}
+            delayMs={index * COUNT_UP_STEP_MS}
+            className="text-[24px] font-bold leading-none tracking-[-0.6px] text-ink"
+          />
           <span className="text-[12px] font-medium leading-[1.35] text-muted">{stat.label}</span>
         </div>
       ))}

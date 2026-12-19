@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from 'sonner';
+import { BrandToaster } from '@/components/ui/BrandToaster';
 import { queryClient } from '@/lib/query-client';
 import { useSessionSync } from '@/hooks/useSessionSync';
 
@@ -14,7 +14,7 @@ export default function AppProviders({ children }: { children: React.ReactNode }
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      <Toaster position="top-right" richColors closeButton />
+      <BrandToaster />
     </QueryClientProvider>
   );
 }

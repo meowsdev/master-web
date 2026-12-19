@@ -41,6 +41,15 @@
   --color-chip: #CECECE;
   --color-surface: #F7F5F3;
   --color-panel: #FFFFFF;
+  /*
+   * The two meanings that are not brand colours, named here so no component writes the hex by hand. The values
+   * are the ones CLAUDE.md's "Allowed exceptions" already fixed: danger for delete / failed / blocked, warning
+   * for "careful". Use them for meaning only, never for decoration.
+   */
+  --color-danger: #d64545;
+  --color-danger-soft: #fdecec;
+  --color-warning: #b7791f;
+  --color-warning-soft: #fff4e5;
   /* The five supeer.app accent colours (the logo's heart). Green is also `primary`. */
   --color-brand-pink: #FF63A0;
   --color-brand-red: #FC413D;

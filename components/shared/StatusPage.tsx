@@ -15,7 +15,7 @@ interface StatusPageProps {
 /*
  * A 1px yellow -> green -> blue ring with nothing inside it (owner, 2026-12-17): the card's own colour fills the
  * middle, the gradient only draws the line. Written here rather than with `border-chip bg-white`, whose shared rule
- * draws 1.5px.
+ * draws 1.5px. It is left on the buttons only: on a page that failed, the gradient marks the way out, nothing else.
  */
 const gradientRing =
   'border border-transparent [background:linear-gradient(#ffffff,#ffffff)_padding-box,var(--gradient-primary)_border-box] dark:[background:linear-gradient(#202c33,#202c33)_padding-box,var(--gradient-primary)_border-box]';
@@ -38,11 +38,15 @@ export default function StatusPage({
         role="alert"
         className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-[#202c33]"
       >
-        <div className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full text-primary ${gradientRing}`}>
+        {/*
+          A quiet grey disc, not the brand ring (owner, 2026-12-19): nothing here worked, and the gradient is for
+          what to do. The only gradient left on the page is the button that takes them back.
+        */}
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface text-muted dark:border-[#313d45] dark:bg-[#0b141a]">
           <Icon className="h-8 w-8" aria-hidden />
         </div>
         {code && (
-          <p className="mb-1 text-sm font-semibold tracking-widest text-primary dark:text-[#38C792]">
+          <p className="mb-1 text-sm font-semibold tracking-widest text-danger">
             {code}
           </p>
         )}

@@ -69,10 +69,17 @@ Rules:
   - Every other + and the Join Now button: `btn-raised bg-primary` (soft shadow, primary gradient, no border, like the
     red +). Join Now is a normal 40px button (`h-[40px] px-[20px] text-[14px] font-semibold rounded-[10px]`).
 
+Every popup message (`toast(...)`) is bottom-centre of the screen, 124px up so it clears the chat's message box,
+in one shape, through `BrandToaster` (`components/ui/BrandToaster.tsx`; owner, 2026-12-19): a hairline panel, one
+small solid status mark, 14px lead and 13px grey body. **The status colour is said once, by the mark** — no
+tinted border, no tinted circle behind it, no coloured text. Never add a second `<Toaster>` and never turn
+sonner's `richColors` back on: its greens and reds are not ours.
+
 Allowed exceptions (meaning, not decoration). Use these only for the purpose given:
 
-- Error or danger (delete, failed, blocked): `#d64545`, with light fills `#fdecec` and `#fde8e8`.
-- Warning (amber `#b7791f`, fill `#fff4e5`).
+- Error or danger (delete, failed, blocked): `text-danger`, `bg-danger-soft` (`#d64545` / `#fdecec`; the second
+  light fill `#fde8e8` has no token yet).
+- Warning: `text-warning`, `bg-warning-soft` (amber `#b7791f`, fill `#fff4e5`).
 - Rating stars: `#f5a524`.
 - The Custom order card's background: white, or the one colour an admin picks for every Custom card (stored in the
   company profile's showcase, `customCard`, set from the card's editor). Only that card.
@@ -156,7 +163,10 @@ worked example.
 - A second exception: the tick beside a person's name, the brand files `public/avatars/otp-verify.svg` (black, the
   number verified by OTP) and `public/avatars/pay-verify.svg` (blue, paid verification on top of it), always through
   `MemberVerifyTick` (`components/super-app/MemberVerifyTick.tsx`), never one of them on its own.
-- A third exception: the two payment brands' own marks on the payment choice, `public/payment/sslcommerz-logo.png`
+- A third exception: the four status marks inside a popup message (`BrandToaster`), drawn as inline SVG in that
+  one file (owner, 2026-12-19): an 18px solid disc with a white mark cut out of it, one family across success,
+  danger, warning and information. A library glyph in a tinted circle read as decoration at that size.
+- A fourth exception: the two payment brands' own marks on the payment choice, `public/payment/sslcommerz-logo.png`
   and `public/payment/bkash-logo.png` (`PaymentMethods`). A mark that has not been put there yet falls back to a Hugeicons
   sign, so the choice is never broken by a missing file.
 - Left-rail icons use `RailIconButton` / `railIconClass` (`components/super-app/RailIconButton.tsx`):
