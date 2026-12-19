@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT} from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -30,6 +30,7 @@ export function SendQuotePanel({ order, userId, onClose }: { order: Order; userI
 }
 
 function LinePricePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
+  const t = useT();
   const isQuotation = isQuotationOrder(order);
   const queryClient = useQueryClient();
   const { quotes } = useOrderQuotes(order, userId);
@@ -53,7 +54,7 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
     setIsSubmitting(true);
     try {
       await catalogService.sendQuote(order.id, { items, note: noteText.trim() || undefined });
-      toast.success(isQuotation ? 'The new quotation was sent to the client.' : 'The price was sent to the client.');
+      toast.success(t(isQuotation ? 'The new quotation was sent to the client.' : 'The price was sent to the client.'));
       void queryClient.invalidateQueries({ queryKey: ['order-quotes', userId, order.id] });
       onClose();
     } catch (error) {
@@ -67,12 +68,12 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
     <SidePanelShell title={isQuotation ? 'Quotation edit' : latest ? 'Adjust the price' : 'Set the price'} onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">
         {isQuotation
-          ? 'Talk to the client and raise or lower the price. The new quotation replaces the old one, and once the client accepts it, that is the order price. Sending it restarts the 72 hours.'
-          : 'Look at the work and set the price line by line: parts, labour or other costs. Once the client accepts it, that is the order price.'}
+          ? t('Talk to the client and raise or lower the price. The new quotation replaces the old one, and once the client accepts it, that is the order price. Sending it restarts the 72 hours.')
+          : t('Look at the work and set the price line by line: parts, labour or other costs. Once the client accepts it, that is the order price.')}
       </p>
       {order.bookingDetail?.description && (
         <div className="mt-[12px] rounded-[12px] bg-surface p-[12px] text-[13px] text-ink">
-          <p className="mb-[4px] font-semibold text-ink">{isQuotation ? 'Service details' : 'What the client reported'}</p>
+          <p className="mb-[4px] font-semibold text-ink">{t(isQuotation ? 'Service details' : 'What the client reported')}</p>
           {order.bookingDetail.description}
         </div>
       )}
@@ -86,13 +87,13 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
         onChange={(event) => setNote(event.target.value)}
         maxLength={500}
         rows={2}
-        placeholder="A short note to the client (optional)"
+        placeholder={t('A short note to the client (optional)')}
         className="mt-[16px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
       />
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isSubmitting ? 'Sending...' : isQuotation ? 'Send the new quotation' : latest ? 'Send the new price' : 'Send to the client'}
+          {t(isSubmitting ? 'Sending...' : isQuotation ? 'Send the new quotation' : latest ? 'Send the new price' : 'Send to the client')}
         </button>
       </div>
     </SidePanelShell>
@@ -108,6 +109,7 @@ const currentDeadline = (order: Order) => (order.bookingDetail?.scheduledDate ??
  * It is sent as the same quote as any other price (one line), so Accept, payment and the chat card are unchanged.
  */
 function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: string; onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const { quotes } = useOrderQuotes(order, userId);
   const latest = quotes.length > 0 ? quotes[quotes.length - 1] : null;
@@ -146,43 +148,43 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
   return (
     <SidePanelShell title={latest ? 'Adjust the price' : 'Set the price'} onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
-        Write as points what you will deliver and give a total price. Once the client accepts it, that is the order price.
+        {t('Write as points what you will deliver and give a total price. Once the client accepts it, that is the order price.')}
       </p>
 
-      <p className="mt-[16px] text-[15px] font-semibold text-ink">What will be done</p>
+      <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('What will be done')}</p>
       <textarea
         value={workText}
         onChange={(event) => setWork(event.target.value.slice(0, 500))}
         rows={8}
-        placeholder={'For example:\n- login and registration pages\n- shopping cart and checkout\n- admin panel'}
+        placeholder={t('For example:\n- login and registration pages\n- shopping cart and checkout\n- admin panel')}
         className="mt-[10px] w-full resize-y rounded-[8px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       <p className="mt-[6px] text-[12px] font-medium text-muted">{workText.trim().length}/500</p>
 
-      <p className="mt-[16px] text-[15px] font-semibold text-ink">Total price (৳)</p>
+      <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('Total price (৳)')}</p>
       <input
         inputMode="numeric"
         value={totalValue}
         onChange={(event) => setTotalText(event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 7))}
-        aria-label="Total price"
+        aria-label={t('Total price')}
         className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
       />
 
-      <p className="mt-[16px] text-[15px] font-semibold text-ink">Delivery deadline</p>
+      <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('Delivery deadline')}</p>
       <input
         type="date"
         value={deadlineValue}
         min={new Date().toLocaleDateString('en-CA')}
         onChange={(event) => setDeadline(event.target.value)}
-        aria-label="Delivery deadline"
+        aria-label={t('Delivery deadline')}
         className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
       />
       <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
-        Change the deadline if you need to; it goes on the order together with the price.
+        {t('Change the deadline if you need to; it goes on the order together with the price.')}
       </p>
 
       <div className="mt-[16px] flex justify-between rounded-[12px] border border-line bg-surface p-[14px] text-[15px] font-semibold text-ink">
-        <span>Total</span>
+        <span>{t('Total')}</span>
         <span>{formatTaka(total > 0 ? total : 0)}</span>
       </div>
 
@@ -193,12 +195,12 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
           disabled={!isReady || isSubmitting}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {isSubmitting ? 'Sending...' : 'Send to the client'}
+          {t(isSubmitting ? 'Sending...' : 'Send to the client')}
         </button>
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          Still needed: {[workText.trim().length < 5 && 'work description', !(total >= 1) && 'total price', !deadlineValue && 'deadline'].filter(Boolean).join(', ')}
+          {t('Still needed')}: {[workText.trim().length < 5 && t('work description'), !(total >= 1) && t('total price'), !deadlineValue && t('deadline')].filter(Boolean).join(', ')}
         </p>
       )}
     </SidePanelShell>

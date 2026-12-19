@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { Wallet01Icon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ChipRow } from '../../ChipRow';
@@ -19,6 +20,7 @@ const TABS = [
  * shared store (useEarningsPanelStore).
  */
 export function EarningsButton({ userId, variant }: { userId: string; /** rail: the left bar on wide screens; header: the profile header on phones, where the rail is hidden. */ variant: 'rail' | 'header' }) {
+  const t = useT();
   const { isOpen, tab, open, setTab, close } = useEarningsPanelStore();
 
   return (
@@ -26,8 +28,8 @@ export function EarningsButton({ userId, variant }: { userId: string; /** rail: 
       <button
         type="button"
         onClick={() => open()}
-        title="Earnings and level"
-        aria-label="Earnings and level"
+        title={t('Earnings and level')}
+        aria-label={t('Earnings and level')}
         className={
           variant === 'rail'
             ? railIconClass(isOpen)

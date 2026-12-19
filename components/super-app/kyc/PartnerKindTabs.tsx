@@ -2,6 +2,7 @@
 
 import { ChipRow } from '@/components/super-app/ChipRow';
 import type { ServiceKind } from '@/types/catalog.types';
+import { useT } from '@/lib/i18n';
 
 const KINDS: ReadonlyArray<{ id: ServiceKind; label: string }> = [
   { id: 'HOME', label: 'Home & Field' },
@@ -15,9 +16,10 @@ const KINDS: ReadonlyArray<{ id: ServiceKind; label: string }> = [
  * It can be changed until the office approves the verification.
  */
 export function PartnerKindTabs({ kind, isChanging, onChange }: { kind: ServiceKind; isChanging: boolean; onChange: (kind: ServiceKind) => void }) {
+  const t = useT();
   return (
     <div className="mt-[10px]">
-      <p className="text-[13px] font-semibold text-ink">Partner type</p>
+      <p className="text-[13px] font-semibold text-ink">{t('Partner type')}</p>
       <ChipRow
         chips={KINDS}
         activeId={kind}
@@ -28,7 +30,7 @@ export function PartnerKindTabs({ kind, isChanging, onChange }: { kind: ServiceK
         }}
       />
       <p className="text-[12px] font-medium leading-relaxed text-muted">
-        {kind === 'DIGITAL' ? 'You work online, from anywhere.' : "You go to the client's address."}
+        {kind === 'DIGITAL' ? t('You work online, from anywhere.') : t("You go to the client's address.")}
       </p>
     </div>
   );

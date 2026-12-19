@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useT, translate } from '@/lib/i18n';
 import { avatarTone } from '@/lib/avatar-tone';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -26,6 +27,7 @@ import type { PartnerLevel } from '@/types/partner-earnings.types';
  * profile picture (PartnerRailPlus), so a partner with a due can still create an order (owner, 2026-12-09).
  */
 export function PartnerProfileHeader({ user }: { user: User }) {
+  const t = useT();
   const { dueAmount, walletBalance, isLoaded: isWalletLoaded } = usePartnerWallet(user.id);
   // A counselor accepted or rejected their cash due payment: a popup, and the wallet reads again.
   useDueCashAnsweredSocket(user.id);
@@ -41,9 +43,9 @@ export function PartnerProfileHeader({ user }: { user: User }) {
     const handleReminder = (info: { message?: string }) => {
       void queryClient.invalidateQueries({ queryKey: ['partner-wallet', user.id] });
       void queryClient.invalidateQueries({ queryKey: ['support-mine'] });
-      toast.warning(info.message ?? 'Please pay what you owe', {
+      toast.warning(info.message ?? translate('Please pay what you owe'), {
         duration: 20000,
-        action: { label: 'Pay Now', onClick: () => openEarnings('EARNINGS') },
+        action: { label: translate('Pay Now'), onClick: () => openEarnings('EARNINGS') },
       });
     };
     socket.on('dueReminder', handleReminder);
@@ -79,16 +81,16 @@ export function PartnerProfileHeader({ user }: { user: User }) {
         <div className="flex min-w-0 flex-col">
           {/* One line: name, rating (opens "My reviews"), and their level as clients see it. */}
           <div className="flex min-w-0 items-center gap-[6px]">
-            <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold leading-[20px] tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
+            <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold leading-[20px] tracking-[-0.3px] text-ink">{user.name || t('My account')}</ProfileTrigger>
             <MyRatingButton userId={user.id} role="PARTNER" storedRating={rating} />
             <LevelPill level={level} small />
             {user.partnerProfile?.isCompanyEmployee === true && <PermanentTag small />}
           </div>
           {/* Below: their balance with the platform, a white pill with black text: what they owe (৳200 Due) or will get (৳200 Balance). */}
           {isWalletLoaded && (
-            <span className="mt-[3px] flex w-fit shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title={hasDue ? 'The platform is owed this by you' : 'You are owed this by the platform'}>
+            <span className="mt-[3px] flex w-fit shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title={t(hasDue ? 'The platform is owed this by you' : 'You are owed this by the platform')}>
               {formatTaka(hasDue ? dueAmount : walletBalance)}
-              <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">{hasDue ? 'Due' : 'Balance'}</span>
+              <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">{t(hasDue ? 'Due' : 'Balance')}</span>
             </span>
           )}
         </div>
@@ -104,7 +106,7 @@ export function PartnerProfileHeader({ user }: { user: User }) {
             onClick={() => openEarnings('EARNINGS')}
             className="btn-solid-ink shrink-0 cursor-pointer rounded-[10px] bg-ink px-[16px] py-[10px] text-[14px] font-semibold text-white"
           >
-            Pay Now
+            {t('Pay Now')}
           </button>
         ) : (
           <PlusMenuButton items={partnerPlusMenu()} label="New order or quotation" tone="warm" />

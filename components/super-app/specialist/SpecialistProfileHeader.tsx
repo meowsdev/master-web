@@ -6,6 +6,7 @@ import { User } from '@/types/auth.types';
 import { PlusMenuButton } from '../PlusMenuButton';
 import { ProfileTrigger } from '../ProfileTrigger';
 import { MyRatingButton } from '../reviews/MyRatingButton';
+import { useT } from '@/lib/i18n';
 
 /*
  * A specialist's header in the sidebar: photo, name, their rating button and the Specialist badge, with the
@@ -13,6 +14,7 @@ import { MyRatingButton } from '../reviews/MyRatingButton';
  * changes from tab to tab (owner, 2026-12-10).
  */
 export function SpecialistProfileHeader({ user }: { user: User }) {
+  const t = useT();
   return (
     <div className="flex items-center justify-between gap-[10px]">
       <div className="flex min-w-0 items-center gap-[10px]">
@@ -26,12 +28,12 @@ export function SpecialistProfileHeader({ user }: { user: User }) {
         </ProfileTrigger>
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-[8px]">
-            <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{user.name || 'My account'}</ProfileTrigger>
+            <ProfileTrigger className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{user.name || t('My account')}</ProfileTrigger>
             {/* Opens "My reviews": what clients said about the jobs this specialist did. */}
             <MyRatingButton userId={user.id} role="SPECIALIST" />
           </div>
           {/* Name and role only: the phone number is not shown in the specialist's header. */}
-          <span className="mt-[2px] w-fit rounded-full bg-ink px-[8px] py-[1px] text-[11px] font-semibold text-white">Specialist</span>
+          <span className="mt-[2px] w-fit rounded-full bg-ink px-[8px] py-[1px] text-[11px] font-semibold text-white">{t('Specialist')}</span>
         </div>
       </div>
       {/* The client's new-order + (same place, same look), offering New order or Quotation (owner, 2026-12-10). */}

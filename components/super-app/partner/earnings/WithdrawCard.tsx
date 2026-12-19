@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT, translate } from '@/lib/i18n';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useMyWithdrawals } from '@/hooks/useWithdrawals';
 import { PayoutMethod, PartnerWalletCard } from '@/types/partner-earnings.types';
@@ -34,15 +35,15 @@ function clearanceByDay(steps: Clearance[]) {
 
 /** Why more than `available` cannot go now: "You can withdraw at most ৳500 now. The remaining ৳1500 in 3 more days ...". */
 function heldText(available: number, steps: Clearance[]) {
-  const nowPart = available > 0 ? `You can withdraw ${formatTaka(available)} now.` : 'Nothing can be withdrawn right now.';
+  const nowPart = available > 0 ? `${translate('You can withdraw')} ${formatTaka(available)} ${translate('now.')}` : translate('Nothing can be withdrawn right now.');
   const days = clearanceByDay(steps);
   const held = days.reduce((sum, day) => sum + day.amount, 0);
   if (held <= 0) return nowPart;
   const when =
     days.length === 1
-      ? `The rest, ${formatTaka(held)}, ${days[0].when}`
-      : `The rest, ${formatTaka(held)}: ${days.map((day) => `${formatTaka(day.amount)} ${day.when}`).join(', ')}`;
-  return `${nowPart} ${when}: its revision period has not ended yet.`;
+      ? `${translate('The rest,')} ${formatTaka(held)}, ${days[0].when}`
+      : `${translate('The rest,')} ${formatTaka(held)}: ${days.map((day) => `${formatTaka(day.amount)} ${day.when}`).join(', ')}`;
+  return `${nowPart} ${when}: ${translate('its revision period has not ended yet.')}`;
 }
 
 /*
@@ -52,6 +53,7 @@ function heldText(available: number, steps: Clearance[]) {
  * sends it and marks it paid.
  */
 export function WithdrawCard({ userId, wallet }: { userId: string; wallet: PartnerWalletCard }) {
+  const t = useT();
   const { list, request, cancel } = useMyWithdrawals(userId);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const withdrawals = list.data ?? [];
@@ -66,12 +68,12 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
       {/* The balance, then the three figures that explain it, then one line of rules: three bands, no clutter. */}
       <div className="flex items-center justify-between gap-[12px] p-[16px]">
         <span className="flex flex-col">
-          <span className={cardLabel}>Total balance</span>
+          <span className={cardLabel}>{t('Total balance')}</span>
           <span className="mt-[2px] text-[28px] font-semibold leading-none tracking-[-0.6px] text-ink">{formatTaka(totalBalance)}</span>
         </span>
         {!isFormOpen && (
           <button type="button" disabled={!canWithdraw} onClick={() => setIsFormOpen(true)} className={moneyButton}>
-            Withdraw
+            {t('Withdraw')}
           </button>
         )}
       </div>
@@ -85,7 +87,7 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
       {wallet.pendingClearance > 0 && (
         <div className="border-t border-line bg-surface px-[16px] py-[10px] text-[12px] font-medium text-muted">
           <p>
-            On hold <span className="font-semibold text-ink">{formatTaka(wallet.pendingClearance)}</span> · frees up when the revision period ends
+            {t('On hold')} <span className="font-semibold text-ink">{formatTaka(wallet.pendingClearance)}</span> · {t('frees up when the revision period ends')}
           </p>
           {heldDays.length > 0 && (
             <ul className="mt-[4px] flex flex-col gap-[2px]">
@@ -103,8 +105,8 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
       {!isFormOpen && (
         <p className="border-t border-line px-[16px] py-[10px] text-[12px] font-medium text-muted">
           {hasPending
-            ? 'A request is pending. You can withdraw again once it is settled.'
-            : `Paid instantly · withdrawable after ${formatNumber(wallet.clearanceDays)} days · min ${formatTaka(wallet.minWithdrawal)}`}
+            ? t('A request is pending. You can withdraw again once it is settled.')
+            : `${t('Paid instantly · withdrawable after')} ${formatNumber(wallet.clearanceDays)} ${t('days · min')} ${formatTaka(wallet.minWithdrawal)}`}
         </p>
       )}
       <div className={`px-[16px] ${isFormOpen || withdrawals.length > 0 ? 'pb-[16px]' : ''}`}>
@@ -123,19 +125,19 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
 
       {withdrawals.length > 0 && (
         <>
-          <p className="mb-[8px] mt-[16px] text-[11px] font-semibold uppercase tracking-[0.4px] text-muted">Withdrawal history</p>
+          <p className="mb-[8px] mt-[16px] text-[11px] font-semibold uppercase tracking-[0.4px] text-muted">{t('Withdrawal history')}</p>
           <ul className="flex flex-col gap-[8px]">
             {withdrawals.slice(0, 10).map((item) => (
               <li key={item.id} className="rounded-[12px] border border-line p-[10px]">
                 <div className="flex items-center justify-between gap-[8px]">
                   <span className="text-[15px] font-semibold text-ink">{formatTaka(item.amount)}</span>
-                  <span className={`rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${WITHDRAWAL_STATUS_CLASS[item.status]}`}>{WITHDRAWAL_STATUS_LABEL[item.status]}</span>
+                  <span className={`rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${WITHDRAWAL_STATUS_CLASS[item.status]}`}>{t(WITHDRAWAL_STATUS_LABEL[item.status])}</span>
                 </div>
                 <p className="mt-[2px] text-[12px] font-medium text-muted">
                   {payoutDestination(item)} · {formatLongDate(item.createdAt)}
                 </p>
-                {item.transactionRef && <p className="text-[12px] font-medium text-ink">Transaction ID: {item.transactionRef}</p>}
-                {item.status === 'REJECTED' && item.reviewNote && <p className="text-[12px] font-medium text-[#d64545]">Reason: {item.reviewNote}</p>}
+                {item.transactionRef && <p className="text-[12px] font-medium text-ink">{t('Transaction ID')}: {item.transactionRef}</p>}
+                {item.status === 'REJECTED' && item.reviewNote && <p className="text-[12px] font-medium text-[#d64545]">{t('Reason')}: {item.reviewNote}</p>}
                 {item.status === 'PENDING' && (
                   <button
                     type="button"
@@ -143,7 +145,7 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
                     onClick={() => cancel.mutate(item.id)}
                     className="mt-[6px] cursor-pointer text-[13px] font-semibold text-[#d64545] hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Cancel the request
+                    {t('Cancel the request')}
                   </button>
                 )}
               </li>
@@ -158,9 +160,11 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
 
 /** One figure under the balance: label on top, amount below, the one that matters in the brand green. */
 function Figure({ label, value, isLead = false }: { label: string; value: string; isLead?: boolean }) {
+  const t = useT();
+
   return (
     <div className="px-[12px] py-[10px]">
-      <dt className={cardLabel}>{label}</dt>
+      <dt className={cardLabel}>{t(label)}</dt>
       <dd className={`mt-[2px] text-[15px] font-semibold ${isLead ? 'text-primary' : 'text-ink'}`}>{value}</dd>
     </div>
   );
@@ -175,6 +179,7 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
   onCancel: () => void;
   onSubmit: (input: { amount: number; method: PayoutMethod; accountNumber: string; accountName: string; bankName?: string; branchName?: string }) => void;
 }) {
+  const t = useT();
   const [amount, setAmount] = useState(String(Math.floor(available >= minimum ? available : total)));
   const [method, setMethod] = useState<PayoutMethod>('BKASH');
   const [accountNumber, setAccountNumber] = useState('');
@@ -185,16 +190,16 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
   const value = Number(amount);
   const isBank = method === 'BANK';
   const amountError =
-    !Number.isInteger(value) || value <= 0 ? 'Write a whole amount' : value < minimum ? `At least ${formatTaka(minimum)}` : value > total ? `Your balance is ${formatTaka(total)}` : null;
+    !Number.isInteger(value) || value <= 0 ? t('Write a whole amount') : value < minimum ? `${t('At least')} ${formatTaka(minimum)}` : value > total ? `${t('Your balance is')} ${formatTaka(total)}` : null;
   // In the balance but still in its revision period: say how much can go now and when the rest can.
   const heldWarning = !amountError && value > available ? heldText(available, clearances) : null;
-  const numberError = !isBank && accountNumber !== '' && !/^01[3-9]\d{8}$/.test(accountNumber.trim()) ? 'Write an 11-digit number' : null;
+  const numberError = !isBank && accountNumber !== '' && !/^01[3-9]\d{8}$/.test(accountNumber.trim()) ? t('Write an 11-digit number') : null;
   const isReady =
     !amountError && !heldWarning && !numberError && accountNumber.trim() !== '' && accountName.trim() !== '' && (!isBank || bankName.trim() !== '') && !isSending;
 
   return (
     <div className="mt-[14px] border-t border-line pt-[12px]">
-      <label className={labelClass} htmlFor="withdraw-amount">Amount (৳)</label>
+      <label className={labelClass} htmlFor="withdraw-amount">{t('Amount (৳)')}</label>
       <input id="withdraw-amount" type="number" inputMode="numeric" min={minimum} max={total} step={1} value={amount} onChange={(event) => setAmount(event.target.value)} className={inputClass} />
       {amountError && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">{amountError}</p>}
       {heldWarning && (
@@ -202,16 +207,16 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
           {heldWarning}
           {available >= minimum && (
             <button type="button" onClick={() => setAmount(String(Math.floor(available)))} className="ml-[6px] cursor-pointer font-semibold underline">
-              Withdraw {formatTaka(available)}
+              {t('Withdraw')} {formatTaka(available)}
             </button>
           )}
         </p>
       )}
 
-      <p className={labelClass}>Where to send it</p>
+      <p className={labelClass}>{t('Where to send it')}</p>
       <ChipRow chips={METHOD_CHIPS} activeId={method} onSelect={setMethod} label="Payout method" rowClassName="pb-[4px]" />
 
-      <label className={labelClass} htmlFor="withdraw-number">{isBank ? 'Account number' : `${PAYOUT_METHOD_LABEL[method]} number`}</label>
+      <label className={labelClass} htmlFor="withdraw-number">{isBank ? t('Account number') : `${PAYOUT_METHOD_LABEL[method]} ${t('number')}`}</label>
       <input
         id="withdraw-number"
         inputMode={isBank ? 'text' : 'tel'}
@@ -223,19 +228,19 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
       />
       {numberError && <p className="mt-[4px] text-[12px] font-medium text-[#d64545]">{numberError}</p>}
 
-      <label className={labelClass} htmlFor="withdraw-name">Account name</label>
+      <label className={labelClass} htmlFor="withdraw-name">{t('Account name')}</label>
       <input id="withdraw-name" maxLength={100} value={accountName} onChange={(event) => setAccountName(event.target.value)} className={inputClass} />
 
       {isBank && (
         <>
-          <label className={labelClass} htmlFor="withdraw-bank">Bank name</label>
+          <label className={labelClass} htmlFor="withdraw-bank">{t('Bank name')}</label>
           <input id="withdraw-bank" maxLength={100} value={bankName} onChange={(event) => setBankName(event.target.value)} className={inputClass} />
-          <label className={labelClass} htmlFor="withdraw-branch">Branch (optional)</label>
+          <label className={labelClass} htmlFor="withdraw-branch">{t('Branch (optional)')}</label>
           <input id="withdraw-branch" maxLength={100} value={branchName} onChange={(event) => setBranchName(event.target.value)} className={inputClass} />
         </>
       )}
 
-      <p className="mt-[10px] text-[12px] font-medium text-muted">Sending a request sets the money aside from the balance. Once an admin pays it, the transaction ID shows here.</p>
+      <p className="mt-[10px] text-[12px] font-medium text-muted">{t('Sending a request sets the money aside from the balance. Once an admin pays it, the transaction ID shows here.')}</p>
 
       <div className="mt-[12px] flex gap-[8px]">
         <button
@@ -252,10 +257,10 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
           }
           className={moneyButton}
         >
-          {isSending ? 'Sending...' : 'Send the request'}
+          {t(isSending ? 'Sending...' : 'Send the request')}
         </button>
         <button type="button" onClick={onCancel} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
-          Discard
+          {t('Discard')}
         </button>
       </div>
     </div>

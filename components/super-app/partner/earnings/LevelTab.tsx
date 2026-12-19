@@ -8,6 +8,7 @@ import type { LevelMetricKey, PartnerLevel, PartnerLevelProgress } from '@/types
 import { LEVEL_LABEL, LEVEL_SHORT_LABEL, formatLongDate, formatNumber } from './earnings-format';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { translate, useT } from '@/lib/i18n';
 type Metric = PartnerLevelProgress['metrics'][number];
 
 const LEVEL_STEPS: PartnerLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
@@ -38,9 +39,10 @@ export interface LevelAdminControls {
 
 /** The small pencil button that opens an edit form; only an admin sees it. */
 function EditButton({ label, onClick }: { label: string; onClick: () => void }) {
+  const t = useT();
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="flex cursor-pointer items-center gap-[4px] rounded-[8px] px-[6px] py-[4px] text-[13px] font-semibold text-primary hover:bg-secondary/40">
-      <HugeiconsIcon icon={PencilEdit01Icon} size={15} strokeWidth={1.8} /> Edit
+    <button type="button" onClick={onClick} aria-label={t(label)} title={t(label)} className="flex cursor-pointer items-center gap-[4px] rounded-[8px] px-[6px] py-[4px] text-[13px] font-semibold text-primary hover:bg-secondary/40">
+      <HugeiconsIcon icon={PencilEdit01Icon} size={15} strokeWidth={1.8} /> {t('Edit')}
     </button>
   );
 }
@@ -59,17 +61,17 @@ function helpText(key: LevelMetricKey, windowDays: number) {
   const days = formatNumber(windowDays);
   switch (key) {
     case 'successScore':
-      return `How many of the jobs finished in the last ${days} days went well, out of 10: the job was completed, there was no revision caused by your quality, and the rating was 4★ or more. Cancelling or a dispute after taking a job lowers the score.`;
+      return `${translate('How many of the jobs finished in the last')} ${days} ${translate('days went well, out of 10: the job was completed, there was no revision caused by your quality, and the rating was 4★ or more. Cancelling or a dispute after taking a job lowers the score.')}`;
     case 'rating':
-      return 'The average rating of public client reviews, out of 5.';
+      return translate('The average rating of public client reviews, out of 5.');
     case 'responseRate':
-      return `Of the new order offers you got in the last ${days} days, what share you answered in time (taking it or not). With no offers at all, this counts as met.`;
+      return `${translate('Of the new order offers you got in the last')} ${days} ${translate('days, what share you answered in time (taking it or not). With no offers at all, this counts as met.')}`;
     case 'orders':
-      return 'Total jobs finished so far.';
+      return translate('Total jobs finished so far.');
     case 'uniqueClients':
-      return 'How many distinct clients you have worked for so far.';
+      return translate('How many distinct clients you have worked for so far.');
     case 'earnings':
-      return 'Total net income so far: the bill less the platform commission, tips included.';
+      return translate('Total net income so far: the bill less the platform commission, tips included.');
   }
 }
 
@@ -99,6 +101,7 @@ function LevelBadge({ level, size, isReached }: { level: PartnerLevel; size: num
 
 /** Level 0 · Level 1 · Level 2 · Top Rated, joined by a dotted line, with a marker over the level held now. */
 function LevelSteps({ current, levels }: { current: PartnerLevel; levels: PartnerLevelProgress['levels'] }) {
+  const t = useT();
   return (
     <ol className="relative mt-[16px] grid grid-cols-4 border-t border-line pt-[14px]">
       <span className="absolute left-[12.5%] right-[12.5%] top-[42px] border-t border-dotted border-muted/50" aria-hidden />
@@ -111,7 +114,7 @@ function LevelSteps({ current, levels }: { current: PartnerLevel; levels: Partne
             <span className="relative mt-[4px] rounded-full bg-white px-[4px]">
               <LevelBadge level={level} size={32} isReached={isReached} />
             </span>
-            <span className={`mt-[6px] text-center text-[11px] ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{LEVEL_SHORT_LABEL[level]}</span>
+            <span className={`mt-[6px] text-center text-[11px] ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-muted'}`}>{t(LEVEL_SHORT_LABEL[level])}</span>
           </li>
         );
       })}
@@ -121,16 +124,18 @@ function LevelSteps({ current, levels }: { current: PartnerLevel; levels: Partne
 
 /** One short green line: every condition is met, so the next review moves the level up. */
 function QualifiesBox({ label }: { label: string }) {
+  const t = useT();
   return (
     <p className="mt-[12px] flex items-center gap-[8px] rounded-[12px] bg-secondary px-[12px] py-[10px] text-[13px] font-semibold text-ink">
       <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.5} className="shrink-0 text-primary" />
-      {label}
+      {t(label)}
     </p>
   );
 }
 
 /** Admin: the three targets of one metric (Level 1, Level 2, Top Rated). A higher level may not need less. */
 function TargetsForm({ metricKey, targets, isSaving, onSave, onCancel }: { metricKey: LevelMetricKey; targets: TargetValues; isSaving: boolean; onSave: (values: TargetValues) => void; onCancel: () => void }) {
+  const t = useT();
   const [draft, setDraft] = useState<Record<keyof TargetValues, string>>({
     LEVEL_1: String(targets.LEVEL_1),
     LEVEL_2: String(targets.LEVEL_2),
@@ -142,10 +147,10 @@ function TargetsForm({ metricKey, targets, isSaving, onSave, onCancel }: { metri
   const isInOrder = values.LEVEL_1 <= values.LEVEL_2 && values.LEVEL_2 <= values.TOP_RATED;
   const problem = !isNumber
     ? max === undefined
-      ? 'Give a number of 0 or more.'
-      : `Give a number between 0 and ${formatNumber(max)}.`
+      ? t('Give a number of 0 or more.')
+      : `${t('Give a number between 0 and')} ${formatNumber(max)}.`
     : !isInOrder
-      ? "A higher level's target cannot be lower than the level below it."
+      ? t("A higher level's target cannot be lower than the level below it.")
       : null;
 
   return (
@@ -153,7 +158,7 @@ function TargetsForm({ metricKey, targets, isSaving, onSave, onCancel }: { metri
       <div className="flex flex-col gap-[10px]">
         {TARGET_ROWS.map((row) => (
           <label key={row.key} className="flex items-center justify-between gap-[12px] text-[13px] font-medium text-ink">
-            <span className="shrink-0">{row.label}</span>
+            <span className="shrink-0">{t(row.label)}</span>
             <input
               type="number"
               inputMode="decimal"
@@ -168,13 +173,13 @@ function TargetsForm({ metricKey, targets, isSaving, onSave, onCancel }: { metri
         ))}
       </div>
       {problem && <p className="mt-[8px] text-[13px] font-medium text-[#d64545]">{problem}</p>}
-      <p className="mt-[8px] text-[12px] font-medium text-muted">This target changes for every partner. The next review works out levels against the new target.</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">{t('This target changes for every partner. The next review works out levels against the new target.')}</p>
       <div className="mt-[10px] flex gap-[8px]">
         <button type="button" disabled={problem !== null || isSaving} onClick={() => onSave(values)} className={saveButtonClass}>
-          {isSaving ? 'Saving...' : 'Save'}
+          {isSaving ? t('Saving...') : t('Save')}
         </button>
         <button type="button" onClick={onCancel} className={cancelButtonClass}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </div>
@@ -186,6 +191,7 @@ function TargetsForm({ metricKey, targets, isSaving, onSave, onCancel }: { metri
  * along it is. The "?" keeps the explanation out of the way until it is wanted.
  */
 function MetricRow({ metric, windowDays }: { metric: Metric; windowDays: number }) {
+  const t = useT();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const info = METRIC_INFO[metric.key];
   const done = metric.target > 0 ? Math.min(100, Math.max(0, ((metric.value ?? 0) / metric.target) * 100)) : 100;
@@ -195,12 +201,12 @@ function MetricRow({ metric, windowDays }: { metric: Metric; windowDays: number 
       <div className="flex items-center justify-between gap-[8px]">
         <span className="flex min-w-0 items-center gap-[5px] text-[13px] font-semibold text-ink">
           {metric.isMet && <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={3} className="shrink-0 text-primary" />}
-          <span className="truncate">{info.title}</span>
+          <span className="truncate">{t(info.title)}</span>
           <button
             type="button"
             onClick={() => setIsHelpOpen((open) => !open)}
             aria-expanded={isHelpOpen}
-            aria-label={`What is ${info.title}?`}
+            aria-label={`${t('What is')} ${t(info.title)}?`}
             className="flex shrink-0 cursor-pointer items-center text-muted hover:text-ink"
           >
             <HugeiconsIcon icon={HelpCircleIcon} size={15} />
@@ -211,7 +217,7 @@ function MetricRow({ metric, windowDays }: { metric: Metric; windowDays: number 
           <span className="font-medium text-muted"> / {formatValue(metric.key, metric.target)}</span>
         </span>
       </div>
-      <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-surface" role="progressbar" aria-label={info.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done)}>
+      <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-surface" role="progressbar" aria-label={t(info.title)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done)}>
         <div className={`h-full rounded-full ${metric.isMet ? 'bg-primary' : 'bg-secondary'}`} style={{ width: `${done}%` }} />
       </div>
       {isHelpOpen && <p className="mt-[8px] rounded-[10px] bg-surface p-[10px] text-[12px] font-medium leading-relaxed text-ink">{helpText(metric.key, windowDays)}</p>}
@@ -221,17 +227,18 @@ function MetricRow({ metric, windowDays }: { metric: Metric; windowDays: number 
 
 /** Admin: give this partner a level by hand, optionally locked against the monthly evaluation. */
 function LevelForm({ data, admin, onClose }: { data: PartnerLevelProgress; admin: LevelAdminControls; onClose: () => void }) {
+  const t = useT();
   const [level, setLevel] = useState<PartnerLevel>(data.level);
   const [isLocked, setIsLocked] = useState(data.isLevelLocked);
   const [reason, setReason] = useState(data.levelLockReason ?? '');
   return (
     <div className="mt-[14px] w-full rounded-[12px] bg-surface p-[14px]">
       <label className="flex flex-col gap-[6px] text-[13px] font-semibold text-ink">
-        Level
+        {t('Level')}
         <select value={level} onChange={(event) => setLevel(event.target.value as PartnerLevel)} className={`${inputClass} cursor-pointer`}>
           {LEVEL_STEPS.map((item) => (
             <option key={item} value={item}>
-              {LEVEL_LABEL[item]}
+              {t(LEVEL_LABEL[item])}
             </option>
           ))}
         </select>
@@ -239,14 +246,14 @@ function LevelForm({ data, admin, onClose }: { data: PartnerLevelProgress; admin
       <label className="mt-[12px] flex cursor-pointer items-start gap-[8px] text-[13px] font-medium text-ink">
         <input type="checkbox" checked={isLocked} onChange={(event) => setIsLocked(event.target.checked)} className="mt-[2px] size-[16px] cursor-pointer accent-primary" />
         <span>
-          Lock
-          <span className="block text-[12px] text-muted">While it is locked the monthly review does not change this level. Unlocked, it is worked out again at the next review.</span>
+          {t('Lock')}
+          <span className="block text-[12px] text-muted">{t('While it is locked the monthly review does not change this level. Unlocked, it is worked out again at the next review.')}</span>
         </span>
       </label>
       {isLocked && (
         <label className="mt-[12px] flex flex-col gap-[6px] text-[13px] font-semibold text-ink">
-          Reason (the partner sees it)
-          <input value={reason} maxLength={300} onChange={(event) => setReason(event.target.value)} className={inputClass} placeholder="For example: top rated after checking the quality of the work" />
+          {t('Reason (the partner sees it)')}
+          <input value={reason} maxLength={300} onChange={(event) => setReason(event.target.value)} className={inputClass} placeholder={t('For example: top rated after checking the quality of the work')} />
         </label>
       )}
       <div className="mt-[12px] flex gap-[8px]">
@@ -256,10 +263,10 @@ function LevelForm({ data, admin, onClose }: { data: PartnerLevelProgress; admin
           onClick={() => admin.onSetLevel({ level, isLocked, reason: isLocked ? reason.trim() || undefined : undefined }, onClose)}
           className={saveButtonClass}
         >
-          {admin.isSavingLevel ? 'Saving...' : 'Save'}
+          {admin.isSavingLevel ? t('Saving...') : t('Save')}
         </button>
         <button type="button" onClick={onClose} className={cancelButtonClass}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </div>
@@ -272,9 +279,10 @@ function LevelForm({ data, admin, onClose }: { data: PartnerLevelProgress; admin
  * each level's target). The partner sees it read-only; an admin sees the same page with edit buttons.
  */
 export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?: LevelAdminControls }) {
+  const t = useT();
   const [isEditingLevel, setIsEditingLevel] = useState(false);
   // At Top Rated there is no next level: the conditions shown are the ones that keep it.
-  const goal = data.nextLevel ? `To reach ${LEVEL_SHORT_LABEL[data.nextLevel]}` : 'To stay top rated';
+  const goal = data.nextLevel ? `${t('To reach')} ${t(LEVEL_SHORT_LABEL[data.nextLevel])}` : t('To stay top rated');
   const metCount = data.metrics.filter((metric) => metric.isMet).length;
   const isAllMet = metCount === data.metrics.length;
 
@@ -286,14 +294,14 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
           <LevelBadge level={data.level} size={48} isReached />
           <span className="flex min-w-0 flex-col">
             <span className="flex items-center gap-[6px] text-[17px] font-semibold leading-tight text-ink">
-              {LEVEL_LABEL[data.level]}
+              {t(LEVEL_LABEL[data.level])}
               {data.isLevelLocked && (
-                <span title="Locked by an admin" className="flex text-muted">
+                <span title={t('Locked by an admin')} className="flex text-muted">
                   <HugeiconsIcon icon={LockIcon} size={15} />
                 </span>
               )}
             </span>
-            <span className="text-[12px] font-medium text-muted">Reviewed again on {formatLongDate(data.nextEvaluationAt)}</span>
+            <span className="text-[12px] font-medium text-muted">{t('Reviewed again on')} {formatLongDate(data.nextEvaluationAt)}</span>
           </span>
           {admin && !isEditingLevel && (
             <span className="ml-auto">
@@ -307,14 +315,14 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
 
       {data.isLevelLocked && (
         <p className="mt-[16px] rounded-[12px] border border-secondary bg-white p-[12px] text-[13px] font-medium text-ink">
-          An admin set this level; the monthly review does not change it.
-          {data.levelLockReason && <span className="mt-[4px] block text-muted">Reason: {data.levelLockReason}</span>}
+          {t('An admin set this level; the monthly review does not change it.')}
+          {data.levelLockReason && <span className="mt-[4px] block text-muted">{t('Reason:')} {data.levelLockReason}</span>}
         </p>
       )}
 
       {!data.isLevelLocked && data.projectedLevel !== data.level && (
         <p className="mt-[16px] rounded-[12px] border border-secondary bg-white p-[12px] text-[13px] font-medium text-ink">
-          As things stand, the next review puts the level at <span className="font-semibold">{LEVEL_LABEL[data.projectedLevel]}</span>.
+          {t('As things stand, the next review puts the level at')} <span className="font-semibold">{t(LEVEL_LABEL[data.projectedLevel])}</span>.
         </p>
       )}
 
@@ -323,7 +331,7 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
         <div className="flex items-center justify-between gap-[8px] border-b border-line px-[14px] py-[10px]">
           <span className="text-[11px] font-semibold uppercase tracking-[0.4px] text-muted">{goal}</span>
           <span className="text-[12px] font-semibold text-ink">
-            <span className={isAllMet ? 'text-primary' : undefined}>{formatNumber(metCount)}</span> of {formatNumber(data.metrics.length)} done
+            <span className={isAllMet ? 'text-primary' : undefined}>{formatNumber(metCount)}</span> {t('of')} {formatNumber(data.metrics.length)} {t('done')}
           </span>
         </div>
         <ul className="divide-y divide-line">
@@ -336,7 +344,7 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
       {isAllMet && <QualifiesBox label={data.nextLevel ? 'Every condition is met. You move up at the next review.' : 'Every condition is met. You keep Top rated at the next review.'} />}
 
       <p className="mt-[12px] text-center text-[12px] font-medium text-muted">
-        Reviewed on the 1st · all six needed · score and response: last {formatNumber(data.windowDays)} days
+        {t('Reviewed on the 1st · all six needed · score and response: last')} {formatNumber(data.windowDays)} {t('days')}
       </p>
     </div>
   );
@@ -344,6 +352,7 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
 
 /** One metric's card in the global target editor: the three level targets, with Edit for an admin. */
 function TargetCard({ metricKey, targets, windowDays, canEdit, isSaving, onSave }: { metricKey: LevelMetricKey; targets: TargetValues; windowDays: number; canEdit: boolean; isSaving: boolean; onSave: (values: TargetValues, done: () => void) => void }) {
+  const t = useT();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const info = METRIC_INFO[metricKey];
@@ -351,12 +360,12 @@ function TargetCard({ metricKey, targets, windowDays, canEdit, isSaving, onSave 
     <section className={cardClass}>
       <div className="flex items-center justify-between gap-[8px]">
         <h5 className="flex items-center gap-[6px] text-[16px] font-semibold text-ink">
-          {info.title}
-          <button type="button" onClick={() => setIsHelpOpen((open) => !open)} aria-expanded={isHelpOpen} aria-label={`What is ${info.title}?`} className="flex cursor-pointer items-center text-muted hover:text-ink">
+          {t(info.title)}
+          <button type="button" onClick={() => setIsHelpOpen((open) => !open)} aria-expanded={isHelpOpen} aria-label={`${t('What is')} ${t(info.title)}?`} className="flex cursor-pointer items-center text-muted hover:text-ink">
             <HugeiconsIcon icon={HelpCircleIcon} size={17} />
           </button>
         </h5>
-        {canEdit && !isEditing && <EditButton label={`Edit the target for ${info.title}`} onClick={() => setIsEditing(true)} />}
+        {canEdit && !isEditing && <EditButton label={`${t('Edit the target for')} ${t(info.title)}`} onClick={() => setIsEditing(true)} />}
       </div>
       {isHelpOpen && <p className="mt-[8px] rounded-[10px] bg-surface p-[10px] text-[12px] font-medium leading-relaxed text-ink">{helpText(metricKey, windowDays)}</p>}
       {isEditing ? (
@@ -365,7 +374,7 @@ function TargetCard({ metricKey, targets, windowDays, canEdit, isSaving, onSave 
         <dl className="mt-[14px] flex flex-col gap-[10px] text-[13px]">
           {TARGET_ROWS.map((row) => (
             <div key={row.key} className="flex items-center justify-between">
-              <dt className="font-medium text-muted">{row.label}</dt>
+              <dt className="font-medium text-muted">{t(row.label)}</dt>
               <dd className="font-semibold text-ink">{formatValue(metricKey, targets[row.key])}</dd>
             </div>
           ))}
@@ -413,12 +422,13 @@ export function LevelTargetCards({
 
 /** A level's small hexagon and name, for lists. */
 export function LevelChip({ level, isLocked }: { level: PartnerLevel; isLocked?: boolean }) {
+  const t = useT();
   return (
     <span className="flex shrink-0 items-center gap-[4px] text-[12px] font-semibold text-ink">
       <LevelBadge level={level} size={20} isReached={level !== 'LEVEL_0'} />
-      {LEVEL_SHORT_LABEL[level]}
+      {t(LEVEL_SHORT_LABEL[level])}
       {isLocked && (
-        <span title="Locked by an admin" className="flex text-muted">
+        <span title={t('Locked by an admin')} className="flex text-muted">
           <HugeiconsIcon icon={LockIcon} size={13} />
         </span>
       )}
@@ -439,23 +449,25 @@ const PILL_SMALL_LABEL: Record<PartnerLevel, string> = {
 };
 
 export function LevelPill({ level, small = false }: { level: PartnerLevel; small?: boolean }) {
+  const t = useT();
   return (
     <span
-      title="Partner level"
+      title={t('Partner level')}
       className={`inline-flex shrink-0 items-center rounded-full chip-soft font-semibold text-ink ${
         small ? 'gap-[4px] px-[7px] py-[1px] text-[11px]' : 'gap-[6px] px-[10px] py-[3px] text-[13px]'
       }`}
     >
       <LevelBadge level={level} size={small ? 14 : 18} isReached />
-      {small ? PILL_SMALL_LABEL[level] : LEVEL_LABEL[level]}
+      {small ? t(PILL_SMALL_LABEL[level]) : t(LEVEL_LABEL[level])}
     </span>
   );
 }
 
 /* The partner's own "Level" tab. */
 export function LevelTab({ userId }: { userId: string }) {
+  const t = useT();
   const { data, isLoading, isError } = usePartnerLevel(userId, true);
   if (isLoading) return <LoadingState />;
-  if (isError || !data) return <p className="text-[14px] font-medium text-[#d64545]">The level could not be loaded.</p>;
+  if (isError || !data) return <p className="text-[14px] font-medium text-[#d64545]">{t('The level could not be loaded.')}</p>;
   return <LevelView data={data} />;
 }

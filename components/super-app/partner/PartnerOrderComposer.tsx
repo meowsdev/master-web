@@ -1,6 +1,7 @@
 'use client';
 
 import { useCall } from '@/hooks/useCall';
+import { useT } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { Calendar03Icon, Invoice01Icon, Invoice03Icon, Link01Icon, Location01Icon, PlusSignIcon, UserAdd01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
@@ -88,6 +89,7 @@ interface PlusAction {
  */
 export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, canSend, onSendVoice, isSendingVoice, onSendImage, isSendingImage, onChooseAction, canAssignWorker = true, invoice, arrival, schedule }: PartnerOrderComposerProps) {
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
+  const t = useT();
   const { startCall } = useCall();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMovingFollowUp, setIsMovingFollowUp] = useState(false);
@@ -155,7 +157,7 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
           <button
             type="button"
             onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
-            aria-label="Order actions"
+            aria-label={t('Order actions')}
             aria-expanded={isMenuOpen}
             className="plus-outline flex size-[40px] cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105"
           >
@@ -181,7 +183,7 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
                   className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                 >
                   <HugeiconsIcon icon={action.icon} size={18} />
-                  {action.label}
+                  {t(action.label)}
                 </button>
               ))}
             </div>

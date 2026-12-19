@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -24,17 +25,18 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
   // Only a partner adds to their own team here; an admin adds specialists from the admin screens.
   const canAddWorker = useAuthStore((state) => state.activeRole) === UserRole.PARTNER;
 
+  const t = useT();
   const currentId = data?.currentSpecialistId ?? null;
   const selectedId = choice ?? currentId;
   const specialists = data?.specialists ?? [];
 
   return (
     <SidePanelShell title="Assign Worker" onClose={onClose}>
-      <p className="text-[13px] font-medium text-muted">Worker on this order</p>
-      <p className="mb-[16px] mt-[4px] text-[16px] font-semibold text-ink">{order.assignee?.specialist ?? 'No worker assigned yet'}</p>
+      <p className="text-[13px] font-medium text-muted">{t('Worker on this order')}</p>
+      <p className="mb-[16px] mt-[4px] text-[16px] font-semibold text-ink">{order.assignee?.specialist ?? t('No worker assigned yet')}</p>
 
-      {isLoading && <p className="text-[14px] font-medium text-muted">Loading your specialists...</p>}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">Could not load your specialists.</p>}
+      {isLoading && <p className="text-[14px] font-medium text-muted">{t('Loading your specialists...')}</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('Could not load your specialists.')}</p>}
       {/* A new specialist can be added right here; once added they appear in the list below to be assigned. */}
       {canAddWorker && (
         <div className="mb-[8px]">
@@ -49,7 +51,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
               <span className="flex size-[40px] items-center justify-center rounded-full bg-secondary text-primary">
                 <HugeiconsIcon icon={Add01Icon} size={20} />
               </span>
-              <span className="text-[14px] font-semibold text-primary">Add worker</span>
+              <span className="text-[14px] font-semibold text-primary">{t('Add worker')}</span>
             </button>
           )}
         </div>
@@ -57,13 +59,13 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
 
       {data && specialists.length === 0 && !isAdding && (
         <p className="rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-          {canAddWorker ? 'No specialist yet. Add one with "Add worker" above.' : 'This partner has no specialists yet.'}
+          {t(canAddWorker ? 'No specialist yet. Add one with “Add worker” above.' : 'This partner has no specialists yet.')}
         </p>
       )}
 
       <ul className="flex flex-col gap-[8px]">
         {specialists.map((specialist) => {
-          const name = specialist.name || (specialist.username ? `@${specialist.username}` : 'Unnamed');
+          const name = specialist.name || (specialist.username ? `@${specialist.username}` : t('Unnamed'));
           const isSelected = selectedId === specialist.id;
           return (
             <li key={specialist.id}>
@@ -78,7 +80,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[14px] font-semibold text-ink">{name}</span>
                   <span className={`text-[12px] font-medium ${specialist.isActive ? 'text-muted' : 'text-[#d64545]'}`}>
-                    {specialist.isActive ? `${specialist.activeJobs} active job(s)` : 'Blocked, cannot take work'}
+                    {specialist.isActive ? `${specialist.activeJobs} ${t('active job(s)')}` : t('Blocked, cannot take work')}
                   </span>
                 </span>
               </button>
@@ -95,7 +97,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
             onClick={() => selectedId && change.mutate(selectedId)}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {change.isPending ? 'Saving...' : 'Assign worker'}
+            {t(change.isPending ? 'Saving...' : 'Assign worker')}
           </button>
           {currentId && (
             <button
@@ -104,7 +106,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
               onClick={() => change.mutate(null)}
               className="cursor-pointer rounded-[8px] border border-[#d64545] px-[16px] py-[8px] text-[14px] font-semibold text-[#d64545] hover:bg-[#fde8e8] disabled:opacity-50"
             >
-              Remove worker
+              {t('Remove worker')}
             </button>
           )}
         </div>

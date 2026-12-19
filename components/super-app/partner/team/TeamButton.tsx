@@ -1,5 +1,6 @@
 'use client';
 import { PhoneCopyButton } from '@/components/ui/CopyButton';
+import { useT } from '@/lib/i18n';
 
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -16,12 +17,13 @@ import { AddSpecialistForm } from './AddSpecialistForm';
  * 2026-12-09; refused while they have a job running).
  */
 export function TeamButton({ userId, variant }: { userId: string; /** rail: the left bar on wide screens; header: the profile header on phones, where the rail is hidden. */ variant: 'rail' | 'header' }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const { data: team = [], isLoading, isError } = usePartnerTeam(userId);
   const remove = useRemoveTeamSpecialist(userId);
   const askRemove = (specialistId: string, name: string) => {
-    if (window.confirm(`Remove ${name} from your team? If they have running jobs, give those to someone else or finish them first.`)) remove.mutate(specialistId);
+    if (window.confirm(`${t('Remove')} ${name} ${t('from your team? If they have running jobs, give those to someone else or finish them first.')}`)) remove.mutate(specialistId);
   };
 
   const close = () => {
@@ -34,8 +36,8 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        title="My team"
-        aria-label="My team"
+        title={t('My team')}
+        aria-label={t('My team')}
         className={
           variant === 'rail'
             ? railIconClass(isOpen)
@@ -60,22 +62,22 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
                 <span className="flex size-[40px] items-center justify-center rounded-full bg-secondary text-primary">
                   <HugeiconsIcon icon={Add01Icon} size={20} />
                 </span>
-                <span className="text-[14px] font-semibold text-primary">Add worker</span>
+                <span className="text-[14px] font-semibold text-primary">{t('Add worker')}</span>
               </button>
             )}
 
             <p className="mb-[8px] mt-[20px] text-[13px] font-semibold uppercase tracking-[0.4px] text-muted">
-              Specialists ({team.length})
+              {t('Specialists')} ({team.length})
             </p>
-            {isLoading && <p className="text-[14px] font-medium text-muted">Loading your team...</p>}
-            {isError && <p className="text-[14px] font-medium text-[#d64545]">The team could not be loaded.</p>}
+            {isLoading && <p className="text-[14px] font-medium text-muted">{t('Loading your team...')}</p>}
+            {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('The team could not be loaded.')}</p>}
             {!isLoading && !isError && team.length === 0 && (
-              <p className="rounded-[12px] bg-surface p-[14px] text-[13px] font-medium text-muted">No specialist yet. Add one with &ldquo;Add worker&rdquo; above.</p>
+              <p className="rounded-[12px] bg-surface p-[14px] text-[13px] font-medium text-muted">{t('No specialist yet. Add one with “Add worker” above.')}</p>
             )}
 
             <ul className="flex flex-col gap-[8px]">
               {team.map((specialist) => {
-                const name = specialist.name || (specialist.username ? `@${specialist.username}` : 'Unnamed');
+                const name = specialist.name || (specialist.username ? `@${specialist.username}` : t('Unnamed'));
                 return (
                   <li key={specialist.id} className="flex items-center gap-[12px] rounded-[12px] border border-line p-[10px]">
                     <SupportAvatar name={name} photo={specialist.profilePhoto} sizeClass="size-[40px]" />
@@ -85,16 +87,16 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-[4px]">
                       <span className={`text-[12px] font-semibold ${specialist.isActive ? 'text-ink' : 'text-[#d64545]'}`}>
-                        {specialist.isActive ? `${specialist.activeJobs} active job(s)` : 'Blocked'}
+                        {specialist.isActive ? `${specialist.activeJobs} ${t('active job(s)')}` : t('Blocked')}
                       </span>
                       <button
                         type="button"
                         disabled={remove.isPending || specialist.activeJobs > 0}
                         onClick={() => askRemove(specialist.id, name)}
-                        title={specialist.activeJobs > 0 ? 'They can be removed once the running jobs are finished' : 'Remove from the team'}
+                        title={t(specialist.activeJobs > 0 ? 'They can be removed once the running jobs are finished' : 'Remove from the team')}
                         className="cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:cursor-not-allowed disabled:text-faint disabled:no-underline"
                       >
-                        Remove
+                        {t('Remove')}
                       </button>
                     </span>
                   </li>

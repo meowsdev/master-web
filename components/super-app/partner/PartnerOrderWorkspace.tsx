@@ -1,6 +1,7 @@
 'use client';
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
+import { useT } from '@/lib/i18n';
 import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { useState } from 'react';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
@@ -62,6 +63,7 @@ interface PartnerOrderWorkspaceProps {
  * with the client, all on one timeline (oldest first). Accept / Decline sit on the order card; assign, extra charge and finish are in the + menu of the message box.
  */
 export function PartnerOrderWorkspace({ order, userId, onBack, onUpdateStatus, isUpdatingStatus, viewer = 'PARTNER' }: PartnerOrderWorkspaceProps) {
+  const t = useT();
   // Who is in this order's chat and how far each has read it: my own messages show who has seen them.
   const readState = useOrderReadState(order.id);
   const isPartnerViewer = viewer === 'PARTNER';
@@ -138,7 +140,7 @@ export function PartnerOrderWorkspace({ order, userId, onBack, onUpdateStatus, i
       <ConversationHeader
         picture={<ClientAvatar order={order} sizeClass="size-[36px]" />}
         title={partnerOrderTitle(order)}
-        ratingLabel="New"
+        ratingLabel={t('New')}
         backLabel="Back to orders"
         onBack={onBack}
         onOpenTitle={() => openPanel(order.id, 'orderDetails')}

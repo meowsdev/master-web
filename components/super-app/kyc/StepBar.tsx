@@ -1,6 +1,7 @@
 'use client';
 
 import { STEPS, STEP_NUMBERS } from './kyc-draft';
+import { useT } from '@/lib/i18n';
 
 /* 1 ─ 2 ─ 3 ─ 4: done steps show a tick and can be reopened; later steps stay shut until the ones before are complete. */
 export function StepBar({
@@ -17,6 +18,7 @@ export function StepBar({
   /** The four labels to draw; a digital partner's third step is a different one (docs/digital-service.md). */
   steps?: readonly string[];
 }) {
+  const t = useT();
   return (
     <ol className="mt-[16px] flex items-start">
       {steps.map((label, index) => {
@@ -32,7 +34,7 @@ export function StepBar({
                 disabled={!isOpenable}
                 onClick={() => onOpen(index)}
                 aria-current={isCurrent ? 'step' : undefined}
-                aria-label={`Step ${STEP_NUMBERS[index]}: ${label}`}
+                aria-label={`${t('Step')} ${STEP_NUMBERS[index]}: ${t(label)}`}
                 className={`flex size-[28px] shrink-0 items-center justify-center rounded-full text-[12px] font-semibold transition-colors ${
                   done ? 'bg-primary text-white' : isCurrent ? 'border border-chip bg-white text-ink' : 'border border-line bg-white text-faint'
                 } ${isOpenable ? 'cursor-pointer' : 'cursor-default'}`}
@@ -41,7 +43,7 @@ export function StepBar({
               </button>
               <span className={`h-[1px] flex-1 ${index === steps.length - 1 ? 'opacity-0' : index < current ? 'bg-primary' : 'bg-line'}`} />
             </div>
-            <span className={`mt-[8px] text-center text-[11px] leading-[14px] ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-faint'}`}>{label}</span>
+            <span className={`mt-[8px] text-center text-[11px] leading-[14px] ${isCurrent ? 'font-semibold text-ink' : 'font-medium text-faint'}`}>{t(label)}</span>
           </li>
         );
       })}

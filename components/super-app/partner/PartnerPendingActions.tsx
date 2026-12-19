@@ -66,7 +66,7 @@ export function PartnerPendingActions({ order, userId, onUpdateStatus, isUpdatin
     },
     onError: (error) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) || 'Could not decline this order');
+      toast.error((Array.isArray(message) ? message[0] : message) || translate('Could not decline this order'));
     },
   });
 

@@ -55,7 +55,7 @@ export function ReviewCardShell({ title, tag, hint, children, footer }: { title:
         <h3 className="text-[14px] font-semibold">{t(title)}</h3>
         {tag}
       </header>
-      {hint && <p className="mt-[2px] text-[12px] font-medium text-muted">{hint}</p>}
+      {hint && <p className="mt-[2px] text-[12px] font-medium text-muted">{typeof hint === 'string' ? t(hint) : hint}</p>}
       {children && <div className="mt-[12px]">{children}</div>}
       {footer && <footer className="mt-[14px]">{footer}</footer>}
     </article>

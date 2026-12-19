@@ -5,6 +5,7 @@ import { ProfileEditorModal } from '@/components/modals/ProfileEditorModal';
 import { authService } from '@/services/auth.service';
 import { serviceAssigneeService } from '@/services/service-assignee.service';
 import { User } from '@/types/auth.types';
+import { translate } from '@/lib/i18n';
 
 /**
  * What a specialist must have on their account before they can work (owner, 2026-12-17): who they are, where they
@@ -12,11 +13,11 @@ import { User } from '@/types/auth.types';
  */
 export function specialistProfileMissing(user: User, hasSkills: boolean): string[] {
   const missing: string[] = [];
-  if (!user.name?.trim()) missing.push('your full name');
-  if (!user.profilePhoto) missing.push('a profile photo');
-  if (!user.districtId || !user.upazilaId) missing.push('your district and upazila');
-  if (!user.addresses?.some((address) => address.isDefault && address.addressText?.trim())) missing.push('your address');
-  if (!hasSkills) missing.push('the work you can do');
+  if (!user.name?.trim()) missing.push(translate('your full name'));
+  if (!user.profilePhoto) missing.push(translate('a profile photo'));
+  if (!user.districtId || !user.upazilaId) missing.push(translate('your district and upazila'));
+  if (!user.addresses?.some((address) => address.isDefault && address.addressText?.trim())) missing.push(translate('your address'));
+  if (!hasSkills) missing.push(translate('the work you can do'));
   return missing;
 }
 

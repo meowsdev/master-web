@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT} from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { clientRatingService } from '@/services/client-rating.service';
@@ -14,6 +14,7 @@ import { isReviewOpen, ReviewCardShell, ReviewComment, ReviewCommentInput, Revie
  * both reviewed or 72 hours after completion, and the client's review shows here only then (ReceivedReviewCard).
  */
 export function ClientRatingCard({ order, userId }: { order: Order; userId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const key = ['client-rating', userId, order.id];
   const [rating, setRating] = useState(0);
@@ -35,7 +36,7 @@ export function ClientRatingCard({ order, userId }: { order: Order; userId: stri
     },
     onError: (error) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) || 'The rating could not be sent');
+      toast.error((Array.isArray(message) ? message[0] : message) || t('The rating could not be sent'));
       // The partner or specialist may have rated a moment ago: show theirs.
       void queryClient.invalidateQueries({ queryKey: key });
     },
@@ -44,9 +45,9 @@ export function ClientRatingCard({ order, userId }: { order: Order; userId: stri
   if (order.orderStatus !== OrderStatus.COMPLETED || !saved) return null;
 
   if (saved.rating !== null) {
-    const by = saved.ratedBy && !saved.ratedBy.isMe ? (saved.ratedBy.name ?? (saved.ratedBy.role === 'SPECIALIST' ? 'Your specialist' : 'The partner')) : null;
+    const by = saved.ratedBy && !saved.ratedBy.isMe ? (saved.ratedBy.name ?? t(saved.ratedBy.role === 'SPECIALIST' ? 'Your specialist' : 'The partner')) : null;
     return (
-      <ReviewCardShell title="Rating given to the client" hint={by ? `${by} gave the rating.` : undefined}>
+      <ReviewCardShell title="Rating given to the client" hint={by ? `${by} ${t('gave the rating.')}` : undefined}>
         <StarRow value={saved.rating!} />
         <ReviewComment text={saved.comment} />
         <ReviewWindowNote order={order} isMineGiven other="the client" />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { isValidPhoneNumber } from 'react-phone-number-input/mobile';
 import { UserIcon } from '@hugeicons/core-free-icons';
 import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
@@ -21,16 +22,17 @@ export function AddSpecialistForm({ userId, onDone, onCancel }: { userId: string
     onDone?.();
   });
 
+  const t = useT();
   const isPhoneReady = phone !== '' && isValidPhoneNumber(phone);
   const isReady = isPhoneReady && name.trim().length > 0;
 
   return (
     <div className="rounded-[12px] border border-line bg-white p-[14px]">
-      <p className="mb-[8px] text-[14px] font-semibold text-ink pb-5  ">Add a new specialist</p>
+      <p className="mb-[8px] text-[14px] font-semibold text-ink pb-5  ">{t('Add a new specialist')}</p>
 
       <PhoneNumberField value={phone} onChange={setPhone} />
       <OrderField icon={UserIcon}>
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name" className={fieldControlClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Name')} className={fieldControlClass} />
       </OrderField>
 
       <div className="mt-[16px] flex items-center justify-center gap-[10px]">
@@ -40,11 +42,11 @@ export function AddSpecialistForm({ userId, onDone, onCancel }: { userId: string
           onClick={() => add.mutate({ mobileNumber: phone, name: name.trim() })}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {add.isPending ? 'Adding...' : 'Add'}
+          {t(add.isPending ? 'Adding...' : 'Add')}
         </button>
         {onCancel && (
           <button type="button" onClick={onCancel} className="cursor-pointer rounded-[8px] px-[16px] py-[8px] text-[14px] font-semibold text-muted hover:bg-surface">
-            Cancel
+            {t('Cancel')}
           </button>
         )}
       </div>

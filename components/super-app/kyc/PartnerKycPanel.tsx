@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { create } from 'zustand';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -43,12 +43,13 @@ const useKycDraftStore = create<{ userId: string | null; draft: KycDraft | null;
  * with the reason, to fix and send again. Approved: read-only.
  */
 export function PartnerKycPanel({ userId, onClose }: { userId: string; onClose: () => void }) {
+  const t = useT();
   const { data, isLoading, isError } = useQuery({ queryKey: myKycQueryKey(userId), queryFn: partnerKycService.getMine });
 
   return (
     <SidePanelShell title="Verification (KYC)" onClose={onClose}>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">The details could not be loaded, please try again in a little while.</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('The details could not be loaded, please try again in a little while.')}</p>}
       {data && (
         <div className="pb-[24px]">
           {data.kyc?.status === 'APPROVED' ? <ApprovedSummary info={data} /> : <KycWizard key={data.kyc?.submittedAt ?? 'new'} userId={userId} info={data} onSent={onClose} />}
@@ -59,18 +60,20 @@ export function PartnerKycPanel({ userId, onClose }: { userId: string; onClose: 
 }
 
 function ApprovedSummary({ info }: { info: MyKyc }) {
+  const t = useT();
   const kyc = info.kyc!;
   return (
     <div className="mt-[16px] flex flex-col gap-[6px] text-[14px] font-medium text-ink">
-      <p>Name: {kyc.fullName}</p>
-      <p>NID: {kyc.nidNumber}</p>
-      <p>Emergency contacts: {kyc.emergencyContacts.map((contact) => `${contact.name} (${contact.relation})`).join(', ')}</p>
-      <p className="mt-[8px] text-[12px] text-muted">Contact support if you need to change these details.</p>
+      <p>{t('Name:')} {kyc.fullName}</p>
+      <p>{t('NID:')} {kyc.nidNumber}</p>
+      <p>{t('Emergency contacts:')} {kyc.emergencyContacts.map((contact) => `${contact.name} (${t(contact.relation)})`).join(', ')}</p>
+      <p className="mt-[8px] text-[12px] text-muted">{t('Contact support if you need to change these details.')}</p>
     </div>
   );
 }
 
 function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSent: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   // The draft of this login if there is one (the panel was closed half way), else a fresh one. Read once on open,
   // not subscribed to: the wizard owns the draft while it is open.
@@ -195,7 +198,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       <StepBar steps={steps} current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
       <h3 className="mt-[24px] text-[15px] font-semibold text-ink">
-        Step {STEP_NUMBERS[draft.step]}: {steps[draft.step]}
+        {t('Step')} {STEP_NUMBERS[draft.step]}: {t(steps[draft.step])}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
       {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} isMine />}
@@ -222,7 +225,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       <div className="mt-[28px] flex items-center gap-[10px]">
         {draft.step > 0 && (
           <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] w-[104px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink">
-            Back
+            {t('Back')}
           </button>
         )}
         <button
@@ -231,7 +234,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
           onClick={() => saveDraft.mutate()}
           className="h-[40px] w-[104px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
         >
-          {saveDraft.isPending ? 'Saving...' : 'Save'}
+          {saveDraft.isPending ? t('Saving...') : t('Save')}
         </button>
         <button
           type="button"
@@ -248,10 +251,10 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
           }}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
         >
-          {isLast ? (info.kyc ? 'Submit again' : 'Submit') : 'Next'}
+          {isLast ? (info.kyc ? t('Submit again') : t('Submit')) : t('Next')}
         </button>
       </div>
-      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
+      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed:')} {missing.map((item) => t(item)).join(', ')}</p>}
     </>
   );
 }

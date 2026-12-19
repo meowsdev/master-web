@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Camera01Icon, IdentityCardIcon } from '@hugeicons/core-free-icons';
@@ -12,6 +12,7 @@ import { KycUpload } from './kyc-draft';
 
 /* One private picture: tap to choose, it uploads at once and shows from the server. */
 export function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, isMine = false, upload: uploadFile }: { label: string; fileKey: string; onUploaded: (key: string) => void; isPhoto?: boolean; isMine?: boolean; upload: KycUpload }) {
+  const t = useT();
   const upload = useMutation({
     mutationFn: async (file: File) => {
       const result = await uploadFile(file);
@@ -33,10 +34,10 @@ export function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, is
   return (
     <label className="flex cursor-pointer flex-col items-center gap-[6px]">
       <span className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[10px] border ${fileKey ? 'border-primary' : 'border-dashed border-chip'} bg-surface`}>
-        {fileKey ? <KycImage key={fileKey} fileKey={fileKey} alt={label} className="size-full" /> : <HugeiconsIcon icon={isPhoto ? Camera01Icon : IdentityCardIcon} size={26} className="text-muted" />}
-        {upload.isPending && <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-[12px] font-semibold text-ink">Uploading...</span>}
+        {fileKey ? <KycImage key={fileKey} fileKey={fileKey} alt={t(label)} className="size-full" /> : <HugeiconsIcon icon={isPhoto ? Camera01Icon : IdentityCardIcon} size={26} className="text-muted" />}
+        {upload.isPending && <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-[12px] font-semibold text-ink">{t('Uploading...')}</span>}
       </span>
-      <span className="text-center text-[12px] font-semibold text-ink">{fileKey ? `${label} ✓` : label}</span>
+      <span className="text-center text-[12px] font-semibold text-ink">{fileKey ? `${t(label)} ✓` : t(label)}</span>
       <input
         type="file"
         accept="image/jpeg,image/png,image/webp"

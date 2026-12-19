@@ -5,6 +5,7 @@ import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistory
 import { ChatEmptyHeader } from '../ChatEmptyHeader';
 import { SwitchOption } from '../switch-account/useSwitchAccount';
 import { PartnerOrderWorkspace } from '../partner/PartnerOrderWorkspace';
+import { useT } from '@/lib/i18n';
 
 interface SpecialistCanvasProps {
   userId: string;
@@ -22,6 +23,7 @@ interface SpecialistCanvasProps {
  * rating the client are left out, and the backend refuses a specialist those anyway.
  */
 export function SpecialistCanvas({ userId, onBack, onSwitchAccount, switchOptions, onChooseSwitch, onStartCall }: SpecialistCanvasProps) {
+  const t = useT();
   const { data: orders = [] } = useSpecialistOrders(userId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
   // Only an order that is really in this specialist's list can be shown, whatever id was remembered.
@@ -32,7 +34,7 @@ export function SpecialistCanvas({ userId, onBack, onSwitchAccount, switchOption
     return (
       <>
         <ChatEmptyHeader onSwitchAccount={onSwitchAccount} switchOptions={switchOptions} onChooseSwitch={onChooseSwitch} menuItems={[]} />
-        <div className="flex flex-1 items-center justify-center bg-surface text-[14px] font-medium text-muted">Choose a job to see its details.</div>
+        <div className="flex flex-1 items-center justify-center bg-surface text-[14px] font-medium text-muted">{t('Choose a job to see its details.')}</div>
       </>
     );
   }

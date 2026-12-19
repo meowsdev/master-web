@@ -1,6 +1,7 @@
 'use client';
 
 import { CSSProperties, useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
 
@@ -32,6 +33,7 @@ export function PlusMenuButton({
   /** rail: smaller (34px), to sit evenly with the rail's other icons (the partner's + while a due is open). */
   size?: 'regular' | 'rail';
 }) {
+  const t = useT();
   const isRail = size === 'rail';
   const [isOpen, setIsOpen] = useState(false);
   // Placed on the screen from the button's position, so a rail or header that clips its overflow cannot cut it off.
@@ -75,8 +77,8 @@ export function PlusMenuButton({
       <button
         type="button"
         onClick={press}
-        title={label}
-        aria-label={label}
+        title={t(label)}
+        aria-label={t(label)}
         aria-haspopup={items.length > 1 ? 'menu' : undefined}
         aria-expanded={items.length > 1 ? isOpen : undefined}
         className={
@@ -105,7 +107,7 @@ export function PlusMenuButton({
               className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface"
             >
               <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.8} className="text-primary" />
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>

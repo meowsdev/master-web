@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { myKycQueryKey } from './kyc-draft';
+import { useT } from '@/lib/i18n';
 
 const autoOpenedKey = (userId: string) => `kyc-auto-opened:${userId}`;
 
@@ -17,6 +18,7 @@ export const openPartnerKyc = () => useOrderPanelStore.getState().open(null, 'pa
  * is allowed; this banner stays as the reminder).
  */
 export function PartnerKycBanner({ userId }: { userId: string }) {
+  const t = useT();
   const { data } = useQuery({ queryKey: myKycQueryKey(userId), queryFn: partnerKycService.getMine, staleTime: 30_000 });
   const needsAction = Boolean(data && (!data.kyc || data.kyc.status === 'REJECTED'));
 
@@ -39,7 +41,7 @@ export function PartnerKycBanner({ userId }: { userId: string }) {
   return (
     <div className="mt-[8px] flex justify-center rounded-[12px] p-[12px]">
       <button type="button" onClick={openPartnerKyc} className="h-[32px] cursor-pointer rounded-[8px] bg-primary px-[12px] text-[13px] font-semibold text-white hover:bg-primary/90">
-        {isWaiting ? 'See what you submitted' : 'Verify now'}
+        {isWaiting ? t('See what you submitted') : t('Verify now')}
       </button>
     </div>
   );

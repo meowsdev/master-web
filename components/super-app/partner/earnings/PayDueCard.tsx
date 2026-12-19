@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { usePartnerWallet } from '@/hooks/usePartnerWallet';
 import { useMyDueCash, usePayDueCash } from '@/hooks/useDueCash';
@@ -28,6 +29,7 @@ export function PayDueCard({ userId }: { userId: string }) {
   const { dueAmount, isCompanyEmployee, pendingCash } = usePartnerWallet(userId);
   const [mode, setMode] = useState<PayMode>('ONLINE');
   const { data: cash, isLoading: isCashLoading } = useMyDueCash(userId, dueAmount > 0 && mode === 'CASH');
+  const t = useT();
   const [amount, setAmount] = useState('');
   const payCash = usePayDueCash(userId, () => setAmount(''));
   if (dueAmount <= 0 && pendingCash.length === 0) return null;
@@ -38,19 +40,19 @@ export function PayDueCard({ userId }: { userId: string }) {
 
   return (
     <div className="mb-[12px] rounded-[14px] border border-line bg-white p-[16px]">
-      <p className="text-[13px] font-semibold text-muted">Due</p>
+      <p className="text-[13px] font-semibold text-muted">{t('Due')}</p>
       <p className="text-[26px] font-semibold tracking-[-0.5px] text-[#d64545]">{formatTaka(dueAmount)}</p>
       <p className="text-[12px] font-medium text-muted">
         {isCompanyEmployee
-          ? 'Money from cash jobs. You still get orders while you owe it; pay online or in cash to a counselor.'
-          : 'The platform commission on cash jobs. You cannot take new orders until it is paid.'}
+          ? t('Money from cash jobs. You still get orders while you owe it; pay online or in cash to a counselor.')
+          : t('The platform commission on cash jobs. You cannot take new orders until it is paid.')}
       </p>
 
       {pendingCash.length > 0 && (
         <ul className="mt-[10px] flex flex-col gap-[6px]">
           {pendingCash.map((payment) => (
             <li key={payment.id} className="rounded-[10px] bg-[#fff4e5] px-[10px] py-[6px] text-[12px] font-semibold text-[#b7791f]">
-              Cash {formatTaka(payment.amount)}{payment.referenceCode ? ` · #${payment.referenceCode}` : ''} · waiting to be accepted
+              {t('Cash')} {formatTaka(payment.amount)}{payment.referenceCode ? ` · #${payment.referenceCode}` : ''} · {t('waiting to be accepted')}
             </li>
           ))}
         </ul>
@@ -64,12 +66,12 @@ export function PayDueCard({ userId }: { userId: string }) {
 
           {mode === 'ONLINE' ? (
             <div className="mt-[12px]">
-              <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`I have sent ${formatTaka(dueAmount)}`} />
+              <BkashManualPay purpose="PARTNER_DUE" amount={dueAmount} submitLabel={`${t('I have sent')} ${formatTaka(dueAmount)}`} />
             </div>
           ) : (
             <div className="mt-[12px] flex flex-col gap-[8px]">
               <p className="text-[12px] font-medium leading-relaxed text-muted">
-                Write how much you handed over: all of it or any part. The due drops once a counselor accepts it.
+                {t('Write how much you handed over: all of it or any part. The due drops once a counselor accepts it.')}
               </p>
               <input
                 type="number"
@@ -78,15 +80,15 @@ export function PayDueCard({ userId }: { userId: string }) {
                 max={maxAmount || undefined}
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
-                placeholder={isCashLoading ? 'Loading...' : `At most ${formatTaka(maxAmount)}`}
-                aria-label="Amount"
+                placeholder={isCashLoading ? t('Loading...') : `${t('At most')} ${formatTaka(maxAmount)}`}
+                aria-label={t('Amount')}
                 className={fieldClass}
               />
               {cash && (
                 <p className="text-[12px] font-medium text-muted">
-                  The request goes to: {cash.receiver ? `counselor ${cash.receiver.name ?? ''}`.trim() : 'an admin'}
-                  {cashAmount > maxAmount && <span className="font-semibold text-[#d64545]"> · at most {formatTaka(maxAmount)}</span>}
-                  {maxAmount <= 0 && <span className="font-semibold text-[#b7791f]"> · the whole due is waiting to be accepted</span>}
+                  {t('The request goes to')}: {cash.receiver ? `${t('counselor')} ${cash.receiver.name ?? ''}`.trim() : t('an admin')}
+                  {cashAmount > maxAmount && <span className="font-semibold text-[#d64545]"> · {t('at most')} {formatTaka(maxAmount)}</span>}
+                  {maxAmount <= 0 && <span className="font-semibold text-[#b7791f]"> · {t('the whole due is waiting to be accepted')}</span>}
                 </p>
               )}
               <button
@@ -95,7 +97,7 @@ export function PayDueCard({ userId }: { userId: string }) {
                 onClick={() => payCash.mutate(cashAmount)}
                 className="btn-solid-ink h-[40px] w-full cursor-pointer rounded-[10px] bg-ink text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {payCash.isPending ? 'Sending...' : isAmountValid ? `I handed over ${formatTaka(cashAmount)} in cash` : 'I handed over the cash'}
+                {payCash.isPending ? t('Sending...') : isAmountValid ? `${t('I handed over')} ${formatTaka(cashAmount)} ${t('in cash')}` : t('I handed over the cash')}
               </button>
             </div>
           )}

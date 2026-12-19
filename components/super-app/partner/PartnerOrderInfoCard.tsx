@@ -1,6 +1,7 @@
 'use client';
 
 import { useServiceAreaLabel } from '@/hooks/useServiceAreaLabel';
+import { useT } from '@/lib/i18n';
 import { Alert02Icon, Calendar03Icon, CreditCardIcon, Call02Icon, Home01Icon, Note01Icon, Store01Icon, ScaleIcon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { ReactNode } from 'react';
@@ -47,6 +48,7 @@ function CallablePhone({ number, nameOnly = false }: { number: string; nameOnly?
 }
 
 export function PartnerOrderInfoCard({ order, actions, showParties = false }: PartnerOrderInfoCardProps) {
+  const t = useT();
   const detail = order.bookingDetail;
   const client = order.client?.user;
   // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
@@ -63,16 +65,16 @@ export function PartnerOrderInfoCard({ order, actions, showParties = false }: Pa
       <header className="flex items-center justify-between gap-[8px]">
         <span className="flex min-w-0 items-center gap-[2px] text-[12px] font-medium">
           <span className="truncate">{partnerOrderTitle(order)}</span>
-          <CopyButton value={order.referenceCode} label="Copy the order number" size={13} />
+          <CopyButton value={order.referenceCode} label={t('Copy the order number')} size={13} />
         </span>
-        <span className={`shrink-0 rounded-[8px] bg-surface px-[8px] py-[4px] text-[12px] font-semibold ${status.className}`}>{status.text}</span>
+        <span className={`shrink-0 rounded-[8px] bg-surface px-[8px] py-[4px] text-[12px] font-semibold ${status.className}`}>{t(status.text)}</span>
       </header>
 
       <ul className="mt-[14px] flex flex-col gap-[10px]">
-        <OrderDetailLine icon={UserIcon}>{client?.name ?? (client?.username ? `@${client.username}` : client?.maskedPhone) ?? 'Client'}</OrderDetailLine>
+        <OrderDetailLine icon={UserIcon}>{client?.name ?? (client?.username ? `@${client.username}` : client?.maskedPhone) ?? t('Client')}</OrderDetailLine>
         {showParties && client?.mobileNumber && (
           <OrderDetailLine icon={Call02Icon}>
-            Client: {client.mobileNumber}
+            {t('Client')}: {client.mobileNumber}
             <CallablePhone number={client.mobileNumber} nameOnly />
           </OrderDetailLine>
         )}
@@ -80,24 +82,24 @@ export function PartnerOrderInfoCard({ order, actions, showParties = false }: Pa
         {!showParties && order.clientPhoneForWorker && (
           <OrderDetailLine icon={Call02Icon}>
             <CallablePhone number={order.clientPhoneForWorker} />
-            <span className="ml-[6px] text-[12px] font-medium text-muted">(the client has not verified the OTP)</span>
+            <span className="ml-[6px] text-[12px] font-medium text-muted">({t('the client has not verified the OTP')})</span>
           </OrderDetailLine>
         )}
         {/* Until a partner accepts, the partner on the order is only a stand-in, so nobody is named. */}
-        {showParties && !order.isAccepted && <OrderDetailLine icon={Store01Icon}>{isUnassigned ? 'Partner: Unassigned, no partner yet' : 'Partner: waiting for a partner to accept'}</OrderDetailLine>}
+        {showParties && !order.isAccepted && <OrderDetailLine icon={Store01Icon}>{t(isUnassigned ? 'Partner: Unassigned, no partner yet' : 'Partner: waiting for a partner to accept')}</OrderDetailLine>}
         {showParties && order.isAccepted && (
           <OrderDetailLine icon={Store01Icon}>
-            Partner: {order.partner?.companyName || order.partner?.user?.name || '—'}
+            {t('Partner')}: {order.partner?.companyName || order.partner?.user?.name || '—'}
             {order.partner?.user?.username ? ` (@${order.partner.user.username})` : ''}
           </OrderDetailLine>
         )}
         {showParties && order.isAccepted && order.partner?.user?.mobileNumber && (
           <OrderDetailLine icon={Call02Icon}>
-            Partner: {order.partner.user.mobileNumber}
+            {t('Partner')}: {order.partner.user.mobileNumber}
             <CallablePhone number={order.partner.user.mobileNumber} nameOnly />
           </OrderDetailLine>
         )}
-        {showParties && order.isAccepted && order.specialist?.user && <OrderDetailLine icon={UserIcon}>Specialist: {order.specialist.user.name ?? order.specialist.user.username}</OrderDetailLine>}
+        {showParties && order.isAccepted && order.specialist?.user && <OrderDetailLine icon={UserIcon}>{t('Specialist')}: {order.specialist.user.name ?? order.specialist.user.username}</OrderDetailLine>}
         <OrderDetailLine icon={Wrench01Icon}>{order.service?.category?.name}</OrderDetailLine>
         {problemLine && (
           <OrderDetailLine icon={Alert02Icon}>
@@ -119,11 +121,11 @@ export function PartnerOrderInfoCard({ order, actions, showParties = false }: Pa
         )}
         {isUnassigned && (
           <OrderDetailLine icon={Calendar03Icon}>
-            The visit day is not set yet{showParties && order.followUpAt ? ` · follow-up: ${formatFollowUpAt(order.followUpAt)}` : ''}
+            {t('The visit day is not set yet')}{showParties && order.followUpAt ? ` · ${t('follow-up')}: ${formatFollowUpAt(order.followUpAt)}` : ''}
           </OrderDetailLine>
         )}
         <OrderDetailLine icon={CreditCardIcon}>
-          Total {formatTaka(order.totalPrice)} · Due {formatTaka(order.dueAmount)} · {order.paymentStatus}
+          {t('Total')} {formatTaka(order.totalPrice)} · {t('Due')} {formatTaka(order.dueAmount)} · {t(order.paymentStatus)}
         </OrderDetailLine>
       </ul>
 
