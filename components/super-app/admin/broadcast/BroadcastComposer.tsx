@@ -23,7 +23,7 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
   const [message, setMessage] = useState('');
   const [viaApp, setViaApp] = useState(true);
   const [viaSms, setViaSms] = useState(false);
-  const [when, setWhen] = useState<'NOW' | 'LATER'>('NOW');
+  const [whenChoice, setWhenChoice] = useState<'NOW' | 'LATER'>('NOW');
   const [scheduledAt, setScheduledAt] = useState(() => toLocalInput(new Date(Date.now() + 60 * 60_000)));
   const [isConfirming, setIsConfirming] = useState(false);
   // "Now", refreshed every half minute: a time that has passed can no longer be scheduled.
@@ -33,11 +33,11 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
     return () => clearInterval(timer);
   }, []);
 
-  // Online or logged out is true of a person this minute, not in an hour: such a list only goes out now.
+  // Online or logged out is true of a person this minute, not in an hour: such a list only goes out now, whatever
+  // was chosen before. Read off the audience rather than written back into the choice, so picking "Anytime" again
+  // brings the admin's own "At a set time" back instead of silently losing it.
   const isMoment = audience.presence !== 'ALL';
-  useEffect(() => {
-    if (isMoment) setWhen('NOW');
-  }, [isMoment]);
+  const when = isMoment ? 'NOW' : whenChoice;
 
   const sent: BroadcastAudience = useMemo(
     () => ({
@@ -131,7 +131,7 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
           <p className={`mt-[10px] ${bodyClass}`}>It goes out now. Who is online or logged out is true this minute, so that list cannot wait for a set time.</p>
         ) : (
           <>
-            <ChipRow chips={WHEN} activeId={when} onSelect={setWhen} label="When" rowClassName="px-0 pb-[2px] pt-[10px]" />
+            <ChipRow chips={WHEN} activeId={when} onSelect={setWhenChoice} label="When" rowClassName="px-0 pb-[2px] pt-[10px]" />
             {when === 'LATER' && (
               <input type="datetime-local" value={scheduledAt} min={toLocalInput(new Date(nowMs))} onChange={(event) => setScheduledAt(event.target.value)} className={`${inputClass} mt-[10px] h-[40px]`} />
             )}
