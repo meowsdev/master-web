@@ -69,10 +69,8 @@ export function CompanyQuickContact({ hotline, whatsapp }: { hotline: string | n
   const whatsappLink = whatsappHref(whatsapp, phone);
   if (!phone && !whatsappLink) return isLoading && !hotline ? <Skeleton className="h-[44px] w-full rounded-[10px]" /> : null;
   return (
-    <div className="flex w-full gap-[8px]">
-      {phone && (
-        <CallButton phone={phone} />
-      )}
+    <div className="mx-auto flex w-full max-w-[400px] gap-[8px]">
+      {phone && <CallButton phone={phone} />}
       {whatsappLink && <WhatsAppButton href={whatsappLink} />}
     </div>
   );
@@ -129,7 +127,7 @@ export function CompanyAbout({ fallback, onOpen }: { fallback: string; onOpen?: 
   return (
     <section className="flex w-full flex-col gap-[10px]">
       <SectionHeading eyebrow="About us" />
-      <p className="whitespace-pre-wrap break-words text-[15px] leading-[24px] text-ink">{about}</p>
+      <p className="whitespace-pre-wrap break-words text-[14px] leading-[1.7] text-ink">{about}</p>
       {onOpen && hasMore(page) && <ReadMore label="Read all of it" onClick={() => onOpen('ABOUT')} />}
     </section>
   );
@@ -155,10 +153,10 @@ export function CompanyContactCard({ onOpen }: { onOpen?: (key: CompanyPageKey) 
       <ul className="flex flex-col divide-y divide-line rounded-[16px] border border-line bg-white">
         {rows.map((row) => (
           <li key={row.label} className="flex items-start gap-[12px] px-[14px] py-[12px]">
-            <span className="mt-[2px] flex size-[32px] shrink-0 items-center justify-center rounded-full chip-soft text-ink">
-              <HugeiconsIcon icon={row.icon} size={16} />
-            </span>
-            <span className="flex min-w-0 flex-col">
+            {/* A grey icon, not a tinted circle: four tinted circles down one card are four decorations, and the
+                brand tint marks a chosen chip everywhere else (owner, 2026-12-19). */}
+            <HugeiconsIcon icon={row.icon} size={18} strokeWidth={1.8} className="mt-[2px] shrink-0 text-muted" />
+            <span className="flex min-w-0 flex-col gap-[1px]">
               <span className="text-[12px] font-medium text-muted">{row.label}</span>
               {row.href ? (
                 <a href={row.href} className="break-words text-[14px] font-semibold text-ink hover:text-primary">
@@ -178,7 +176,7 @@ export function CompanyContactCard({ onOpen }: { onOpen?: (key: CompanyPageKey) 
 
 function ReadMore({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex cursor-pointer items-center gap-[4px] self-start text-[14px] font-semibold text-primary hover:underline">
+    <button type="button" onClick={onClick} className="flex cursor-pointer items-center gap-[4px] self-start text-[13px] font-semibold text-primary hover:underline">
       {label}
       <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
     </button>
@@ -192,12 +190,12 @@ function ReadMore({ label, onClick }: { label: string; onClick: () => void }) {
 export function CompanyDrawerFooter() {
   const { data: company } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: 1 });
   return (
-    <footer className="flex w-full flex-col gap-[14px] border-t border-line pt-[20px]">
+    <footer className="flex w-full flex-col gap-[16px] border-t border-line pt-[24px]">
       {/* The full logo (mark + name), the same static file as the logged-out header. */}
       <Image src="/brand/full-logo.svg" alt={company?.name || 'SupeerApp'} width={121} height={24} className="h-[24px] w-auto self-start" />
       <nav aria-label="Website pages" className="grid grid-cols-2 gap-x-[16px] gap-y-[8px]">
         {FOOTER_PAGES.map((page) => (
-          <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-semibold text-ink hover:text-primary hover:underline">
+          <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-medium text-muted hover:text-primary hover:underline">
             {page.label}
           </a>
         ))}

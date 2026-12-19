@@ -25,7 +25,7 @@ export function CompanyProfileDrawer({ profile, onClose }: { profile: CompanyPro
 
   return (
     <SidePanelShell title="Company Info" onClose={onClose} showStoreBadges>
-      <div className="flex flex-col items-center gap-[64px]">
+      <div className="flex flex-col items-center gap-[32px]">
         {/* The logo in the middle; the social media icons stacked down the right side beside it. A grid, so a long
             column of icons makes the row taller instead of running over the info below. */}
         <div className="grid w-full grid-cols-[1fr_auto_1fr] items-start">
@@ -36,7 +36,7 @@ export function CompanyProfileDrawer({ profile, onClose }: { profile: CompanyPro
             <CompanySocialLinks social={showcaseOf(profile.showcase).social} />
           </div>
         </div>
-        <div className="flex w-full flex-col items-center gap-[48px] px-[12px] sm:px-[16px]">
+        <div className="flex w-full flex-col items-center px-[12px] sm:px-[16px]">
           <CompanyInfoView profile={profile} onOpenPage={openPage} />
         </div>
       </div>

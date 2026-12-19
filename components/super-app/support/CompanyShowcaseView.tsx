@@ -16,19 +16,40 @@ import { Skeleton } from '@/components/ui/Skeleton';
  */
 
 /*
- * A section's label and its heading (as on a landing page). The label is a small soft-tinted pill with a brand dot
- * (owner, 2026-12-08: no dash before it); the heading below it, a little larger. A label alone reads as the heading.
+ * The three levels every section of this drawer is written in, so a heading never looks like the lines under it
+ * (CLAUDE.md, "Reading order and grouping"). Written once here because the drawer, its policy cards and the
+ * logged-out landing all read from them.
+ */
+export const sectionLabelClass = 'text-[13px] font-semibold uppercase tracking-[0.5px] text-muted';
+export const sectionTitleClass = 'text-[18px] font-semibold leading-[1.4] tracking-[-0.3px] text-ink';
+export const sectionBodyClass = 'text-[13px] font-normal leading-relaxed text-muted';
+
+/*
+ * A section's label and its heading (as on a landing page).
+ *
+ * The label was a soft-tinted pill with a brand dot. Seven sections each wearing one speckled the page with mint
+ * and made the tint — which marks a *chosen* chip everywhere else — mean nothing (owner, 2026-12-19: it reads as
+ * noise). It is now the quiet uppercase label of the type scale, so the heading under it is the one thing that
+ * carries the section, and the brand colour is left to the buttons.
  */
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title?: string }) {
   return (
-    <div className="flex flex-col items-start gap-[8px]">
-      <span className="chip-soft inline-flex items-center gap-[6px] rounded-full px-[10px] py-[4px] text-[12px] font-semibold text-ink">
-        <span className="size-[6px] shrink-0 rounded-full bg-primary" aria-hidden />
-        {eyebrow}
-      </span>
-      {title && <h3 className="text-[20px] font-bold leading-[1.35] tracking-[-0.4px] text-ink">{title}</h3>}
+    <div className="flex flex-col items-start gap-[6px]">
+      <span className={sectionLabelClass}>{eyebrow}</span>
+      {title && <h3 className={sectionTitleClass}>{title}</h3>}
     </div>
   );
+}
+
+/*
+ * A picture an admin uploaded. A link that does not load falls back to the skeleton, never to alt text sitting on
+ * the page (CLAUDE.md: "A picture that fails is a skeleton").
+ */
+function ShowcaseImage({ src, className }: { src: string; className: string }) {
+  const [hasFailed, setHasFailed] = useState(false);
+  if (hasFailed) return <Skeleton className={className} />;
+  // eslint-disable-next-line @next/next/no-img-element -- the picture comes from the admin's upload host
+  return <img src={src} alt="" onError={() => setHasFailed(true)} className={`${className} bg-white object-cover`} />;
 }
 
 /*
@@ -55,28 +76,39 @@ export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
   );
 }
 
-/** Why choose us: the points in a grid of small white cards with a tinted icon, then the picture. */
+/*
+ * Why choose us: the points, then the picture.
+ *
+ * One white panel cut into cells by hairlines, like ShowcaseStats, instead of a separate bordered card with a
+ * tinted circle per point: four framed, tinted boxes side by side read as four decorations rather than four
+ * reasons (owner, 2026-12-19). The icons are quiet grey, so the words are what is read. An odd one out takes the
+ * full width, the way the numbers do.
+ */
 export function ShowcaseWhyUs({ whyUs }: { whyUs: CompanyShowcase['whyUs'] }) {
   if (whyUs.items.length === 0 && !whyUs.imageUrl) return null;
+  const isOdd = whyUs.items.length % 2 === 1;
   return (
-    <section className="flex flex-col gap-[14px]">
+    <section className="flex flex-col gap-[12px]">
       <SectionHeading eyebrow="Why us" title={whyUs.title || undefined} />
       {whyUs.items.length > 0 && (
-        <ul className="grid grid-cols-2 gap-[8px]">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line">
           {whyUs.items.map((item, index) => (
-            <li key={index} className="flex items-center gap-[10px] rounded-[14px] border border-line bg-white p-[12px]">
-              <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full chip-soft text-ink">
-                <HugeiconsIcon icon={SHOWCASE_ICON[item.icon]?.icon ?? SHOWCASE_ICON.verified.icon} size={20} strokeWidth={1.8} />
-              </span>
-              <span className="min-w-0 text-[13px] font-semibold leading-[1.35] text-ink">{item.label}</span>
+            <li
+              key={index}
+              className={`flex items-start gap-[10px] bg-white p-[14px] ${isOdd && index === whyUs.items.length - 1 ? 'col-span-2' : ''}`}
+            >
+              <HugeiconsIcon
+                icon={SHOWCASE_ICON[item.icon]?.icon ?? SHOWCASE_ICON.verified.icon}
+                size={18}
+                strokeWidth={1.8}
+                className="mt-[1px] shrink-0 text-muted"
+              />
+              <span className="min-w-0 text-[13px] font-medium leading-[1.45] text-ink">{item.label}</span>
             </li>
           ))}
         </ul>
       )}
-      {whyUs.imageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- the picture comes from the admin's upload host
-        <img src={whyUs.imageUrl} alt={whyUs.title || 'Why us'} className="aspect-[16/9] w-full rounded-[14px] bg-surface object-cover" />
-      )}
+      {whyUs.imageUrl && <ShowcaseImage src={whyUs.imageUrl} className="aspect-[16/9] w-full rounded-[14px]" />}
     </section>
   );
 }
@@ -129,7 +161,8 @@ export function VideoCard({ url, label, className = 'aspect-[16/9]' }: { url: st
       aria-label={`${label}: watch the video`}
       className={`group relative block w-full overflow-hidden rounded-[14px] bg-surface ${className}`}
     >
-      <span className="block size-full chip-soft" aria-hidden />
+      {/* No thumbnail to show (not a YouTube link): the skeleton, never a tinted block behind the play button. */}
+      <Skeleton className="size-full" />
       {playButton}
     </a>
   );
@@ -139,7 +172,7 @@ export function VideoCard({ url, label, className = 'aspect-[16/9]' }: { url: st
 export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase['howItWorks'] }) {
   if (howItWorks.steps.length === 0 && !howItWorks.videoUrl) return null;
   return (
-    <section className="flex flex-col gap-[14px]">
+    <section className="flex flex-col gap-[12px]">
       <SectionHeading eyebrow="How it works" title={howItWorks.title || undefined} />
       {howItWorks.steps.length > 0 && (
         <ol className="flex flex-col">
@@ -147,12 +180,13 @@ export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase
             const isLast = index === howItWorks.steps.length - 1;
             return (
               <li key={index} className="relative flex gap-[12px] pb-[16px] last:pb-0">
-                {!isLast && <span className="absolute bottom-0 left-[17px] top-[38px] w-px bg-line" aria-hidden />}
-                {/* White with a 1px brand gradient ring and the number inside (owner, 2026-12-08). */}
-                <span className="gradient-frame flex size-[36px] shrink-0 items-center justify-center rounded-full border border-transparent bg-white text-[15px] font-bold text-ink">{index + 1}</span>
-                <span className="flex min-w-0 flex-col gap-[2px] pt-[6px]">
-                  <span className="text-[15px] font-semibold text-ink">{step.title}</span>
-                  {step.text && <span className="text-[13px] leading-[1.5] text-muted">{step.text}</span>}
+                {!isLast && <span className="absolute bottom-0 left-[14px] top-[32px] w-px bg-line" aria-hidden />}
+                {/* A quiet numbered marker: a step is something to read, and the brand gradient is for things to
+                    press (owner, 2026-12-19). */}
+                <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full border border-line bg-white text-[13px] font-semibold text-muted">{index + 1}</span>
+                <span className="flex min-w-0 flex-col gap-[2px] pt-[3px]">
+                  <span className="text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{step.title}</span>
+                  {step.text && <span className={sectionBodyClass}>{step.text}</span>}
                 </span>
               </li>
             );
@@ -164,13 +198,19 @@ export function ShowcaseHowItWorks({ howItWorks }: { howItWorks: CompanyShowcase
   );
 }
 
-/** One client story: their words, who they are, and their video if there is one. */
+/*
+ * One client story: their words, who they are, and their video if there is one.
+ *
+ * A 1px border like every other card (it was a 3px brand bar), and the quote mark small and grey: the client's
+ * words are the loud thing here, not the decoration around them. The words are upright, because italic slants
+ * Bangla letterforms into something harder to read (owner, 2026-12-19).
+ */
 function StoryCard({ story }: { story: ShowcaseStory }) {
   return (
-    <figure className="flex flex-col gap-[12px] rounded-[14px] border-l-[3px] border-primary bg-surface p-[14px]">
+    <figure className="flex flex-col gap-[10px] rounded-[16px] border border-line bg-white p-[14px]">
       {story.videoUrl && <VideoCard url={story.videoUrl} label={story.name} />}
-      <HugeiconsIcon icon={QuoteDownIcon} size={22} strokeWidth={1.8} className="text-primary" />
-      <blockquote className="whitespace-pre-wrap break-words text-[14px] italic leading-[1.6] text-ink">{story.quote}</blockquote>
+      <HugeiconsIcon icon={QuoteDownIcon} size={16} strokeWidth={1.8} className="text-faint" />
+      <blockquote className="whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-ink">{story.quote}</blockquote>
       <figcaption className="flex items-center gap-[10px]">
         <SupportAvatar name={story.name} photo={story.photoUrl} sizeClass="size-[36px]" />
         <span className="flex min-w-0 flex-col">
@@ -193,7 +233,7 @@ export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories
   const hasMany = stories.items.length > 1;
 
   return (
-    <section className="flex flex-col gap-[14px]">
+    <section className="flex flex-col gap-[12px]">
       <div className="flex items-end justify-between gap-[8px]">
         <SectionHeading eyebrow="What clients say" title={stories.title || undefined} />
         {hasMany && (
@@ -219,13 +259,18 @@ export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories
   );
 }
 
-/** Get the app: a soft brand card with the official store badges (the stores' own artwork, as on the login panel). */
+/*
+ * Get the app: the official store badges (the stores' own artwork, as on the login panel).
+ *
+ * The card was a block of brand tint. The badges are already black and loud, so the tint behind them was a second
+ * loud thing competing with them; it is a plain white panel now (owner, 2026-12-19).
+ */
 export function ShowcaseApp({ app }: { app: CompanyShowcase['app'] }) {
   if (!app.playStoreUrl && !app.appStoreUrl) return null;
   return (
-    <section className="flex flex-col gap-[12px] rounded-[16px] chip-soft p-[16px]">
+    <section className="flex flex-col gap-[12px] rounded-[16px] border border-line bg-white p-[16px]">
       <SectionHeading eyebrow="Download the app" title={app.title || undefined} />
-      {app.text && <p className="text-[13px] leading-[1.5] text-ink/80">{app.text}</p>}
+      {app.text && <p className={sectionBodyClass}>{app.text}</p>}
       <div className="flex flex-wrap items-center gap-[8px]">
         {app.playStoreUrl && <GooglePlayBadge />}
         {app.appStoreUrl && <AppStoreBadge />}
@@ -282,15 +327,16 @@ export function ShowcaseHotline({ hotline, whatsapp, footer }: { hotline: Compan
   if (!hotline.phone) return null;
   const whatsappLink = whatsappHref(whatsapp, hotline.phone);
   return (
-    <section className="flex flex-col gap-[12px] rounded-[16px] border border-line bg-white p-[16px] text-center">
+    <section className="flex flex-col gap-[14px] rounded-[16px] border border-line bg-white p-[16px] text-center">
       {/* The admin's own line, or a skeleton: the app never writes one of its own (owner's rule). */}
       {hotline.text ? (
-        <p className="text-[15px] font-semibold leading-[1.45] text-ink">{hotline.text}</p>
+        <p className="text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{hotline.text}</p>
       ) : (
         <Skeleton className="mx-auto h-[20px] w-[70%] rounded-[4px]" />
       )}
-      {/* The same call and WhatsApp buttons as under the name, side by side (owner, 2026-12-08). */}
-      <div className="flex w-full gap-[8px]">
+      {/* The same call and WhatsApp buttons as under the name, side by side (owner, 2026-12-08); capped, because
+          a pair of buttons stretched across the full width is what makes a panel look unfinished. */}
+      <div className="mx-auto flex w-full max-w-[400px] gap-[8px]">
         <CallButton phone={hotline.phone} />
         {whatsappLink && <WhatsAppButton href={whatsappLink} />}
       </div>

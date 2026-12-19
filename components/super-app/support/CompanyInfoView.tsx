@@ -26,26 +26,34 @@ export function ReviewStars({ rating, className = 'text-[14px]' }: { rating: num
   );
 }
 
-/** One store review card: picture, name, stars, date, which store, and the words. `actions` holds the admin's edit / delete. */
+/*
+ * One store review: picture, name, stars, date, which store, and the words. `actions` holds the admin's edit /
+ * delete.
+ *
+ * A white card with a 1px border, like every other card in the drawer: grey blocks stacked on a white panel read
+ * as holes in the page rather than as cards (owner, 2026-12-19). The store and the date sit on one quiet line
+ * under the name instead of taking a third line of their own.
+ */
 export function CompanyReviewCard({ review, actions }: { review: CompanyReview; actions?: ReactNode }) {
   return (
-    <li className="flex flex-col gap-[8px] rounded-[12px] bg-surface p-[12px]">
+    <li className="flex flex-col gap-[10px] rounded-[16px] border border-line bg-white p-[14px]">
       <div className="flex items-start gap-[10px]">
         <SupportAvatar name={review.reviewerName} photo={review.reviewerPhotoUrl} sizeClass="size-[40px]" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[14px] font-semibold text-ink">{review.reviewerName}</span>
-          <span className="flex flex-wrap items-center gap-x-[8px] text-[12px] font-medium text-muted">
-            <ReviewStars rating={review.rating} className="text-[13px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <span className="flex items-center gap-[6px]">
+            <span className="truncate text-[14px] font-semibold text-ink">{review.reviewerName}</span>
+            <ReviewStars rating={review.rating} className="text-[12px]" />
+          </span>
+          <span className="flex flex-wrap items-center gap-x-[6px] text-[12px] font-medium text-muted">
+            <HugeiconsIcon icon={REVIEW_SOURCE_ICON[review.source] ?? PlayStoreIcon} size={13} strokeWidth={1.8} className="shrink-0" />
+            {REVIEW_SOURCE_LABEL[review.source] ?? review.source}
+            <span aria-hidden>·</span>
             {formatReviewDate(review.reviewedAt)}
           </span>
         </div>
         {actions}
       </div>
-      <p className="whitespace-pre-wrap break-words text-[14px] leading-[21px] text-ink">{review.text}</p>
-      <span className="flex items-center gap-[4px] text-[12px] font-semibold text-muted">
-        <HugeiconsIcon icon={REVIEW_SOURCE_ICON[review.source] ?? PlayStoreIcon} size={14} strokeWidth={1.8} />
-        {REVIEW_SOURCE_LABEL[review.source] ?? review.source}
-      </span>
+      <p className="whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-ink">{review.text}</p>
     </li>
   );
 }
@@ -68,12 +76,14 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
   const showcase = showcaseOf(profile.showcase);
 
   return (
-    <div className="flex w-full flex-col gap-[56px]">
-      <div className="flex w-full flex-col items-center gap-[8px] text-center">
+    /* 32px between sections, not 56: a gap that wide stops reading as "a new part" and starts reading as the page
+       having ended (CLAUDE.md: 24-32px between groups; owner, 2026-12-19). */
+    <div className="flex w-full flex-col gap-[32px]">
+      <div className="flex w-full flex-col items-center gap-[6px] text-center">
         {/* Name and tagline come from the database: a skeleton until they are there, never a made-up default
             (owner, 2026-12-17). */}
         <h2 className="text-[22px] font-semibold tracking-[-0.44px] text-ink">{profile.name || <Skeleton className="h-[18px] w-[160px] rounded-[4px]" />}</h2>
-        <p className="text-[15px] font-medium text-muted">{profile.tagline || <Skeleton className="h-[12px] w-[220px] rounded-[4px]" />}</p>
+        <p className="text-[14px] font-normal leading-relaxed text-muted">{profile.tagline || <Skeleton className="h-[12px] w-[220px] rounded-[4px]" />}</p>
       </div>
       <CompanyQuickContact hotline={showcase.hotline.phone} whatsapp={showcase.social.whatsapp} />
       <CompanyPageTabs onOpen={onOpenPage} />
@@ -88,16 +98,17 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
           <div className="flex items-end justify-between gap-[8px]">
             <SectionHeading eyebrow="App reviews" />
             {reviews.length > 0 && (
-              <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
+              <span className="flex shrink-0 items-center gap-[6px] text-[13px] font-semibold text-ink">
                 <ReviewStars rating={Math.round(average)} className="text-[13px]" />
                 {average.toFixed(1)} ({reviews.length})
               </span>
             )}
           </div>
           {isLoading ? (
-            <p className="text-[14px] font-medium text-muted">Loading reviews...</p>
+            /* A skeleton in the shape of the cards, not a line of wording (owner's rule). */
+            <Skeleton className="h-[120px] w-full rounded-[16px]" />
           ) : (
-            <ul className="flex flex-col gap-[8px]">
+            <ul className="flex flex-col gap-[10px]">
               {reviews.map((review) => (
                 <CompanyReviewCard key={review.id} review={review} />
               ))}
