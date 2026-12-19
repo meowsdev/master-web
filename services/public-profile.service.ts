@@ -14,6 +14,8 @@ export interface PublicProfile {
   isVerified?: boolean;
   /** Paid verification: with isVerified the tick turns blue. Missing on an older backend. */
   isPayVerified?: boolean;
+  /** Still in the app. false = logged out, so the tick is faded. Missing on an older backend (treated as in). */
+  isLoggedIn?: boolean;
   /** null for staff. */
   stats: { rating: number; count: number; completedOrders: number; reviews: ReceivedReview[] } | null;
   services: { id: string; name: string; nameBn: string | null; mainServiceId: string; mainServiceName: string }[];

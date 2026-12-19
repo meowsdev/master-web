@@ -74,7 +74,7 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
       threadId={thread?.threadId ?? null}
       title={member.name}
       // Beside the name: black tick = number verified, blue = paid verification too.
-      titleMark={<MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} />}
+      titleMark={<MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} isLoggedIn={member.isLoggedIn} />}
       subtitle={member.roleLabel}
       avatar={<SupportAvatar name={member.name} photo={member.photo} sizeClass="size-[36px]" />}
       isViewerSupport

@@ -70,7 +70,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
               <p className="flex min-w-0 items-center gap-[6px] text-[18px] font-semibold tracking-[-0.36px] text-ink">
                 <span className="truncate">{member.name || 'No name yet'}</span>
                 {/* Beside the name: black tick = number verified by OTP, blue = paid verification too. */}
-                <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} size={18} />
+                <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} isLoggedIn={member.isLoggedIn} size={18} />
               </p>
               {member.username && <p className="truncate text-[13px] font-medium text-muted">@{member.username}</p>}
               <StatusBadges status={member.status} isRestricted={member.isRestricted} />

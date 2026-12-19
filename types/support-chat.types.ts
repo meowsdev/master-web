@@ -27,6 +27,8 @@ export interface SupportDirectoryEntry {
   isVerified?: boolean;
   /** Paid verification: with isVerified the tick turns blue. Missing on an older backend. */
   isPayVerified?: boolean;
+  /** Still in the app. false = logged out, so the tick is faded. Missing on an older backend (treated as in). */
+  isLoggedIn?: boolean;
   /**
    * Partners list only: their verification. REQUEST = sent and waiting for an admin; NOT_SENT = never sent. A client
    * who sent one to become a partner is in the partners list too, as a REQUEST.

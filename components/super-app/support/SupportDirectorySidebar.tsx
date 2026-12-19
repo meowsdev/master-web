@@ -210,6 +210,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                   photo: member.profilePhoto,
                   isVerified: member.isVerified,
                   isPayVerified: member.isPayVerified,
+                  isLoggedIn: member.isLoggedIn,
                 });
                 // A waiting request: its documents (and Approve / Reject) open on the right.
                 // A partner who owes: their details (wallet, orders) too.
@@ -224,7 +225,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                   <span className="flex min-w-0 items-center gap-[6px]">
                     <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${member.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{displayName}</span>
                     {/* Right of the name: black tick = number verified by OTP, blue = paid verification too. */}
-                    <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} />
+                    <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} isLoggedIn={member.isLoggedIn} />
                     {member.isCompanyEmployee && <PermanentTag small />}
                   </span>
                   {/* Same place and style as an order's status (Complete, Pending...). */}

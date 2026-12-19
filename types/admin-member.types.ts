@@ -113,6 +113,8 @@ export interface MemberDetails extends MemberPerson {
   isVerified: boolean;
   /** Paid verification: with isVerified the tick turns blue. Missing on an older backend. */
   isPayVerified?: boolean;
+  /** Still in the app. false = logged out, so the tick is faded. Missing on an older backend (treated as in). */
+  isLoggedIn?: boolean;
   area: string | null;
   createdAt: string;
   addresses: Array<{ addressText: string; isDefault: boolean }>;

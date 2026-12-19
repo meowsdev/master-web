@@ -57,7 +57,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
             <h3 className="flex items-center justify-center gap-[6px] text-[20px] font-semibold tracking-[-0.4px] text-ink">
               {data.name || 'Unnamed'}
               {/* Black tick = number verified by OTP, blue = paid verification too. */}
-              <MemberVerifyTick isVerified={data.isVerified} isPayVerified={data.isPayVerified} size={18} />
+              <MemberVerifyTick isVerified={data.isVerified} isPayVerified={data.isPayVerified} isLoggedIn={data.isLoggedIn} size={18} />
             </h3>
             {/* A partner shows their level ("Top Rated Partner", "New Partner"...), which already says "partner". */}
             {data.role === 'PARTNER' && data.level ? (

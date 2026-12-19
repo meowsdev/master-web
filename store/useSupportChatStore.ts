@@ -12,6 +12,8 @@ export interface SelectedSupportMember {
   /** The verification tick beside their name in the chat header: OTP (black) and paid (blue). */
   isVerified?: boolean;
   isPayVerified?: boolean;
+  /** false = they have logged out, so the header's tick is faded. */
+  isLoggedIn?: boolean;
 }
 
 interface SupportChatState {
