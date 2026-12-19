@@ -15,6 +15,7 @@ import { isDigitalOrder } from '@/hooks/useOrderDelivery';
 import { workExamples } from '@/lib/work-examples';
 import { sumAmountRows } from '@/components/super-app/order-chat/AmountRowsEditor';
 import { apiErrorMessage } from '@/lib/api-error';
+import { useT } from '@/lib/i18n';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
   { mode: 'ONLINE', title: 'Online payment', hint: 'A payment card goes to the client. The order completes when they press "Accept & Pay".' },
@@ -33,6 +34,7 @@ const canPayOnline = (order: Order) => order.canPayOnline !== false;
  * number by OTP; the backend refuses it too.
  */
 function PaymentModePicker({ order, value, onChange, isStaff = false }: { order: Order; value: CompletionPaymentMode; onChange: (mode: CompletionPaymentMode) => void; isStaff?: boolean }) {
+  const t = useT();
   const isOnlineAllowed = canPayOnline(order);
   return (
     <>
@@ -49,15 +51,15 @@ function PaymentModePicker({ order, value, onChange, isStaff = false }: { order:
               onClick={() => onChange(option.mode)}
               className={`w-full cursor-pointer rounded-[12px] border p-[14px] text-left disabled:cursor-not-allowed disabled:opacity-50 ${value === option.mode ? 'border-primary bg-secondary' : 'border-line'}`}
             >
-              <span className="block text-[14px] font-semibold text-ink">{option.title}</span>
-              <span className="mt-[2px] block text-[12px] font-medium text-muted">{isStaff && option.mode === 'CASH' ? STAFF_CASH_HINT : option.hint}</span>
+              <span className="block text-[14px] font-semibold text-ink">{t(option.title)}</span>
+              <span className="mt-[2px] block text-[12px] font-medium text-muted">{t(isStaff && option.mode === 'CASH' ? STAFF_CASH_HINT : option.hint)}</span>
             </button>
           );
         })}
       </div>
       {!isOnlineAllowed && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-          The client has not verified their number with an OTP yet, so online payment is off. Take cash.
+          {t('The client has not verified their number with an OTP yet, so online payment is off. Take cash.')}
         </p>
       )}
     </>
@@ -105,6 +107,7 @@ export const orderProblemText = (order: Order) => (order.bookingDetail?.descript
  * during the revision (parts, a bigger problem) are still due: then they also pick how the client pays.
  */
 function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => void }) {
+  const t = useT();
   const { finish } = useOrderRevision(order.id);
   const issue = openRevision(order)?.issueDescription;
   const dueAmount = Number(order.dueAmount);
@@ -132,24 +135,24 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
   return (
     <SidePanelShell title="Finish the revision" onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
-        What the client reported: &ldquo;{issue}&rdquo;
+        {t('What the client reported')}: &ldquo;{issue}&rdquo;
       </p>
 
-      <p className="mt-[20px] text-[15px] font-semibold text-ink">Why did it come back for revision after the work was finished?</p>
+      <p className="mt-[20px] text-[15px] font-semibold text-ink">{t('Why did it come back for revision after the work was finished?')}</p>
       <textarea
         value={reason}
         onChange={(event) => setReason(event.target.value.slice(0, 1000))}
         rows={4}
-        placeholder="e.g. the gas leak was missed, so it was not cooling"
+        placeholder={t('e.g. the gas leak was missed, so it was not cooling')}
         className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       {issue && (
         <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
-          This was filled in from what the client wrote. Correct it and add or cut as needed.
+          {t('This was filled in from what the client wrote. Correct it and add or cut as needed.')}
         </p>
       )}
 
-      <p className="mt-[16px] text-[15px] font-semibold text-ink">Was there a quality problem with the first job?</p>
+      <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('Was there a quality problem with the first job?')}</p>
       <div className="mt-[10px] flex gap-[10px]">
         {[{ label: 'Yes, there was', value: true }, { label: 'No, another reason', value: false }].map((choice) => (
           <button
@@ -159,7 +162,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
             onClick={() => setWasQualityIssue(choice.value)}
             className={`h-[40px] flex-1 cursor-pointer rounded-[10px] text-[14px] font-semibold ${wasQualityIssue === choice.value ? 'bg-primary text-white' : 'bg-surface text-ink'}`}
           >
-            {choice.label}
+            {t(choice.label)}
           </button>
         ))}
       </div>
@@ -167,9 +170,9 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
       {isMoneyDue ? (
         <>
           <p className="mt-[20px] text-[13px] font-medium leading-relaxed text-muted">
-            An extra charge was added during the revision. Due: <span className="font-semibold text-ink">{formatTaka(dueAmount)}</span>
+            {t('An extra charge was added during the revision. Due')}: <span className="font-semibold text-ink">{formatTaka(dueAmount)}</span>
           </p>
-          <p className="mt-[12px] text-[15px] font-semibold text-ink">How will the client pay?</p>
+          <p className="mt-[12px] text-[15px] font-semibold text-ink">{t('How will the client pay?')}</p>
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} />
           <div className="mt-[16px]">
             <CostsQuestion value={costs} onChange={setCosts} />
@@ -177,7 +180,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
         </>
       ) : (
         <p className="mt-[20px] text-[13px] font-medium leading-relaxed text-muted">
-          This is warranty work, so no new payment or commission is needed. If there are parts or a bigger problem, send an &ldquo;Extra Charge&rdquo; first.
+          {t('This is warranty work, so no new payment or commission is needed. If there are parts or a bigger problem, send an “Extra Charge” first.')}
         </p>
       )}
 
@@ -188,12 +191,12 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
           onClick={submit}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {finish.isPending ? 'Finishing...' : 'Revision done'}
+          {t(finish.isPending ? 'Finishing...' : 'Revision done')}
         </button>
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          Still needed: {[!isReasonReady && 'reason', wasQualityIssue === null && 'quality', !isCostsAnswered && 'extra costs'].filter(Boolean).join(', ')}
+          {t('Still needed')}: {[!isReasonReady && t('reason'), wasQualityIssue === null && t('quality'), !isCostsAnswered && t('extra costs')].filter(Boolean).join(', ')}
         </p>
       )}
     </SidePanelShell>
@@ -205,6 +208,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
  * the tip and the costs go to an admin, who checks them with the client; the order completes once approved.
  */
 function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { order: Order; userId: string; onClose: () => void; isStaff?: boolean }) {
+  const t = useT();
   const queryClient = useQueryClient();
   // Digital work: the whole payment is online and the finished work is handed over as a link (owner, 2026-12-12).
   const isDigital = isDigitalOrder(order);
@@ -241,7 +245,7 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
     if (!isReady) return;
     const reportedTip = paymentMode === 'CASH' && hasCashTip ? Number(cashTip) : 0;
     if (paymentMode === 'CASH' && hasCashTip && !(reportedTip > 0)) {
-      toast.error('Write how much the tip was.');
+      toast.error(t('Write how much the tip was.'));
       return;
     }
     setIsSubmitting(true);
@@ -257,10 +261,10 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
       );
       toast.success(
         !isCash
-          ? 'A payment request was sent to the client.'
+          ? t('A payment request was sent to the client.')
           : isStaff
-            ? 'The order is complete.'
-            : 'Sent for an admin to approve. The order completes once it is approved.',
+            ? t('The order is complete.')
+            : t('Sent for an admin to approve. The order completes once it is approved.'),
       );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] }),
@@ -272,7 +276,7 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
       ]);
       onClose();
     } catch (error) {
-      toast.error(apiErrorMessage(error, 'Something went wrong completing the order.'));
+      toast.error(apiErrorMessage(error, t('Something went wrong completing the order.')));
     } finally {
       setIsSubmitting(false);
     }
@@ -280,63 +284,63 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
 
   return (
     <SidePanelShell title="Finish the work" onClose={onClose}>
-      <p className="text-[13px] font-medium text-muted">Total bill: {formatTaka(order.totalPrice)} • due: {formatTaka(order.dueAmount)}</p>
+      <p className="text-[13px] font-medium text-muted">{t('Total bill')}: {formatTaka(order.totalPrice)} • {t('due')}: {formatTaka(order.dueAmount)}</p>
 
       {isDigital ? (
         <>
-          <p className="mt-[20px] text-[15px] font-semibold text-ink">Work file / drive link</p>
+          <p className="mt-[20px] text-[15px] font-semibold text-ink">{t('Work file / drive link')}</p>
           <input
             value={deliveryLink}
             onChange={(event) => setDeliveryLink(event.target.value.slice(0, 500))}
             placeholder="https://drive.google.com/..."
-            aria-label="Work link"
+            aria-label={t('Work link')}
             className="mt-[10px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
-          <p className="mt-[16px] text-[15px] font-semibold text-ink">What you did</p>
+          <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('What you did')}</p>
           <textarea
             value={deliveryNote}
             onChange={(event) => setDeliveryNote(event.target.value.slice(0, 500))}
             rows={5}
-            placeholder={'Write it as points\n- login page\n- admin panel'}
-            aria-label="Work description"
+            placeholder={t('Write it as points\n- login page\n- admin panel')}
+            aria-label={t('Work description')}
             className="mt-[10px] w-full resize-y rounded-[10px] border border-line p-[12px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-            The client can read this description and see that the link has arrived; they just cannot open it until the payment is complete.
+            {t('The client can read this description and see that the link has arrived; they just cannot open it until the payment is complete.')}
           </p>
           <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
-            Digital services are paid fully online. The order completes and the link opens when the client presses &ldquo;Accept &amp; Pay&rdquo;.
+            {t('Digital services are paid fully online. The order completes and the link opens when the client presses “Accept & Pay”.')}
           </p>
         </>
       ) : (
         <>
-          <p className="mt-[20px] text-[15px] font-semibold text-ink">How will the client pay?</p>
+          <p className="mt-[20px] text-[15px] font-semibold text-ink">{t('How will the client pay?')}</p>
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} isStaff={isStaff} />
         </>
       )}
 
       {isCash && (
         <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
-          <p className="text-[14px] font-semibold text-ink">What did the work finish at?</p>
+          <p className="text-[14px] font-semibold text-ink">{t('What did the work finish at?')}</p>
           <input
             inputMode="numeric"
             value={billText}
             onChange={(event) => setBillText(event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 7))}
-            aria-label="Bill amount"
+            aria-label={t('Bill amount')}
             className="mt-[10px] w-full border-b border-ink/60 bg-transparent pb-[8px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
           />
           <p className={`mt-[6px] text-[12px] font-medium ${isBillReady ? 'text-muted' : 'text-[#d64545]'}`}>
             {isBillReady
-              ? `The order bill is ${formatTaka(orderBill)}. Change it if it was more or less; an admin will check it with the client.`
-              : `Write the bill (the client already paid ${formatTaka(advancePaid)} in the app, so it cannot be less).`}
-            {isBillReady && advancePaid > 0 ? ` To take in cash: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
+              ? `${t('The order bill is')} ${formatTaka(orderBill)}. ${t('Change it if it was more or less; an admin will check it with the client.')}`
+              : `${t('Write the bill (the client already paid')} ${formatTaka(advancePaid)} ${t('in the app, so it cannot be less).')}`}
+            {isBillReady && advancePaid > 0 ? ` ${t('To take in cash')}: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
           </p>
         </div>
       )}
 
       {isCash && (
         <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
-          <p className="text-[14px] font-semibold text-ink">Did the client give a tip?</p>
+          <p className="text-[14px] font-semibold text-ink">{t('Did the client give a tip?')}</p>
           <div className="mt-[10px] flex gap-[10px]">
             {[{ label: 'Yes', value: true }, { label: 'No', value: false }].map((choice) => (
               <button
@@ -346,7 +350,7 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
                 onClick={() => setHasCashTip(choice.value)}
                 className={`h-[40px] flex-1 cursor-pointer rounded-[10px] text-[14px] font-semibold ${hasCashTip === choice.value ? 'bg-primary text-white' : 'bg-surface text-ink'}`}
               >
-                {choice.label}
+                {t(choice.label)}
               </button>
             ))}
           </div>
@@ -355,24 +359,24 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
               inputMode="numeric"
               value={cashTip}
               onChange={(event) => setCashTip(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4))}
-              placeholder="How much was the tip? (৳)"
+              placeholder={t('How much was the tip? (৳)')}
               className="mt-[12px] w-full border-b border-ink/60 bg-transparent pb-[8px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
             />
           )}
         </div>
       )}
 
-      <p className="mt-[20px] text-[15px] font-semibold text-ink">What work was done?</p>
+      <p className="mt-[20px] text-[15px] font-semibold text-ink">{t('What work was done?')}</p>
       <textarea
         value={note}
         onChange={(event) => setNote(event.target.value.slice(0, MAX_NOTE_LENGTH))}
         rows={3}
-        placeholder={workExamples(order).workNote}
+        placeholder={t(workExamples(order).workNote)}
         className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
       {problem && (
         <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
-          This was filled in from what the client wrote. Correct it so it matches what was actually done.
+          {t('This was filled in from what the client wrote. Correct it so it matches what was actually done.')}
         </p>
       )}
 
@@ -381,23 +385,23 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
           <div className="mt-[16px]">
             <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
           </div>
-          <p className="mt-[8px] text-[12px] font-medium text-muted">Costs can only be written now. To add anything later, contact an admin.</p>
+          <p className="mt-[8px] text-[12px] font-medium text-muted">{t('Costs can only be written now. To add anything later, contact an admin.')}</p>
         </>
       )}
       {isCash && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-          Give correct information. An admin talks to the client and checks the bill, the tip and the costs; wrong information brings a warning.
+          {t('Give correct information. An admin talks to the client and checks the bill, the tip and the costs; wrong information brings a warning.')}
         </p>
       )}
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting || !isReady} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isSubmitting ? 'One moment...' : isCash ? 'Send for approval' : 'Confirm the work is done'}
+          {t(isSubmitting ? 'One moment...' : isCash ? 'Send for approval' : 'Confirm the work is done')}
         </button>
       </div>
       {!isReady && (
         <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          Still needed: {[!isBillReady && 'bill', !isLinkReady && 'work link', !isNoteReady && 'what work was done', !isCostsAnswered && 'extra costs'].filter(Boolean).join(', ') || 'the costs are more than the bill'}
+          {t('Still needed')}: {[!isBillReady && t('bill'), !isLinkReady && t('work link'), !isNoteReady && t('what work was done'), !isCostsAnswered && t('extra costs')].filter(Boolean).join(', ') || t('the costs are more than the bill')}
         </p>
       )}
     </SidePanelShell>

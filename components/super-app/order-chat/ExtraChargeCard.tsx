@@ -1,6 +1,7 @@
 'use client';
 
 import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { useT } from '@/lib/i18n';
 import { ExtraChargeRequest } from '@/types/extra-charge.types';
 
 interface ExtraChargeCardProps {
@@ -17,13 +18,14 @@ const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { 
 
 /* The client's side of an extra-charge request: what was added, the new bill, and Reject / Approve. */
 export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApprove, onReject }: ExtraChargeCardProps) {
+  const t = useT();
   const previousTotal = Number(request.previousTotal);
   const addedTotal = Number(request.totalAmount);
   const isAnswered = request.status !== 'PENDING';
 
   return (
     <article className="w-full max-w-[420px] rounded-[16px] bg-white p-[14px] text-ink shadow-sm">
-      <h3 className="text-[13px] font-semibold">Request to add extra service and parts...</h3>
+      <h3 className="text-[13px] font-semibold">{t('Request to add extra service and parts...')}</h3>
 
       <ul className="mt-[12px] flex flex-col gap-[4px] text-[14px] font-medium">
         {request.items.map((item, index) => (
@@ -35,27 +37,27 @@ export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApp
       </ul>
 
       <dl className="mt-[12px] flex flex-col gap-[4px] border-t border-line pt-[12px] text-[14px] font-medium">
-        <div className="flex justify-between"><dt>Earlier bill</dt><dd>{formatTaka(previousTotal)}</dd></div>
-        <div className="flex justify-between"><dt>Newly added cost</dt><dd>{formatTaka(addedTotal)}</dd></div>
-        <div className="flex justify-between font-semibold"><dt>New total bill</dt><dd>{formatTaka(previousTotal + addedTotal)}</dd></div>
+        <div className="flex justify-between"><dt>{t('Earlier bill')}</dt><dd>{formatTaka(previousTotal)}</dd></div>
+        <div className="flex justify-between"><dt>{t('Newly added cost')}</dt><dd>{formatTaka(addedTotal)}</dd></div>
+        <div className="flex justify-between font-semibold"><dt>{t('New total bill')}</dt><dd>{formatTaka(previousTotal + addedTotal)}</dd></div>
       </dl>
 
       {/* The client does not use the app (e.g. an admin placed the order): it approves itself after 15 minutes. */}
       {request.status === 'PENDING' && request.autoApproveAt && (
         <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[10px] py-[6px] text-[12px] font-medium text-[#b7791f]">
-          The client is not in the app. With no answer by {formatTime(request.autoApproveAt)} this is approved automatically.
+          {t('The client is not in the app. With no answer by')} {formatTime(request.autoApproveAt)} {t('this is approved automatically.')}
         </p>
       )}
       {request.isAutoApproved && (
         <p className="mt-[10px] rounded-[10px] bg-secondary px-[10px] py-[6px] text-[12px] font-medium text-primary">
-          Auto-approved: the client was not in the app and no answer came in time.
+          {t('Auto-approved: the client was not in the app and no answer came in time.')}
         </p>
       )}
 
       {viewer === 'PARTNER' ? (
         <footer className="mt-[14px] flex justify-end">
           <span className="rounded-[10px] bg-surface px-[14px] py-[8px] text-[14px] font-semibold text-muted">
-            {request.status === 'PENDING' ? 'Waiting for the client' : request.status === 'APPROVED' ? (request.isAutoApproved ? 'Auto-approved' : 'Client approved') : 'Client rejected'}
+            {t(request.status === 'PENDING' ? 'Waiting for the client' : request.status === 'APPROVED' ? (request.isAutoApproved ? 'Auto-approved' : 'Client approved') : 'Client rejected')}
           </span>
         </footer>
       ) : (
@@ -66,7 +68,7 @@ export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApp
           disabled={isAnswered || isAnswering}
           className="cursor-pointer rounded-[10px] bg-white px-[16px] py-[8px] text-[15px] font-semibold shadow-sm ring-1 ring-line disabled:cursor-not-allowed disabled:text-muted disabled:ring-0"
         >
-          {request.status === 'REJECTED' ? 'Rejected' : 'Reject'}
+          {t(request.status === 'REJECTED' ? 'Rejected' : 'Reject')}
         </button>
         <button
           type="button"
@@ -74,7 +76,7 @@ export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApp
           disabled={isAnswered || isAnswering}
           className="cursor-pointer rounded-[10px] bg-primary px-[16px] py-[8px] text-[15px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-secondary disabled:hover:bg-secondary"
         >
-          {request.status === 'APPROVED' ? 'Accepted' : 'Approve'}- {formatTaka(previousTotal + addedTotal)}
+          {t(request.status === 'APPROVED' ? 'Accepted' : 'Approve')}- {formatTaka(previousTotal + addedTotal)}
         </button>
       </footer>
       )}

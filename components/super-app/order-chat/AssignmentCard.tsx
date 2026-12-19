@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { avatarTone } from '@/lib/avatar-tone';
 import { Alert02Icon, Calendar03Icon, Store01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus } from '@/types/order.types';
@@ -18,12 +19,14 @@ const STATUS_TEXT: Partial<Record<OrderStatus, string>> = {
 
 /** A name that opens the person's profile on the right, like a sender's name in the chat (WhatsApp's contact info). */
 function ProfileLink({ userId, children }: { userId?: string | null; children: ReactNode }) {
+  const t = useT();
+
   if (!userId) return <>{children}</>;
   return (
     <button
       type="button"
       onClick={() => useOrderPanelStore.getState().open(userId, 'userProfile')}
-      title="View profile"
+      title={t('View profile')}
       className="cursor-pointer text-left font-semibold text-ink hover:underline"
     >
       {children}
@@ -38,10 +41,11 @@ function ProfileLink({ userId, children }: { userId?: string | null; children: R
  * shown comes from the backend's client-safe `assignmentCard`.
  */
 export function AssignmentCard({ order }: { order: Order }) {
+  const t = useT();
   const card = order.assignmentCard;
   if (!card) return null;
   const detail = order.bookingDetail;
-  const roleLabel = card.role === 'SPECIALIST' ? 'Specialist' : 'Partner';
+  const roleLabel = t(card.role === 'SPECIALIST' ? 'Specialist' : 'Partner');
 
   return (
     <article className="w-full max-w-[420px] rounded-[20px] bg-white p-[16px]">
@@ -53,23 +57,23 @@ export function AssignmentCard({ order }: { order: Order }) {
               <>
                 {card.partner.name && (
                   <CardLine align="start" icon={UserIcon}>
-                    Partner: <ProfileLink userId={card.partner.userId}>{card.partner.name}</ProfileLink>
+                    {t('Partner')}: <ProfileLink userId={card.partner.userId}>{card.partner.name}</ProfileLink>
                   </CardLine>
                 )}
                 {card.specialist?.name && (
                   <CardLine align="start" icon={Wrench01Icon}>
-                    Specialist: <ProfileLink userId={card.specialist.userId}>{card.specialist.name}</ProfileLink>
+                    {t('Specialist')}: <ProfileLink userId={card.specialist.userId}>{card.specialist.name}</ProfileLink>
                   </CardLine>
                 )}
               </>
             ) : (
               card.name && <CardLine align="start" icon={UserIcon}>{roleLabel}: {card.name}</CardLine>
             )}
-            {card.workshopAddress && <CardLine align="start" icon={Alert02Icon}>Workshop: {card.workshopAddress}</CardLine>}
+            {card.workshopAddress && <CardLine align="start" icon={Alert02Icon}>{t('Workshop')}: {card.workshopAddress}</CardLine>}
             {/* The shop is the partner's: its profile shows the shop's services, areas and reviews. */}
             {card.shopName && (
               <CardLine align="start" icon={Store01Icon}>
-                Shop name: <ProfileLink userId={card.partner?.userId}>{card.shopName}</ProfileLink>
+                {t('Shop name')}: <ProfileLink userId={card.partner?.userId}>{card.shopName}</ProfileLink>
               </CardLine>
             )}
             {detail && (
@@ -94,7 +98,7 @@ export function AssignmentCard({ order }: { order: Order }) {
       <footer className="mt-[14px] flex items-end justify-between">
         <time className="text-[12px] font-medium text-muted">{formatMessageTime(order.acceptedAt ?? order.updatedAt)}</time>
         <span className="rounded-[10px] bg-white px-[14px] py-[8px] text-[14px] font-semibold text-muted shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
-          {STATUS_TEXT[order.orderStatus] ?? order.orderStatus}
+          {t(STATUS_TEXT[order.orderStatus] ?? order.orderStatus)}
         </span>
       </footer>
     </article>

@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Store01Icon } from '@hugeicons/core-free-icons';
 import { railIconClass } from './RailIconButton';
+import { useT } from '@/lib/i18n';
 
 /*
  * Marketplace: the shop that is not open yet (owner, 2026-12-19).
@@ -13,14 +14,15 @@ import { railIconClass } from './RailIconButton';
  * wondering whether the app is broken. This one answers.
  */
 export function MarketplaceRailButton() {
+  const t = useT();
   return (
     <button
       type="button"
-      onClick={() => toast.info('Marketplace is coming soon')}
+      onClick={() => toast.info(t('Marketplace is coming soon'))}
       // Faded and announced as unavailable, but still reachable by keyboard: the answer is the point.
       aria-disabled="true"
-      title="Marketplace · Coming soon"
-      aria-label="Marketplace, coming soon"
+      title={t('Marketplace · Coming soon')}
+      aria-label={t('Marketplace, coming soon')}
       className={`${railIconClass(false)} opacity-40 hover:text-muted`}
     >
       <HugeiconsIcon icon={Store01Icon} size={22} strokeWidth={1.7} />

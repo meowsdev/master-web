@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { PANEL_ICON_COLUMN_CLASS, PanelIconButton } from '@/components/super-app/PanelIconButton';
+import { LanguageToggleButton } from '@/components/super-app/LanguageToggleButton';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, Logout01Icon, Notification01Icon, NotificationOff01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
@@ -13,6 +14,7 @@ import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileVi
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSection';
 import { PartnerSkillsSection } from '@/components/modals/profile/PartnerSkillsSection';
+import { useT } from '@/lib/i18n';
 
 interface ProfileEditorModalProps {
   isOpen: boolean;
@@ -64,6 +66,7 @@ interface ProfileEditorContentProps {
 function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount, mustComplete, missing = [] }: ProfileEditorContentProps) {
   // The panel opens on the read-only profile; Edit Profile switches to the form, and saving comes back here.
   // A profile that has to be completed first opens on the form and never leaves it.
+  const t = useT();
   const [mode, setMode] = useState<'view' | 'edit'>(mustComplete ? 'edit' : 'view');
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -100,7 +103,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
       className="flex h-[36px] cursor-pointer items-center gap-[6px] rounded-[10px] px-[12px] text-[14px] font-semibold text-[#d64545] transition-colors hover:bg-[#fdecec]"
     >
       <HugeiconsIcon icon={Logout01Icon} size={18} strokeWidth={1.8} />
-      Log out
+      {t('Log out')}
     </button>
   );
 
@@ -114,7 +117,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   const soundButton = onToggleSound && (
     <PanelIconButton
       icon={soundEnabled ? Notification01Icon : NotificationOff01Icon}
-      label={soundEnabled ? 'Sound on' : 'Sound off'}
+      label={t(soundEnabled ? 'Sound on' : 'Sound off')}
       role="switch"
       isActive={Boolean(soundEnabled)}
       onClick={onToggleSound}
@@ -126,11 +129,13 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     <div className="relative flex w-full justify-center">
       <ProfilePhoto photoUrl={user.profilePhoto ?? null} onPick={(file) => void changePhoto(file)} isUploading={isUploadingPhoto} />
       <div className={`absolute right-0 top-0 ${PANEL_ICON_COLUMN_CLASS}`}>
+        {/* English ⇄ Bangla, for every role, above Edit (owner, 2026-12-19). */}
+        <LanguageToggleButton />
         {/* Nothing to switch to while the profile has to be completed: the form is the only screen. */}
         {!mustComplete && (
           <PanelIconButton
             icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon}
-            label={mode === 'view' ? 'Edit profile' : 'Cancel editing'}
+            label={t(mode === 'view' ? 'Edit profile' : 'Cancel editing')}
             onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
           />
         )}
@@ -152,7 +157,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
             }}
             className="mb-[16px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink md:hidden"
           >
-            Switch Account
+            {t('Switch Account')}
           </button>
         )}
         <ProfileView user={user} />

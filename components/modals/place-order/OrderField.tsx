@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 
@@ -38,6 +39,8 @@ interface OrderSelectProps {
 
 /** Native select (keeps keyboard and mobile pickers) dressed as the Figma dropdown. */
 export function OrderSelect({ icon, placeholder, value, options, onChange, disabled }: OrderSelectProps) {
+  const t = useT();
+
   return (
     <OrderField icon={icon}>
       <select
@@ -46,10 +49,10 @@ export function OrderSelect({ icon, placeholder, value, options, onChange, disab
         onChange={(event) => onChange(event.target.value)}
         className={`${fieldControlClass} cursor-pointer appearance-none`}
       >
-        <option value="">{placeholder}</option>
+        <option value="">{t(placeholder)}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {t(option.label)}
           </option>
         ))}
       </select>

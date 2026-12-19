@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
@@ -16,10 +17,12 @@ import { LoadingState } from '@/components/ui/BrandLoader';
 import { roleLabel } from '@/lib/role-labels';
 
 function Stat({ value, label }: { value: string; label: string }) {
+  const t = useT();
+
   return (
     <div className="flex flex-col items-center gap-[4px] rounded-[12px] bg-surface px-[8px] py-[14px] text-center">
       <span className="text-[20px] font-semibold tracking-[-0.4px] text-ink">{value}</span>
-      <span className="text-[12px] font-medium text-muted">{label}</span>
+      <span className="text-[12px] font-medium text-muted">{t(label)}</span>
     </div>
   );
 }
@@ -30,6 +33,7 @@ function Stat({ value, label }: { value: string; label: string }) {
  * The backend only answers for people who share an order with the viewer, and for staff.
  */
 export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: string; userId: string; onClose: () => void }) {
+  const t = useT();
   // The viewer's id is in the key, so one account never reads another's cached answer.
   const { data, isLoading, isError } = useQuery({
     queryKey: ['public-profile', viewerId, userId],
@@ -50,13 +54,13 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
   return (
     <SidePanelShell title="Profile" onClose={onClose}>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">This profile cannot be shown.</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('This profile cannot be shown.')}</p>}
       {data && (
         <div className="flex w-full flex-col gap-[24px] pb-[24px]">
           <div className="flex flex-col items-center gap-[8px] text-center">
             <ProfilePhoto photoUrl={data.profilePhoto} />
             <h3 className="flex items-center justify-center gap-[6px] text-[20px] font-semibold tracking-[-0.4px] text-ink">
-              {data.name || 'Unnamed'}
+              {data.name || t('Unnamed')}
               {/* Black tick = number verified by OTP, blue = paid verification too. */}
               <MemberVerifyTick isVerified={data.isVerified} isPayVerified={data.isPayVerified} isLoggedIn={data.isLoggedIn} size={18} />
             </h3>
@@ -64,22 +68,22 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
             {data.role === 'PARTNER' && data.level ? (
               <LevelPill level={data.level} />
             ) : (
-              <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{roleLabel(data.role) ?? data.role}</span>
+              <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{t(roleLabel(data.role) ?? data.role)}</span>
             )}
             {place && <span className="text-[13px] font-medium text-muted">{place}</span>}
             {/* Whether a message reaches them now. Offline means their phone number is the only way in. */}
             {data.isOnline !== undefined && (
               <span className="flex items-center gap-[6px] text-[13px] font-medium text-muted">
                 <PresenceDot isOnline={data.isOnline} size={8} />
-                {data.isOnline ? 'Online now' : 'Offline'}
+                {t(data.isOnline ? 'Online now' : 'Offline')}
               </span>
             )}
           </div>
 
           {data.stats && (
             <div className="grid grid-cols-2 gap-[8px]">
-              <Stat value={data.stats.rating > 0 ? `★ ${data.stats.rating.toFixed(1)}` : 'New'} label={`Rating (${data.stats.count})`} />
-              <Stat value={String(data.stats.completedOrders)} label="Completed orders" />
+              <Stat value={data.stats.rating > 0 ? `★ ${data.stats.rating.toFixed(1)}` : t('New')} label={`${t('Rating')} (${data.stats.count})`} />
+              <Stat value={String(data.stats.completedOrders)} label={t('Completed orders')} />
             </div>
           )}
 
@@ -88,7 +92,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
 
           {data.stats && (
             <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">
-              <h4 className="text-[16px] font-semibold text-ink">Reviews</h4>
+              <h4 className="text-[16px] font-semibold text-ink">{t('Reviews')}</h4>
               <ReviewList reviews={data.stats.reviews} emptyText="No reviews yet." />
             </section>
           )}

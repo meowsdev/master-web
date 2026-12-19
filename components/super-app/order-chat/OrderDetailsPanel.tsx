@@ -17,6 +17,7 @@ import { formatScheduleDate } from './order-labels';
 import { OrderDueCashSection } from './OrderDueCashSection';
 import { useOrderPaymentReceipts } from '@/hooks/useManualPayment';
 import { CopyButton, PhoneCopyButton, isWholePhoneNumber } from '@/components/ui/CopyButton';
+import { useT } from '@/lib/i18n';
 
 export type OrderDetailsViewer = 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'ADMIN';
 
@@ -72,16 +73,17 @@ const RECEIPT_ROLE_TEXT: Record<string, string> = {
  * only asks for it when the viewer is staff. Nothing shows while no payment has been confirmed.
  */
 function PaymentReceivedBy({ orderId }: { orderId: string }) {
+  const t = useT();
   const { data: receipts = [] } = useOrderPaymentReceipts(orderId, true);
   if (receipts.length === 0) return null;
   return (
     <>
       {receipts.map((receipt) => (
-        <Fact key={receipt.id} label={`Money received by (${receipt.method === 'ONLINE' ? 'online' : 'cash'})`}>
+        <Fact key={receipt.id} label={`${t('Money received by')} (${t(receipt.method === 'ONLINE' ? 'online' : 'cash')})`}>
           <span className="flex flex-col items-end">
             <span>
-              {receipt.confirmedBy?.name ?? 'Office'}
-              {receipt.confirmedBy?.role && ` · ${RECEIPT_ROLE_TEXT[receipt.confirmedBy.role] ?? receipt.confirmedBy.role}`}
+              {receipt.confirmedBy?.name ?? t('Office')}
+              {receipt.confirmedBy?.role && ` · ${t(RECEIPT_ROLE_TEXT[receipt.confirmedBy.role] ?? receipt.confirmedBy.role)}`}
             </span>
             {receipt.confirmedBy?.phone && <span className="text-[12px] font-medium text-muted">{receipt.confirmedBy.phone}</span>}
             <span className="text-[12px] font-medium text-muted">
@@ -100,35 +102,36 @@ function PaymentReceivedBy({ orderId }: { orderId: string }) {
  * the partner's / specialist's reason it came back and whether the first job's quality was the cause.
  */
 function RevisionHistoryItem({ revision, number }: { revision: ServiceRevision; number: number }) {
+  const t = useT();
   const isDone = revision.revisionStatus === 'COMPLETED';
   return (
     <div className="my-[6px] rounded-[10px] bg-[#fff4e5] p-[10px]">
-      <Fact label={`Revision ${number} · sent`}>{formatDateTime(revision.createdAt)}</Fact>
+      <Fact label={`${t('Revision')} ${number} · ${t('sent')}`}>{formatDateTime(revision.createdAt)}</Fact>
       <p className="mt-[2px] text-[13px] font-medium leading-relaxed text-ink">
-        <span className="text-muted">Client: </span>
+        <span className="text-muted">{t('Client')}: </span>
         {revision.issueDescription}
       </p>
 
       {isDone ? (
         <>
           <div className="mt-[6px]">
-            <Fact label={`Revision ${number} · done`}>{formatDateTime(revision.completedAt ?? revision.updatedAt)}</Fact>
+            <Fact label={`${t('Revision')} ${number} · ${t('done')}`}>{formatDateTime(revision.completedAt ?? revision.updatedAt)}</Fact>
           </div>
           {revision.completionReason && (
             <p className="mt-[2px] text-[13px] font-medium leading-relaxed text-ink">
-              <span className="text-muted">Why it came back: </span>
+              <span className="text-muted">{t('Why it came back')}: </span>
               {revision.completionReason}
             </p>
           )}
           {revision.wasQualityIssue !== null && revision.wasQualityIssue !== undefined && (
             <p className={`mt-[4px] text-[12px] font-semibold ${revision.wasQualityIssue ? 'text-[#d64545]' : 'text-ink'}`}>
-              {revision.wasQualityIssue ? 'Quality issue in the first job' : 'Not a quality issue'}
+              {t(revision.wasQualityIssue ? 'Quality issue in the first job' : 'Not a quality issue')}
             </p>
           )}
         </>
       ) : (
         <p className="mt-[6px] text-[12px] font-semibold text-[#b7791f]">
-          {revision.revisionStatus === 'REJECTED' ? 'Rejected' : 'In revision now'}
+          {t(revision.revisionStatus === 'REJECTED' ? 'Rejected' : 'In revision now')}
         </p>
       )}
     </div>
@@ -141,6 +144,7 @@ function RevisionHistoryItem({ revision, number }: { revision: ServiceRevision; 
  * where and when, the money, and the reviews. Phone numbers are shown to staff only.
  */
 export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; viewer: OrderDetailsViewer; onClose: () => void }) {
+  const t = useT();
   // Staff only: the counselor looking after the order (the list is staff-only on the server too).
   const isStaffViewer = viewer === 'ADMIN';
   const userId = useAuthStore((state) => state.user?.id);
@@ -180,15 +184,15 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
             <span className="truncate">#{order.referenceCode}</span>
             <CopyButton value={order.referenceCode} label="Copy the order number" size={16} />
           </p>
-          <p className="truncate text-[13px] font-medium text-muted">{order.service?.category?.name ?? order.service?.name ?? 'Service'}</p>
+          <p className="truncate text-[13px] font-medium text-muted">{order.service?.category?.name ?? order.service?.name ?? t('Service')}</p>
         </div>
-        <span className={`shrink-0 rounded-[8px] bg-surface px-[10px] py-[4px] text-[13px] font-semibold ${status.className}`}>{status.text}</span>
+        <span className={`shrink-0 rounded-[8px] bg-surface px-[10px] py-[4px] text-[13px] font-semibold ${status.className}`}>{t(status.text)}</span>
       </div>
 
       {/* Who made this order and when; staff also see its counselor. */}
       <Section title="Created by">
         <Fact label="Who"><OrderCreatorTag order={order} withName /></Fact>
-        <Fact label="How">{CREATOR_HOW[creatorRole] ?? CREATOR_HOW.CLIENT}</Fact>
+        <Fact label="How">{t(CREATOR_HOW[creatorRole] ?? CREATOR_HOW.CLIENT)}</Fact>
         <Fact label="When">{formatDateTime(order.createdAt)}</Fact>
       </Section>
 
@@ -196,11 +200,11 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         <Section title="Counselor">
           {counselor ? (
             <span className="flex items-center gap-[8px] text-[14px] font-semibold text-ink">
-              <SupportAvatar name={counselor.name || 'Counselor'} photo={counselor.profilePhoto} sizeClass="size-[28px]" />
-              {counselor.name || 'Counselor'}
+              <SupportAvatar name={counselor.name || t('Counselor')} photo={counselor.profilePhoto} sizeClass="size-[28px]" />
+              {counselor.name || t('Counselor')}
             </span>
           ) : (
-            <p className="text-[14px] font-medium text-muted">{order.counselorId ? '…' : 'No counselor yet.'}</p>
+            <p className="text-[14px] font-medium text-muted">{order.counselorId ? '…' : t('No counselor yet.')}</p>
           )}
         </Section>
       )}
@@ -213,18 +217,18 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           client never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
         */}
         <PhoneFact person={client} full={order.clientPhoneForWorker} />
-        {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">The client has not verified by OTP, so their number is shown.</p>}
+        {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">{t('The client has not verified by OTP, so their number is shown.')}</p>}
       </Section>
 
       <Section title="Partner">
         {/* Until a partner accepts, the partner on the order is only a stand-in, so nobody is named. */}
         {order.isAccepted === false ? (
-          <p className="text-[14px] font-medium text-[#b7791f]">{isCancelled ? 'No partner took this order.' : isUnassigned ? 'Unassigned: no partner yet.' : 'Waiting for a partner to accept.'}</p>
+          <p className="text-[14px] font-medium text-[#b7791f]">{t(isCancelled ? 'No partner took this order.' : isUnassigned ? 'Unassigned: no partner yet.' : 'Waiting for a partner to accept.')}</p>
         ) : (
           <>
             <Fact label="Name">{partner?.companyName || personName(partner?.user)}</Fact>
             {partner?.user?.username && <Fact label="Username">@{partner.user.username}</Fact>}
-            <Fact label="Rating">{partnerRating > 0 ? `★ ${partnerRating.toFixed(1)}` : 'New'}</Fact>
+            <Fact label="Rating">{partnerRating > 0 ? `★ ${partnerRating.toFixed(1)}` : t('New')}</Fact>
             <PhoneFact person={partner?.user} />
           </>
         )}
@@ -238,7 +242,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
               <PhoneFact person={specialist} />
             </>
           ) : (
-            <p className="text-[14px] font-medium text-muted">The partner is doing the work; no specialist assigned.</p>
+            <p className="text-[14px] font-medium text-muted">{t('The partner is doing the work; no specialist assigned.')}</p>
           )}
         </Section>
       )}
@@ -258,14 +262,14 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           <Fact label="Address">{areaLabel ? `${areaLabel} · ${detail.addressDetail}` : detail.addressDetail}</Fact>
           {isUnassigned ? (
             <>
-              <Fact label="Visit">Not set yet (chosen when it is sent to a partner)</Fact>
+              <Fact label="Visit">{t('Not set yet (chosen when it is sent to a partner)')}</Fact>
               {isStaffViewer && order.followUpAt && <Fact label="Follow-up">{formatFollowUpAt(order.followUpAt)}</Fact>}
             </>
           ) : (
             <>
               <Fact label="Date">{formatScheduleDate(detail.scheduledDate)}</Fact>
               {/* A digital order has no visit window (docs/digital-service.md): its date is the deadline. */}
-              <Fact label="Time">{detail.timeSlot || 'Delivery deadline'}</Fact>
+              <Fact label="Time">{detail.timeSlot || t('Delivery deadline')}</Fact>
             </>
           )}
         </Section>
@@ -275,7 +279,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         <Fact label="Total">{formatTaka(order.totalPrice)}</Fact>
         {Number(order.advancePaid) > 0 && <Fact label="Paid in advance">{formatTaka(order.advancePaid)}</Fact>}
         <Fact label="Due">{formatTaka(order.dueAmount)}</Fact>
-        <Fact label="Status">{PAYMENT_STATUS_TEXT[order.paymentStatus] ?? order.paymentStatus}</Fact>
+        <Fact label="Status">{t(PAYMENT_STATUS_TEXT[order.paymentStatus] ?? order.paymentStatus)}</Fact>
         {isSettled(order) && <Fact label="Paid by">{order.paymentMode}</Fact>}
         {isSettled(order) && Number(order.tipAmount ?? 0) > 0 && <Fact label="Tip">{formatTaka(order.tipAmount ?? 0)}</Fact>}
         {/* Who took the money: office information, never shown to the client or the partner (owner, 2026-12-12). */}
@@ -299,7 +303,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         <Section title="Reviews">
           {review && (
             <div className="rounded-[10px] bg-surface p-[10px]">
-              <p className="text-[12px] font-medium text-muted">Client → partner</p>
+              <p className="text-[12px] font-medium text-muted">{t('Client → partner')}</p>
               <p className="text-[14px] font-semibold text-[#f5a524]">
                 {'★'.repeat(review.clientRating)}
                 <span className="text-muted">{'★'.repeat(Math.max(0, 5 - review.clientRating))}</span>
@@ -309,7 +313,7 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
           )}
           {clientRating && (
             <div className="mt-[8px] rounded-[10px] bg-surface p-[10px]">
-              <p className="text-[12px] font-medium text-muted">Partner → client</p>
+              <p className="text-[12px] font-medium text-muted">{t('Partner → client')}</p>
               <p className="text-[14px] font-semibold text-[#f5a524]">
                 {'★'.repeat(clientRating.rating)}
                 <span className="text-muted">{'★'.repeat(Math.max(0, 5 - clientRating.rating))}</span>

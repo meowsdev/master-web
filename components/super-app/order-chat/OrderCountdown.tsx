@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Clock01Icon } from '@hugeicons/core-free-icons';
 import { formatCountdown, hasCountdown, orderCountdown, OrderCountdown as Countdown } from '@/lib/order-countdown';
@@ -21,6 +22,7 @@ const toneClass = (countdown: Countdown) =>
   countdown.isLate ? 'bg-[#fdecec] text-[#d64545]' : countdown.isSoon ? 'bg-[#fff4e5] text-[#b7791f]' : 'bg-secondary/60 text-ink';
 
 function Ticking({ order, variant }: { order: Order; variant: 'header' | 'row' }) {
+  const t = useT();
   const now = useSecondTick();
   const countdown = orderCountdown(order, now);
   if (!countdown) return null;
@@ -28,9 +30,9 @@ function Ticking({ order, variant }: { order: Order; variant: 'header' | 'row' }
 
   if (variant === 'row') {
     return (
-      <span title={countdown.label} className={`flex shrink-0 items-center gap-[3px] rounded-full px-[6px] py-[1px] text-[11px] font-semibold tabular-nums ${toneClass(countdown)}`}>
+      <span title={t(countdown.label)} className={`flex shrink-0 items-center gap-[3px] rounded-full px-[6px] py-[1px] text-[11px] font-semibold tabular-nums ${toneClass(countdown)}`}>
         <HugeiconsIcon icon={Clock01Icon} size={11} />
-        {countdown.isLate && 'Late '}
+        {countdown.isLate && `${t('Late')} `}
         {time}
       </span>
     );

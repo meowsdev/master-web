@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
@@ -17,6 +18,7 @@ type Reviewer = 'ADMIN' | 'PARTNER';
 
 /* Where this claim came from, so the reviewer knows what changed before it reached them. */
 function ClaimContext({ claim, reviewer }: { claim: ExpenseClaim; reviewer: Reviewer }) {
+  const t = useT();
   const history = claim.history ?? [];
   const first = history[0];
   const last = history[history.length - 1];
@@ -26,17 +28,18 @@ function ClaimContext({ claim, reviewer }: { claim: ExpenseClaim; reviewer: Revi
     <div className="mt-[10px] flex flex-col gap-[6px] text-[13px] font-medium text-muted">
       {wasReturnedByAdmin && (
         <p className="rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[#b7791f]">
-          The admin sent it back{last.note ? `: “${last.note}”` : '.'} The amounts the admin suggested are filled in below.
+          {t('The admin sent it back')}{last.note ? `: “${last.note}”` : '.'} {t('The amounts the admin suggested are filled in below.')}
         </p>
       )}
-      {claim.isFromSpecialist && first && <p>The specialist’s first claim: {formatTaka(first.total)}</p>}
-      <p>Costs now: {formatTaka(claim.claimedTotal)}</p>
-      {reviewer === 'ADMIN' && claim.partnerNote && <p>Partner’s note: “{claim.partnerNote}”</p>}
+      {claim.isFromSpecialist && first && <p>{t('The specialist’s first claim')}: {formatTaka(first.total)}</p>}
+      <p>{t('Costs now')}: {formatTaka(claim.claimedTotal)}</p>
+      {reviewer === 'ADMIN' && claim.partnerNote && <p>{t('Partner’s note')}: “{claim.partnerNote}”</p>}
     </div>
   );
 }
 
 function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order; userId: string; claim: ExpenseClaim; reviewer: Reviewer; onClose: () => void }) {
+  const t = useT();
   const [rows, setRows] = useState<AmountRow[]>(() => toAmountRows(claim.items));
   const [note, setNote] = useState('');
   const { approve, reject, partnerAccept, partnerReturn, approvedCosts: earlierCosts } = useExpenseClaims(order.id, userId);
@@ -47,7 +50,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
   // its bill: a custom order cancelled before its price was set has a bill of ৳0.
   const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
   const total = isCancelled ? Number(order.cancelPaidAmount ?? 0) : Number(order.totalPrice);
-  const totalLabel = isCancelled ? 'Money the client paid (Cancel)' : 'The order’s total bill';
+  const totalLabel = t(isCancelled ? 'Money the client paid (Cancel)' : 'The order’s total bill');
   const commission = Number(order.adminCommission);
   // Orders from before per-partner rates have none on the page yet: they were all 10%.
   const percent = Number(order.commissionRate ?? 10);
@@ -63,11 +66,11 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
   const checkedItems = () => {
     const items = toAmountItems(rows);
     if (items.some((item) => item.label.length < 2)) {
-      toast.error('Give every cost a name.');
+      toast.error(t('Give every cost a name.'));
       return null;
     }
     if (allCosts > total) {
-      toast.error(isCancelled ? 'The costs cannot be more than the money the client paid.' : 'The costs cannot be more than the order’s total bill.');
+      toast.error(t(isCancelled ? 'The costs cannot be more than the money the client paid.' : 'The costs cannot be more than the order’s total bill.'));
       return null;
     }
     return items;
@@ -96,13 +99,12 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
     <>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
         {isAdmin
-          ? 'Check the costs. Lower or raise the amounts if you need to, then approve, or send them back to the partner with the corrected amounts. The commission is worked out on the total bill minus the approved costs.'
-          : 'Check the costs. Lower or raise the amounts if you need to, then accept them and send them to an admin.'}
+          ? t('Check the costs. Lower or raise the amounts if you need to, then approve, or send them back to the partner with the corrected amounts. The commission is worked out on the total bill minus the approved costs.')
+          : t('Check the costs. Lower or raise the amounts if you need to, then accept them and send them to an admin.')}
       </p>
       {isCancelled && (
         <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
-          The order was cancelled. The client paid {formatTaka(total)} in cash and the commission was taken on that. Approving the costs works the commission
-          out again on (money − costs), and the difference goes back into the partner’s wallet.
+          {t('The order was cancelled. The client paid')} {formatTaka(total)} {t('in cash and the commission was taken on that. Approving the costs works the commission out again on (money − costs), and the difference goes back into the partner’s wallet.')}
         </p>
       )}
       <ClaimContext claim={claim} reviewer={reviewer} />
@@ -113,13 +115,13 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
         <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
           <div className="flex justify-between"><span>{totalLabel}</span><span>{formatTaka(total)}</span></div>
           {earlierCosts > 0 && (
-            <div className="mt-[6px] flex justify-between"><span>Costs approved earlier</span><span>− {formatTaka(earlierCosts)}</span></div>
+            <div className="mt-[6px] flex justify-between"><span>{t('Costs approved earlier')}</span><span>− {formatTaka(earlierCosts)}</span></div>
           )}
-          <div className="mt-[6px] flex justify-between"><span>{earlierCosts > 0 ? 'Costs this time (revision)' : 'Approved costs'}</span><span>− {formatTaka(costs)}</span></div>
-          <div className="mt-[6px] flex justify-between"><span>Real profit (the commission base)</span><span>{formatTaka(profit)}</span></div>
-          <div className="mt-[6px] flex justify-between"><span>The partner’s commission rate</span><span>{percentLabel}</span></div>
+          <div className="mt-[6px] flex justify-between"><span>{t(earlierCosts > 0 ? 'Costs this time (revision)' : 'Approved costs')}</span><span>− {formatTaka(costs)}</span></div>
+          <div className="mt-[6px] flex justify-between"><span>{t('Real profit (the commission base)')}</span><span>{formatTaka(profit)}</span></div>
+          <div className="mt-[6px] flex justify-between"><span>{t('The partner’s commission rate')}</span><span>{percentLabel}</span></div>
           <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink">
-            <span>Commission</span><span>{formatTaka(commission)} → {formatTaka(newCommission)}</span>
+            <span>{t('Commission')}</span><span>{formatTaka(commission)} → {formatTaka(newCommission)}</span>
           </div>
           <p className="mt-[6px] text-[12px]">
             {formatTaka(profit)} × {percentLabel} = {formatTaka(newCommission)}
@@ -128,7 +130,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
       ) : (
         <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[14px]">
           <div className="flex justify-between text-[13px] font-medium text-muted"><span>{totalLabel}</span><span>{formatTaka(total)}</span></div>
-          <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink"><span>Total costs</span><span>{formatTaka(costs)}</span></div>
+          <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink"><span>{t('Total costs')}</span><span>{formatTaka(costs)}</span></div>
         </div>
       )}
 
@@ -138,7 +140,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
           onChange={(event) => setNote(event.target.value)}
           rows={2}
           maxLength={300}
-          placeholder={isAdmin ? 'Note for the partner (optional)' : 'Note for the specialist or the admin (optional)'}
+          placeholder={t(isAdmin ? 'Note for the partner (optional)' : 'Note for the specialist or the admin (optional)')}
           className={`${fieldControlClass} resize-none`}
         />
       </div>
@@ -146,11 +148,11 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
       <div className="mt-[24px] flex flex-wrap justify-center gap-[10px]">
         {canSendBack && (
           <button type="button" disabled={isBusy} onClick={sendBack} className="cursor-pointer rounded-[8px] border border-chip bg-white px-[20px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
-            {isAdmin ? 'Send back to the partner' : 'Send back to the specialist'}
+            {t(isAdmin ? 'Send back to the partner' : 'Send back to the specialist')}
           </button>
         )}
         <button type="button" disabled={isBusy} onClick={accept} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isAdmin ? (approve.isPending ? 'Approving...' : 'Approve and submit') : partnerAccept.isPending ? 'Sending...' : 'Accept and send to an admin'}
+          {t(isAdmin ? (approve.isPending ? 'Approving...' : 'Approve and submit') : partnerAccept.isPending ? 'Sending...' : 'Accept and send to an admin')}
         </button>
       </div>
     </>
@@ -164,6 +166,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
  * Either may raise or lower each amount first.
  */
 export function ExpenseReviewPanel({ order, userId, reviewer = 'ADMIN', onClose }: { order: Order; userId: string; reviewer?: Reviewer; onClose: () => void }) {
+  const t = useT();
   const { claims } = useExpenseClaims(order.id, userId);
   const waiting = claims.find((claim) => claim.status === (reviewer === 'ADMIN' ? 'PENDING' : 'PARTNER_REVIEW'));
 
@@ -173,7 +176,7 @@ export function ExpenseReviewPanel({ order, userId, reviewer = 'ADMIN', onClose 
         // A key per claim and step: a claim that comes back gets a fresh form with its new amounts.
         <ReviewForm key={`${waiting.id}-${(waiting.history ?? []).length}`} order={order} userId={userId} claim={waiting} reviewer={reviewer} onClose={onClose} />
       ) : (
-        <p className="text-[14px] font-medium text-muted">No costs are waiting for a review.</p>
+        <p className="text-[14px] font-medium text-muted">{t('No costs are waiting for a review.')}</p>
       )}
     </SidePanelShell>
   );

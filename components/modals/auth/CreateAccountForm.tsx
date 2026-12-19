@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AtSign, BadgeCheck, Check, CheckCircle2, Home, Loader2, MapPin, User as UserIcon, XCircle } from 'lucide-react';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
+import { useT } from '@/lib/i18n';
 import { useUsernameAvailability, UsernameStatus } from '@/hooks/useUsernameAvailability';
 import { AuthField } from './AuthField';
 import { PhoneNumberField } from './PhoneNumberField';
@@ -74,6 +75,7 @@ export function CreateAccountForm({
   hasExtraChanges = false,
   showAddress = false,
 }: CreateAccountFormProps) {
+  const t = useT();
   const [addressText, setAddressText] = useState(initialValues?.addressText ?? '');
   const [fullName, setFullName] = useState(initialValues?.fullName ?? '');
   const [username, setUsername] = useState(initialValues?.username ?? '');
@@ -159,7 +161,7 @@ export function CreateAccountForm({
           trailing={<UsernameStatusIcon status={usernameStatus} />}
         />
         {USERNAME_HINTS[usernameStatus] && (
-          <p className="pl-[36px] text-[12px] font-medium text-[#d64545]">{USERNAME_HINTS[usernameStatus]}</p>
+          <p className="pl-[36px] text-[12px] font-medium text-[#d64545]">{t(USERNAME_HINTS[usernameStatus])}</p>
         )}
       </div>
 
@@ -199,7 +201,7 @@ export function CreateAccountForm({
       )}
 
       <button type="submit" disabled={!canSave} className={primaryButtonClass}>
-        {isSaving ? 'Saving...' : 'Save'}
+        {t(isSaving ? 'Saving...' : 'Save')}
       </button>
 
     </form>

@@ -1,6 +1,7 @@
 'use client';
 
 import { formatCountdown, OTP_LENGTH } from '@/lib/otp-errors';
+import { useT } from '@/lib/i18n';
 import { OtpCodeBoxes } from './OtpCodeBoxes';
 
 /** Everything the OTP row needs. */
@@ -33,6 +34,7 @@ const primaryButtonClass =
 
 /* Six code boxes, countdown and the Send OTP -> Verify button of the Figma login panel. */
 export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
+  const t = useT();
   const isCodeSent = otp.canEnter;
   const canSendOtp = isPhoneValid && !otp.isSending && otp.secondsLeft === 0;
   const canVerify = otp.value.length === OTP_LENGTH && !otp.isVerifying;
@@ -53,11 +55,11 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
         <div className="ml-auto flex items-center gap-[12px]">
           {isCodeSent ? (
             <button type="button" onClick={otp.onVerify} disabled={!canVerify} className={primaryButtonClass}>
-              {otp.isVerifying ? 'Verifying...' : 'Verify'}
+              {t(otp.isVerifying ? 'Verifying...' : 'Verify')}
             </button>
           ) : (
             <button type="button" onClick={otp.onSend} disabled={!canSendOtp} className={primaryButtonClass}>
-              {otp.isSending ? 'Sending...' : 'Send OTP'}
+              {t(otp.isSending ? 'Sending...' : 'Send OTP')}
             </button>
           )}
         </div>
@@ -70,8 +72,8 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
           disabled={!canSendOtp}
           className="cursor-pointer text-[14px] font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted disabled:no-underline"
         >
-          {otp.isSending ? 'Sending...' : 'Resend OTP'}
-          {otp.secondsLeft > 0 && ` in ${formatCountdown(otp.secondsLeft)}`}
+          {t(otp.isSending ? 'Sending...' : 'Resend OTP')}
+          {otp.secondsLeft > 0 && ` ${t('in')} ${formatCountdown(otp.secondsLeft)}`}
         </button>
       )}
 

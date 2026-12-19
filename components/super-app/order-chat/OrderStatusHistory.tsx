@@ -7,6 +7,7 @@ import { OrderStatusLogEntry, OrderStatusRequestEntry } from '@/types/order.type
 import { ORDER_STATUS_BOX_LABEL } from './OrderStatusBox';
 import { paidText } from './CloseQuestions';
 import { roleLabelsFor } from '@/lib/role-labels';
+import { translate, useT } from '@/lib/i18n';
 
 const ROLE_LABEL = roleLabelsFor('ADMIN', 'MANAGER', 'COUNSELOR', 'PARTNER', 'SPECIALIST');
 
@@ -19,17 +20,17 @@ const ROLE_LABEL = roleLabelsFor('ADMIN', 'MANAGER', 'COUNSELOR', 'PARTNER', 'SP
 function titleAndText(entry: OrderStatusLogEntry): { title: string; text: string } {
   const paid = paidText(entry.clientPaid, entry.clientPaidAmount);
   const withPaid = (text: string) => [text, paid].filter(Boolean).join('\n');
-  if (entry.fromStatus === entry.toStatus && entry.wasOnHold !== entry.isOnHold) return { title: entry.isOnHold ? 'Hold' : 'Resume', text: withPaid(entry.reason) };
+  if (entry.fromStatus === entry.toStatus && entry.wasOnHold !== entry.isOnHold) return { title: translate(entry.isOnHold ? 'Hold' : 'Resume'), text: withPaid(entry.reason) };
   if (entry.fromStatus === entry.toStatus) {
     const [first, ...rest] = entry.reason.split('\n');
     return { title: first, text: withPaid(rest.join('\n')) };
   }
-  const from = entry.wasOnHold ? 'Hold' : ORDER_STATUS_BOX_LABEL[entry.fromStatus].text;
-  return { title: `${from} → ${ORDER_STATUS_BOX_LABEL[entry.toStatus].text}`, text: withPaid(entry.reason) };
+  const from = translate(entry.wasOnHold ? 'Hold' : ORDER_STATUS_BOX_LABEL[entry.fromStatus].text);
+  return { title: `${from} → ${translate(ORDER_STATUS_BOX_LABEL[entry.toStatus].text)}`, text: withPaid(entry.reason) };
 }
 
 const who = (name: string | null, role: string) =>
-  `${name || ROLE_LABEL[role] || 'Staff'}${ROLE_LABEL[role] && name ? ` (${ROLE_LABEL[role]})` : ''}`;
+  `${name || translate(ROLE_LABEL[role]) || translate('Staff')}${ROLE_LABEL[role] && name ? ` (${translate(ROLE_LABEL[role])})` : ''}`;
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -70,18 +71,18 @@ export function useStatusHistoryItems(orderId: string, showRequests = false): Ti
       by: who(entry.changedByName, entry.changedByRole),
       isMine: entry.isMine === true,
       ...titleAndText(entry),
-      note: entry.approvedByName ? (entry.approvedByName.startsWith('Auto') ? entry.approvedByName : `${entry.approvedByName} (Admin) approved it`) : undefined,
+      note: entry.approvedByName ? (entry.approvedByName.startsWith('Auto') ? entry.approvedByName : `${entry.approvedByName} (${translate('Admin')}) ${translate('approved it')}`) : undefined,
       at: entry.createdAt,
     })),
     ...(showRequests ? requests : [])
       .filter((request) => request.state === 'REJECTED')
       .map((request) => ({
         key: `status-request-${request.id}`,
-        by: `${request.decidedByName || 'Admin'} (Admin)`,
+        by: `${request.decidedByName || translate('Admin')} (${translate('Admin')})`,
         isMine: request.isDecidedByMe === true,
-        title: `${request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel'} request rejected`,
-        text: `Request: ${request.reason}\nAdmin: ${request.decisionNote ?? ''}`,
-        note: `${who(request.requestedByName, request.requestedByRole)} asked for it`,
+        title: `${translate(request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel')} ${translate('request rejected')}`,
+        text: `${translate('Request')}: ${request.reason}\n${translate('Admin')}: ${request.decisionNote ?? ''}`,
+        note: `${who(request.requestedByName, request.requestedByRole)} ${translate('asked for it')}`,
         at: request.decidedAt ?? request.createdAt,
         isRejected: true,
       })),
@@ -91,13 +92,15 @@ export function useStatusHistoryItems(orderId: string, showRequests = false): Ti
 }
 
 function StatusHistoryBubble({ by, isMine, title, text, note, at, isRejected }: Bubble) {
+  const t = useT();
+
   return (
     // As wide as its words (up to 75%), on the side of the one who made the change, like MessageBubble.
     <div
       className={`w-fit max-w-[75%] shrink-0 rounded-[12px] border-l-[3px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'} ${isRejected ? 'border-[#d64545]' : isMine ? 'border-primary' : 'border-secondary'}`}
     >
       {!isMine && <p className="mb-[2px] text-[12px] font-semibold text-muted">{by}</p>}
-      <p className="text-[11px] font-medium text-muted">Status update</p>
+      <p className="text-[11px] font-medium text-muted">{t('Status update')}</p>
       <p className="text-[14px] font-semibold">{title}</p>
       {text && <p className="mt-[2px] whitespace-pre-line break-words text-[13px] font-medium">{text}</p>}
       {note && <p className="mt-[2px] text-[12px] font-medium text-muted">{note}</p>}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { useT } from '@/lib/i18n';
 
 /*
  * The brand's loading mark: the supeer heart (public/brand/icon.svg, drawn inline so it can move). Its two pieces part
@@ -55,10 +56,12 @@ export function BrandLoader({ size = 48 }: { size?: number }) {
 
 /** An area waiting for its data: the brand loader in the middle, with an optional line under it. */
 export function LoadingState({ label, size = 44, className = '' }: { label?: string; size?: number; className?: string }) {
+  const t = useT();
+
   return (
-    <div role="status" aria-live="polite" aria-label={label ?? 'Loading'} className={`flex flex-col items-center justify-center gap-[12px] py-[24px] ${className}`}>
+    <div role="status" aria-live="polite" aria-label={label ? t(label) : t('Loading')} className={`flex flex-col items-center justify-center gap-[12px] py-[24px] ${className}`}>
       <BrandLoader size={size} />
-      {label && <p className="text-[13px] font-medium text-muted">{label}</p>}
+      {label && <p className="text-[13px] font-medium text-muted">{t(label)}</p>}
     </div>
   );
 }

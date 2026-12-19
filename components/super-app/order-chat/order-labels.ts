@@ -1,4 +1,5 @@
 import { Order } from '@/types/order.types';
+import { translate } from '@/lib/i18n';
 
 /**
  * "#A94K2B | @manik05 | Master" - the order id, the partner's username, then their company
@@ -20,7 +21,7 @@ export function formatScheduleDate(isoDate: string): string {
  */
 export function formatScheduleLine(detail: { scheduledDate: string; timeSlot?: string | null }): string {
   const day = formatScheduleDate(detail.scheduledDate);
-  return detail.timeSlot ? `${day} | ${detail.timeSlot}` : `Delivery by ${day}`;
+  return detail.timeSlot ? `${day} | ${detail.timeSlot}` : `${translate('Delivery by')} ${day}`;
 }
 
 /** "11.14 AM": the time under every chat message and card, in the viewer's time zone. */

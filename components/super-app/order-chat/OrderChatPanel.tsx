@@ -1,6 +1,7 @@
 'use client';
 
 import { OngoingCallBar } from '@/components/call/OngoingCallBar';
+import { useT } from '@/lib/i18n';
 import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { useCall } from '@/hooks/useCall';
 import { useState } from 'react';
@@ -53,6 +54,7 @@ interface OrderChatPanelProps {
  * handling it. Messages carry the order id, so they never mix with General Chat.
  */
 export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
+  const t = useT();
   // Who is in this order's chat and how far each has read it: my own messages show who has seen them.
   const readState = useOrderReadState(order.id);
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
@@ -80,7 +82,7 @@ export function OrderChatPanel({ order, userId }: OrderChatPanelProps) {
   const cancelOrder = useMutation({
     mutationFn: () => ordersService.updateStatus(order.id, OrderStatus.CANCELLED),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] }),
-    onError: (error) => toast.error(apiErrorMessage(error, 'This order could not be cancelled')),
+    onError: (error) => toast.error(apiErrorMessage(error, t('This order could not be cancelled'))),
   });
 
   const renderEntry = (entry: TimelineEntry) => {

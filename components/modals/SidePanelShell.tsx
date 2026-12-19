@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -74,6 +75,8 @@ function useOnlyOnePanelOpen(onClose: (() => void) | undefined, blockOutside: bo
  * There is no click-outside-to-close: only the ✕ closes it.
  */
 export function SidePanelShell({ title, onClose, children, blockOutside = false, showStoreBadges = false, stayOpenForOthers = false, titleNote, footer, headerAction }: SidePanelShellProps) {
+  /* Every side panel's header passes through here, so its title translates for the whole app in one place. */
+  const t = useT();
   useOnlyOnePanelOpen(onClose, blockOutside, stayOpenForOthers);
   // The middle canvas makes room beside any open panel (MainCanvasArea); a blocking one also holds back the
   // panels that open by themselves, so it is never covered.
@@ -82,19 +85,19 @@ export function SidePanelShell({ title, onClose, children, blockOutside = false,
     <div className={blockOutside ? SIDE_PANEL_BLOCKING_OVERLAY_CLASS : SIDE_PANEL_OVERLAY_CLASS}>
       <aside
         role="dialog"
-        aria-label={typeof title === 'string' ? title : undefined}
+        aria-label={typeof title === 'string' ? t(title) : undefined}
         className={`auth-drawer-slide-in flex h-full ${SIDE_PANEL_CLASS} flex-col border-l border-line bg-white`}
         style={{ fontFamily: 'var(--font-brand)' }}
       >
         <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center gap-[12px] border-b border-line p-[20px]`}>
           {onClose && (
-            <button type="button" onClick={onClose} aria-label="Close" className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface">
+            <button type="button" onClick={onClose} aria-label={t('Close')} className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface">
               <HugeiconsIcon icon={Cancel01Icon} size={22} strokeWidth={1.8} />
             </button>
           )}
           <h3 className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">
-            {title}
-            {titleNote && <span className="font-normal text-muted"> {titleNote}</span>}
+            {typeof title === 'string' ? t(title) : title}
+            {titleNote && <span className="font-normal text-muted"> {t(titleNote)}</span>}
           </h3>
           {headerAction && <div className="ml-auto shrink-0">{headerAction}</div>}
         </header>

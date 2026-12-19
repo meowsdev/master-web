@@ -11,6 +11,7 @@ import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { ClientProfileHeader } from './ClientProfileHeader';
 import { ChipRow } from './ChipRow';
 import { railIconClass } from './RailIconButton';
+import { useT } from '@/lib/i18n';
 
 
 interface ClientSidebarTopProps {
@@ -87,6 +88,7 @@ export function ClientSidebarTop({
   searchToolbar,
 }: ClientSidebarTopProps) {
   const filterChips: FilterChip[] = ['All', ...categoryNames];
+  const t = useT();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   // With a toolbar the search is an icon until opened (and stays open while it has words in it).
@@ -129,15 +131,15 @@ export function ClientSidebarTop({
               >
                 {/* A soft light sweeps left to right across it, like the Tap to Schedule bar. */}
                 <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-                <span className="relative">Join Now</span>
+                <span className="relative">{t('Join Now')}</span>
               </button>
               {/* A visitor can order too: the form ends with their number and OTP, which signs them in. */}
               {onStartNewOrder && (
                 <button
                   type="button"
                   onClick={onStartNewOrder}
-                  title="Start a new order"
-                  aria-label="Start a new order"
+                  title={t('Start a new order')}
+                  aria-label={t('Start a new order')}
                   className="btn-raised btn-warm flex size-[40px] cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
                 >
                   <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2.5} />
@@ -147,10 +149,10 @@ export function ClientSidebarTop({
           )}
           {isAuthenticated && (
             <div className="flex items-center gap-[8px] md:hidden">
-              <button type="button" onClick={onOpenOrders} title="My Orders & History" className="size-[36px] cursor-pointer">
+              <button type="button" onClick={onOpenOrders} title={t('My Orders & History')} className="size-[36px] cursor-pointer">
                 <span className={railIconClass(false)}><HugeiconsIcon icon={ShoppingBag02Icon} size={22} strokeWidth={1.7} /></span>
               </button>
-              <button type="button" onClick={onOpenAccount} title="Edit profile" className="size-[36px] cursor-pointer">
+              <button type="button" onClick={onOpenAccount} title={t('Edit profile')} className="size-[36px] cursor-pointer">
                 <span className={railIconClass(false)}><HugeiconsIcon icon={UserIcon} size={22} strokeWidth={1.7} /></span>
               </button>
             </div>
@@ -183,8 +185,8 @@ export function ClientSidebarTop({
             <button
               type="button"
               onClick={() => (isSearchIcon ? setIsSearchOpen(true) : searchInputRef.current?.focus())}
-              title="Search"
-              aria-label="Search"
+              title={t('Search')}
+              aria-label={t('Search')}
               aria-expanded={!isSearchIcon}
               className={`flex shrink-0 cursor-pointer items-center justify-center text-muted ${isSearchIcon ? 'size-[40px]' : 'size-[24px]'}`}
             >
@@ -204,7 +206,7 @@ export function ClientSidebarTop({
                 if (event.key === 'Escape') closeSearch();
               }}
               id="service-search-input"
-              placeholder={searchPlaceholder}
+              placeholder={t(searchPlaceholder)}
               tabIndex={isSearchIcon ? -1 : undefined}
               className={`min-w-0 flex-1 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-muted ${isSearchIcon ? 'w-0' : 'ml-[10px]'}`}
             />
@@ -214,8 +216,8 @@ export function ClientSidebarTop({
                 // Keeps the input's blur from closing the bar before this click lands.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={closeSearch}
-                title="Close search"
-                aria-label="Close search"
+                title={t('Close search')}
+                aria-label={t('Close search')}
                 className="flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-white"
               >
                 <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2} />
@@ -239,7 +241,7 @@ export function ClientSidebarTop({
           onFocus={onSearchFocus}
           onBlur={onSearchBlur}
           id="service-search-input"
-          placeholder={searchPlaceholder}
+          placeholder={t(searchPlaceholder)}
           className="w-full bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-muted"
         />
       </label>
@@ -250,7 +252,7 @@ export function ClientSidebarTop({
       {/* Many categories overflow the row: wheel, drag and the arrows all scroll it sideways. */}
       {hideChips ? <div className="h-[2px]" /> : <ChipRow
         label="categories"
-        chips={filterChips.map((chip) => ({ id: chip, label: chipCounts?.[chip] !== undefined ? `${chip} (${chipCounts[chip]})` : chip }))}
+        chips={filterChips.map((chip) => ({ id: chip, label: chipCounts?.[chip] !== undefined ? `${t(chip)} (${chipCounts[chip]})` : chip }))}
         activeId={activeFilterChip}
         onSelect={onSelectFilterChip}
         trailing={chipsTrailing}

@@ -3,6 +3,7 @@
 import React, { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHorizontalScroll } from '@/hooks/useHorizontalScroll';
+import { useT } from '@/lib/i18n';
 
 /** One filter chip: selected = the airy brand tint (`chip-soft`), not selected = #CECECE border and muted text. */
 export const filterChipClass = (isActive: boolean) =>
@@ -34,15 +35,20 @@ interface ChipRowProps<T extends string> {
  */
 export function ChipRow<T extends string>({ chips, activeId, onSelect, label, trailing, rowClassName = 'px-[16px] py-[12px]', onChipContextMenu }: ChipRowProps<T>) {
   const { ref, canScrollLeft, canScrollRight, scrollByAmount, wasDragged } = useHorizontalScroll<HTMLDivElement>();
+  /*
+   * Every filter row in the app comes through here, so translating the label once covers them all. A chip whose
+   * label is data (a category an admin typed) is simply not in the dictionary and passes through untouched.
+   */
+  const t = useT();
 
   return (
     <div className="relative">
       {canScrollLeft && (
-        <button type="button" aria-label={`Scroll ${label} left`} onClick={() => scrollByAmount(-160)} className={`${arrowClass} left-0`}>
+        <button type="button" aria-label={`${t(label)}: ${t('Scroll left')}`} onClick={() => scrollByAmount(-160)} className={`${arrowClass} left-0`}>
           <ChevronLeft className="size-[16px]" />
         </button>
       )}
-      <div ref={ref} role="tablist" aria-label={label} className={`no-scrollbar flex cursor-grab select-none items-center gap-[8px] overflow-x-auto active:cursor-grabbing ${rowClassName}`}>
+      <div ref={ref} role="tablist" aria-label={t(label)} className={`no-scrollbar flex cursor-grab select-none items-center gap-[8px] overflow-x-auto active:cursor-grabbing ${rowClassName}`}>
         {chips.map((chip) => (
           <button
             key={chip.id}
@@ -63,13 +69,13 @@ export function ChipRow<T extends string>({ chips, activeId, onSelect, label, tr
             className={`${filterChipClass(activeId === chip.id)}${chip.icon ? ' flex items-center gap-[6px] pl-[6px]' : ''}`}
           >
             {chip.icon && <span className="flex size-[24px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface text-[14px]">{chip.icon}</span>}
-            {chip.label}
+            {t(chip.label)}
           </button>
         ))}
         {trailing}
       </div>
       {canScrollRight && (
-        <button type="button" aria-label={`Scroll ${label} right`} onClick={() => scrollByAmount(160)} className={`${arrowClass} right-0`}>
+        <button type="button" aria-label={`${t(label)}: ${t('Scroll right')}`} onClick={() => scrollByAmount(160)} className={`${arrowClass} right-0`}>
           <ChevronRight className="size-[16px]" />
         </button>
       )}

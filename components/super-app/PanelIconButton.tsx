@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
 import { railIconClass } from './RailIconButton';
 
@@ -25,6 +26,8 @@ interface PanelIconButtonProps {
 }
 
 export function PanelIconButton({ icon, label, onClick, isActive = false, disabled = false, role, badge }: PanelIconButtonProps) {
+  const t = useT();
+
   return (
     <button
       type="button"
@@ -32,8 +35,8 @@ export function PanelIconButton({ icon, label, onClick, isActive = false, disabl
       aria-checked={role === 'switch' ? isActive : undefined}
       onClick={onClick}
       disabled={disabled}
-      title={label}
-      aria-label={label}
+      title={t(label)}
+      aria-label={t(label)}
       className={railIconClass(isActive)}
     >
       <HugeiconsIcon icon={icon} size={22} strokeWidth={isActive ? 2 : 1.7} />

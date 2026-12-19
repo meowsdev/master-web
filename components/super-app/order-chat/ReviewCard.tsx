@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { reviewService } from '@/services/review.service';
@@ -15,6 +16,7 @@ import { apiErrorMessage } from '@/lib/api-error';
  * with when it will be published. Once the time is over without one: a short note.
  */
 export function ReviewCard({ order, userId }: { order: Order; userId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const sentReview = order.partnerReview;
   const [rating, setRating] = useState(0);
@@ -23,10 +25,10 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
   const submitReview = useMutation({
     mutationFn: () => reviewService.createReview({ orderId: order.id, clientRating: rating, reviewComment: comment.trim() || undefined }),
     onSuccess: () => {
-      toast.success('Thank you for your review!');
+      toast.success(t('Thank you for your review!'));
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] });
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The review could not be sent')),
+    onError: (error) => toast.error(apiErrorMessage(error, t('The review could not be sent'))),
   });
 
   if (sentReview) {
@@ -40,13 +42,13 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
   }
 
   if (!isReviewOpen(order)) {
-    return <ReviewCardShell title="Review" hint="The time to review this order has passed." />;
+    return <ReviewCardShell title="Review" hint={t('The time to review this order has passed.')} />;
   }
 
   return (
     <ReviewCardShell
       title="Tell us what you think"
-      hint={order.counterpartReviewed ? 'The service provider rated you. Both reviews become visible once you give yours.' : 'How was the work?'}
+      hint={t(order.counterpartReviewed ? 'The service provider rated you. Both reviews become visible once you give yours.' : 'How was the work?')}
       footer={<ReviewSubmitButton label={submitReview.isPending ? 'Sending...' : 'Send the review'} disabled={rating === 0 || submitReview.isPending} onClick={() => submitReview.mutate()} />}
     >
       <StarRow value={rating} onChange={setRating} />

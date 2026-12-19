@@ -1,6 +1,7 @@
 'use client';
 
 import { KeyboardEvent, MouseEvent } from 'react';
+import { useT } from '@/lib/i18n';
 import { Order, OrderPerson, OrderPersonRole } from '@/types/order.types';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -47,7 +48,8 @@ interface PersonButtonProps {
 }
 
 function PersonButton({ person, sizeClass, className = '', asSpan, onOpen, children }: PersonButtonProps) {
-  const title = `${ORDER_PEOPLE_LABEL[person.role]}: ${person.name ?? ''}`.trim();
+  const t = useT();
+  const title = `${t(ORDER_PEOPLE_LABEL[person.role])}: ${person.name ?? ''}`.trim();
   const open = (event: MouseEvent | KeyboardEvent) => {
     event.stopPropagation();
     event.preventDefault();

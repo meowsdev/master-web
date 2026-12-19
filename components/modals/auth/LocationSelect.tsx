@@ -1,4 +1,7 @@
+'use client';
+
 import { ChevronDown } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 import type { LucideIcon } from 'lucide-react';
 
 interface SelectOption {
@@ -17,6 +20,8 @@ interface LocationSelectProps {
 
 /* Native <select> dressed as the Figma underlined dropdown (keeps keyboard + mobile pickers). */
 export function LocationSelect({ icon: Icon, placeholder, options, value, onChange, disabled }: LocationSelectProps) {
+  const t = useT();
+
   return (
     <div className="flex w-full items-center gap-[12px]">
       <Icon className="size-[24px] shrink-0 text-ink" strokeWidth={1.5} />
@@ -29,7 +34,7 @@ export function LocationSelect({ icon: Icon, placeholder, options, value, onChan
             value === null ? 'text-muted' : 'text-ink'
           }`}
         >
-          <option value="">{placeholder}</option>
+          <option value="">{t(placeholder)}</option>
           {options.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}

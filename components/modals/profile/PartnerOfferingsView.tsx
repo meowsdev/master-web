@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services/catalog.service';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
@@ -49,6 +50,7 @@ export interface OfferedService {
  * under their category (AC, BC, ...), the same way the edit dropdown groups them.
  */
 export function OfferedServicesView({ title, services, isLoading, emptyText }: { title: string; services: OfferedService[]; isLoading: boolean; emptyText: string }) {
+  const t = useT();
   // Same key as the edit section's list, so the category of each main service is usually cached already.
   const { data: catalogMains = [], isLoading: isLoadingMains } = useQuery({
     queryKey: ['partner-skill-main-services'],
@@ -73,11 +75,11 @@ export function OfferedServicesView({ title, services, isLoading, emptyText }: {
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
-      <h4 className="text-[16px] font-semibold text-ink">{title}</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{t(title)}</h4>
       {isLoading || (services.length > 0 && isLoadingMains) ? (
         <LoadingState />
       ) : groups.length === 0 ? (
-        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{emptyText}</p>
+        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{t(emptyText)}</p>
       ) : (
         <GroupList groups={groups} />
       )}
@@ -87,6 +89,7 @@ export function OfferedServicesView({ title, services, isLoading, emptyText }: {
 
 /** Read-only "Where I work" list: upazilas as chips under their district (names from the cached location lists). */
 export function ServiceAreasView({ title, areas, isLoading, emptyText }: { title: string; areas: { districtId: number; upazilaId: number }[]; isLoading: boolean; emptyText: string }) {
+  const t = useT();
   const { districts } = useLocationOptions(null);
   const districtIds = useMemo(() => [...new Set(areas.map((area) => area.districtId))], [areas]);
 
@@ -113,11 +116,11 @@ export function ServiceAreasView({ title, areas, isLoading, emptyText }: { title
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
-      <h4 className="text-[16px] font-semibold text-ink">{title}</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{t(title)}</h4>
       {isLoading ? (
         <LoadingState />
       ) : groups.length === 0 ? (
-        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{emptyText}</p>
+        <p className="mt-[8px] text-[13px] font-semibold text-[#b7791f]">{t(emptyText)}</p>
       ) : (
         <GroupList groups={groups} />
       )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
+import { useT } from '@/lib/i18n';
 import { SavedOrderPlace, usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -19,6 +20,7 @@ interface PlaceOrderPanelProps {
 
 /* Right-hand "Place Order" panel (replaces the old booking popup). Mounted only while open, so it always starts fresh. */
 export function PlaceOrderPanel({ initialServiceId, onClose, onPlaced }: PlaceOrderPanelProps) {
+  const t = useT();
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
 
@@ -61,11 +63,11 @@ export function PlaceOrderPanel({ initialServiceId, onClose, onPlaced }: PlaceOr
             disabled={!state.isReady || state.isSubmitting}
             className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
           >
-            {state.isSubmitting ? 'Placing order...' : 'Confirm Order'}
+            {t(state.isSubmitting ? 'Placing order...' : 'Confirm Order')}
           </button>
         </div>
         {!state.isReady && state.missingFields.length > 0 && (
-          <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {state.missingFields.join(', ')}</p>
+          <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed')}: {state.missingFields.map((field) => t(field)).join(', ')}</p>
         )}
       </div>
     </SidePanelShell>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -42,11 +43,12 @@ const answerKey = (paid: PaidAnswer, costs: CostsAnswer, isCancel: boolean) =>
  * history. Or the admin sends it back (Reject) with a note the partner sees, and the partner asks again.
  */
 export function StatusRequestReviewPanel({ order, onClose }: { order: Order; onClose: () => void }) {
+  const t = useT();
   const request = order.statusRequests?.[0];
   if (!request) {
     return (
       <SidePanelShell title="Review request" onClose={onClose}>
-        <p className="text-[14px] font-medium text-muted">No request is waiting.</p>
+        <p className="text-[14px] font-medium text-muted">{t('No request is waiting.')}</p>
       </SidePanelShell>
     );
   }
@@ -57,6 +59,7 @@ export function StatusRequestReviewPanel({ order, onClose }: { order: Order; onC
 }
 
 function RequestReview({ order, request, onClose }: { order: Order; request: PendingOrderStatusRequest; onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [isRejecting, setIsRejecting] = useState(false);
   const [rejectNote, setRejectNote] = useState('');
@@ -65,8 +68,8 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
   const [costs, setCosts] = useState<CostsAnswer>(() => sentCosts(request));
 
   const isCancel = !request.onHold;
-  const asked = isCancel ? 'Cancel' : 'Hold';
-  const who = request.requestedByName || ROLE_LABEL[request.requestedByRole] || 'Partner';
+  const asked = t(isCancel ? 'Cancel' : 'Hold');
+  const who = request.requestedByName || t(ROLE_LABEL[request.requestedByRole] ?? '') || t('Partner');
   const paidAmount = paid.paid ? Number(paid.amount) || 0 : 0;
   // Parts costs count only on a cancel the client paid for.
   const withCosts = isCancel && paid.paid === true;
@@ -105,26 +108,26 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
     },
     onSuccess: () => {
       refresh();
-      toast.success('Approved');
+      toast.success(t('Approved'));
       onClose();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'It could not be approved')),
+    onError: (error) => toast.error(apiErrorMessage(error, t('It could not be approved'))),
   });
   const reject = useMutation({
     mutationFn: () => ordersService.rejectStatusRequest(request.id, rejectNote.trim()),
     onSuccess: () => {
       refresh();
-      toast.success('The request was sent back');
+      toast.success(t('The request was sent back'));
       onClose();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The request could not be sent back')),
+    onError: (error) => toast.error(apiErrorMessage(error, t('The request could not be sent back'))),
   });
   const isBusy = approve.isPending || reject.isPending;
 
   return (
-    <SidePanelShell title={`${asked} request`} onClose={onClose}>
+    <SidePanelShell title={`${asked} ${t('request')}`} onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
-        Look at everything. If the money or the costs are wrong, change them below, then approve or send it back. The order becomes {asked} only once you approve.
+        {t('Look at everything. If the money or the costs are wrong, change them below, then approve or send it back. The order becomes')} {asked} {t('only once you approve.')}
       </p>
       {order.partner?.autoApproveRequests && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">{autoApproveText(request.createdAt)}</p>
@@ -133,12 +136,12 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
         <ReviewRow label="Asked by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
         <ReviewRow label="What was asked" value={asked} />
-        <p className="mt-[8px] text-ink">Reason: &ldquo;{request.reason}&rdquo;</p>
+        <p className="mt-[8px] text-ink">{t('Reason')}: &ldquo;{request.reason}&rdquo;</p>
         {/* A hold's follow-up with the client: it goes on the order when approved (the partner's to keep). */}
-        {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">Follow-up: {formatFollowUpAt(request.followUpAt)}</p>}
+        {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">{t('Follow-up')}: {formatFollowUpAt(request.followUpAt)}</p>}
         <p className="mt-[8px]">
-          {who} wrote: {sentText ?? 'nothing was said about money (sent from an old app)'}
-          {sentCostsTotal > 0 ? `, costs ${formatTaka(sentCostsTotal)}` : ''}
+          {who} {t('wrote')}: {sentText ?? t('nothing was said about money (sent from an old app)')}
+          {sentCostsTotal > 0 ? `, ${t('costs')} ${formatTaka(sentCostsTotal)}` : ''}
         </p>
       </div>
 
@@ -154,7 +157,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
 
       {isCancel && (
         <div className="mt-[12px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-          <p className="font-semibold text-ink">The amounts once you approve</p>
+          <p className="font-semibold text-ink">{t('The amounts once you approve')}</p>
           {paidAmount > 0 ? (
             <>
               <ReviewRow label="Money the client paid (cash)" value={formatTaka(paidAmount)} />
@@ -165,20 +168,20 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
               <ReviewRow label={costsTotal > 0 ? 'The partner gets (costs + their share)' : 'The partner gets'} value={formatTaka(paidAmount - commission)} />
             </>
           ) : (
-            <p className="mt-[6px]">{paid.paid === false ? 'No commission will be taken.' : 'Without an answer about the money there is nothing to work out.'}</p>
+            <p className="mt-[6px]">{t(paid.paid === false ? 'No commission will be taken.' : 'Without an answer about the money there is nothing to work out.')}</p>
           )}
         </div>
       )}
 
       {isEdited && isAnswered && (
         <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
-          You changed the amounts {who} wrote. Approving uses these new amounts, and the change is written in the status history.
+          {t('You changed the amounts')} {who} {t('wrote. Approving uses these new amounts, and the change is written in the status history.')}
         </p>
       )}
 
       {isCancel && advancePaid > 0 && (
         <p className="mt-[12px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">
-          The client paid {formatTaka(advancePaid)} in advance in the app. Cancelling does not refund it on its own.
+          {t('The client paid')} {formatTaka(advancePaid)} {t('in advance in the app. Cancelling does not refund it on its own.')}
         </p>
       )}
 
@@ -190,12 +193,12 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
             onChange={(event) => setRejectNote(event.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Why send it back? They can fix it and send again."
+            placeholder={t('Why send it back? They can fix it and send again.')}
             className="w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[12px] flex justify-center gap-[10px]">
             <button type="button" onClick={() => setIsRejecting(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink hover:bg-surface">
-              Back
+              {t('Back')}
             </button>
             <button
               type="button"
@@ -203,7 +206,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
               onClick={() => reject.mutate()}
               className="h-[40px] cursor-pointer rounded-[10px] bg-[#d64545] px-[20px] text-[14px] font-semibold text-white hover:bg-[#d64545]/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {reject.isPending ? '...' : 'Send back'}
+              {reject.isPending ? '...' : t('Send back')}
             </button>
           </div>
         </div>
@@ -214,12 +217,12 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
             onChange={(event) => setAdminNote(event.target.value)}
             maxLength={300}
             rows={2}
-            placeholder="Note (optional)"
+            placeholder={t('Note (optional)')}
             className="mt-[16px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[16px] flex justify-center gap-[10px]">
             <button type="button" disabled={isBusy} onClick={() => setIsRejecting(true)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink hover:bg-surface">
-              Send back
+              {t('Send back')}
             </button>
             <button
               type="button"
@@ -227,7 +230,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
               onClick={() => approve.mutate()}
               className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
-              {approve.isPending ? 'Approving...' : isEdited && isAnswered ? 'Approve with changes' : 'Approve'}
+              {t(approve.isPending ? 'Approving...' : isEdited && isAnswered ? 'Approve with changes' : 'Approve')}
             </button>
           </div>
         </>

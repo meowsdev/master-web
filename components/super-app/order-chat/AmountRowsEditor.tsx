@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Delete02Icon, Note01Icon } from '@hugeicons/core-free-icons';
 import { OrderField, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { useT } from '@/lib/i18n';
 
 /** One "what + how much" line while it is being typed. */
 export interface AmountRow {
@@ -39,6 +40,7 @@ interface AmountRowsEditorProps {
 
 /* Editable "item + amount" lines with add / remove. Used for extra charges, job costs and the admin's cost review. */
 export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, maxRows = 10, amountPlaceholder = '৳ amount' }: AmountRowsEditorProps) {
+  const t = useT();
   const updateRow = (index: number, changes: Partial<AmountRow>) => onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
 
   return (
@@ -46,28 +48,28 @@ export function AmountRowsEditor({ rows, onChange, labelPlaceholder, addLabel, m
       {rows.map((row, index) => (
         <div key={index}>
         <OrderField icon={Note01Icon}>
-          <input value={row.label} onChange={(event) => updateRow(index, { label: event.target.value })} maxLength={100} placeholder={labelPlaceholder} className={fieldControlClass} />
+          <input value={row.label} onChange={(event) => updateRow(index, { label: event.target.value })} maxLength={100} placeholder={t(labelPlaceholder)} className={fieldControlClass} />
           <input
             inputMode="numeric"
             value={row.amount}
             onChange={(event) => updateRow(index, { amount: event.target.value.replace(/\D/g, '').slice(0, 7) })}
-            placeholder={amountPlaceholder}
-            aria-label="Amount"
+            placeholder={t(amountPlaceholder)}
+            aria-label={t('Amount')}
             className={`${fieldControlClass} max-w-[110px] flex-none text-right`}
           />
           {rows.length > 1 && (
-            <button type="button" onClick={() => onChange(rows.filter((_, rowIndex) => rowIndex !== index))} aria-label="Remove" className="cursor-pointer text-[#d64545]">
+            <button type="button" onClick={() => onChange(rows.filter((_, rowIndex) => rowIndex !== index))} aria-label={t('Remove')} className="cursor-pointer text-[#d64545]">
               <HugeiconsIcon icon={Delete02Icon} size={18} />
             </button>
           )}
         </OrderField>
-        {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">Charged to the client: {formatTaka(row.soldFor)}</p>}
+        {row.soldFor !== undefined && <p className="mb-[6px] text-[12px] font-medium text-muted">{t('Charged to the client')}: {formatTaka(row.soldFor)}</p>}
         </div>
       ))}
 
       {rows.length < maxRows && (
         <button type="button" onClick={() => onChange([...rows, EMPTY_AMOUNT_ROW])} className="mt-[14px] flex cursor-pointer items-center gap-[6px] text-[14px] font-semibold text-primary">
-          <HugeiconsIcon icon={Add01Icon} size={16} /> {addLabel}
+          <HugeiconsIcon icon={Add01Icon} size={16} /> {t(addLabel)}
         </button>
       )}
     </>

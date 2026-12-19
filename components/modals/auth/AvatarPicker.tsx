@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { Camera, Check } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -24,6 +25,7 @@ interface AvatarPickerProps {
  * old profile editor offered.
  */
 export function AvatarPicker({ photoUrl, onChange }: AvatarPickerProps) {
+  const t = useT();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   return (
@@ -31,11 +33,11 @@ export function AvatarPicker({ photoUrl, onChange }: AvatarPickerProps) {
       <button
         type="button"
         onClick={() => setIsPickerOpen((isOpen) => !isOpen)}
-        aria-label="Change profile photo"
+        aria-label={t('Change profile photo')}
         className="relative flex size-[120px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-surface"
       >
         {photoUrl ? (
-          <Image src={photoUrl} alt="Profile photo" width={120} height={120} unoptimized className="size-full object-cover" />
+          <Image src={photoUrl} alt={t('Profile photo')} width={120} height={120} unoptimized className="size-full object-cover" />
         ) : (
           <Camera className="size-[40px] text-ink" strokeWidth={1.5} />
         )}
@@ -67,7 +69,7 @@ export function AvatarPicker({ photoUrl, onChange }: AvatarPickerProps) {
           </div>
           <input
             type="url"
-            placeholder="Paste image URL (https://...)"
+            placeholder={t('Paste image URL (https://...)')}
             value={photoUrl && !AVATAR_PRESETS.includes(photoUrl) ? photoUrl : ''}
             onChange={(event) => onChange(event.target.value.trim() || null)}
             className="w-full border-b border-line bg-transparent pb-[8px] text-[14px] text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"

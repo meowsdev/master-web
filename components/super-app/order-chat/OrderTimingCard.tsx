@@ -5,6 +5,7 @@ import { useOrderTiming } from '@/hooks/useOrderTiming';
 import { formatDhakaTime, formatDuration, hoursTextToMinutes, sanitizeHoursInput } from '@/lib/duration';
 import { arrivalOpensAt, awaitsArrival } from '@/lib/order-countdown';
 import { chatActionClass } from './chat-action';
+import { useT } from '@/lib/i18n';
 import { Order, OrderStatus, OrderTimeExtension, TimeExtensionKind } from '@/types/order.types';
 
 type Viewer = 'CLIENT' | 'PARTNER' | 'ADMIN';
@@ -46,6 +47,7 @@ const lateBadge = `${badgeClass} bg-[#fdecec] text-[#d64545]`;
  * - The client can say the partner did not actually come; an admin decides.
  */
 export function OrderTimingCard({ order, userId, viewer, canResolveDispute = false }: { order: Order; userId: string; viewer: Viewer; canResolveDispute?: boolean }) {
+  const t = useT();
   const timing = order.timing;
   const now = useNow();
   const { extensions, markArrived, requestExtension, respond, disputeArrival, resolveDispute } = useOrderTiming(order, userId);
@@ -75,62 +77,62 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
 
   const phaseBadge = isDone ? (
     <span className={`${badgeClass} ${timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'bg-[#fff4e5] text-[#b7791f]' : 'bg-secondary text-ink'}`}>
-      {timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'Finished late' : 'On time'}
+      {t(timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'Finished late' : 'On time')}
     </span>
   ) : isOnHold ? (
-    <span className={`${badgeClass} bg-[#fff4e5] text-[#b7791f]`}>Hold: the clock is stopped</span>
+    <span className={`${badgeClass} bg-[#fff4e5] text-[#b7791f]`}>{t('Hold: the clock is stopped')}</span>
   ) : isArrivalLate ? (
-    <span className={lateBadge}>{formatDuration(arrivalLateMin)} late to arrive</span>
+    <span className={lateBadge}>{formatDuration(arrivalLateMin)} {t('late to arrive')}</span>
   ) : isWorkLate ? (
-    <span className={lateBadge}>{formatDuration(workLateMin)} late on the work</span>
+    <span className={lateBadge}>{formatDuration(workLateMin)} {t('late on the work')}</span>
   ) : timing.arrivedAt ? (
-    <span className={`${badgeClass} bg-secondary text-ink`}>Work in progress</span>
+    <span className={`${badgeClass} bg-secondary text-ink`}>{t('Work in progress')}</span>
   ) : (
-    <span className={`${badgeClass} bg-surface text-muted`}>Waiting for arrival</span>
+    <span className={`${badgeClass} bg-surface text-muted`}>{t('Waiting for arrival')}</span>
   );
 
   return (
     <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
       <div className="mb-[8px] flex items-center justify-between gap-[8px]">
-        <p className="text-[15px] font-semibold text-ink">Schedule</p>
+        <p className="text-[15px] font-semibold text-ink">{t('Schedule')}</p>
         {phaseBadge}
       </div>
 
       <div className="flex flex-col gap-[4px] text-[13px] text-ink">
         <p>
-          <span className="text-muted">Arrival window: </span>
+          <span className="text-muted">{t('Arrival window')}: </span>
           {formatDhakaTime(timing.slotStart)} – {formatDhakaTime(timing.slotEnd, false)}
         </p>
         {!timing.arrivedAt && timing.arriveBy !== timing.slotEnd && (
           <p>
-            <span className="text-muted">Must arrive by: </span>
+            <span className="text-muted">{t('Must arrive by')}: </span>
             {formatDhakaTime(timing.arriveBy)}
           </p>
         )}
         {timing.arrivedAt && (
           <p>
-            <span className="text-muted">Arrived: </span>
+            <span className="text-muted">{t('Arrived')}: </span>
             {formatDhakaTime(timing.arrivedAt)}
-            {timing.arrivalLateMin > 0 && <span className="text-[#d64545]"> ({formatDuration(timing.arrivalLateMin)} late)</span>}
+            {timing.arrivalLateMin > 0 && <span className="text-[#d64545]"> ({formatDuration(timing.arrivalLateMin)} {t('late')})</span>}
           </p>
         )}
         <p>
-          <span className="text-muted">Work time: </span>
+          <span className="text-muted">{t('Work time')}: </span>
           {formatDuration(timing.workMinutes)}
           {timing.finishBy && (
             <>
-              <span className="text-muted">, must finish by </span>
+              <span className="text-muted">, {t('must finish by')} </span>
               {formatDhakaTime(timing.finishBy)}
-              {!isDone && !isOnHold && !isWorkLate && <span className="text-muted"> ({formatDuration(minutesUntil(timing.finishBy, now))} left)</span>}
+              {!isDone && !isOnHold && !isWorkLate && <span className="text-muted"> ({formatDuration(minutesUntil(timing.finishBy, now))} {t('left')})</span>}
             </>
           )}
         </p>
-        {isDone && timing.workLateMin > 0 && <p className="text-[#d64545]">The work finished {formatDuration(timing.workLateMin)} late.</p>}
+        {isDone && timing.workLateMin > 0 && <p className="text-[#d64545]">{t('The work finished')} {formatDuration(timing.workLateMin)} {t('late.')}</p>}
       </div>
 
       {viewer === 'ADMIN' && timing.needsReassign && (
         <p className="mt-[10px] rounded-[8px] bg-[#fdecec] px-[10px] py-[8px] text-[12px] font-semibold text-[#d64545]">
-          The partner is more than 2 hours late and has not arrived. Talk to them, or give the order to another partner.
+          {t('The partner is more than 2 hours late and has not arrived. Talk to them, or give the order to another partner.')}
         </p>
       )}
 
@@ -143,13 +145,13 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             onClick={() => markArrived.mutate()}
             className={`mt-[12px] w-full ${chatActionClass}`}
           >
-            {markArrived.isPending ? 'Saving...' : 'Arrived, start work'}
+            {t(markArrived.isPending ? 'Saving...' : 'Arrived, start work')}
           </button>
           <p className="mt-[6px] text-[12px] text-muted">
             {timing.canMarkArrived
-              ? 'Tap this once you reach the client’s home. The work clock starts then.'
-              : `It can be tapped from ${formatDhakaTime(arrivalOpensAt(timing.slotStart))}.`}
-            {order.isPricePending && ' The price can be sent after you arrive.'}
+              ? t('Tap this once you reach the client’s home. The work clock starts then.')
+              : `${t('It can be tapped from')} ${formatDhakaTime(arrivalOpensAt(timing.slotStart))}.`}
+            {order.isPricePending && ` ${t('The price can be sent after you arrive.')}`}
           </p>
         </>
       )}
@@ -164,16 +166,16 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               <div key={extension.id} className={`rounded-[10px] border p-[10px] ${isOpen ? 'border-primary' : 'border-line'}`}>
                 <div className="flex items-center justify-between gap-[8px]">
                   <p className="text-[13px] font-semibold text-ink">
-                    Asking for {formatDuration(extension.minutes)} more {extension.kind === 'ARRIVAL' ? 'to arrive' : 'to finish the work'}
+                    {t('Asking for')} {formatDuration(extension.minutes)} {t('more')} {t(extension.kind === 'ARRIVAL' ? 'to arrive' : 'to finish the work')}
                   </p>
                   <span className={`${badgeClass} ${isOpen ? 'bg-[#fff4e5] text-[#b7791f]' : extension.status === 'DECLINED' ? 'bg-surface text-muted' : 'bg-secondary text-ink'}`}>
-                    {EXTENSION_STATUS_LABEL[extension.status]}
+                    {t(EXTENSION_STATUS_LABEL[extension.status])}
                   </span>
                 </div>
                 <p className="mt-[4px] text-[12px] text-muted">
                   “{extension.reason}”{extension.requestedByName ? `: ${extension.requestedByName}` : ''}
                 </p>
-                {isOpen && <p className="mt-[4px] text-[12px] text-muted">Accepted automatically if nobody answers by {formatDhakaTime(extension.autoAcceptAt, false)}.</p>}
+                {isOpen && <p className="mt-[4px] text-[12px] text-muted">{t('Accepted automatically if nobody answers by')} {formatDhakaTime(extension.autoAcceptAt, false)}.</p>}
                 {canAnswer && (
                   <div className="mt-[8px] flex gap-[8px]">
                     <button
@@ -182,7 +184,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                       onClick={() => respond.mutate({ id: extension.id, accept: false })}
                       className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed"
                     >
-                      No
+                      {t('No')}
                     </button>
                     <button
                       type="button"
@@ -190,7 +192,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                       onClick={() => respond.mutate({ id: extension.id, accept: true })}
                       className={`flex-1 ${chatActionClass}`}
                     >
-                      Accept
+                      {t('Accept')}
                     </button>
                   </div>
                 )}
@@ -219,12 +221,12 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               );
             }}
           >
-            <p className="text-[13px] font-semibold text-ink">{kind === 'ARRIVAL' ? 'Ask for more time to arrive' : 'Ask for more time to finish the work'}</p>
+            <p className="text-[13px] font-semibold text-ink">{t(kind === 'ARRIVAL' ? 'Ask for more time to arrive' : 'Ask for more time to finish the work')}</p>
             <input
               inputMode="decimal"
               value={askHours}
               onChange={(event) => setAskHours(sanitizeHoursInput(event.target.value))}
-              placeholder="How many hours? (e.g. 1 or 1.5, at most 8)"
+              placeholder={t('How many hours? (e.g. 1 or 1.5, at most 8)')}
               className="h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
             <textarea
@@ -232,20 +234,20 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               onChange={(event) => setAskReason(event.target.value)}
               maxLength={300}
               rows={2}
-              placeholder={kind === 'ARRIVAL' ? 'Why? (e.g. traffic jam, stuck on an earlier job)' : 'Why? (e.g. the job is big, parts are needed)'}
+              placeholder={t(kind === 'ARRIVAL' ? 'Why? (e.g. traffic jam, stuck on an earlier job)' : 'Why? (e.g. the job is big, parts are needed)')}
               className="w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
-            <p className="text-[12px] text-muted">If the client accepts, the deadline moves; with no answer in 30 minutes it is accepted automatically. You can ask at most twice each time.</p>
+            <p className="text-[12px] text-muted">{t('If the client accepts, the deadline moves; with no answer in 30 minutes it is accepted automatically. You can ask at most twice each time.')}</p>
             <div className="flex gap-[8px]">
               <button type="button" onClick={() => setIsAsking(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!isAskValid || requestExtension.isPending}
                 className={`flex-1 ${chatActionClass}`}
               >
-                {requestExtension.isPending ? 'Sending...' : 'Send the request'}
+                {t(requestExtension.isPending ? 'Sending...' : 'Send the request')}
               </button>
             </div>
           </form>
@@ -255,7 +257,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             onClick={() => setIsAsking(true)}
             className="mt-[10px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface"
           >
-            {kind === 'ARRIVAL' ? 'Running late? Ask for more time' : 'Need more time on the work? Ask for it'}
+            {t(kind === 'ARRIVAL' ? 'Running late? Ask for more time' : 'Need more time on the work? Ask for it')}
           </button>
         ))}
 
@@ -264,11 +266,11 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
           type="button"
           disabled={disputeArrival.isPending}
           onClick={() => {
-            if (window.confirm('Did the partner really not come? An admin will look into it.')) disputeArrival.mutate();
+            if (window.confirm(t('Did the partner really not come? An admin will look into it.'))) disputeArrival.mutate();
           }}
           className="mt-[10px] w-full cursor-pointer text-center text-[13px] font-semibold text-[#d64545] underline disabled:cursor-not-allowed"
         >
-          The partner did not come?
+          {t('The partner did not come?')}
         </button>
       )}
 
@@ -276,11 +278,11 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
         <div className="mt-[10px] rounded-[8px] bg-[#fff4e5] px-[10px] py-[8px] text-[12px] font-medium text-[#b7791f]">
           {timing.arrivalDisputeConfirmed === null
             ? viewer === 'CLIENT'
-              ? 'You reported that the partner did not come. An admin is looking into it.'
-              : 'The client reported that the partner did not come. Waiting for an admin’s decision.'
+              ? t('You reported that the partner did not come. An admin is looking into it.')
+              : t('The client reported that the partner did not come. Waiting for an admin’s decision.')
             : timing.arrivalDisputeConfirmed
-              ? 'An admin confirmed: the partner did not come.'
-              : 'An admin found that the partner did come.'}
+              ? t('An admin confirmed: the partner did not come.')
+              : t('An admin found that the partner did come.')}
           {viewer === 'ADMIN' && canResolveDispute && timing.arrivalDisputeConfirmed === null && (
             <div className="mt-[8px] flex gap-[8px]">
               <button
@@ -289,7 +291,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                 onClick={() => resolveDispute.mutate(false)}
                 className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface"
               >
-                They did come
+                {t('They did come')}
               </button>
               <button
                 type="button"
@@ -297,7 +299,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                 onClick={() => resolveDispute.mutate(true)}
                 className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-[#d64545] text-[14px] font-semibold text-white hover:bg-[#d64545]/90"
               >
-                They really did not come
+                {t('They really did not come')}
               </button>
             </div>
           )}

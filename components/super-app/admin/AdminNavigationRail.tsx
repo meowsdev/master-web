@@ -21,6 +21,7 @@ import { useAdminRequestCounts, useAdminRequestSocket } from '@/hooks/useAdminRe
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useStaffOrdersViewStore } from '@/store/useStaffOrdersViewStore';
 import { CounselorReportButton } from './counselor-report/CounselorReportButton';
+import { useT } from '@/lib/i18n';
 
 interface AdminNavigationRailProps {
   selection: RailSelection;
@@ -36,6 +37,7 @@ interface AdminNavigationRailProps {
 /* The staff rail: logo, Messages (all orders), then Services and the member chats when the role may use them, profile at the bottom. */
 export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOpenAccount, onGoHome, hideOnPhone = false }: AdminNavigationRailProps) {
   const { canViewServices, canChatWithMembers, canManageStaff, canManagePayouts, canViewEarnings, canViewKyc, canEditPartnerTerms, canManageWelcomeBanner, canEditCompanyProfile, canChangeOrderStatus, canSendBroadcasts } = useStaffPermissions();
+  const t = useT();
   const staffId = useAuthStore((state) => state.user?.id);
   const isCounselor = useAuthStore((state) => state.user?.role === 'COUNSELOR');
   // Partners' verifications waiting for an admin: a count on the partners icon.
@@ -98,7 +100,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
       <div className={`${RAIL_GROUP_CLASS} max-md:py-[6px] max-md:pl-[2px] max-md:pr-[8px]`}>
         <div className={`${RAIL_LOGO_CLASS} ${HEADER_BAR_HEIGHT_CLASS}`}>
           {/* Home, and the Company Info drawer opens with it (owner, 2026-12-10); the guest header's full logo is plain home. */}
-          <button type="button" onClick={onGoHome} title="Home · Company Info" aria-label="Home and company info" className="cursor-pointer">
+          <button type="button" onClick={onGoHome} title={t('Home · Company Info')} aria-label={t('Home and company info')} className="cursor-pointer">
             <BrandLogo priority />
           </button>
         </div>
@@ -109,8 +111,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             closePanel();
             onSelectTab('CHATS');
           }}
-          title="All orders"
-          aria-label="All orders"
+          title={t('All orders')}
+          aria-label={t('All orders')}
           aria-current={isMessagesSelected ? 'page' : undefined}
           className={railIconClass(isMessagesSelected)}
         >
@@ -133,8 +135,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             closePanel();
             onSelectTab('SERVICES');
           }}
-          title="Services"
-          aria-label="Services"
+          title={t('Services')}
+          aria-label={t('Services')}
           aria-current={isServicesSelected ? 'page' : undefined}
           className={railIconClass(isServicesSelected)}
         >
@@ -151,8 +153,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
               closePanel();
               if (!isSupportSelected) onSelectTab(DEFAULT_SUPPORT_TAB);
             }}
-            title="Support"
-            aria-label="Support"
+            title={t('Support')}
+            aria-label={t('Support')}
             aria-current={isSupportSelected ? 'page' : undefined}
             className={railIconClass(isSupportSelected)}
           >
@@ -178,8 +180,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
               closePanel();
               onSelectTab('EARNINGS');
             }}
-            title="Earnings"
-            aria-label="Earnings"
+            title={t('Earnings')}
+            aria-label={t('Earnings')}
             aria-current={isEarningsSelected ? 'page' : undefined}
             className={railIconClass(isEarningsSelected)}
           >
@@ -195,8 +197,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
               closePanel();
               onSelectTab('WITHDRAWALS');
             }}
-            title="Withdrawals"
-            aria-label="Withdrawals"
+            title={t('Withdrawals')}
+            aria-label={t('Withdrawals')}
             aria-current={isWithdrawalsSelected ? 'page' : undefined}
             className={railIconClass(isWithdrawalsSelected)}
           >
@@ -214,8 +216,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
               closePanel();
               onSelectTab('SETTINGS');
             }}
-            title="Settings: terms and banner"
-            aria-label="Settings"
+            title={t('Settings: terms and banner')}
+            aria-label={t('Settings')}
             aria-current={isSettingsSelected ? 'page' : undefined}
             className={railIconClass(isSettingsSelected)}
           >
@@ -249,8 +251,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             closePanel();
             onSelectTab('STAFF');
           }}
-          title="Staff"
-          aria-label="Staff"
+          title={t('Staff')}
+          aria-label={t('Staff')}
           aria-current={isStaffSelected ? 'page' : undefined}
           className={railIconClass(isStaffSelected)}
         >
@@ -264,8 +266,8 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
         <button
           type="button"
           onClick={() => (isBroadcastOpen ? closePanel() : openPanel(supportRoleForTab(selection as RailTab) ?? 'CLIENT', 'adminBroadcast'))}
-          title="Send to everyone: a notification or a message"
-          aria-label="Send to everyone"
+          title={t('Send to everyone: a notification or a message')}
+          aria-label={t('Send to everyone')}
           aria-current={isBroadcastOpen ? 'page' : undefined}
           className={`${railIconClass(isBroadcastOpen)}`}
         >
@@ -276,7 +278,7 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
       {/* A counselor's income and expenses, just above their profile (owner, 2026-12-08). */}
       {isCounselor && staffId && <CounselorReportButton userId={staffId} />}
 
-      <button type="button" onClick={onOpenAccount} title="Profile" aria-label="Profile" className={profilePhoto ? `size-[40px] cursor-pointer overflow-hidden rounded-full border-2 ${selection === 'ACCOUNT' ? 'border-white ring-2 ring-secondary' : 'border-transparent'}` : railIconClass(selection === 'ACCOUNT')}>
+      <button type="button" onClick={onOpenAccount} title={t('Profile')} aria-label={t('Profile')} className={profilePhoto ? `size-[40px] cursor-pointer overflow-hidden rounded-full border-2 ${selection === 'ACCOUNT' ? 'border-white ring-2 ring-secondary' : 'border-transparent'}` : railIconClass(selection === 'ACCOUNT')}>
         {profilePhoto ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo URLs come from arbitrary upload hosts
           <img src={profilePhoto} alt="Account" className="size-full object-cover" />

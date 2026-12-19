@@ -45,8 +45,25 @@ Buttons and gradients (all in `app/globals.css`):
 Typography: `--font-brand` is Noto Sans Bengali, one font for Bangla and English (loaded in `app/layout.tsx`); the
 mobile app uses the same font. Use `var(--font-brand)`, never a font of its own.
 
-Every display string in the app is English: there is one language, written straight into the code, with no language
-files. Numbers, prices and dates use the `en-GB` locale (`৳86,980`, `5 December 2026`), never `bn-BD`.
+Two languages, English and Bangla (owner, 2026-12-19). **English is still what you write in the code**: the English
+sentence *is* the key, so a string is translated by wrapping it, never by inventing a key name.
+
+- `const t = useT();` (`lib/i18n/index.ts`), then `{t('Log out')}`, `title={t('Search')}`. In English `t` is the
+  identity function, so the second language costs nothing until it is chosen.
+- The Bangla line goes in `messages/bn.json`, keyed by that same English sentence. A string with no entry falls
+  back to English, so a half-translated screen is never broken.
+- **Wrap it where the string is drawn, not where it is written.** `ChipRow`, `UnderlineTabs`, `PanelIconButton`,
+  `HeaderOptionsMenu`, `LoadingState`, `OrderSelect` and the `SidebarLoading` / `SidebarEmpty` / `SidebarError` lines
+  already translate what they are given, so every filter chip, tab, menu item and empty state in the app follows
+  from one place. Do not wrap the same string again at the call site.
+- A count is appended **after** translating (`` `${t(chip)} (${count})` ``), or the lookup misses.
+- Bangla is everyday mixed Bangla, as people actually speak: Bangla spelling, the English words they already use
+  (`রিভিশন`, `কমিশন`, `লগ আউট`), never formal or pure Bangla. A category or anything an admin typed is data and is
+  never translated: it is simply absent from the dictionary and passes through.
+- The language is one click, no dropdown: `LanguageToggleButton` in the profile panel's icon column, stored by
+  `store/useLanguageStore.ts`, applied before paint by `lib/i18n/LanguageGate.tsx`. **English is the default.**
+
+Numbers, prices and dates use the `en-GB` locale (`৳86,980`, `5 December 2026`), never `bn-BD`, in both languages.
 
 Layout surfaces:
 

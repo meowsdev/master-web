@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
+import { useT } from '@/lib/i18n';
 
 /** How many days the strip offers, starting today. The backend accepts up to 30 days ahead. */
 const DAYS_SHOWN = 14;
@@ -90,6 +91,7 @@ interface SchedulePickerDialogProps {
  * thing that was tapped. This dialog and its entry points are the one place the warm tint marks a choice.
  */
 export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, mode = 'slot', onConfirm, onClose }: SchedulePickerDialogProps) {
+  const t = useT();
   const isDeadline = mode === 'deadline';
   const [days] = useState(() => upcomingDays(new Date(), isDeadline ? DEADLINE_DAYS_SHOWN : DAYS_SHOWN));
   const [date, setDate] = useState(() => (days.some((day) => day.iso === initialDate) ? initialDate : ''));
@@ -130,20 +132,20 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
     >
       <div role="dialog" aria-modal="true" aria-labelledby="schedule-title" className="flex max-h-[calc(100dvh-32px)] w-full max-w-[680px] flex-col overflow-hidden rounded-[16px] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
         <header className="flex items-center justify-between border-b border-line px-[20px] py-[14px]">
-          <h2 id="schedule-title" className="text-[17px] font-semibold text-ink">{isDeadline ? 'Delivery deadline' : 'Choose a time'}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface">
+          <h2 id="schedule-title" className="text-[17px] font-semibold text-ink">{t(isDeadline ? 'Delivery deadline' : 'Choose a time')}</h2>
+          <button type="button" onClick={onClose} aria-label={t('Close')} className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface">
             <HugeiconsIcon icon={Cancel01Icon} size={20} />
           </button>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-[20px] py-[20px]">
-          <p className="text-center text-[18px] font-semibold text-ink">{isDeadline ? 'By when must the work be finished?' : 'When do you want the service?'}</p>
+          <p className="text-center text-[18px] font-semibold text-ink">{t(isDeadline ? 'By when must the work be finished?' : 'When do you want the service?')}</p>
           <p className="mt-[6px] text-center text-[13px] font-medium text-muted">
-            {isDeadline ? 'Pick the likely finish date — that is the deadline for the work' : 'Pick a date'}
+            {t(isDeadline ? 'Pick the likely finish date - that is the deadline for the work' : 'Pick a date')}
           </p>
 
           <div className="relative mt-[14px]">
-            <button type="button" onClick={() => scrollStrip(-1)} aria-label="Earlier dates" className="absolute left-0 top-1/2 z-10 hidden size-[32px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-surface sm:flex">
+            <button type="button" onClick={() => scrollStrip(-1)} aria-label={t('Earlier dates')} className="absolute left-0 top-1/2 z-10 hidden size-[32px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-surface sm:flex">
               <HugeiconsIcon icon={ArrowLeft01Icon} size={18} />
             </button>
             <div ref={stripRef} className="flex snap-x gap-[8px] overflow-x-auto scroll-smooth px-[4px] pb-[4px] [scrollbar-width:none] sm:px-[36px] [&::-webkit-scrollbar]:hidden">
@@ -164,7 +166,7 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
                 );
               })}
             </div>
-            <button type="button" onClick={() => scrollStrip(1)} aria-label="Later dates" className="absolute right-0 top-1/2 z-10 hidden size-[32px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-surface sm:flex">
+            <button type="button" onClick={() => scrollStrip(1)} aria-label={t('Later dates')} className="absolute right-0 top-1/2 z-10 hidden size-[32px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgba(0,0,0,0.15)] hover:bg-surface sm:flex">
               <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
             </button>
           </div>
@@ -172,17 +174,17 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
           {/* Digital: no visit, so no window to pick. The chosen date alone is the deadline. */}
           {isDeadline && date && (
             <p className="mt-[24px] rounded-[10px] border border-line bg-surface p-[12px] text-center text-[13px] font-medium text-ink">
-              The work must be delivered by this date. No time slot is needed.
+              {t('The work must be delivered by this date.')}
             </p>
           )}
 
           {!isDeadline && date && (
             <>
-              <p className="mt-[24px] text-center text-[13px] font-medium text-muted">Pick a time; the expert arrives within it</p>
+              <p className="mt-[24px] text-center text-[13px] font-medium text-muted">{t('Pick a time; the expert arrives within it')}</p>
               {hasNoSlotsLeft ? (
-                <p className="mt-[14px] rounded-[10px] bg-[#fff4e5] p-[12px] text-center text-[13px] font-medium text-[#b7791f]">Every slot for today has passed. Pick another date.</p>
+                <p className="mt-[14px] rounded-[10px] bg-[#fff4e5] p-[12px] text-center text-[13px] font-medium text-[#b7791f]">{t('Every slot for today has passed. Pick another date.')}</p>
               ) : (
-                <div role="radiogroup" aria-label="Time slot" className="mt-[14px] grid grid-cols-2 gap-[10px] sm:grid-cols-3">
+                <div role="radiogroup" aria-label={t('Time slot')} className="mt-[14px] grid grid-cols-2 gap-[10px] sm:grid-cols-3">
                   {timeSlots.map((slot) => {
                     const isPast = isSlotPast(slot, date);
                     const isSelected = slot === timeSlot;
@@ -215,7 +217,7 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
             onClick={() => onConfirm(date, isDeadline ? '' : timeSlot)}
             className="btn-warm h-[44px] min-w-[180px] cursor-pointer rounded-[10px] px-[24px] text-[15px] font-semibold"
           >
-            Confirm
+            {t('Confirm')}
           </button>
         </footer>
       </div>

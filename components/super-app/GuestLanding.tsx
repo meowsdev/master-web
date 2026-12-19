@@ -1,6 +1,7 @@
 'use client';
 
 import { Component, ReactNode, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -269,11 +270,13 @@ export function LandingPage({
 
 /** Under the banner: a large round arrow in the brand gradient's stroke (like the chat's +), gently bobbing. */
 export function NextPageButton({ onClick }: { onClick: () => void }) {
+  const t = useT();
+
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="There is more below"
+      aria-label={t('There is more below')}
       // A 1px gradient ring (plus-outline draws 2px; the owner wants every border 1px).
       // No glow behind it: plus-outline's drop-shadow is dropped here (owner, 2026-12-10).
       style={{ borderWidth: 1, filter: 'none' }}
@@ -329,6 +332,7 @@ function LandingReviews() {
  * current one long and in the pink → red gradient (owner, 2026-12-19). A dot takes one to its page.
  */
 export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTMLElement | null>; count: number }) {
+  const t = useT();
   const [current, setCurrent] = useState(0);
   // Where each page starts in the scroll (the pages are in normal flow, so it is the heights before it).
   const startsOf = (area: HTMLElement) => {
@@ -358,7 +362,7 @@ export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTM
     if (area) area.scrollTo({ top: startsOf(area)[index] ?? 0, behavior: 'smooth' });
   };
   return (
-    <nav aria-label="Pages" className="absolute right-[6px] top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-[6px] sm:right-[12px]">
+    <nav aria-label={t('Pages')} className="absolute right-[6px] top-1/2 z-50 flex -translate-y-1/2 flex-col items-center gap-[6px] sm:right-[12px]">
       {Array.from({ length: count }, (_, index) => (
         <button
           key={index}
@@ -380,14 +384,16 @@ export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTM
  * screen), ©, and the store badges that have a link.
  */
 function LandingFooter({ companyName, app }: { companyName: string; app: CompanyShowcase['app'] }) {
+  const t = useT();
+
   return (
     <PageBody>
       <footer className="flex w-full flex-col gap-[28px]">
         <Image src="/brand/full-logo.svg" alt={companyName || 'SupeerApp'} width={121} height={24} className="h-[32px] w-auto self-start" />
-        <nav aria-label="Website pages" className="grid grid-cols-1 gap-x-[24px] gap-y-[10px] min-[480px]:grid-cols-2">
+        <nav aria-label={t('Website pages')} className="grid grid-cols-1 gap-x-[24px] gap-y-[10px] min-[480px]:grid-cols-2">
           {FOOTER_PAGES.map((page) => (
             <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[14px] font-semibold text-ink hover:text-primary hover:underline">
-              {page.label}
+              {t(page.label)}
             </a>
           ))}
         </nav>

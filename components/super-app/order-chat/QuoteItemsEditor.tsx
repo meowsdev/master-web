@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { OrderQuoteItem, QuoteItemType } from '@/types/catalog.types';
+import { translate, useT } from '@/lib/i18n';
 
 export const QUOTE_ITEM_TYPE_LABEL: Record<QuoteItemType, string> = {
   PARTS: 'Parts',
@@ -46,8 +47,8 @@ export const quoteRowLabel = (row: QuoteItemRow) => (quoteRowNeedsName(row) ? ro
 /** What is wrong with the lines, in the words the form uses, or null when they can be sent. */
 export function quoteRowsProblem(rows: QuoteItemRow[]): string | null {
   if (rows.some((row) => quoteRowNeedsName(row) && row.name.trim().length < 2)) return '';
-  if (rows.some((row) => !(toNumber(row.quantity) > 0) || row.unitPrice.trim() === '' || quoteRowAmount(row) < 1)) return 'Give a quantity and a rate on every line (at least ৳1 in total).';
-  if (quoteRowsTotals(rows).total <= 0) return 'Keep at least one line marked as needed.';
+  if (rows.some((row) => !(toNumber(row.quantity) > 0) || row.unitPrice.trim() === '' || quoteRowAmount(row) < 1)) return translate('Give a quantity and a rate on every line (at least ৳1 in total).');
+  if (quoteRowsTotals(rows).total <= 0) return translate('Keep at least one line marked as needed.');
   return null;
 }
 
@@ -82,6 +83,7 @@ const inputClass = 'w-full rounded-[8px] border border-line bg-white px-[10px] p
  * Work (labour) is only an amount: its kind already says what it is, so it is asked for no name (owner, 2026-12-10).
  */
 export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onChange: (rows: QuoteItemRow[]) => void }) {
+  const t = useT();
   const updateRow = (index: number, changes: Partial<QuoteItemRow>) => onChange(rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...changes } : row)));
   const { total, optional } = quoteRowsTotals(rows);
 
@@ -97,12 +99,12 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               value={row.type}
               // Work keeps no name of its own, so switching to it clears one typed for a part.
               onChange={(event) => updateRow(index, { type: event.target.value as QuoteItemType, name: '', quantity: '1' })}
-              aria-label="Item type"
+              aria-label={t('Item type')}
               className="h-[32px] cursor-pointer rounded-[8px] border border-line bg-white px-[8px] text-[13px] font-semibold text-ink outline-none focus:border-primary"
             >
               {ITEM_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {QUOTE_ITEM_TYPE_LABEL[type]}
+                  {t(QUOTE_ITEM_TYPE_LABEL[type])}
                 </option>
               ))}
             </select>
@@ -111,7 +113,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               <button
                 type="button"
                 onClick={() => onChange(rows.filter((_, rowIndex) => rowIndex !== index))}
-                aria-label={`Remove line ${index + 1}`}
+                aria-label={`${t('Remove line')} ${index + 1}`}
                 className="flex size-[32px] cursor-pointer items-center justify-center rounded-full text-[#d64545] hover:bg-[#fdecec]"
               >
                 <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.8} />
@@ -123,13 +125,13 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               value={row.name}
               onChange={(event) => updateRow(index, { name: event.target.value })}
               maxLength={100}
-              placeholder={row.type === 'PARTS' ? 'Name of the part' : row.type === 'TOOLS' ? 'Name of the tool' : 'What is needed'}
+              placeholder={t(row.type === 'PARTS' ? 'Name of the part' : row.type === 'TOOLS' ? 'Name of the tool' : 'What is needed')}
               className={inputClass}
             />
           )}
           <div className={`grid items-center gap-[8px] ${needsName ? 'grid-cols-[1fr_1fr_auto]' : 'grid-cols-[1fr_auto]'}`}>
             {needsName && (
-              <input type="number" inputMode="decimal" min="0.01" step="any" value={row.quantity} onChange={(event) => updateRow(index, { quantity: event.target.value })} placeholder="Quantity" aria-label="Quantity" className={inputClass} />
+              <input type="number" inputMode="decimal" min="0.01" step="any" value={row.quantity} onChange={(event) => updateRow(index, { quantity: event.target.value })} placeholder={t('Quantity')} aria-label={t('Quantity')} className={inputClass} />
             )}
             <input
               type="number"
@@ -138,15 +140,15 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               step="any"
               value={row.unitPrice}
               onChange={(event) => updateRow(index, { unitPrice: event.target.value })}
-              placeholder={needsName ? 'Rate (৳)' : 'Labour (৳)'}
-              aria-label={needsName ? 'Unit price' : 'Amount'}
+              placeholder={t(needsName ? 'Rate (৳)' : 'Labour (৳)')}
+              aria-label={t(needsName ? 'Unit price' : 'Amount')}
               className={inputClass}
             />
             <span className="min-w-[72px] text-right text-[14px] font-semibold text-ink">{formatTaka(quoteRowAmount(row))}</span>
           </div>
           <label className="flex w-fit cursor-pointer items-center gap-[8px] text-[13px] font-medium text-ink">
             <input type="checkbox" checked={row.isOptional} onChange={(event) => updateRow(index, { isOptional: event.target.checked })} className="size-[16px] cursor-pointer accent-primary" />
-            Optional · not in the total
+            {t('Optional · not in the total')}
           </label>
         </div>
         );
@@ -159,18 +161,18 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
           className="flex h-[40px] w-full cursor-pointer items-center justify-center gap-[6px] rounded-[10px] border border-dashed border-chip text-[14px] font-semibold text-primary hover:bg-surface"
         >
           <HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={2} />
-          Add another line
+          {t('Add another line')}
         </button>
       )}
 
       <div className="flex flex-col gap-[4px] rounded-[12px] border border-line bg-surface p-[14px]">
         <div className="flex justify-between text-[15px] font-semibold text-ink">
-          <span>Total</span>
+          <span>{t('Total')}</span>
           <span>{formatTaka(total)}</span>
         </div>
         {optional > 0 && (
           <div className="flex justify-between text-[13px] font-medium text-muted">
-            <span>More if needed</span>
+            <span>{t('More if needed')}</span>
             <span>{formatTaka(optional)}</span>
           </div>
         )}

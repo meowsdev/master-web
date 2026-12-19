@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { OTP_LENGTH } from '@/lib/otp-errors';
 
 interface OtpCodeBoxesProps {
@@ -18,6 +19,7 @@ interface OtpCodeBoxesProps {
  * working unchanged instead of juggling six inputs.
  */
 export function OtpCodeBoxes({ value, onChange, length = OTP_LENGTH, disabled = false, onEnter }: OtpCodeBoxesProps) {
+  const t = useT();
   const [isFocused, setIsFocused] = useState(false);
   const activeIndex = Math.min(value.length, length - 1);
 
@@ -37,7 +39,7 @@ export function OtpCodeBoxes({ value, onChange, length = OTP_LENGTH, disabled = 
         type="text"
         inputMode="numeric"
         autoComplete="one-time-code"
-        aria-label="Verification code"
+        aria-label={t('Verification code')}
         maxLength={length}
         value={value}
         onChange={(event) => onChange(event.target.value)}

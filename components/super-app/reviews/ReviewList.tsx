@@ -1,4 +1,7 @@
+'use client';
+
 import { ReceivedReview } from '@/types/review.types';
+import { useT } from '@/lib/i18n';
 
 const formatDate = (isoDate: string) => new Date(isoDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -18,7 +21,9 @@ export function ReviewList({
   onToggleVisibility?: (review: ReceivedReview) => void;
   busyReviewId?: string | null;
 }) {
-  if (reviews.length === 0) return <p className="text-[14px] font-medium text-muted">{emptyText}</p>;
+  const t = useT();
+
+  if (reviews.length === 0) return <p className="text-[14px] font-medium text-muted">{t(emptyText)}</p>;
   return (
     <ul className="flex flex-col gap-[8px]">
       {reviews.map((review) => {
@@ -26,7 +31,7 @@ export function ReviewList({
         return (
           <li key={review.orderId} className={`rounded-[10px] bg-surface p-[10px] ${isHidden ? 'opacity-70' : ''}`}>
             <div className="flex items-center justify-between gap-[8px]">
-              <p className="text-[14px] font-semibold text-[#f5a524]" aria-label={`${review.rating} out of 5`}>
+              <p className="text-[14px] font-semibold text-[#f5a524]" aria-label={`${review.rating} ${t('out of 5')}`}>
                 {'★'.repeat(review.rating)}
                 <span className="text-muted">{'★'.repeat(Math.max(0, 5 - review.rating))}</span>
               </p>
@@ -36,14 +41,14 @@ export function ReviewList({
             {review.fromName && <p className="mt-[2px] text-[12px] font-medium text-muted">— {review.fromName}</p>}
             {onToggleVisibility && review.reviewId && (
               <div className="mt-[8px] flex items-center justify-between gap-[8px] border-t border-line pt-[8px]">
-                <span className={`text-[12px] font-semibold ${isHidden ? 'text-[#b7791f]' : 'text-primary'}`}>{isHidden ? 'Hidden: clients do not see it' : 'Public'}</span>
+                <span className={`text-[12px] font-semibold ${isHidden ? 'text-[#b7791f]' : 'text-primary'}`}>{t(isHidden ? 'Hidden: clients do not see it' : 'Public')}</span>
                 <button
                   type="button"
                   disabled={busyReviewId === review.reviewId}
                   onClick={() => onToggleVisibility(review)}
                   className="h-[30px] cursor-pointer rounded-[8px] border border-chip bg-white px-[12px] text-[12px] font-semibold text-ink hover:bg-white/70 disabled:opacity-50"
                 >
-                  {isHidden ? 'Make it public' : 'Hide it'}
+                  {t(isHidden ? 'Make it public' : 'Hide it')}
                 </button>
               </div>
             )}

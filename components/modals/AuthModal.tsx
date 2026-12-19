@@ -17,6 +17,7 @@ import { CompanyLogoAvatar } from '@/components/modals/auth/CompanyLogoAvatar';
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { LoginOtpForm } from '@/components/modals/auth/LoginOtpForm';
 import { AvatarPicker } from '@/components/modals/auth/AvatarPicker';
+import { useT } from '@/lib/i18n';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -42,6 +43,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
 }
 
 function AuthDrawer({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const router = useRouter();
   const { setAuth, setRole, setUser } = useAuthStore();
   // Set right after OTP for a number with no profile yet: the optional "Edit Account" step.
@@ -82,7 +84,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
   const requestOtp = async () => {
     if (isSendingOtp) return;
     if (!phone.trim()) {
-      toast.error('Please enter a valid mobile number');
+      toast.error(t('Please enter a valid mobile number'));
       return;
     }
     setIsSendingOtp(true);
@@ -93,7 +95,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
         codeExpiry.startCooldown(res.expiresInSeconds);
         setHasCodeClock(true);
       }
-      toast.success(res.message || 'OTP sent successfully!');
+      toast.success(res.message || t('OTP sent successfully!'));
       setIsOtpSent(true);
     } catch (err: unknown) {
       const parsed = parseOtpError(err);
@@ -122,13 +124,13 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
 
       const hasProfile = Boolean(res.user.name && res.user.username);
       if (hasProfile) {
-        toast.success(`Welcome, ${res.user.name}!`);
+        toast.success(`${t('Welcome')}, ${res.user.name}!`);
         finishAndRedirect();
         return;
       }
       // First visit: offer the profile form, but it is optional and can be closed.
       setProfileUser(res.user);
-      toast.success('Logged in. You can fill in your profile if you like.');
+      toast.success(t('Logged in. You can fill in your profile if you like.'));
     } catch (err: unknown) {
       toast.error(parseOtpError(err).message);
     } finally {
@@ -148,10 +150,10 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
         ...(profileUser.name ? {} : { role: UserRole.CLIENT }),
       });
       setUser(updatedUser);
-      toast.success('Profile saved!');
+      toast.success(t('Profile saved!'));
       finishAndRedirect();
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, 'Failed to complete profile'));
+      toast.error(getApiErrorMessage(err, t('Failed to complete profile')));
     } finally {
       setIsSaving(false);
     }
@@ -164,10 +166,10 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
       const res = await authService.specialistLogin({ phoneNumber: phone, password: techPassword });
       setAuth(res.user, res.accessToken, res.refreshToken);
       setRole(UserRole.SPECIALIST);
-      toast.success(`Specialist logged in: ${res.user.name || res.user.mobileNumber}`);
+      toast.success(`${t('Specialist logged in')}: ${res.user.name || res.user.mobileNumber}`);
       finishAndRedirect();
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, 'Invalid specialist credentials'));
+      toast.error(getApiErrorMessage(err, t('Invalid specialist credentials')));
     } finally {
       setIsTechLoggingIn(false);
     }
@@ -209,10 +211,10 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
             />
           </div>
           <AuthPrimaryButton disabled={isTechLoggingIn}>
-            {isTechLoggingIn ? 'Logging in...' : 'Login as Specialist'}
+            {t(isTechLoggingIn ? 'Logging in...' : 'Login as Specialist')}
           </AuthPrimaryButton>
           <button type="button" onClick={() => setIsTechLogin(false)} className={authLinkClass}>
-            ← Back to Phone OTP Login
+            ← {t('Back to Phone OTP Login')}
           </button>
         </form>
       ) : (

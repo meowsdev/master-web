@@ -7,6 +7,7 @@ import { Clock01Icon } from '@hugeicons/core-free-icons';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { Order, OrderStatus } from '@/types/order.types';
 import { roleLabelsFor } from '@/lib/role-labels';
+import { useT } from '@/lib/i18n';
 
 const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST', 'CLIENT');
 
@@ -20,18 +21,19 @@ const barButtonClass = 'h-[34px] shrink-0 cursor-pointer rounded-[10px] px-[14px
  * somebody else made is still not shown to them.
  */
 export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest = false }: { order: Order; canAnswer?: boolean; isOwnRequest?: boolean }) {
+  const t = useT();
   const openPanel = useOrderPanelStore((state) => state.open);
   const request = order.statusRequests?.[0];
 
   if (!request) return null;
   if (isOwnRequest && request.requestedByRole !== 'CLIENT') return null;
   const isCompletion = request.toStatus === OrderStatus.COMPLETED;
-  const asked = isCompletion ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel';
-  const who = request.requestedByName || ROLE_LABEL[request.requestedByRole] || 'Partner';
+  const asked = t(isCompletion ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel');
+  const who = request.requestedByName || t(ROLE_LABEL[request.requestedByRole] ?? '') || t('Partner');
   const tip = Number(request.tipAmount ?? 0);
   // Work Complete: the bill and tip as sent; Hold / Cancel: whether the client paid.
   const paid = isCompletion
-    ? `Bill ${formatTaka(Number(request.billAmount ?? 0))}${tip > 0 ? ` · tip ${formatTaka(tip)}` : ''}`
+    ? `${t('Bill')} ${formatTaka(Number(request.billAmount ?? 0))}${tip > 0 ? ` · ${t('tip')} ${formatTaka(tip)}` : ''}`
     : paidText(request.clientPaid, request.clientPaidAmount);
 
   return (
@@ -40,18 +42,18 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
         <HugeiconsIcon icon={Clock01Icon} size={18} strokeWidth={1.8} className="mt-[1px] shrink-0" />
         <span className="min-w-0">
           <span className="font-semibold">
-            {isOwnRequest ? `You asked to ${asked} the order` : `${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole}) wants to ${asked} it`}
+            {isOwnRequest ? `${t('You asked to')} ${asked} ${t('the order')}` : `${who} (${t(ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole)}) ${t('wants to')} ${asked}`}
           </span>
           {` · ${request.reason}`}
           {paid && <span className="block text-[12px] font-semibold">{paid}</span>}
           {request.expenseItems && request.expenseItems.length > 0 && (
             <span className="block text-[12px]">
-              Costs: {formatTaka(request.expenseItems.reduce((sum, item) => sum + Number(item.amount), 0))} ({request.expenseItems.length} items)
+              {t('Costs')}: {formatTaka(request.expenseItems.reduce((sum, item) => sum + Number(item.amount), 0))} ({request.expenseItems.length} {t('items')})
             </span>
           )}
           {!canAnswer && (
             <span className="block text-[12px]">
-              {isOwnRequest ? 'Waiting for our team’s approval; until then the order runs as before.' : 'Waiting for an admin’s approval; until then the order runs as before.'}
+              {t(isOwnRequest ? 'Waiting for our team’s approval; until then the order runs as before.' : 'Waiting for an admin’s approval; until then the order runs as before.')}
             </span>
           )}
           {/* A client's request is never auto-approved: staff always decide it. */}
@@ -61,7 +63,7 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
       {/* Nothing is approved from here: the panel shows everything first, and the answer is given there. */}
       {canAnswer && (
         <button type="button" onClick={() => openPanel(order.id, 'statusRequestReview')} className={`${barButtonClass} bg-primary text-white hover:bg-primary/90`}>
-          Review
+          {t('Review')}
         </button>
       )}
     </div>

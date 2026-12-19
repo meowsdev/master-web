@@ -1,4 +1,7 @@
+'use client';
+
 import { HugeiconsIcon, IconSvgElement } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { Alert02Icon, Clock01Icon, CreditCardIcon, Money01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { Order } from '@/types/order.types';
@@ -39,6 +42,7 @@ const formatTime = (isoDate: string) =>
 
 
 export function PaymentAttemptCard({ order, index }: { order: Order; index: number }) {
+  const t = useT();
   const attempt = order.gatewayPayments?.[index];
   if (!attempt) return null;
   const look = LOOKS[attempt.status] ?? LOOKS.FAILED;
@@ -47,21 +51,21 @@ export function PaymentAttemptCard({ order, index }: { order: Order; index: numb
     <article className={`w-full max-w-[460px] rounded-[16px] p-[16px] text-ink ${look.tone}`}>
       <h3 className="flex items-center gap-[8px] text-[14px] font-semibold">
         <HugeiconsIcon icon={look.icon} size={18} strokeWidth={1.8} className={`shrink-0 ${look.iconClass}`} />
-        {look.title}
+        {t(look.title)}
       </h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <CardLine icon={Money01Icon}>Amount: {formatTaka(Number(attempt.amount))}</CardLine>
-        <CardLine icon={CreditCardIcon}>Paid by: online (SSLCommerz)</CardLine>
+        <CardLine icon={Money01Icon}>{t('Amount')}: {formatTaka(Number(attempt.amount))}</CardLine>
+        <CardLine icon={CreditCardIcon}>{t('Paid by')}: {t('online (SSLCommerz)')}</CardLine>
       </ul>
 
       <p className="mt-[12px] text-[12px] font-medium leading-relaxed text-muted">
-        {attempt.failReason ? attempt.failReason : look.note}
+        {attempt.failReason ? attempt.failReason : t(look.note)}
       </p>
 
       <footer className="mt-[14px] flex items-end justify-between gap-[10px]">
         <time className="text-[12px] font-medium text-muted">{formatTime(attempt.createdAt)}</time>
-        <span className="text-[11px] font-medium text-muted [overflow-wrap:anywhere]">Ref: {attempt.tranId}</span>
+        <span className="text-[11px] font-medium text-muted [overflow-wrap:anywhere]">{t('Ref')}: {attempt.tranId}</span>
       </footer>
     </article>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { MoreVerticalIcon } from '@hugeicons/core-free-icons';
 
@@ -13,6 +14,7 @@ export interface HeaderMenuItem {
 
 /* The ⋮ button at the right end of every chat header, with its dropdown. */
 export function HeaderOptionsMenu({ items }: { items: HeaderMenuItem[] }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -31,7 +33,7 @@ export function HeaderOptionsMenu({ items }: { items: HeaderMenuItem[] }) {
       <button
         type="button"
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
-        aria-label="Options"
+        aria-label={t('Options')}
         aria-expanded={isOpen}
         className="flex size-[36px] cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5"
       >
@@ -53,7 +55,7 @@ export function HeaderOptionsMenu({ items }: { items: HeaderMenuItem[] }) {
                 item.isDanger ? 'text-[#d64545]' : 'text-ink'
               }`}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>

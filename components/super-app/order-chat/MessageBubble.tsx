@@ -1,5 +1,6 @@
 import { Message, MessageType } from '@/types/chat.types';
 import { useImageViewerStore } from '@/store/useImageViewerStore';
+import { useT } from '@/lib/i18n';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { formatMessageTime } from './order-labels';
 import { VoiceMessagePlayer } from './VoiceMessagePlayer';
@@ -46,11 +47,12 @@ export function MessageBubble({ message, isMine, unread, senderPhoto, readState 
   /** Who is in this order's chat and how far each has read it: my own messages show who has seen them. */
   readState?: ChatReadPerson[];
 }) {
+  const t = useT();
   const viewerId = useAuthStore((state) => state.user?.id);
   const unreadLine = unread?.firstOfCount ? (
     <div role="separator" className="flex shrink-0 items-center gap-[10px] py-[2px]">
       <span className="h-px flex-1 bg-brand-red/25" />
-      <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} new messages</span>
+      <span className="btn-warm rounded-full px-[12px] py-[3px] text-[12px] font-semibold text-white">{unread.firstOfCount} {t('new messages')}</span>
       <span className="h-px flex-1 bg-brand-red/25" />
     </div>
   ) : null;
@@ -85,20 +87,20 @@ export function MessageBubble({ message, isMine, unread, senderPhoto, readState 
       // shrink-0, it keeps its full height.
       className={`relative w-fit max-w-[75%] shrink-0 rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'} ${isUnread ? 'pl-[16px] ring-1 ring-brand-red/30' : ''}`}
     >
-      {isUnread && <span aria-label="Unread" className="btn-warm absolute inset-y-0 left-0 w-[4px] rounded-l-[12px]" />}
+      {isUnread && <span aria-label={t('Unread')} className="btn-warm absolute inset-y-0 left-0 w-[4px] rounded-l-[12px]" />}
       {!isMine && senderName && (
         <p className="mb-[2px] flex items-baseline gap-[6px] text-[13px] font-semibold leading-tight">
           {/* Tapping the name opens who they are on the right, like WhatsApp's contact info. */}
           <button
             type="button"
             onClick={() => useOrderPanelStore.getState().open(message.senderId, 'userProfile')}
-            title="View profile"
+            title={t('View profile')}
             className="cursor-pointer truncate font-semibold hover:underline"
             style={{ color: nameColor(message.senderId) }}
           >
             {senderName}
           </button>
-          {roleLabel && <span className="shrink-0 text-[11px] font-medium text-muted">{roleLabel}</span>}
+          {roleLabel && <span className="shrink-0 text-[11px] font-medium text-muted">{t(roleLabel)}</span>}
         </p>
       )}
       {message.type === MessageType.AUDIO && message.fileUrl && (
@@ -106,9 +108,9 @@ export function MessageBubble({ message, isMine, unread, senderPhoto, readState 
       )}
       {/* A photo: up to 260px wide in the chat; tap it to see it full screen here, with zoom (ImageViewer). */}
       {message.type === MessageType.IMAGE && isChatImagePath(message.fileUrl) && (
-        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(message.fileUrl!))} title="View larger" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
+        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(message.fileUrl!))} title={t('View larger')} className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
-          <img src={uploadedFileSrc(message.fileUrl)} alt="Photo" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
+          <img src={uploadedFileSrc(message.fileUrl)} alt={t('Photo')} loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
         </button>
       )}
       {message.text && <p className="whitespace-pre-wrap break-words text-[14px] font-medium">{message.text}</p>}

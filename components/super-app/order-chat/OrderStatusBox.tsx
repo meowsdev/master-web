@@ -10,6 +10,7 @@ import { isHeld, isAwaitingPayment } from '../order-list-filters';
 import { isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
 import { hasOpenRevision } from '../partner/partner-order-filters';
 import { revisionDaysLeft } from '@/lib/revision';
+import { useT } from '@/lib/i18n';
 import { canHoldOrder, isDeliveredAwaitingAccept } from '@/lib/digital-order';
 
 /*
@@ -101,6 +102,7 @@ interface OrderStatusBoxProps {
  * The form (why, did the client pay, parts costs) opens in the right-hand panel (StatusChangePanel), not here.
  */
 export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = false, canHold = false, onComplete, canComplete = false, completeLabel = 'Complete', onRequestRevision, canAskRevisionNow = false, isClient = false }: OrderStatusBoxProps) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -159,9 +161,9 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
         continue;
       }
       let warning: string | undefined;
-      if (status === OrderStatus.COMPLETED) warning = 'The partner’s commission is taken, but the client’s payment is not collected here. Nothing can be changed after Complete.';
-      if (status === OrderStatus.CANCELLED) warning = 'After Cancel the order cannot move to any other status.';
-      if (status === OrderStatus.CANCELLED && isPaid) warning = 'The client has paid; cancelling does not refund it on its own.';
+      if (status === OrderStatus.COMPLETED) warning = t('The partner’s commission is taken, but the client’s payment is not collected here. Nothing can be changed after Complete.');
+      if (status === OrderStatus.CANCELLED) warning = t('After Cancel the order cannot move to any other status.');
+      if (status === OrderStatus.CANCELLED && isPaid) warning = t('The client has paid; cancelling does not refund it on its own.');
       options.push({ key: status, label: ORDER_STATUS_BOX_LABEL[status].text, dot: ORDER_STATUS_BOX_LABEL[status].dot, change: { status }, warning });
     }
   } else if (isWorker && isRunning) {
@@ -189,7 +191,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
       change: { status: OrderStatus.CANCELLED },
       needsApproval: true,
       isEnabled: !hasWaitingRequest,
-      warning: isPaid ? 'You have paid; a cancellation does not refund it on its own, the team will contact you.' : undefined,
+      warning: isPaid ? t('You have paid; a cancellation does not refund it on its own, the team will contact you.') : undefined,
     });
   }
 
@@ -198,7 +200,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   if (onRequestRevision && (warrantyDaysLeft !== null || canAskRevisionNow)) {
     options.push({
       key: 'revision',
-      label: warrantyDaysLeft !== null ? `Send for revision (${warrantyDaysLeft.toLocaleString('en-GB')} days left)` : 'Send for revision',
+      label: warrantyDaysLeft !== null ? `${t('Send for revision')} (${warrantyDaysLeft.toLocaleString('en-GB')} ${t('days left')})` : t('Send for revision'),
       dot: ORDER_STATUS_BOX_LABEL.REVISION.dot,
       change: 'revision',
     });
@@ -218,14 +220,14 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
   const pill = (
     <>
       <span className={`size-[8px] shrink-0 rounded-full ${current.dot}`} />
-      <span className="truncate">{current.text}</span>
+      <span className="truncate">{t(current.text)}</span>
     </>
   );
   const pillClass = 'flex h-[36px] max-w-[160px] shrink-0 items-center gap-[8px] rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink';
 
   if (options.length === 0) {
     return (
-      <div className={pillClass} aria-label={`Order status: ${current.text}`}>
+      <div className={pillClass} aria-label={`${t('Order status')}: ${t(current.text)}`}>
         {pill}
       </div>
     );
@@ -233,7 +235,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
 
   return (
     <div ref={boxRef} className="relative shrink-0">
-      <button type="button" onClick={() => (isOpen ? close() : setIsOpen(true))} aria-expanded={isOpen} aria-label={`Order status: ${current.text}. Change it`} className={`${pillClass} cursor-pointer transition-colors hover:bg-surface`}>
+      <button type="button" onClick={() => (isOpen ? close() : setIsOpen(true))} aria-expanded={isOpen} aria-label={`${t('Order status')}: ${t(current.text)}. ${t('Change it')}`} className={`${pillClass} cursor-pointer transition-colors hover:bg-surface`}>
         {pill}
         <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} className="shrink-0" />
       </button>
@@ -260,7 +262,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
                     const isClientRequest = option.key === 'client-cancel';
                     chooseChange({
                       change: option.change,
-                      label: isClientRequest ? option.label : `${current.text} → ${option.label}`,
+                      label: isClientRequest ? t(option.label) : `${t(current.text)} → ${t(option.label)}`,
                       warning: option.warning,
                       needsApproval: Boolean(option.needsApproval),
                       isClientRequest,
@@ -270,7 +272,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
                   className="flex w-full cursor-pointer items-center gap-[10px] rounded-[8px] px-[10px] py-[10px] text-left text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                 >
                   <span className={`size-[8px] shrink-0 rounded-full ${option.dot}`} />
-                  {option.label}
+                  {t(option.label)}
                 </button>
               ))}
             </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, Call02Icon, Clock01Icon, LinkSquare02Icon, Location01Icon, Mail01Icon } from '@hugeicons/core-free-icons';
@@ -188,15 +189,16 @@ function ReadMore({ label, onClick }: { label: string; onClick: () => void }) {
  * public address, leaving the app), SSLCommerz's payment banner, and ©.
  */
 export function CompanyDrawerFooter() {
+  const t = useT();
   const { data: company } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: 1 });
   return (
     <footer className="flex w-full flex-col gap-[16px] border-t border-line pt-[24px]">
       {/* The full logo (mark + name), the same static file as the logged-out header. */}
       <Image src="/brand/full-logo.svg" alt={company?.name || 'SupeerApp'} width={121} height={24} className="h-[24px] w-auto self-start" />
-      <nav aria-label="Website pages" className="grid grid-cols-2 gap-x-[16px] gap-y-[8px]">
+      <nav aria-label={t('Website pages')} className="grid grid-cols-2 gap-x-[16px] gap-y-[8px]">
         {FOOTER_PAGES.map((page) => (
           <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-medium text-muted hover:text-primary hover:underline">
-            {page.label}
+            {t(page.label)}
           </a>
         ))}
       </nav>

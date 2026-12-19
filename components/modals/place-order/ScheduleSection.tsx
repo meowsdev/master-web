@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Calendar03Icon, CheckmarkCircle02Icon, Clock01Icon, Home01Icon, Location01Icon } from '@hugeicons/core-free-icons';
 import { usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
@@ -47,6 +48,7 @@ export function ScheduleSection({
   /** A digital order is delivered online: it has no district, upazila or address at all (owner, 2026-12-12). */
   withPlace?: boolean;
 }) {
+  const t = useT();
   const { locations } = state;
   const isDeadline = state.scheduleMode === 'deadline';
   const isAddressDone = Boolean(state.districtId && state.upazilaId && state.addressDetail.trim());
@@ -73,8 +75,8 @@ export function ScheduleSection({
       />
       {locations.hasUpazilaError && (
         <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">
-          The upazila list did not load.{' '}
-          <button type="button" onClick={() => locations.retryUpazilas()} className="cursor-pointer font-semibold underline">Try again</button>
+          {t('The upazila list did not load.')}{' '}
+          <button type="button" onClick={() => locations.retryUpazilas()} className="cursor-pointer font-semibold underline">{t('Try again')}</button>
         </p>
       )}
       <OrderField icon={Home01Icon}>
@@ -114,6 +116,7 @@ const formatScheduleDay = (iso: string) =>
  * 2026-12-19), so the colour of the tap matches the colour of what opens.
  */
 function ScheduleButton({ state }: { state: FormState }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   // A client books in two-hour windows, the office and partners hour by hour (owner, 2026-12-12).
   const timeSlots = useBookingTimeSlots();
@@ -134,11 +137,11 @@ function ScheduleButton({ state }: { state: FormState }) {
         {isScheduled ? (
           <span className="truncate">
             {formatScheduleDay(state.scheduledDate)}
-            {slot ? ` · ${slot.range} ${slot.period}` : ' onwards'}
-            <span className="ml-[8px] text-[12px] font-medium text-muted underline">Change</span>
+            {slot ? ` · ${slot.range} ${slot.period}` : ` ${t('onwards')}`}
+            <span className="ml-[8px] text-[12px] font-medium text-muted underline">{t('Change')}</span>
           </span>
         ) : (
-          isDeadline ? 'Tap to Deadline' : 'Tap to Schedule'
+          t(isDeadline ? 'Tap to Deadline' : 'Tap to Schedule')
         )}
       </button>
 

@@ -12,6 +12,7 @@ import { autoApproveText, CostsAnswer, CostsQuestion, costsPayload, isCostsReady
 import { roleLabelsFor } from '@/lib/role-labels';
 import { apiErrorMessage } from '@/lib/api-error';
 import { ReviewRow, commissionOf, digitsOnly } from './review-panel-parts';
+import { useT } from '@/lib/i18n';
 
 const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer', 'partner-wallet', 'expense-claims'];
 const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST');
@@ -50,7 +51,8 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
   });
   const warnings = requests.find((entry) => entry.id === request.id)?.requesterWarnings ?? 0;
 
-  const who = request.requestedByName || ROLE_LABEL[request.requestedByRole] || 'Partner';
+  const t = useT();
+  const who = request.requestedByName || t(ROLE_LABEL[request.requestedByRole] ?? '') || t('Partner');
   const bill = Number(billText) || 0;
   const tip = Number(tipText) || 0;
   const advancePaid = Number(order.advancePaid ?? 0);
@@ -82,26 +84,26 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
     },
     onSuccess: () => {
       refresh();
-      toast.success('Approved, the order is complete');
+      toast.success(t('Approved, the order is complete'));
       onClose();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'It could not be approved')),
+    onError: (error) => toast.error(apiErrorMessage(error, t('It could not be approved'))),
   });
   const reject = useMutation({
     mutationFn: () => ordersService.rejectStatusRequest(request.id, rejectNote.trim()),
     onSuccess: () => {
       refresh();
-      toast.success('The request was sent back');
+      toast.success(t('The request was sent back'));
       onClose();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The request could not be sent back')),
+    onError: (error) => toast.error(apiErrorMessage(error, t('The request could not be sent back'))),
   });
   const isBusy = approve.isPending || reject.isPending;
 
   return (
     <SidePanelShell title="Work Complete request" onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
-        Talk to the client and check the bill, the tip and the costs. Change them if they are wrong, then approve. The order completes, and the commission is taken, only once you approve.
+        {t('Talk to the client and check the bill, the tip and the costs. Change them if they are wrong, then approve. The order completes, and the commission is taken, only once you approve.')}
       </p>
       {order.partner?.autoApproveRequests && (
         <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">{autoApproveText(request.createdAt)}</p>
@@ -109,51 +111,51 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
 
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
         <ReviewRow label="Sent by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
-        <ReviewRow label="Warned before" value={warnings > 0 ? `${warnings.toLocaleString('en-GB')} time${warnings === 1 ? '' : 's'}` : 'Never'} />
-        <p className="mt-[8px] text-ink">What was done: &ldquo;{request.reason}&rdquo;</p>
+        <ReviewRow label="Warned before" value={warnings > 0 ? `${warnings.toLocaleString('en-GB')} ${t(warnings === 1 ? 'time' : 'times')}` : t('Never')} />
+        <p className="mt-[8px] text-ink">{t('What was done')}: &ldquo;{request.reason}&rdquo;</p>
         <p className="mt-[8px]">
-          {who} wrote: bill {formatTaka(sentBill)}
-          {sentTip > 0 ? `, tip ${formatTaka(sentTip)}` : ', no tip'}
-          {sentCostsTotal > 0 ? `, costs ${formatTaka(sentCostsTotal)}` : ', no costs'}
+          {who} {t('wrote: bill')} {formatTaka(sentBill)}
+          {sentTip > 0 ? `, ${t('tip')} ${formatTaka(sentTip)}` : `, ${t('no tip')}`}
+          {sentCostsTotal > 0 ? `, ${t('costs')} ${formatTaka(sentCostsTotal)}` : `, ${t('no costs')}`}
         </p>
       </div>
       {warnings >= 3 && (
         <p className="mt-[8px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">
-          {who} has given wrong information {warnings.toLocaleString('en-GB')} time(s) before. Act on it if you need to.
+          {who} {t('has given wrong information')} {warnings.toLocaleString('en-GB')} {t('time(s) before. Act on it if you need to.')}
         </p>
       )}
 
       <div className="mt-[12px] flex flex-col gap-[10px]">
         <div className="rounded-[10px] border border-line p-[10px]">
-          <p className="text-[13px] font-semibold text-ink">What did the job finish at?</p>
+          <p className="text-[13px] font-semibold text-ink">{t('What did the job finish at?')}</p>
           <input
             inputMode="numeric"
             value={billText}
             onChange={(event) => setBillText(digitsOnly(event.target.value, 7))}
-            aria-label="Bill amount"
+            aria-label={t('Bill amount')}
             className="mt-[10px] w-full border-b border-ink/60 bg-transparent pb-[6px] text-[14px] font-medium text-ink outline-none"
           />
           <p className={`mt-[6px] text-[12px] font-medium ${isBillOk ? 'text-muted' : 'text-[#d64545]'}`}>
-            The order’s bill was {formatTaka(order.totalPrice)}
-            {advancePaid > 0 ? `; the client already paid ${formatTaka(advancePaid)} in the app${isBillOk ? '' : ', so it cannot be less than that'}` : ''}
+            {t('The order’s bill was')} {formatTaka(order.totalPrice)}
+            {advancePaid > 0 ? `; ${t('the client already paid')} ${formatTaka(advancePaid)} ${t('in the app')}${isBillOk ? '' : `, ${t('so it cannot be less than that')}`}` : ''}
           </p>
         </div>
         <div className="rounded-[10px] border border-line p-[10px]">
-          <p className="text-[13px] font-semibold text-ink">Tip (৳)</p>
+          <p className="text-[13px] font-semibold text-ink">{t('Tip (৳)')}</p>
           <input
             inputMode="numeric"
             value={tipText}
             onChange={(event) => setTipText(digitsOnly(event.target.value, 4))}
-            aria-label="Tip amount"
+            aria-label={t('Tip amount')}
             className="mt-[10px] w-full border-b border-ink/60 bg-transparent pb-[6px] text-[14px] font-medium text-ink outline-none"
           />
-          <p className="mt-[6px] text-[12px] font-medium text-muted">The whole tip is {who}’s, with no commission on it.</p>
+          <p className="mt-[6px] text-[12px] font-medium text-muted">{t('The whole tip is')} {who}{t('’s, with no commission on it.')}</p>
         </div>
         <CostsQuestion value={costs} onChange={setCosts} maxTotal={bill} hint=". The commission is taken on what is left after the costs." />
       </div>
 
       <div className="mt-[12px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-        <p className="font-semibold text-ink">The amounts once you approve</p>
+        <p className="font-semibold text-ink">{t('The amounts once you approve')}</p>
         <ReviewRow label="Bill" value={formatTaka(bill)} />
         {advancePaid > 0 && <ReviewRow label="Already paid in the app (advance)" value={`− ${formatTaka(advancePaid)}`} />}
         <ReviewRow label="Taken in cash" value={formatTaka(cash)} />
@@ -165,14 +167,14 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
       <label className="mt-[12px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line p-[10px]">
         <input type="checkbox" checked={isWrongInfo} onChange={(event) => setIsWrongInfo(event.target.checked)} className="mt-[3px] size-[16px] shrink-0 accent-[#d64545]" />
         <span className="text-[13px] font-medium text-ink">
-          <span className="font-semibold">Gave wrong information</span>
-          <span className="block text-[12px] text-muted">A warning goes to {who} in Support, and their warning count goes up by 1.</span>
+          <span className="font-semibold">{t('Gave wrong information')}</span>
+          <span className="block text-[12px] text-muted">{t('A warning goes to')} {who} {t('in Support, and their warning count goes up by 1.')}</span>
         </span>
       </label>
 
       {isEdited && (
         <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
-          You changed the amounts {who} wrote. Approving uses these new amounts, and the change is written in the status history.
+          {t('You changed the amounts')} {who} {t('wrote. Approving uses these new amounts, and the change is written in the status history.')}
         </p>
       )}
 
@@ -184,12 +186,12 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
             onChange={(event) => setRejectNote(event.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Why send it back? They can fix it and send again."
+            placeholder={t('Why send it back? They can fix it and send again.')}
             className="w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[12px] flex justify-center gap-[10px]">
             <button type="button" onClick={() => setIsRejecting(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink hover:bg-surface">
-              Back
+              {t('Back')}
             </button>
             <button
               type="button"
@@ -197,7 +199,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
               onClick={() => reject.mutate()}
               className="h-[40px] cursor-pointer rounded-[10px] bg-[#d64545] px-[20px] text-[14px] font-semibold text-white hover:bg-[#d64545]/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {reject.isPending ? '...' : 'Send back'}
+              {reject.isPending ? '...' : t('Send back')}
             </button>
           </div>
         </div>
@@ -208,12 +210,12 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
             onChange={(event) => setAdminNote(event.target.value)}
             maxLength={300}
             rows={2}
-            placeholder="Note (optional)"
+            placeholder={t('Note (optional)')}
             className="mt-[16px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
           <div className="mt-[16px] flex justify-center gap-[10px]">
             <button type="button" disabled={isBusy} onClick={() => setIsRejecting(true)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink hover:bg-surface">
-              Send back
+              {t('Send back')}
             </button>
             <button
               type="button"
@@ -221,7 +223,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
               onClick={() => approve.mutate()}
               className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
-              {approve.isPending ? 'Approving...' : isEdited ? 'Approve with changes' : 'Approve'}
+              {t(approve.isPending ? 'Approving...' : isEdited ? 'Approve with changes' : 'Approve')}
             </button>
           </div>
         </>

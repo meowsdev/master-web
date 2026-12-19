@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { useT } from '@/lib/i18n';
 import { BrandLoader } from '@/components/ui/BrandLoader';
 
 /** Older messages start loading this far from the top, so they are usually there before the reader gets to them. */
@@ -26,6 +27,7 @@ export function ChatHistoryScroll({ firstKey, lastKey, lastIsMine, hasOlder, isL
   className: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   // What the box looked like at the last render or scroll, to keep the view still when older items come in above.
   const seen = useRef({ firstKey, lastKey, scrollTop: 0, scrollHeight: 0, wasAtBottom: true, hasScrolled: false });
@@ -78,7 +80,7 @@ export function ChatHistoryScroll({ firstKey, lastKey, lastIsMine, hasOlder, isL
     >
       {/* Laid over the top, so showing it never moves the messages. */}
       {isLoadingOlder && (
-        <div className="pointer-events-none absolute inset-x-0 top-[8px] z-10 flex justify-center" aria-label="Loading earlier messages">
+        <div className="pointer-events-none absolute inset-x-0 top-[8px] z-10 flex justify-center" aria-label={t('Loading earlier messages')}>
           <BrandLoader size={24} />
         </div>
       )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { Alert02Icon, Calendar03Icon, Home01Icon, Note01Icon, ScaleIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
@@ -35,6 +36,7 @@ function useWaitingTime(since: string, stoppedAt?: string | null) {
 
 /* The mint order card of the Figma chat: reference, what was ordered, where and when, and what is due. */
 export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: OrderDetailCardProps) {
+  const t = useT();
   const detail = order.bookingDetail;
   const isWaiting = order.orderStatus === OrderStatus.PENDING;
   const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
@@ -68,10 +70,10 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
             type="button"
             onClick={onPayNow}
             disabled={isPaid || isCancelled || !canPayAdvance}
-            title={!canPayAdvance && !isPaid && !isCancelled ? 'You can pay once a partner accepts your order' : undefined}
+            title={!canPayAdvance && !isPaid && !isCancelled ? t('You can pay once a partner accepts your order') : undefined}
             className="cursor-pointer rounded-[8px] border border-chip bg-white px-[12px] py-[6px] text-[13px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-muted disabled:opacity-80"
           >
-            {isPaid ? 'Paid' : 'Pay Now'}
+            {t(isPaid ? 'Paid' : 'Pay Now')}
           </button>
         </div>
       </header>
@@ -94,7 +96,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
         {/* An Unassigned order (staff's, on hold) has no visit day yet: staff set it with the client. */}
         {detail && (
           <OrderDetailLine icon={Calendar03Icon}>
-            {isUnassignedHold(order) ? 'The visit day is set later' : formatScheduleLine(detail)}
+            {isUnassignedHold(order) ? t('The visit day is set later') : formatScheduleLine(detail)}
           </OrderDetailLine>
         )}
       </ul>
@@ -107,7 +109,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
         {!isCancelled && (
           <div className="flex items-center gap-[12px]">
             <span className="text-[13px] font-medium">
-              {isWaiting ? 'Waiting time' : 'Accepted in'}: {waitingTime}
+              {t(isWaiting ? 'Waiting time' : 'Accepted in')}: {waitingTime}
             </span>
             {/* Once a partner has accepted, cancelling is no longer possible: the button stays but is disabled. */}
             <button
@@ -116,7 +118,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
               disabled={!isWaiting || isCancelling}
               className="cursor-pointer rounded-[10px] bg-white px-[14px] py-[8px] text-[14px] font-semibold disabled:cursor-not-allowed disabled:text-muted disabled:opacity-80"
             >
-              {isWaiting ? 'Cancel Order' : statusLabel}
+              {t(isWaiting ? 'Cancel Order' : statusLabel)}
             </button>
           </div>
         )}

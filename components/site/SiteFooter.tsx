@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useT } from '@/lib/i18n';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -16,6 +17,7 @@ import { PaymentBanner } from './PaymentBanner';
  * pay, and ©. Read from the company profile and Contact Us; a skeleton while they load, nothing invented.
  */
 export function SiteFooter() {
+  const t = useT();
   const { data: company } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: 1 });
   const { data: contactPage, isLoading: isContactLoading } = useQuery({ queryKey: ['site-page', 'CONTACT'], queryFn: () => sitePagesService.getPublic('CONTACT'), staleTime: 5 * 60_000, retry: false });
   const contact = contactPage?.contact;
@@ -38,10 +40,10 @@ export function SiteFooter() {
               ))
             )}
           </div>
-          <nav aria-label="Information and policies" className="grid grid-cols-2 gap-x-[24px] gap-y-[8px] sm:grid-cols-2">
+          <nav aria-label={t('Information and policies')} className="grid grid-cols-2 gap-x-[24px] gap-y-[8px] sm:grid-cols-2">
             {FOOTER_PAGES.map((page) => (
               <Link key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-semibold text-ink hover:text-primary hover:underline">
-                {page.label}
+                {t(page.label)}
               </Link>
             ))}
           </nav>

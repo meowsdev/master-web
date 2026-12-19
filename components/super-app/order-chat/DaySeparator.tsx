@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { TimedCard } from '@/hooks/useOrderCardTimes';
 
 /** The day a moment belongs to, as a number, in the reader's own time (midnight to midnight). */
@@ -24,9 +25,11 @@ export function dayLabel(at: number, now = Date.now()): string {
 
 /** The little pill in the middle of a chat that starts a new day. */
 export function DaySeparator({ at }: { at: number }) {
+  const t = useT();
+
   return (
     <div className="flex justify-center py-[2px]">
-      <span className="rounded-[8px] bg-white px-[10px] py-[3px] text-[11px] font-semibold text-muted shadow-[0_1px_2px_rgba(32,41,57,0.08)]">{dayLabel(at)}</span>
+      <span className="rounded-[8px] bg-white px-[10px] py-[3px] text-[11px] font-semibold text-muted shadow-[0_1px_2px_rgba(32,41,57,0.08)]">{t(dayLabel(at))}</span>
     </div>
   );
 }

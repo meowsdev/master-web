@@ -14,6 +14,7 @@ import { isQuotationOrder } from '../partner/panels/SendQuotePanel';
 import { QUOTE_ITEM_TYPE_LABEL } from './QuoteItemsEditor';
 import { chatActionClass } from './chat-action';
 import { isDigitalOrder } from '@/hooks/useOrderDelivery';
+import { useT } from '@/lib/i18n';
 
 const STATUS_LABEL: Record<OrderQuote['status'], string> = {
   PENDING: 'Waiting for your answer',
@@ -52,6 +53,7 @@ const formatDeadline = (iso: string) =>
  *   full logo and details and both signatures). The partner or an admin edits it from the order's actions.
  */
 export function QuoteCard({ order, userId, viewer }: { order: Order; userId: string; viewer: 'CLIENT' | 'PARTNER' | 'ADMIN' }) {
+  const t = useT();
   const { quotes, accept, reject, isAnswering } = useOrderQuotes(order, userId);
   const isQuotation = isQuotationOrder(order);
   // Digital work has no parts or line prices: the price is written out with a total and a deadline.
@@ -68,18 +70,18 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
   const isWorker = viewer === 'PARTNER';
   const mustArriveFirst = mustArriveBeforePricing(order);
   const openPriceEditor = () => useOrderPanelStore.getState().open(order.id, 'quote');
-  const arriveFirstNote = <p className="mt-[6px] text-center text-[12px] text-muted">Tap “Arrived, start work” first, then the price can be set.</p>;
+  const arriveFirstNote = <p className="mt-[6px] text-center text-[12px] text-muted">{t('Tap “Arrived, start work” first, then the price can be set.')}</p>;
   const priceButtonClass = `mt-[12px] w-full ${chatActionClass}`;
 
   const downloadPdf = (quote: OrderQuote, version: number) => {
-    if (!openQuotationPdf(memoFromOrderQuote(order, quote, version))) toast.error('Pop-up blocked. Allow pop-ups for this site to download the PDF.');
+    if (!openQuotationPdf(memoFromOrderQuote(order, quote, version))) toast.error(t('Pop-up blocked. Allow pop-ups for this site to download the PDF.'));
   };
 
   return (
     <div className="flex flex-col gap-[10px]">
       {!isQuotation && order.isPricePending && quotes.every((quote) => quote.status !== 'PENDING') && viewer === 'CLIENT' && (
         <div className="self-center rounded-[12px] border border-amber-200 bg-amber-50 px-[14px] py-[10px] text-center text-[13px] text-amber-800">
-          Custom order: a partner visits and sends the price here. The visit is free.
+          {t('Custom order: a partner visits and sends the price here. The visit is free.')}
         </div>
       )}
 
@@ -87,14 +89,14 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
           2026-12-10: before the arrival there is nothing to price, so the card is not there at all). */}
       {isWorker && order.isPricePending && isTaken && !mustArriveFirst && quotes.every((quote) => quote.status !== 'PENDING') && (
         <div className="w-full max-w-[420px] self-center rounded-[16px] border border-line bg-white p-[14px]">
-          <p className="text-[15px] font-semibold text-ink">Price</p>
+          <p className="text-[15px] font-semibold text-ink">{t('Price')}</p>
           <p className="mt-[4px] text-[13px] text-muted">
             {isDigital
-              ? 'Write what you will deliver and send the total price with a delivery deadline. Start the work once the client accepts.'
-              : 'Look at the job and set the price line by line: parts, labour or other costs. Start the work once the client accepts.'}
+              ? t('Write what you will deliver and send the total price with a delivery deadline. Start the work once the client accepts.')
+              : t('Look at the job and set the price line by line: parts, labour or other costs. Start the work once the client accepts.')}
           </p>
           <button type="button" onClick={openPriceEditor} className={priceButtonClass}>
-            Set the price
+            {t('Set the price')}
           </button>
         </div>
       )}
@@ -104,9 +106,9 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
         return (
           <div key={quote.id} className={`w-full max-w-[420px] self-center rounded-[16px] border bg-white p-[14px] ${isOpen ? 'border-primary' : 'border-line opacity-80'}`}>
             <div className="mb-[8px] flex items-center justify-between gap-[8px]">
-              <p className="text-[15px] font-semibold text-ink">{isQuotation ? `Quotation${index > 0 ? ` (v${index + 1})` : ''}` : 'The partner’s price'}</p>
+              <p className="text-[15px] font-semibold text-ink">{isQuotation ? `${t('Quotation')}${index > 0 ? ` (v${index + 1})` : ''}` : t('The partner’s price')}</p>
               <span className={`rounded-full px-[8px] py-[2px] text-[11px] font-semibold ${isOpen ? 'bg-amber-100 text-amber-800' : quote.status === 'ACCEPTED' ? 'bg-secondary text-primary' : 'bg-surface text-muted'}`}>
-                {viewer !== 'CLIENT' && isOpen ? 'Waiting for the client’s answer' : STATUS_LABEL[quote.status]}
+                {t(viewer !== 'CLIENT' && isOpen ? 'Waiting for the client’s answer' : STATUS_LABEL[quote.status])}
               </span>
             </div>
             {quote.items.map((item, itemIndex) => (
@@ -115,8 +117,8 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
                   <span>
                     {item.label}
                     {item.quantity !== undefined && ` × ${item.quantity}`}
-                    {item.type && <span className="ml-[6px] text-[11px] text-muted">{QUOTE_ITEM_TYPE_LABEL[item.type]}</span>}
-                    {item.isOptional && <span className="ml-[6px] text-[11px] font-semibold text-[#b7791f]">If needed</span>}
+                    {item.type && <span className="ml-[6px] text-[11px] text-muted">{t(QUOTE_ITEM_TYPE_LABEL[item.type])}</span>}
+                    {item.isOptional && <span className="ml-[6px] text-[11px] font-semibold text-[#b7791f]">{t('If needed')}</span>}
                   </span>
                   {item.purpose && <span className="text-[12px] text-muted">{item.purpose}</span>}
                 </span>
@@ -124,47 +126,47 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
               </div>
             ))}
             <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink">
-              <span>Total</span>
+              <span>{t('Total')}</span>
               <span>{formatTaka(quote.totalAmount)}</span>
             </div>
-            {optionalTotal > 0 && <p className="text-right text-[12px] text-muted">{formatTaka(optionalTotal)} more if needed</p>}
+            {optionalTotal > 0 && <p className="text-right text-[12px] text-muted">{formatTaka(optionalTotal)} {t('more if needed')}</p>}
             {quote.note && <p className="mt-[8px] whitespace-pre-line text-[13px] text-muted">“{quote.note}”</p>}
             <time className="mt-[8px] block text-[12px] font-medium text-muted">{formatSentAt(quote.createdAt)}</time>
             {isQuotation && isOpen && !isTaken && (
               <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">
                 {viewer === 'CLIENT'
-                  ? 'The chat opens once a partner takes the order. You can ask questions and accept then.'
-                  : 'The chat opens once a partner takes the order; the price can be changed after talking to the client.'}
+                  ? t('The chat opens once a partner takes the order. You can ask questions and accept then.')
+                  : t('The chat opens once a partner takes the order; the price can be changed after talking to the client.')}
               </p>
             )}
             {/* The client has not verified their number (OTP), so they cannot answer: it is accepted by itself. */}
             {isOpen && isTaken && order.canPayOnline === false && (
               <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">
-                The client is not verified: the price is accepted automatically at {formatClock(quote.createdAt, UNVERIFIED_AUTO_ACCEPT_MINUTES)}.
+                {t('The client is not verified: the price is accepted automatically at')} {formatClock(quote.createdAt, UNVERIFIED_AUTO_ACCEPT_MINUTES)}.
               </p>
             )}
             {isQuotation && isOpen && isTaken && order.canPayOnline !== false && (
               <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">
-                If it is not accepted by {formatDeadline(order.acceptedAt && order.acceptedAt > quote.createdAt ? order.acceptedAt : quote.createdAt)}, the order goes on hold.
-                {viewer === 'CLIENT' ? ' Message below if you have a question.' : ''}
+                {t('If it is not accepted by')} {formatDeadline(order.acceptedAt && order.acceptedAt > quote.createdAt ? order.acceptedAt : quote.createdAt)}, {t('the order goes on hold.')}
+                {viewer === 'CLIENT' ? ` ${t('Message below if you have a question.')}` : ''}
               </p>
             )}
             {viewer === 'CLIENT' && isOpen && isTaken && (
               <div className="mt-[12px] flex gap-[8px]">
                 <button type="button" disabled={isAnswering} onClick={() => reject.mutate(quote.id)} className="flex-1 cursor-pointer rounded-[8px] border border-[#d64545] py-[8px] text-[14px] font-semibold text-[#d64545] hover:bg-[#fdecec] disabled:opacity-50">
-                  Reject
+                  {t('Reject')}
                 </button>
                 <button type="button" disabled={isAnswering} onClick={() => accept.mutate(quote.id)} className="flex-1 cursor-pointer rounded-[8px] bg-primary py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-                  Accept
+                  {t('Accept')}
                 </button>
               </div>
             )}
-            {viewer === 'CLIENT' && isOpen && isTaken && <p className="mt-[6px] text-center text-[11px] text-muted">Rejecting cancels the order, at no charge.</p>}
+            {viewer === 'CLIENT' && isOpen && isTaken && <p className="mt-[6px] text-center text-[11px] text-muted">{t('Rejecting cancels the order, at no charge.')}</p>}
             {/* A price the client has not answered yet: the partner can still change it, line by line. */}
             {isWorker && isOpen && isTaken && (
               <>
                 <button type="button" disabled={mustArriveFirst} onClick={openPriceEditor} className={priceButtonClass}>
-                  Adjust the price
+                  {t('Adjust the price')}
                 </button>
                 {mustArriveFirst && arriveFirstNote}
               </>
@@ -176,7 +178,7 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
                 className="mt-[10px] flex h-[36px] w-full cursor-pointer items-center justify-center gap-[6px] rounded-[10px] border border-chip bg-white text-[13px] font-semibold text-ink hover:bg-surface"
               >
                 <HugeiconsIcon icon={FileDownloadIcon} size={16} strokeWidth={1.8} />
-                Download PDF
+                {t('Download PDF')}
               </button>
             )}
           </div>

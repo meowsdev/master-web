@@ -3,6 +3,7 @@
 import { chatActionClass, chatActionPlainClass } from './chat-action';
 import { AmountRow, AmountRowsEditor, EMPTY_AMOUNT_ROW, sumAmountRows, toAmountItems } from './AmountRowsEditor';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
+import { translate, useT } from '@/lib/i18n';
 
 /*
  * The questions asked when an order is put on hold, cancelled, completed or its revision is finished:
@@ -49,16 +50,18 @@ export const costsPayload = (answer: CostsAnswer) => (answer.hasCosts ? toAmount
 /** "The client paid ৳500" / "The client paid nothing", or null when the question was not asked. */
 export function paidText(clientPaid?: boolean | null, amount?: string | number | null) {
   if (clientPaid === undefined || clientPaid === null) return null;
-  return clientPaid ? `The client paid ${formatTaka(Number(amount ?? 0))}` : 'The client paid nothing';
+  return clientPaid ? `${translate('The client paid')} ${formatTaka(Number(amount ?? 0))}` : translate('The client paid nothing');
 }
 
 /** The partner has auto-approval on: when a waiting request or cost is approved on its own (an hour after `from`). */
 export function autoApproveText(from: string) {
   const at = new Date(new Date(from).getTime() + 60 * 60 * 1000);
-  return `With no answer by ${at.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' })} it is approved automatically (auto-approval is on).`;
+  return `${translate('With no answer by')} ${at.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' })} ${translate('it is approved automatically (auto-approval is on).')}`;
 }
 
 function YesNo({ value, onChange, yes = 'Yes', no = 'No' }: { value: boolean | null; onChange: (value: boolean) => void; yes?: string; no?: string }) {
+  const t = useT();
+
   return (
     <div className="mt-[8px] flex gap-[8px]">
       {[{ label: yes, value: true }, { label: no, value: false }].map((choice) => (
@@ -69,7 +72,7 @@ function YesNo({ value, onChange, yes = 'Yes', no = 'No' }: { value: boolean | n
           onClick={() => onChange(choice.value)}
           className={`flex-1 ${value === choice.value ? chatActionClass : chatActionPlainClass}`}
         >
-          {choice.label}
+          {t(choice.label)}
         </button>
       ))}
     </div>
@@ -78,9 +81,11 @@ function YesNo({ value, onChange, yes = 'Yes', no = 'No' }: { value: boolean | n
 
 /** "Did the client pay anything?", and how much. */
 export function ClientPaidQuestion({ value, onChange, isCancel, hint }: { value: PaidAnswer; onChange: (value: PaidAnswer) => void; isCancel: boolean; hint?: string }) {
+  const t = useT();
+
   return (
     <div className="rounded-[10px] border border-line p-[10px]">
-      <p className="text-[13px] font-semibold text-ink">Did the client pay anything for this job?</p>
+      <p className="text-[13px] font-semibold text-ink">{t('Did the client pay anything for this job?')}</p>
       <YesNo value={value.paid} onChange={(paid) => onChange({ paid, amount: paid ? value.amount : '' })} />
       {value.paid && (
         <>
@@ -88,13 +93,13 @@ export function ClientPaidQuestion({ value, onChange, isCancel, hint }: { value:
             inputMode="numeric"
             value={value.amount}
             onChange={(event) => onChange({ ...value, amount: event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 7) })}
-            placeholder="How much did they pay? (৳)"
-            aria-label="Amount paid"
+            placeholder={t('How much did they pay? (৳)')}
+            aria-label={t('Amount paid')}
             className="mt-[10px] w-full border-b border-ink/60 bg-transparent pb-[6px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
           />
           <p className="mt-[6px] text-[12px] font-medium text-muted">
-            {hint ??
-              (isCancel ? 'The platform commission is taken on this money; the rest is yours.' : 'It is only recorded. The amounts are worked out if the order is cancelled.')}
+            {t(hint ??
+              (isCancel ? 'The platform commission is taken on this money; the rest is yours.' : 'It is only recorded. The amounts are worked out if the order is cancelled.'))}
           </p>
         </>
       )}
@@ -117,17 +122,18 @@ export function CostsQuestion({
   hint?: string;
   isPurchasePrice?: boolean;
 }) {
+  const t = useT();
   const total = sumAmountRows(value.rows);
   const isOver = maxTotal !== undefined && value.hasCosts === true && total > maxTotal;
   return (
     <div className="rounded-[10px] border border-line p-[10px]">
-      <p className="text-[13px] font-semibold text-ink">{isPurchasePrice ? 'Did you have to buy parts or anything else?' : 'Were there extra costs (parts and so on)?'}</p>
+      <p className="text-[13px] font-semibold text-ink">{t(isPurchasePrice ? 'Did you have to buy parts or anything else?' : 'Were there extra costs (parts and so on)?')}</p>
       <YesNo value={value.hasCosts} onChange={(hasCosts) => onChange({ ...value, hasCosts })} />
       {value.hasCosts && (
         <>
           {isPurchasePrice && (
             <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-              The price you quoted the client is below. Next to each one write <span className="font-semibold text-ink">what you paid for it</span> (for example: ৳100 to the client, bought for ৳50, so write 50). You get back what you paid; the platform charge is worked out on the profit and the labour that are left.
+              {t('The price you quoted the client is below. Next to each one write')} <span className="font-semibold text-ink">{t('what you paid for it')}</span> {t('(for example: ৳100 to the client, bought for ৳50, so write 50). You get back what you paid; the platform charge is worked out on the profit and the labour that are left.')}
             </p>
           )}
           <AmountRowsEditor
@@ -139,9 +145,9 @@ export function CostsQuestion({
             amountPlaceholder={isPurchasePrice ? '৳ what you paid' : '৳ amount'}
           />
           <p className={`mt-[8px] text-[12px] font-medium ${isOver ? 'text-[#d64545]' : 'text-muted'}`}>
-            {isPurchasePrice ? 'Total you paid: ' : 'Total costs: '}
+            {t(isPurchasePrice ? 'Total you paid' : 'Total costs')}{': '}
             {formatTaka(total)}
-            {isOver ? ` (it cannot be more than ${formatTaka(maxTotal)})` : hint}
+            {isOver ? ` (${t('it cannot be more than')} ${formatTaka(maxTotal)})` : t(hint)}
           </p>
         </>
       )}

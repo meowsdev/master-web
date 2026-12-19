@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CallIcon } from '@hugeicons/core-free-icons';
 
@@ -35,6 +36,7 @@ function toValue(local: string): string {
  * The value handed up stays the full +8801… form the OTP and other endpoints expect.
  */
 export function PhoneNumberField({ value, onChange, readOnly, trailing }: PhoneNumberFieldProps) {
+  const t = useT();
   const [local, setLocal] = useState(() => toLocal(value));
   const [seenValue, setSeenValue] = useState(value);
 
@@ -66,7 +68,7 @@ export function PhoneNumberField({ value, onChange, readOnly, trailing }: PhoneN
           onChange={(event) => change(event.target.value)}
           readOnly={readOnly}
           placeholder="01XXXXXXXXX"
-          aria-label="Mobile number (11 digits, starts with 0)"
+          aria-label={t('Mobile number (11 digits, starts with 0)')}
           className="w-full min-w-0 bg-transparent text-[16px] tracking-[-0.36px] text-ink outline-none placeholder:text-muted sm:text-[18px]"
         />
         {trailing}

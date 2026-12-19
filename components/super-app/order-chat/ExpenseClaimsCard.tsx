@@ -8,6 +8,7 @@ import { ExpenseClaim, ExpenseClaimStep, ExpenseItem } from '@/types/expense-cla
 import { chatActionClass } from './chat-action';
 import { Order, OrderStatus } from '@/types/order.types';
 import { openRevision } from '@/lib/revision';
+import { useT } from '@/lib/i18n';
 
 export type ExpenseClaimViewer = 'PARTNER' | 'SPECIALIST' | 'ADMIN';
 
@@ -44,16 +45,18 @@ function ItemList({ items }: { items: ExpenseItem[] }) {
 
 /* Who did what, with the total at each step, so a changed amount is never a surprise. */
 function ClaimHistory({ steps }: { steps: ExpenseClaimStep[] }) {
+  const t = useT();
+
   if (steps.length < 2) return null;
   return (
     <ol className="mt-[8px] flex flex-col gap-[4px] border-l-2 border-line pl-[10px] text-[12px] font-medium text-muted">
       {steps.map((step, index) => (
         <li key={`${step.at}-${index}`}>
           {step.action === 'ADMIN_APPROVED' && step.byId === '' ? (
-            <span className="font-semibold text-ink">Auto-approval (1 hour)</span>
+            <span className="font-semibold text-ink">{t('Auto-approval (1 hour)')}</span>
           ) : (
             <>
-              <span className="font-semibold text-ink">{ROLE_TEXT[step.byRole]}</span> {STEP_TEXT[step.action]}
+              <span className="font-semibold text-ink">{t(ROLE_TEXT[step.byRole])}</span> {t(STEP_TEXT[step.action])}
             </>
           )}{' '}
           · {formatTaka(step.total)}
@@ -65,24 +68,25 @@ function ClaimHistory({ steps }: { steps: ExpenseClaimStep[] }) {
 }
 
 function ClaimSummary({ claim }: { claim: ExpenseClaim }) {
+  const t = useT();
   const status = STATUS_LABEL[claim.status];
   const isApproved = claim.status === 'APPROVED';
   return (
     <div className="border-t border-line pt-[10px] first:border-t-0 first:pt-0">
-      <p className={`text-[12px] font-semibold ${status.className}`}>{status.text}</p>
+      <p className={`text-[12px] font-semibold ${status.className}`}>{t(status.text)}</p>
       <ItemList items={isApproved && claim.approvedItems ? claim.approvedItems : claim.items} />
       <dl className="mt-[8px] flex flex-col gap-[2px] text-[13px] font-medium text-muted">
-        <div className="flex justify-between"><dt>{isApproved ? 'Costs claimed' : 'Costs now'}</dt><dd>{formatTaka(claim.claimedTotal)}</dd></div>
+        <div className="flex justify-between"><dt>{t(isApproved ? 'Costs claimed' : 'Costs now')}</dt><dd>{formatTaka(claim.claimedTotal)}</dd></div>
         {isApproved && (
           <>
-            <div className="flex justify-between font-semibold text-ink"><dt>Approved costs</dt><dd>{formatTaka(claim.approvedTotal ?? 0)}</dd></div>
-            <div className="flex justify-between"><dt>Commission</dt><dd>{formatTaka(claim.commissionBefore ?? 0)} → {formatTaka(claim.commissionAfter ?? 0)}</dd></div>
+            <div className="flex justify-between font-semibold text-ink"><dt>{t('Approved costs')}</dt><dd>{formatTaka(claim.approvedTotal ?? 0)}</dd></div>
+            <div className="flex justify-between"><dt>{t('Commission')}</dt><dd>{formatTaka(claim.commissionBefore ?? 0)} → {formatTaka(claim.commissionAfter ?? 0)}</dd></div>
           </>
         )}
       </dl>
       <ClaimHistory steps={claim.history ?? []} />
       {/* Older claims have no history: their notes show here instead. */}
-      {(claim.history ?? []).length < 2 && claim.reviewNote && <p className="mt-[6px] text-[12px] font-medium text-muted">Admin’s note: {claim.reviewNote}</p>}
+      {(claim.history ?? []).length < 2 && claim.reviewNote && <p className="mt-[6px] text-[12px] font-medium text-muted">{t('Admin’s note')}: {claim.reviewNote}</p>}
     </div>
   );
 }
@@ -96,6 +100,7 @@ const buttonClass = `mt-[12px] px-[16px] ${chatActionClass}`;
  * - admin: reviews what reaches them, and approves or sends it back to the partner.
  */
 export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; userId: string; viewer: ExpenseClaimViewer }) {
+  const t = useT();
   const { claims } = useExpenseClaims(order.id, userId);
   const { canReviewExpenses, canAddCostsToClosedOrder } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -113,9 +118,9 @@ export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; use
 
   return (
     <article className="w-full max-w-[460px] self-center rounded-[16px] bg-white p-[16px] text-ink shadow-sm">
-      <h3 className="text-[13px] font-semibold">Parts / costs</h3>
+      <h3 className="text-[13px] font-semibold">{t('Parts / costs')}</h3>
       {claims.length === 0 ? (
-        <p className="mt-[6px] text-[13px] font-medium text-muted">No costs were written. If the partner forgot, add them here.</p>
+        <p className="mt-[6px] text-[13px] font-medium text-muted">{t('No costs were written. If the partner forgot, add them here.')}</p>
       ) : (
         <div className="mt-[10px] flex flex-col gap-[10px]">
           {claims.map((claim) => <ClaimSummary key={claim.id} claim={claim} />)}
@@ -123,23 +128,23 @@ export function ExpenseClaimsCard({ order, userId, viewer }: { order: Order; use
       )}
       {canAdminAdd && (
         <button type="button" onClick={() => openPanel(order.id, 'expenseClaim')} className={buttonClass}>
-          Add costs
+          {t('Add costs')}
         </button>
       )}
 
       {viewer === 'SPECIALIST' && waitingFor('RETURNED_TO_SPECIALIST') && (
         <button type="button" onClick={() => openPanel(order.id, 'expenseClaim')} className={buttonClass}>
-          Fix it and send again
+          {t('Fix it and send again')}
         </button>
       )}
       {viewer === 'PARTNER' && waitingFor('PARTNER_REVIEW') && (
         <button type="button" onClick={() => openPanel(order.id, 'expenseReview')} className={buttonClass}>
-          Review
+          {t('Review')}
         </button>
       )}
       {viewer === 'ADMIN' && (waitingFor('PENDING') || waitingFor('PARTNER_REVIEW')) && canReviewExpenses && (
         <button type="button" onClick={() => openPanel(order.id, 'expenseReview')} className={buttonClass}>
-          Review
+          {t('Review')}
         </button>
       )}
     </article>

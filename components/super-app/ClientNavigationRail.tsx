@@ -13,6 +13,7 @@ import { NotificationBell } from './notifications/NotificationBell';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useMySupportThread } from '@/hooks/useSupportChat';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useT } from '@/lib/i18n';
 
 interface ClientNavigationRailProps {
   isAuthenticated: boolean;
@@ -57,6 +58,7 @@ export function ClientNavigationRail({
   onGoHome,
   hideOnPhone = false,
 }: ClientNavigationRailProps) {
+  const t = useT();
   // The Support chat is a row of the chat list, so Chats stays lit while it is open.
   const isChatsSelected = selection === 'CHATS' || selection === 'SUPPORT';
   // Every unread message lives under Chats (order chats and the Support row): its count sits on that icon, so a
@@ -74,18 +76,18 @@ export function ClientNavigationRail({
         {/* Centred in a bar as tall as the headers beside it, so the logo sits on the same line as their titles. */}
         <div className={`${RAIL_LOGO_CLASS} ${HEADER_BAR_HEIGHT_CLASS}`}>
           {/* Home, and the Company Info drawer opens with it (owner, 2026-12-10); the guest header's full logo is plain home. */}
-          <button type="button" onClick={onGoHome} title="Home · Company Info" aria-label="Home and company info" className="cursor-pointer">
+          <button type="button" onClick={onGoHome} title={t('Home · Company Info')} aria-label={t('Home and company info')} className="cursor-pointer">
             <BrandLogo priority />
           </button>
         </div>
 
-        <RailIconButton icon={BubbleChatIcon} label="Chats & Services" isActive={isChatsSelected} onClick={() => onSelectTab('CHATS')} badge={<RailUnreadBadge count={unreadCount} />} />
+        <RailIconButton icon={BubbleChatIcon} label={t('Chats & Services')} isActive={isChatsSelected} onClick={() => onSelectTab('CHATS')} badge={<RailUnreadBadge count={unreadCount} />} />
 
         {showOrdersTab && (
         // Disabled for guests is a UI hint only; the orders API itself rejects unauthenticated requests.
         <RailIconButton
           icon={ShoppingBag02Icon}
-          label={isAuthenticated ? 'My Orders & History' : 'Log in to view your orders'}
+          label={t(isAuthenticated ? 'My Orders & History' : 'Log in to view your orders')}
           isActive={selection === 'ORDERS'}
           onClick={() => onSelectTab('ORDERS')}
           disabled={!isAuthenticated}
@@ -104,13 +106,13 @@ export function ClientNavigationRail({
         {/* Partner only: "My team", right above the profile picture. */}
         {isAuthenticated && teamSlot}
         {isAuthenticated && newMenu ? (
-          <PlusMenuButton items={newMenu} label="New order or quotation" opens="right" />
+          <PlusMenuButton items={newMenu} label={t('New order or quotation')} opens="right" />
         ) : onStartNewOrder && (
           <button
             type="button"
             onClick={onStartNewOrder}
-            title="Start a new order"
-            aria-label="Start a new order"
+            title={t('Start a new order')}
+            aria-label={t('Start a new order')}
             className="btn-raised flex size-[40px] cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-transform hover:scale-105"
           >
             <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2.5} />

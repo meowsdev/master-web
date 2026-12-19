@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { Tick02Icon, TickDouble02Icon } from '@hugeicons/core-free-icons';
 import { ChatReadPerson } from '@/services/chat.service';
 import { splitBySeen } from '@/hooks/useOrderReadState';
@@ -27,6 +28,7 @@ export function MessageTicks({ people, messageId, messageAt, senderId, senderNam
   const openPanel = useOrderPanelStore((state) => state.open);
   const choose = useMessageSeenStore((state) => state.choose);
   const { seen, notSeen } = splitBySeen(people, messageAt, senderId);
+  const t = useT();
   const total = seen.length + notSeen.length;
   const isReadByAll = total > 0 && notSeen.length === 0;
   const isReadBySome = seen.length > 0;
@@ -35,7 +37,7 @@ export function MessageTicks({ people, messageId, messageAt, senderId, senderNam
   if (!isMine && !canOpenDetails) return null;
   if (total === 0) return null;
 
-  const label = isReadByAll ? 'Everyone has seen it' : isReadBySome ? `${seen.length}/${total} have seen it` : 'Sent';
+  const label = isReadByAll ? t('Everyone has seen it') : isReadBySome ? `${seen.length}/${total} ${t('have seen it')}` : t('Sent');
   const ticks = (
     <HugeiconsIcon
       icon={isReadBySome ? TickDouble02Icon : Tick02Icon}
@@ -59,8 +61,8 @@ export function MessageTicks({ people, messageId, messageAt, senderId, senderNam
         choose({ orderId, messageId, messageAt, senderId, senderName: senderName ?? null });
         openPanel(orderId, 'messageSeen');
       }}
-      title={`${label} · who has seen it`}
-      aria-label={`${label}. See who has seen it`}
+      title={`${label} · ${t('who has seen it')}`}
+      aria-label={`${label}. ${t('See who has seen it')}`}
       className="flex shrink-0 cursor-pointer items-center"
     >
       {ticks}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Mic01Icon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons';
 import { avatarTone } from '@/lib/avatar-tone';
@@ -47,6 +48,7 @@ interface VoiceMessagePlayerProps {
  * played once it starts). The bubble itself adds the clock and the ticks under this.
  */
 export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId, isMine = false }: VoiceMessagePlayerProps) {
+  const t = useT();
   const { src, seconds } = readVoiceUrl(fileUrl);
   const audioRef = useRef<HTMLAudioElement>(null);
   const barsRef = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
   };
 
   if (hasFailed) {
-    return <p className="text-[13px] font-medium text-muted">This voice message cannot be played.</p>;
+    return <p className="text-[13px] font-medium text-muted">{t('This voice message cannot be played.')}</p>;
   }
 
   const initial = (senderName || '?').trim().charAt(0).toUpperCase() || '?';
@@ -134,7 +136,7 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
       <button
         type="button"
         onClick={toggle}
-        aria-label={isPlaying ? 'Pause voice message' : 'Play voice message'}
+        aria-label={t(isPlaying ? 'Pause voice message' : 'Play voice message')}
         className="flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-ink/5"
       >
         <HugeiconsIcon icon={isPlaying ? PauseIcon : PlayIcon} size={20} fill="currentColor" />
@@ -145,7 +147,7 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
         <span
           ref={barsRef}
           role="slider"
-          aria-label="Voice message position"
+          aria-label={t('Voice message position')}
           aria-valuemin={0}
           aria-valuemax={Math.round(length)}
           aria-valuenow={Math.round(position)}

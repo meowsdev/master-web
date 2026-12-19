@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { workExamples } from '@/lib/work-examples';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -30,6 +31,7 @@ export function ExpenseClaimPanel({ order, userId, viewer = 'PARTNER', onClose }
 }
 
 function ClaimForm({ order, userId, viewer, returned, onClose }: { order: Order; userId: string; viewer: ClaimViewer; returned?: ExpenseClaim; onClose: () => void }) {
+  const t = useT();
   const [rows, setRows] = useState<AmountRow[]>(() => (returned ? toAmountRows(returned.items) : [EMPTY_AMOUNT_ROW]));
   const { submit, resubmit } = useExpenseClaims(order.id, userId);
   const total = sumAmountRows(rows);
@@ -43,7 +45,7 @@ function ClaimForm({ order, userId, viewer, returned, onClose }: { order: Order;
   const send = () => {
     const items = toAmountItems(rows);
     if (items.some((item) => item.label.length < 2 || !(item.amount > 0))) {
-      toast.error('Give every cost a name and a valid amount.');
+      toast.error(t('Give every cost a name and a valid amount.'));
       return;
     }
     if (returned) resubmit.mutate({ claimId: returned.id, items }, { onSuccess: onClose });
@@ -54,29 +56,29 @@ function ClaimForm({ order, userId, viewer, returned, onClose }: { order: Order;
     <>
       {returned ? (
         <div className="rounded-[10px] bg-[#fff4e5] px-[12px] py-[10px] text-[13px] font-medium text-[#b7791f]">
-          The partner sent the costs back. Fix the amounts and send them again.
-          {returned.partnerNote && <span className="mt-[4px] block font-semibold">Partner’s note: “{returned.partnerNote}”</span>}
+          {t('The partner sent the costs back. Fix the amounts and send them again.')}
+          {returned.partnerNote && <span className="mt-[4px] block font-semibold">{t('Partner’s note')}: “{returned.partnerNote}”</span>}
         </div>
       ) : (
         <p className="text-[13px] font-medium leading-relaxed text-muted">
           {isAdmin
-            ? 'Add the costs the partner forgot to write at Work Complete. They are approved as soon as you add them, and the commission is worked out again on (money − all costs).'
+            ? t('Add the costs the partner forgot to write at Work Complete. They are approved as soon as you add them, and the commission is worked out again on (money − all costs).')
             : isSpecialist
-            ? 'Write what you spent on parts for this job, or any other cost. The partner sees it first, then an admin.'
-            : 'Write what you spent on parts for this job, or any other cost. Once an admin reviews and approves it, the commission is worked out on the total bill minus these costs.'}
+            ? t('Write what you spent on parts for this job, or any other cost. The partner sees it first, then an admin.')
+            : t('Write what you spent on parts for this job, or any other cost. Once an admin reviews and approves it, the commission is worked out on the total bill minus these costs.')}
         </p>
       )}
 
       <AmountRowsEditor rows={rows} onChange={setRows} labelPlaceholder={workExamples(order).expense} addLabel="Add another cost" maxRows={20} />
 
       <div className="mt-[20px] rounded-[12px] border border-line bg-surface p-[14px]">
-        <div className="flex justify-between text-[13px] font-medium text-muted"><span>{isCancelled ? 'Money the client paid (Cancel)' : 'The order’s total bill'}</span><span>{formatTaka(bill)}</span></div>
-        <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink"><span>Total costs</span><span>{formatTaka(total)}</span></div>
+        <div className="flex justify-between text-[13px] font-medium text-muted"><span>{t(isCancelled ? 'Money the client paid (Cancel)' : 'The order’s total bill')}</span><span>{formatTaka(bill)}</span></div>
+        <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink"><span>{t('Total costs')}</span><span>{formatTaka(total)}</span></div>
       </div>
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={send} disabled={isSending} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isSending ? 'Sending...' : isAdmin ? 'Add and approve' : isSpecialist ? 'Send to the partner' : 'Send to an admin'}
+          {t(isSending ? 'Sending...' : isAdmin ? 'Add and approve' : isSpecialist ? 'Send to the partner' : 'Send to an admin')}
         </button>
       </div>
     </>

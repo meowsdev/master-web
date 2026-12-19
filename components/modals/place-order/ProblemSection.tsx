@@ -1,6 +1,7 @@
 'use client';
 
 import { Alert02Icon, Note01Icon, ScaleIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
+import { useT } from '@/lib/i18n';
 import { OrderAnswer } from '@/types/order-placement.types';
 import { usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
 import { CountStepper } from './CountStepper';
@@ -15,6 +16,7 @@ type FormState = ReturnType<typeof usePlaceOrderForm>;
  * -> optional text -> the main service's follow-up questions.
  */
 export function ProblemSection({ state }: { state: FormState }) {
+  const t = useT();
   const { catalog, category, subService } = state;
 
   return (
@@ -86,7 +88,7 @@ export function ProblemSection({ state }: { state: FormState }) {
               </div>
               {chosen?.isCountable && answer && (
                 <CountStepper
-                  label={`How many units: ${question.text}`}
+                  label={`${t('How many units')}: ${question.text}`}
                   value={answer.count}
                   // A risky outdoor unit can't outnumber the ACs being serviced.
                   max={state.quantity}

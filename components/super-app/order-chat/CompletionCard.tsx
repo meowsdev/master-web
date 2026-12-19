@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CreditCardIcon, Invoice01Icon, UserIcon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
@@ -25,6 +26,7 @@ const MAX_TIP = 5000;
 export function CompletionCard({ order }: { order: Order }) {
   // The chip and the typed amount are kept apart. Deriving the box from the total made "500" -> backspace
   // -> "50" match the ৳50 chip and blank the whole box.
+  const t = useT();
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState('');
   const tipAmount = customTip ? Number(customTip) : (selectedPreset ?? 0);
@@ -49,15 +51,15 @@ export function CompletionCard({ order }: { order: Order }) {
   return (
     // Unpaid: a card asking the client to act.
     <article className="w-full max-w-[460px] self-center rounded-[16px] bg-gradient-to-b from-white to-secondary p-[16px] text-ink shadow-sm">
-      <h3 className="text-[14px] font-semibold">The service is complete!</h3>
+      <h3 className="text-[14px] font-semibold">{t('The service is complete!')}</h3>
 
       <ul className="mt-[14px] flex flex-col gap-[12px]">
-        <CardLine icon={Invoice01Icon}>Bill summary: service and parts: {formatTaka(order.totalPrice)}</CardLine>
-        {advanceTotal > 0 && <CardLine icon={Wallet01Icon}>Advance paid: −{formatTaka(advanceTotal)} • due: {formatTaka(order.dueAmount)}</CardLine>}
-        <CardLine icon={CreditCardIcon}>Paid by: online</CardLine>
+        <CardLine icon={Invoice01Icon}>{t('Bill summary: service and parts')}: {formatTaka(order.totalPrice)}</CardLine>
+        {advanceTotal > 0 && <CardLine icon={Wallet01Icon}>{t('Advance paid')}: −{formatTaka(advanceTotal)} • {t('due')}: {formatTaka(order.dueAmount)}</CardLine>}
+        <CardLine icon={CreditCardIcon}>{t('Paid by')}: {t('online')}</CardLine>
         <li className="flex flex-wrap items-center gap-[8px] text-[14px] font-semibold">
           <HugeiconsIcon icon={UserIcon} size={18} className="shrink-0" />
-          <span>Tip the specialist:</span>
+          <span>{t('Tip the specialist')}:</span>
           {TIP_PRESETS.map((preset) => (
             <button
               key={preset}
@@ -83,7 +85,7 @@ export function CompletionCard({ order }: { order: Order }) {
               setCustomTip(Number(digits) > MAX_TIP ? String(MAX_TIP) : digits);
               setSelectedPreset(null);
             }}
-            placeholder="৳ 250..."
+            placeholder={t('৳ 250...')}
             className="w-[90px] border-b border-ink bg-transparent text-[13px] outline-none"
           />
         </li>
@@ -103,9 +105,9 @@ export function CompletionCard({ order }: { order: Order }) {
           >
             {hasNothingToPay
               ? settle.isPending
-                ? 'Completing...'
-                : 'Accept — already paid'
-              : `Accept & Pay- ${formatTaka(payableAmount)}`}
+                ? t('Completing...')
+                : t('Accept — already paid')
+              : `${t('Accept & Pay')}- ${formatTaka(payableAmount)}`}
           </button>
         </footer>
       )}

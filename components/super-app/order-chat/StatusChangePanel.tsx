@@ -11,6 +11,7 @@ import { CostsQuestion, ClientPaidQuestion, EMPTY_COSTS, EMPTY_PAID, costsPayloa
 import { sumAmountRows } from './AmountRowsEditor';
 import { HoldFollowUp, HoldFollowUpField } from './HoldFollowUpField';
 import { apiErrorMessage } from '@/lib/api-error';
+import { useT, translate } from '@/lib/i18n';
 
 /** Every role's order list and this order's history; each refreshes after a change. */
 const KEYS_TO_REFRESH = ['partner-assigned-orders', 'admin-orders', 'my-orders-drawer'];
@@ -47,6 +48,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
   const isReasonReady = reason.trim().length >= 3;
   const isReady = isReasonReady && (!asksPaid || isPaidReady(paid)) && (!asksCosts || (isCostsReady(costs) && !isCostsOver)) && (!asksFollowUp || followUp !== null);
 
+  const t = useT();
   const save = useMutation({
     mutationFn: () => {
       const expenses = asksCosts ? costsPayload(costs) : undefined;
@@ -63,40 +65,40 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
       void queryClient.invalidateQueries({ queryKey: ['order-status-log', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['order-status-requests', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['expense-claims'] });
-      toast.success(chosen.needsApproval ? (chosen.isClientRequest ? 'Your request was sent' : 'Sent for an admin’s approval') : 'The status was changed');
+      toast.success(translate(chosen.needsApproval ? (chosen.isClientRequest ? 'Your request was sent' : 'Sent for an admin’s approval') : 'The status was changed'));
       onClose();
     },
-    onError: (error) => toast.error(apiErrorMessage(error, 'The status could not be changed')),
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The status could not be changed'))),
   });
 
   const missing = [
-    !isReasonReady && 'the reason',
-    asksPaid && !isPaidReady(paid) && 'the client’s money',
-    asksCosts && !isCostsReady(costs) && 'the extra costs',
-    isCostsOver && 'the costs are more than the money paid',
-    asksFollowUp && !followUp && 'the follow-up time',
+    !isReasonReady && t('the reason'),
+    asksPaid && !isPaidReady(paid) && t('the client’s money'),
+    asksCosts && !isCostsReady(costs) && t('the extra costs'),
+    isCostsOver && t('the costs are more than the money paid'),
+    asksFollowUp && !followUp && t('the follow-up time'),
   ].filter(Boolean);
 
   return (
     <SidePanelShell title={chosen.isClientRequest ? 'Ask to cancel the order' : 'Change the status'} onClose={onClose}>
-      <p className="text-[15px] font-semibold text-ink">{chosen.label}</p>
-      {chosen.warning && <p className="mt-[10px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">{chosen.warning}</p>}
+      <p className="text-[15px] font-semibold text-ink">{t(chosen.label)}</p>
+      {chosen.warning && <p className="mt-[10px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">{t(chosen.warning)}</p>}
       {chosen.needsApproval && (
         <p className="mt-[10px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[13px] font-medium text-[#b7791f]">
           {chosen.isClientRequest
-            ? 'Your request goes to our team. The order is cancelled only once they approve it; until then it runs as before.'
-            : 'This goes to an admin as a request. The status changes only once it is approved; until then the order runs as before.'}
+            ? t('Your request goes to our team. The order is cancelled only once they approve it; until then it runs as before.')
+            : t('This goes to an admin as a request. The status changes only once it is approved; until then the order runs as before.')}
         </p>
       )}
 
-      <p className="mt-[20px] text-[14px] font-semibold text-ink">{chosen.isClientRequest ? 'Why do you want to cancel?' : 'Why are you changing it?'}</p>
+      <p className="mt-[20px] text-[14px] font-semibold text-ink">{t(chosen.isClientRequest ? 'Why do you want to cancel?' : 'Why are you changing it?')}</p>
       <textarea
         autoFocus
         value={reason}
         onChange={(event) => setReason(event.target.value)}
         maxLength={500}
         rows={4}
-        placeholder="Write the reason (everyone will see it)"
+        placeholder={t('Write the reason (everyone will see it)')}
         className="mt-[8px] w-full resize-none rounded-[10px] border border-line bg-white p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
 
@@ -118,7 +120,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
 
       <div className="mt-[24px] flex justify-center gap-[10px]">
         <button type="button" onClick={onClose} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink hover:bg-surface">
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"
@@ -126,10 +128,10 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
           onClick={() => save.mutate()}
           className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {save.isPending ? 'Saving...' : chosen.needsApproval ? 'Send the request' : 'Confirm'}
+          {t(save.isPending ? 'Saving...' : chosen.needsApproval ? 'Send the request' : 'Confirm')}
         </button>
       </div>
-      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
+      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed')}: {missing.join(', ')}</p>}
     </SidePanelShell>
   );
 }
