@@ -8,6 +8,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { BubbleChatIcon, PlusSignIcon, ShoppingBag02Icon, UserIcon } from '@hugeicons/core-free-icons';
 import { RailSelection, RailTab } from '@/types/super-app.types';
 import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, RailIconButton, railIconClass, RailUnreadBadge } from './RailIconButton';
+import { MarketplaceRailButton } from './MarketplaceRailButton';
 import { NotificationBell } from './notifications/NotificationBell';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useMySupportThread } from '@/hooks/useSupportChat';
@@ -91,6 +92,9 @@ export function ClientNavigationRail({
           badge={isAuthenticated && runningCount > 0 ? <span className="absolute right-0 top-0 size-[10px] rounded-full bg-primary ring-2 ring-white" /> : undefined}
         />
         )}
+
+        {/* Not open yet, and the same for every role: faded, and it says so when tapped. */}
+        <MarketplaceRailButton />
 
         {/* The bell: its own list in the middle column, like Chats and Orders (owner, 2026-12-10). */}
         {isAuthenticated && <NotificationBell isActive={selection === 'NOTIFICATIONS'} onClick={() => onSelectTab('NOTIFICATIONS')} />}

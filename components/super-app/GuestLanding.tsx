@@ -397,7 +397,7 @@ function LandingFooter({ companyName, app }: { companyName: string; app: Company
             {copyrightLine(companyName)}
           </p>
           {(app.appStoreUrl || app.playStoreUrl) && (
-            <div className="flex flex-wrap items-center gap-[12px]">
+            <div className="flex shrink-0 items-center gap-[12px]">
               {app.appStoreUrl && <AppStoreBadge />}
               {app.playStoreUrl && <GooglePlayBadge />}
             </div>

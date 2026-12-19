@@ -102,8 +102,9 @@ export function SidePanelShell({ title, onClose, children, blockOutside = false,
         <div className="flex flex-1 flex-col justify-between gap-[32px] overflow-y-auto p-[20px]">
           <div>{children}</div>
 
+          {/* Side by side on every width: the pair shrinks rather than stacking (owner, 2026-12-19). */}
           {showStoreBadges && (
-            <div className="flex flex-wrap items-start justify-end gap-[23px]">
+            <div className="flex items-start justify-end gap-[12px] md:gap-[23px]">
               <AppStoreBadge />
               <GooglePlayBadge />
             </div>

@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { RailSelection, RailTab } from '@/types/super-app.types';
 import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, railIconClass, RailUnreadBadge } from '../RailIconButton';
+import { MarketplaceRailButton } from '../MarketplaceRailButton';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
@@ -221,6 +222,9 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             <HugeiconsIcon icon={Settings02Icon} size={22} strokeWidth={isSettingsSelected ? 2 : 1.7} />
           </button>
         )}
+
+        {/* Not open yet, and the same for every role: faded, and it says so when tapped. */}
+        <MarketplaceRailButton />
 
         {/* The bell: what the platform has told this staff member, in its own list (owner, 2026-12-10). */}
         {staffId && (

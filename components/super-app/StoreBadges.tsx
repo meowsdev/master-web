@@ -11,7 +11,17 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
  * exact offsets from the design to stay pixel-identical. Their Figma sizes have decimals: the attributes are rounded
  * and the exact size is set in `style` (Next.js warns when an image's CSS changes only its width or only its height).
  * `eager`: the badges are small and often the largest thing on screen when a panel opens.
+ *
+ * They stay side by side on a phone, never one above the other (owner, 2026-12-19). Their insides are placed at
+ * exact pixel offsets and cannot reflow, so the pair is shrunk instead: `--store-badge-scale` sizes the outer box
+ * AND scales the artwork inside it, so the two can never disagree. From `md` up the scale is 1, which is the
+ * design untouched — the web keeps exactly what it had.
  */
+const BADGE_SCALE = '[--store-badge-scale:0.72] sm:[--store-badge-scale:0.82] md:[--store-badge-scale:1]';
+/** The space the badge takes in the layout: the design's 180 × 52, times the scale of this screen. */
+const BADGE_BOX = `relative h-[calc(52px*var(--store-badge-scale))] w-[calc(180px*var(--store-badge-scale))] shrink-0 ${BADGE_SCALE}`;
+/** The artwork at its exact design size, shrunk from the box's top-left corner so every offset still lines up. */
+const BADGE_ART = 'absolute left-0 top-0 h-[52px] w-[180px] origin-top-left [transform:scale(var(--store-badge-scale))]';
 /** The store links an admin set in the company profile (Company Profile → edit → App download); guests read it too. */
 function useStoreLink(store: 'playStoreUrl' | 'appStoreUrl'): string | null {
   const { data } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: false });
@@ -31,26 +41,27 @@ function StoreLink({ href, label, children }: { href: string | null; label: stri
 export function AppStoreBadge() {
   return (
     <StoreLink href={useStoreLink('appStoreUrl')} label="Download on the App Store">
-      <div className="relative h-[52px] w-[180px] shrink-0">
-        <Image
-          loading="eager"
-          src="/welcome/appstore-outline.svg"
-          alt=""
-          width={178}
-          height={50}
-          style={{ width: 178, height: 50.038 }}
-          className="absolute left-px top-[0.98px] max-w-none"
-        />
-        <div className="absolute inset-0 flex items-center justify-center">
+      <div className={BADGE_BOX}>
+        <div className={BADGE_ART}>
           <Image
             loading="eager"
-            src="/welcome/appstore-bg.svg"
+            src="/welcome/appstore-outline.svg"
             alt=""
-            width={144}
-            height={42}
-            className="max-w-none flex-none"
-            style={{ width: 143.656, height: 41.989, transform: 'scale(1.25, -1.24)' }}
+            width={178}
+            height={50}
+            style={{ width: 178, height: 50.038 }}
+            className="absolute left-px top-[0.98px] max-w-none"
           />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Image
+              loading="eager"
+              src="/welcome/appstore-bg.svg"
+              alt=""
+              width={144}
+              height={42}
+              className="max-w-none flex-none"
+              style={{ width: 143.656, height: 41.989, transform: 'scale(1.25, -1.24)' }}
+            />
         </div>
         <Image
           loading="eager"
@@ -80,6 +91,7 @@ export function AppStoreBadge() {
           className="absolute left-[58.23px] top-[8.52px] max-w-none"
         />
         <span className="sr-only">Download on the App Store</span>
+        </div>
       </div>
     </StoreLink>
   );
@@ -88,16 +100,18 @@ export function AppStoreBadge() {
 export function GooglePlayBadge() {
   return (
     <StoreLink href={useStoreLink('playStoreUrl')} label="Get it on Google Play">
-      <div className="flex h-[52px] w-[179.753px] shrink-0 items-center justify-center">
-        <Image
-          loading="eager"
-          src="/welcome/googleplay.svg"
-          alt="Get it on Google Play"
-          width={144}
-          height={42}
-          className="max-w-none flex-none"
-          style={{ width: 143.802, height: 41.6, transform: 'scale(1.25, -1.25)' }}
-        />
+      <div className={BADGE_BOX}>
+        <div className={`${BADGE_ART} flex items-center justify-center`}>
+          <Image
+            loading="eager"
+            src="/welcome/googleplay.svg"
+            alt="Get it on Google Play"
+            width={144}
+            height={42}
+            className="max-w-none flex-none"
+            style={{ width: 143.802, height: 41.6, transform: 'scale(1.25, -1.25)' }}
+          />
+        </div>
       </div>
     </StoreLink>
   );

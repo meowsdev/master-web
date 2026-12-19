@@ -284,7 +284,7 @@ export function ShowcaseApp({ app }: { app: CompanyShowcase['app'] }) {
     <section className="flex flex-col gap-[12px] rounded-[16px] border border-line bg-white p-[16px]">
       <SectionHeading eyebrow="Download the app" title={app.title || undefined} />
       {app.text && <p className={sectionBodyClass}>{app.text}</p>}
-      <div className="flex flex-wrap items-center gap-[8px]">
+      <div className="flex items-center gap-[8px]">
         {app.playStoreUrl && <GooglePlayBadge />}
         {app.appStoreUrl && <AppStoreBadge />}
       </div>
