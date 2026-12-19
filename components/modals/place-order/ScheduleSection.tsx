@@ -57,17 +57,17 @@ export function ScheduleSection({
   return (
     <>
     {withPlace && (
-    <FormPart step={2} title="Address" hint="Where to come" isDone={isAddressDone}>
+    <FormPart step={2} title={t('Address')} hint={t('Where to come')} isDone={isAddressDone}>
       <OrderSelect
         icon={CheckmarkCircle02Icon}
-        placeholder="District"
+        placeholder={t('District')}
         value={state.districtId}
         options={locations.districts.map((district) => ({ value: district.id, label: district.name }))}
         onChange={(value) => state.selectDistrict(value ? Number(value) : null)}
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="Upazila"
+        placeholder={t('Upazila')}
         value={state.upazilaId}
         disabled={state.districtId === null}
         options={locations.upazilas.map((upazila) => ({ value: upazila.id, label: upazila.name }))}
@@ -84,7 +84,7 @@ export function ScheduleSection({
           value={state.addressDetail}
           onChange={(event) => state.setAddressDetail(event.target.value)}
           maxLength={300}
-          placeholder="House, road, area in detail"
+          placeholder={t('House, road, area in detail')}
           className={fieldControlClass}
         />
       </OrderField>
@@ -95,8 +95,8 @@ export function ScheduleSection({
     {when !== null && (
       <FormPart
         step={withPlace ? 3 : 2}
-        title={when?.title ?? (isDeadline ? 'Deadline' : 'Time')}
-        hint={when?.hint ?? (isDeadline ? 'By when the work finishes' : 'Which day and what time')}
+        title={when?.title ?? (isDeadline ? t('Deadline') : t('Time'))}
+        hint={when?.hint ?? (isDeadline ? t('By when the work finishes') : t('Which day and what time'))}
         isDone={isTimeDone}
       >
         <ScheduleButton state={state} />
@@ -141,7 +141,7 @@ function ScheduleButton({ state }: { state: FormState }) {
             <span className="ml-[8px] text-[12px] font-medium text-muted underline">{t('Change')}</span>
           </span>
         ) : (
-          t(isDeadline ? 'Tap to Deadline' : 'Tap to Schedule')
+          isDeadline ? t('Tap to Deadline') : t('Tap to Schedule')
         )}
       </button>
 

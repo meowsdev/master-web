@@ -11,6 +11,7 @@ import { adminService } from '@/services/admin.service';
 import { SupportMemberRole } from '@/types/support-chat.types';
 import { ExpertisePicker } from './ExpertisePicker';
 import { AdminAddPartnerPanel } from './AdminAddPartnerPanel';
+import { useT } from '@/lib/i18n';
 
 const TITLE: Record<SupportMemberRole, string> = { PARTNER: 'Add partner', SPECIALIST: 'Add specialist', CLIENT: 'Add client' };
 
@@ -29,6 +30,7 @@ export function AdminAddMemberPanel({ adminId, role, onClose }: { adminId: strin
 
 /* Client: number and home address. Specialist: the whole form (name, number, area, address, expertise). */
 function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; role: SupportMemberRole; onClose: () => void }) {
+  const t = useT();
   const form = useAddMember(adminId, role, onClose);
   // The partners a specialist can be placed under.
   const { data: partners = [] } = useQuery({ queryKey: ['admin-partners'], queryFn: adminService.listPartners, enabled: role === 'SPECIALIST' });
@@ -41,14 +43,14 @@ function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; ro
     <>
       <OrderSelect
         icon={CheckmarkCircle02Icon}
-        placeholder={isSpecialist ? 'District' : 'District (optional)'}
+        placeholder={isSpecialist ? t('District') : t('District (optional)')}
         value={form.districtId}
         options={locations.districts.map((district) => ({ value: district.id, label: district.name }))}
         onChange={(value) => form.selectDistrict(value ? Number(value) : null)}
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="Upazila"
+        placeholder={t('Upazila')}
         value={form.upazilaId}
         disabled={form.districtId === null}
         options={locations.upazilas.map((upazila) => ({ value: upazila.id, label: upazila.name }))}
@@ -58,24 +60,24 @@ function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; ro
   );
 
   return (
-    <SidePanelShell title={TITLE[role]} onClose={onClose}>
+    <SidePanelShell title={t(TITLE[role])} onClose={onClose}>
       <div className="pb-[24px]">
-        <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">{NOTE[role]}</p>
+        <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">{t(NOTE[role])}</p>
         <PhoneNumberField value={form.phone} onChange={form.setPhone} />
         <OrderField icon={UserIcon}>
-          <input value={form.name} onChange={(event) => form.setName(event.target.value)} maxLength={100} placeholder={role === 'SPECIALIST' ? 'Name' : 'Name (optional)'} className={fieldControlClass} />
+          <input value={form.name} onChange={(event) => form.setName(event.target.value)} maxLength={100} placeholder={role === 'SPECIALIST' ? t('Name') : t('Name (optional)')} className={fieldControlClass} />
         </OrderField>
 
         {role === 'PARTNER' && (
           <OrderField icon={Store01Icon}>
-            <input value={form.companyName} onChange={(event) => form.setCompanyName(event.target.value)} maxLength={120} placeholder="Company name (optional)" className={fieldControlClass} />
+            <input value={form.companyName} onChange={(event) => form.setCompanyName(event.target.value)} maxLength={120} placeholder={t('Company name (optional)')} className={fieldControlClass} />
           </OrderField>
         )}
 
         {isSpecialist && (
           <OrderSelect
             icon={Store01Icon}
-            placeholder="No partner yet"
+            placeholder={t('No partner yet')}
             value={form.partnerProfileId}
             options={partners.map((partner) => ({ value: partner.id, label: partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber }))}
             onChange={form.setPartnerProfileId}
@@ -91,7 +93,7 @@ function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; ro
               value={form.address}
               onChange={(event) => form.setAddress(event.target.value)}
               maxLength={300}
-              placeholder={isSpecialist ? 'Workshop / home address' : 'Home address'}
+              placeholder={isSpecialist ? t('Workshop / home address') : t('Home address')}
               className={fieldControlClass}
             />
           </OrderField>
@@ -107,10 +109,10 @@ function AddClientOrSpecialist({ adminId, role, onClose }: { adminId: string; ro
             disabled={form.missing.length > 0 || form.isSaving}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {form.isSaving ? 'Adding...' : TITLE[role]}
+            {form.isSaving ? t('Adding...') : t(TITLE[role])}
           </button>
         </div>
-        {form.missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {form.missing.join(', ')}</p>}
+        {form.missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed:')} {form.missing.map((item) => t(item)).join(', ')}</p>}
       </div>
     </SidePanelShell>
   );

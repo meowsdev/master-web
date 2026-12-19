@@ -52,7 +52,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const respond = useMutation({
     mutationFn: ({ id, accept }: { id: string; accept: boolean }) => orderTimingService.respondExtension(id, accept),
     onSuccess: (_result, { accept }) => {
-      toast.success(accept ? 'The time was extended' : 'The request was declined');
+      toast.success(translate(accept ? 'The time was extended' : 'The request was declined'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, translate('Could not answer'))),

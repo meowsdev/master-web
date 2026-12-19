@@ -57,7 +57,7 @@ export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApp
       {viewer === 'PARTNER' ? (
         <footer className="mt-[14px] flex justify-end">
           <span className="rounded-[10px] bg-surface px-[14px] py-[8px] text-[14px] font-semibold text-muted">
-            {t(request.status === 'PENDING' ? 'Waiting for the client' : request.status === 'APPROVED' ? (request.isAutoApproved ? 'Auto-approved' : 'Client approved') : 'Client rejected')}
+            {t(request.status === 'PENDING' ? 'Waiting for the client' : request.status === 'APPROVED' ? (request.isAutoApproved ? t('Auto-approved') : t('Client approved')) : 'Client rejected')}
           </span>
         </footer>
       ) : (
@@ -68,7 +68,7 @@ export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApp
           disabled={isAnswered || isAnswering}
           className="cursor-pointer rounded-[10px] bg-white px-[16px] py-[8px] text-[15px] font-semibold shadow-sm ring-1 ring-line disabled:cursor-not-allowed disabled:text-muted disabled:ring-0"
         >
-          {t(request.status === 'REJECTED' ? 'Rejected' : 'Reject')}
+          {request.status === 'REJECTED' ? t('Rejected') : t('Reject')}
         </button>
         <button
           type="button"
@@ -76,7 +76,7 @@ export function ExtraChargeCard({ request, viewer = 'CLIENT', isAnswering, onApp
           disabled={isAnswered || isAnswering}
           className="cursor-pointer rounded-[10px] bg-primary px-[16px] py-[8px] text-[15px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-secondary disabled:hover:bg-secondary"
         >
-          {t(request.status === 'APPROVED' ? 'Accepted' : 'Approve')}- {formatTaka(previousTotal + addedTotal)}
+          {request.status === 'APPROVED' ? t('Accepted') : t('Approve')}- {formatTaka(previousTotal + addedTotal)}
         </button>
       </footer>
       )}

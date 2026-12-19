@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
-import { House, RefreshCw, TriangleAlert } from 'lucide-react';
+import { RefreshCw, TriangleAlert } from 'lucide-react';
 import StatusPage, {
+  StatusHomeLink,
   primaryBtn,
-  secondaryBtn,
 } from '@/components/shared/StatusPage';
+import { useT } from '@/lib/i18n';
 
 export default function Error({
   error,
@@ -15,6 +15,8 @@ export default function Error({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const t = useT();
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -24,15 +26,13 @@ export default function Error({
       icon={TriangleAlert}
       title="Something went wrong"
       description="Please try again, or go back home."
-      footnote={error.digest ? `Reference: ${error.digest}` : undefined}
+      footnote={error.digest ? `${t('Reference:')} ${error.digest}` : undefined}
       actions={
         <>
           <button type="button" onClick={() => retry()} className={primaryBtn}>
-            <RefreshCw className="h-4 w-4" aria-hidden /> Try again
+            <RefreshCw className="h-4 w-4" aria-hidden /> {t('Try again')}
           </button>
-          <Link href="/" className={secondaryBtn}>
-            <House className="h-4 w-4" aria-hidden /> Home
-          </Link>
+          <StatusHomeLink label="Home" variant="secondary" />
         </>
       }
     />

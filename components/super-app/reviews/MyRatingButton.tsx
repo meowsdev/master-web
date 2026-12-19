@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { reviewService } from '@/services/review.service';
 import { ReviewList } from './ReviewList';
+import { useT } from '@/lib/i18n';
 
 const EMPTY_TEXT = {
   CLIENT: 'No partner has rated you yet.',
@@ -25,6 +26,7 @@ export const useMyReviews = (userId: string) =>
  * review about them, with who wrote it and on which order. Falls back to the stored rating until the list loads.
  */
 export function MyRatingButton({ userId, role, storedRating }: { userId: string; role: Role; storedRating?: number }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const { data, isLoading, isError } = useMyReviews(userId);
   const rating = data?.rating ?? storedRating ?? 0;
@@ -35,7 +37,7 @@ export function MyRatingButton({ userId, role, storedRating }: { userId: string;
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        title="See my reviews"
+        title={t('See my reviews')}
         className="flex shrink-0 cursor-pointer items-center gap-[3px] rounded-full text-[13px] font-semibold text-ink underline-offset-2 hover:underline"
       >
         <HugeiconsIcon icon={StarIcon} size={13} className="shrink-0 fill-[#f5a524] text-[#f5a524]" />
@@ -44,9 +46,9 @@ export function MyRatingButton({ userId, role, storedRating }: { userId: string;
       </button>
 
       {isOpen && (
-        <SidePanelShell title="My reviews" onClose={() => setIsOpen(false)}>
-          {isLoading && <p className="text-[14px] font-medium text-muted">Loading reviews...</p>}
-          {isError && <p className="text-[14px] font-medium text-[#d64545]">The reviews could not be loaded.</p>}
+        <SidePanelShell title={t('My reviews')} onClose={() => setIsOpen(false)}>
+          {isLoading && <p className="text-[14px] font-medium text-muted">{t('Loading reviews...')}</p>}
+          {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('The reviews could not be loaded.')}</p>}
           {data && (
             <>
               <div className="mb-[16px] flex items-center gap-[12px] rounded-[16px] bg-gradient-to-b from-white to-secondary p-[16px]">

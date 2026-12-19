@@ -125,7 +125,7 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               value={row.name}
               onChange={(event) => updateRow(index, { name: event.target.value })}
               maxLength={100}
-              placeholder={t(row.type === 'PARTS' ? 'Name of the part' : row.type === 'TOOLS' ? 'Name of the tool' : 'What is needed')}
+              placeholder={row.type === 'PARTS' ? 'Name of the part' : row.type === 'TOOLS' ? t('Name of the tool') : t('What is needed')}
               className={inputClass}
             />
           )}
@@ -140,8 +140,8 @@ export function QuoteItemsEditor({ rows, onChange }: { rows: QuoteItemRow[]; onC
               step="any"
               value={row.unitPrice}
               onChange={(event) => updateRow(index, { unitPrice: event.target.value })}
-              placeholder={t(needsName ? 'Rate (৳)' : 'Labour (৳)')}
-              aria-label={t(needsName ? 'Unit price' : 'Amount')}
+              placeholder={needsName ? t('Rate (৳)') : t('Labour (৳)')}
+              aria-label={needsName ? t('Unit price') : t('Amount')}
               className={inputClass}
             />
             <span className="min-w-[72px] text-right text-[14px] font-semibold text-ink">{formatTaka(quoteRowAmount(row))}</span>

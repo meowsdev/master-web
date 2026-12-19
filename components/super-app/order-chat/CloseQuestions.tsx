@@ -99,7 +99,7 @@ export function ClientPaidQuestion({ value, onChange, isCancel, hint }: { value:
           />
           <p className="mt-[6px] text-[12px] font-medium text-muted">
             {t(hint ??
-              (isCancel ? 'The platform commission is taken on this money; the rest is yours.' : 'It is only recorded. The amounts are worked out if the order is cancelled.'))}
+              (isCancel ? t('The platform commission is taken on this money; the rest is yours.') : t('It is only recorded. The amounts are worked out if the order is cancelled.')))}
           </p>
         </>
       )}
@@ -142,10 +142,10 @@ export function CostsQuestion({
             labelPlaceholder="What was the cost for? (e.g. a capacitor)"
             addLabel="Another cost"
             maxRows={20}
-            amountPlaceholder={isPurchasePrice ? '৳ what you paid' : '৳ amount'}
+            amountPlaceholder={isPurchasePrice ? t('৳ what you paid') : t('৳ amount')}
           />
           <p className={`mt-[8px] text-[12px] font-medium ${isOver ? 'text-[#d64545]' : 'text-muted'}`}>
-            {t(isPurchasePrice ? 'Total you paid' : 'Total costs')}{': '}
+            {isPurchasePrice ? t('Total you paid') : t('Total costs')}{': '}
             {formatTaka(total)}
             {isOver ? ` (${t('it cannot be more than')} ${formatTaka(maxTotal)})` : t(hint)}
           </p>

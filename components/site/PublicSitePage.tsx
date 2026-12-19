@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
 import { SitePageKey, sitePagesService } from '@/services/site-pages.service';
 import { SiteFooter } from './SiteFooter';
+import { useT } from '@/lib/i18n';
 
 const updatedText = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -16,12 +17,13 @@ const updatedText = (iso: string) => new Date(iso).toLocaleDateString('en-GB', {
  * is what an admin wrote in Settings, read fresh each visit; the footer links every other page.
  */
 export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
+  const t = useT();
   const { data: page, isLoading, isError } = useQuery({ queryKey: ['site-page', pageKey], queryFn: () => sitePagesService.getPublic(pageKey), retry: 1 });
 
   return (
     <div className="flex min-h-screen flex-col bg-surface" style={{ fontFamily: 'var(--font-brand)' }}>
       <header className="flex h-[64px] shrink-0 items-center justify-between border-b border-line bg-white px-[16px] sm:px-[48px]">
-        <Link href="/" aria-label="Home" className="flex items-center">
+        <Link href="/" aria-label={t('Home')} className="flex items-center">
           {/* The full logo (mark + name), larger than the app header's (owner, 2026-12-08). */}
           <Image src="/brand/full-logo.svg" alt="SupeerApp" width={121} height={24} priority className="h-[36px] w-auto" />
         </Link>
@@ -32,7 +34,7 @@ export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
           style={{ filter: 'none' }}
         >
           <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-          <span className="relative">Go to the app</span>
+          <span className="relative">{t('Go to the app')}</span>
         </Link>
       </header>
       <main className="mx-auto w-full max-w-[760px] flex-1 px-[16px] py-[24px] sm:py-[40px]">
@@ -49,7 +51,7 @@ export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
           </>
         ) : (
           <p className="rounded-[12px] border border-line bg-white p-[24px] text-center text-[14px] font-medium text-muted">
-            {isError ? 'This page cannot be opened right now. Try again shortly.' : 'This page is coming soon.'}
+            {isError ? t('This page cannot be opened right now. Try again shortly.') : t('This page is coming soon.')}
           </p>
         )}
       </main>

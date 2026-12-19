@@ -28,7 +28,7 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
   if (!request) return null;
   if (isOwnRequest && request.requestedByRole !== 'CLIENT') return null;
   const isCompletion = request.toStatus === OrderStatus.COMPLETED;
-  const asked = t(isCompletion ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel');
+  const asked = isCompletion ? 'Work Complete' : request.onHold ? t('Hold') : t('Cancel');
   const who = request.requestedByName || t(ROLE_LABEL[request.requestedByRole] ?? '') || t('Partner');
   const tip = Number(request.tipAmount ?? 0);
   // Work Complete: the bill and tip as sent; Hold / Cancel: whether the client paid.
@@ -53,7 +53,7 @@ export function OrderStatusRequestBar({ order, canAnswer = false, isOwnRequest =
           )}
           {!canAnswer && (
             <span className="block text-[12px]">
-              {t(isOwnRequest ? 'Waiting for our team’s approval; until then the order runs as before.' : 'Waiting for an admin’s approval; until then the order runs as before.')}
+              {isOwnRequest ? t('Waiting for our team’s approval; until then the order runs as before.') : t('Waiting for an admin’s approval; until then the order runs as before.')}
             </span>
           )}
           {/* A client's request is never auto-approved: staff always decide it. */}

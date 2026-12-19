@@ -47,7 +47,7 @@ export function PlaceOrderPanel({ initialServiceId, onClose, onPlaced }: PlaceOr
   });
 
   return (
-    <SidePanelShell title="Place Order" onClose={onClose}>
+    <SidePanelShell title={t('Place Order')} onClose={onClose}>
       <div className="pb-[24px]">
         <ServiceAvatar category={state.category} subService={state.subService} />
         <ProblemSection state={state} />
@@ -63,7 +63,7 @@ export function PlaceOrderPanel({ initialServiceId, onClose, onPlaced }: PlaceOr
             disabled={!state.isReady || state.isSubmitting}
             className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
           >
-            {t(state.isSubmitting ? 'Placing order...' : 'Confirm Order')}
+            {state.isSubmitting ? t('Placing order...') : t('Confirm Order')}
           </button>
         </div>
         {!state.isReady && state.missingFields.length > 0 && (

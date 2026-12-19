@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { useT } from '@/lib/i18n';
 
 /**
  * Copies one short value (an order number, a phone number) to the clipboard and ticks for two seconds, so the
@@ -51,6 +52,7 @@ export const isWholePhoneNumber = (number?: string | null) => Boolean(number && 
  * A masked one gets nothing at all, so no screen offers to copy "017****4585".
  */
 export function PhoneCopyButton({ number, size = 13 }: { number?: string | null; size?: number }) {
+  const t = useT();
   if (!isWholePhoneNumber(number)) return null;
-  return <CopyButton value={number as string} label="Copy the number" size={size} />;
+  return <CopyButton value={number as string} label={t('Copy the number')} size={size} />;
 }

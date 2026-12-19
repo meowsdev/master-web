@@ -110,7 +110,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
   };
 
   return (
-    <SidePanelShell title="Custom Request" onClose={onClose}>
+    <SidePanelShell title={t('Custom Request')} onClose={onClose}>
       <div className="pb-[24px]">
         <CustomProblemPicture problem={problem} />
 
@@ -119,7 +119,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         <CustomProblemSection problem={problem} />
 
         {isForClient && (
-          <FormPart step={1} title="Price" hint="Optional" isDone={price !== null}>
+          <FormPart step={1} title={t('Price')} hint={t('Optional')} isDone={price !== null}>
             <CustomPriceField value={priceText} onChange={setPriceText} isOptional />
             {priceText === '' && (
               <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
@@ -145,7 +145,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
             disabled={!place.values || !isProblemDone || isSubmitting || missing.length > 0}
             className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
           >
-            {t(isSubmitting ? 'Sending...' : 'Confirm Order')}
+            {isSubmitting ? t('Sending...') : t('Confirm Order')}
           </button>
         </div>
         )}

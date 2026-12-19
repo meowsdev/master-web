@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { usePartnerWallet } from '@/hooks/usePartnerWallet';
@@ -52,6 +52,7 @@ function sameSlotOrders(order: Order, others: Order[]) {
  * paid, Accept comes back (the backend refuses the accept until then anyway).
  */
 export function PartnerPendingActions({ order, userId, onUpdateStatus, isUpdatingStatus }: PartnerPendingActionsProps) {
+  const t = useT();
   const queryClient = useQueryClient();
   const timeLeft = useOfferCountdown(order.myOfferExpiresAt);
   const { dueAmount } = usePartnerWallet(userId);
@@ -99,11 +100,11 @@ export function PartnerPendingActions({ order, userId, onUpdateStatus, isUpdatin
         </button>
       ) : (
         <button type="button" disabled={isBusy} onClick={() => onUpdateStatus(OrderStatus.IN_PROGRESS)} className="btn-solid-ink cursor-pointer rounded-[10px] bg-ink px-[18px] py-[8px] text-[14px] font-semibold text-white disabled:cursor-not-allowed">
-          Accept
+          {t('Accept')}
         </button>
       )}
       <button type="button" disabled={isBusy} onClick={() => decline.mutate()} className="cursor-pointer rounded-[10px] border border-chip bg-white px-[18px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
-        Decline
+        {t('Decline')}
       </button>
       {timeLeft && <span className="text-[13px] font-medium text-muted">Respond within {timeLeft}</span>}
       {isPayOpen && (

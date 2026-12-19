@@ -81,7 +81,7 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
   return (
     <SidePanelShell
       title={view?.name ?? <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />}
-      titleNote={view ? `( ${optionCount} ${t(optionCount === 1 ? 'Option' : 'Options')} ${t('available')})` : undefined}
+      titleNote={view ? `( ${optionCount} ${optionCount === 1 ? t('Option') : t('Options')} ${t('available')})` : undefined}
       onClose={onClose}
       footer={<ScheduleCta mainServiceId={mainServiceId} />}
     >
@@ -385,7 +385,7 @@ function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subSe
   const body = { name: name.trim(), imageUrl: imageUrl.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null, priceUnit };
   const save = useAction(
     () => (variant?.id ? catalogAdminService.updateVariant(variant.id, body) : catalogAdminService.createVariant({ ...body, serviceId: subServiceId })),
-    variant ? 'Option saved' : 'Option added',
+    variant ? t('Option saved') : t('Option added'),
   );
   const isValid = name.trim() !== '' && price !== '' && Number(price) >= 0;
 
@@ -411,7 +411,7 @@ function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subSe
       </select>
       <div className="mt-[4px] flex gap-[6px]">
         <button type="submit" disabled={!isValid || save.isPending} className="flex-1 cursor-pointer rounded-[6px] bg-primary py-[6px] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {t(save.isPending ? 'Saving...' : 'Save')}
+          {save.isPending ? t('Saving...') : t('Save')}
         </button>
         <button type="button" onClick={onDone} className="flex-1 cursor-pointer rounded-[6px] border border-chip bg-white py-[6px] text-[13px] font-semibold text-ink">
           {t('Cancel')}

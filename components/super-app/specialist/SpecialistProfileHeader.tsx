@@ -37,7 +37,7 @@ export function SpecialistProfileHeader({ user }: { user: User }) {
         </div>
       </div>
       {/* The client's new-order + (same place, same look), offering New order or Quotation (owner, 2026-12-10). */}
-      <PlusMenuButton items={newOrderMenu('partnerOrder', true)} label="New order or quotation" tone="warm" />
+      <PlusMenuButton items={newOrderMenu('partnerOrder', true)} label={t('New order or quotation')} tone="warm" />
     </div>
   );
 }

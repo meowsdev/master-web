@@ -6,6 +6,7 @@ import type { CallScope } from '@/lib/call/call-types';
 import { useCall, useScopeCall } from '@/hooks/useCall';
 import { useCallStore } from '@/store/useCallStore';
 import { useCallClock } from './CallScreen';
+import { useT } from '@/lib/i18n';
 
 /*
  * "Ongoing call · Join now" at the top of a chat (docs/calls.md): a group call is running in this order and this
@@ -13,6 +14,7 @@ import { useCallClock } from './CallScreen';
  * live (socket `call:scope-update`), with who is talking and for how long.
  */
 export function OngoingCallBar({ scope, scopeId }: { scope: CallScope; scopeId: string }) {
+  const t = useT();
   const call = useScopeCall(scope, scopeId);
   const myCallId = useCallStore((state) => (state.status === 'idle' || state.status === 'ended' ? null : state.call?.id ?? null));
   const { joinCall } = useCall();
@@ -27,10 +29,10 @@ export function OngoingCallBar({ scope, scopeId }: { scope: CallScope; scopeId: 
         <span className="absolute -right-[1px] -top-[1px] size-[9px] animate-pulse rounded-full border-2 border-white bg-primary" />
       </span>
       <p className="min-w-0 flex-1 text-[13px] font-medium text-ink">
-        <span className="font-semibold">{call.kind === 'VIDEO' ? 'Video call in progress' : 'Call in progress'}</span>
-        {clock ? ` · ${clock}` : ' · Ringing'}
+        <span className="font-semibold">{call.kind === 'VIDEO' ? t('Video call in progress') : t('Call in progress')}</span>
+        {clock ? ` · ${clock}` : ` · ${t('Ringing')}`}
         <span className="block truncate text-muted">
-          {names.length} people talking: {names.join(', ')}
+          {names.length} {t('people talking')}: {names.join(', ')}
         </span>
       </p>
       <button
@@ -38,7 +40,7 @@ export function OngoingCallBar({ scope, scopeId }: { scope: CallScope; scopeId: 
         onClick={() => void joinCall(call)}
         className="h-[40px] shrink-0 cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90"
       >
-        Join now
+        {t('Join now')}
       </button>
     </div>
   );

@@ -61,6 +61,7 @@ import { partnerOrderTitle } from '../partner/partner-order-filters';
 import { OrderChatTimeline } from '../order-chat/OrderChatTimeline';
 import { OrderMessageEntry } from '../order-chat/OrderMessageEntry';
 import { OrderScheduleChangeDialog } from '../order-chat/OrderScheduleChangeDialog';
+import { useT } from '@/lib/i18n';
 
 /*
  * One order for the admin: full info of both sides, everything that happened (extra charges, advances,
@@ -68,6 +69,7 @@ import { OrderScheduleChangeDialog } from '../order-chat/OrderScheduleChangeDial
  * order itself; only messages are sent.
  */
 export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; userId: string; onBack: () => void }) {
+  const t = useT();
   // Who is in this order's chat and how far each has read it: my own messages show who has seen them.
   const readState = useOrderReadState(order.id);
   // Call button of the message box: group call in an order, 1-to-1 in support (docs/calls.md).
@@ -161,7 +163,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       <ConversationHeader
         picture={<ClientAvatar order={order} sizeClass="size-[36px]" />}
         title={partnerOrderTitle(order)}
-        ratingLabel={order.isAccepted && Number(order.partner?.rating) > 0 ? Number(order.partner?.rating).toFixed(1) : 'New'}
+        ratingLabel={order.isAccepted && Number(order.partner?.rating) > 0 ? Number(order.partner?.rating).toFixed(1) : t('New')}
         backLabel="Back to orders"
         onBack={onBack}
         onOpenTitle={details.open}
@@ -203,8 +205,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
       {isWaitingForPartner && !order.isOnHold && (
         <div className="flex shrink-0 items-center justify-between gap-[12px] border-b border-line bg-[#fff4e5] px-[16px] py-[8px]">
           <p className="min-w-0 text-[13px] font-medium text-[#b7791f]">
-            <span className="font-semibold">{order.needsAttention ? 'Needs a partner' : 'Waiting for a partner'}</span>
-            {order.offerCount ? ` · offered to ${order.offerCount} so far` : ''}
+            <span className="font-semibold">{order.needsAttention ? t('Needs a partner') : t('Waiting for a partner')}</span>
+            {order.offerCount ? ` · ${t('offered to')} ${order.offerCount} ${t('so far')}` : ''}
           </p>
         </div>
       )}

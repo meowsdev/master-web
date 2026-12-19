@@ -32,10 +32,11 @@ const personName = (person?: OrderUserProfile | null) =>
  * "017****4585", and a masked number is of no use to copy or call (owner, 2026-12-10).
  */
 function PhoneFact({ person, full }: { person?: OrderUserProfile | null; full?: string | null }) {
+  const t = useT();
   const number = full ?? person?.mobileNumber;
   if (!number) return null;
   return (
-    <Fact label="Phone">
+    <Fact label={t('Phone')}>
       <span className="inline-flex items-center gap-[2px]">
         {isWholePhoneNumber(number) ? (
           <a href={`tel:${number}`} className="font-semibold text-primary hover:underline">
@@ -125,13 +126,13 @@ function RevisionHistoryItem({ revision, number }: { revision: ServiceRevision; 
           )}
           {revision.wasQualityIssue !== null && revision.wasQualityIssue !== undefined && (
             <p className={`mt-[4px] text-[12px] font-semibold ${revision.wasQualityIssue ? 'text-[#d64545]' : 'text-ink'}`}>
-              {t(revision.wasQualityIssue ? 'Quality issue in the first job' : 'Not a quality issue')}
+              {revision.wasQualityIssue ? t('Quality issue in the first job') : t('Not a quality issue')}
             </p>
           )}
         </>
       ) : (
         <p className="mt-[6px] text-[12px] font-semibold text-[#b7791f]">
-          {t(revision.revisionStatus === 'REJECTED' ? 'Rejected' : 'In revision now')}
+          {revision.revisionStatus === 'REJECTED' ? t('Rejected') : t('In revision now')}
         </p>
       )}
     </div>
@@ -177,12 +178,12 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
   );
 
   return (
-    <SidePanelShell title="Order details" onClose={onClose}>
+    <SidePanelShell title={t('Order details')} onClose={onClose}>
       <div className="flex items-center justify-between gap-[12px] pb-[16px]">
         <div className="flex min-w-0 flex-col gap-[4px]">
           <p className="flex items-center gap-[2px] text-[18px] font-semibold tracking-[-0.36px] text-ink">
             <span className="truncate">#{order.referenceCode}</span>
-            <CopyButton value={order.referenceCode} label="Copy the order number" size={16} />
+            <CopyButton value={order.referenceCode} label={t('Copy the order number')} size={16} />
           </p>
           <p className="truncate text-[13px] font-medium text-muted">{order.service?.category?.name ?? order.service?.name ?? t('Service')}</p>
         </div>
@@ -190,14 +191,14 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       </div>
 
       {/* Who made this order and when; staff also see its counselor. */}
-      <Section title="Created by">
-        <Fact label="Who"><OrderCreatorTag order={order} withName /></Fact>
-        <Fact label="How">{t(CREATOR_HOW[creatorRole] ?? CREATOR_HOW.CLIENT)}</Fact>
-        <Fact label="When">{formatDateTime(order.createdAt)}</Fact>
+      <Section title={t('Created by')}>
+        <Fact label={t('Who')}><OrderCreatorTag order={order} withName /></Fact>
+        <Fact label={t('How')}>{t(CREATOR_HOW[creatorRole] ?? CREATOR_HOW.CLIENT)}</Fact>
+        <Fact label={t('When')}>{formatDateTime(order.createdAt)}</Fact>
       </Section>
 
       {isStaffViewer && (
-        <Section title="Counselor">
+        <Section title={t('Counselor')}>
           {counselor ? (
             <span className="flex items-center gap-[8px] text-[14px] font-semibold text-ink">
               <SupportAvatar name={counselor.name || t('Counselor')} photo={counselor.profilePhoto} sizeClass="size-[28px]" />
@@ -209,9 +210,9 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         </Section>
       )}
 
-      <Section title="Client">
-        <Fact label="Name">{personName(client)}</Fact>
-        {client?.username && client.name && <Fact label="Username">@{client.username}</Fact>}
+      <Section title={t('Client')}>
+        <Fact label={t('Name')}>{personName(client)}</Fact>
+        {client?.username && client.name && <Fact label={t('Username')}>@{client.username}</Fact>}
         {/*
           Staff see the number as the backend sends it. A partner / specialist gets it masked, except when the
           client never verified theirs by OTP: then the whole number comes through (owner, 2026-12-10).
@@ -220,25 +221,25 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         {order.clientPhoneForWorker && <p className="mt-[4px] text-[12px] font-medium text-muted">{t('The client has not verified by OTP, so their number is shown.')}</p>}
       </Section>
 
-      <Section title="Partner">
+      <Section title={t('Partner')}>
         {/* Until a partner accepts, the partner on the order is only a stand-in, so nobody is named. */}
         {order.isAccepted === false ? (
           <p className="text-[14px] font-medium text-[#b7791f]">{t(isCancelled ? 'No partner took this order.' : isUnassigned ? 'Unassigned: no partner yet.' : 'Waiting for a partner to accept.')}</p>
         ) : (
           <>
-            <Fact label="Name">{partner?.companyName || personName(partner?.user)}</Fact>
-            {partner?.user?.username && <Fact label="Username">@{partner.user.username}</Fact>}
-            <Fact label="Rating">{partnerRating > 0 ? `★ ${partnerRating.toFixed(1)}` : t('New')}</Fact>
+            <Fact label={t('Name')}>{partner?.companyName || personName(partner?.user)}</Fact>
+            {partner?.user?.username && <Fact label={t('Username')}>@{partner.user.username}</Fact>}
+            <Fact label={t('Rating')}>{partnerRating > 0 ? `★ ${partnerRating.toFixed(1)}` : t('New')}</Fact>
             <PhoneFact person={partner?.user} />
           </>
         )}
       </Section>
 
       {order.isAccepted !== false && (
-        <Section title="Specialist">
+        <Section title={t('Specialist')}>
           {specialist ? (
             <>
-              <Fact label="Name">{personName(specialist)}</Fact>
+              <Fact label={t('Name')}>{personName(specialist)}</Fact>
               <PhoneFact person={specialist} />
             </>
           ) : (
@@ -247,8 +248,8 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
         </Section>
       )}
 
-      <Section title="Service">
-        <Fact label="Service">{order.service?.category?.name ?? order.service?.name ?? '—'}</Fact>
+      <Section title={t('Service')}>
+        <Fact label={t('Service')}>{order.service?.category?.name ?? order.service?.name ?? '—'}</Fact>
         {(detail?.priceBreakdown ?? []).map((line) => (
           <Fact key={line.label} label={line.count > 1 ? `${line.label} × ${line.count}` : line.label}>
             {formatTaka(line.amount)}
@@ -258,30 +259,30 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       </Section>
 
       {detail && (
-        <Section title="Where and when">
-          <Fact label="Address">{areaLabel ? `${areaLabel} · ${detail.addressDetail}` : detail.addressDetail}</Fact>
+        <Section title={t('Where and when')}>
+          <Fact label={t('Address')}>{areaLabel ? `${areaLabel} · ${detail.addressDetail}` : detail.addressDetail}</Fact>
           {isUnassigned ? (
             <>
-              <Fact label="Visit">{t('Not set yet (chosen when it is sent to a partner)')}</Fact>
-              {isStaffViewer && order.followUpAt && <Fact label="Follow-up">{formatFollowUpAt(order.followUpAt)}</Fact>}
+              <Fact label={t('Visit')}>{t('Not set yet (chosen when it is sent to a partner)')}</Fact>
+              {isStaffViewer && order.followUpAt && <Fact label={t('Follow-up')}>{formatFollowUpAt(order.followUpAt)}</Fact>}
             </>
           ) : (
             <>
-              <Fact label="Date">{formatScheduleDate(detail.scheduledDate)}</Fact>
+              <Fact label={t('Date')}>{formatScheduleDate(detail.scheduledDate)}</Fact>
               {/* A digital order has no visit window (docs/digital-service.md): its date is the deadline. */}
-              <Fact label="Time">{detail.timeSlot || t('Delivery deadline')}</Fact>
+              <Fact label={t('Time')}>{detail.timeSlot || t('Delivery deadline')}</Fact>
             </>
           )}
         </Section>
       )}
 
-      <Section title="Payment">
-        <Fact label="Total">{formatTaka(order.totalPrice)}</Fact>
-        {Number(order.advancePaid) > 0 && <Fact label="Paid in advance">{formatTaka(order.advancePaid)}</Fact>}
-        <Fact label="Due">{formatTaka(order.dueAmount)}</Fact>
-        <Fact label="Status">{t(PAYMENT_STATUS_TEXT[order.paymentStatus] ?? order.paymentStatus)}</Fact>
-        {isSettled(order) && <Fact label="Paid by">{order.paymentMode}</Fact>}
-        {isSettled(order) && Number(order.tipAmount ?? 0) > 0 && <Fact label="Tip">{formatTaka(order.tipAmount ?? 0)}</Fact>}
+      <Section title={t('Payment')}>
+        <Fact label={t('Total')}>{formatTaka(order.totalPrice)}</Fact>
+        {Number(order.advancePaid) > 0 && <Fact label={t('Paid in advance')}>{formatTaka(order.advancePaid)}</Fact>}
+        <Fact label={t('Due')}>{formatTaka(order.dueAmount)}</Fact>
+        <Fact label={t('Status')}>{t(PAYMENT_STATUS_TEXT[order.paymentStatus] ?? order.paymentStatus)}</Fact>
+        {isSettled(order) && <Fact label={t('Paid by')}>{order.paymentMode}</Fact>}
+        {isSettled(order) && Number(order.tipAmount ?? 0) > 0 && <Fact label={t('Tip')}>{formatTaka(order.tipAmount ?? 0)}</Fact>}
         {/* Who took the money: office information, never shown to the client or the partner (owner, 2026-12-12). */}
         {isStaffViewer && <PaymentReceivedBy orderId={order.id} />}
       </Section>
@@ -289,18 +290,18 @@ export function OrderDetailsPanel({ order, viewer, onClose }: { order: Order; vi
       {/* Staff: cash the partner paid for this order's due, and who took it (owner, 2026-12-09). */}
       {isStaffViewer && <OrderDueCashSection orderId={order.id} />}
 
-      <Section title="Timeline">
-        <Fact label="Placed">{formatDateTime(order.createdAt)}</Fact>
-        {order.acceptedAt && <Fact label="Accepted">{formatDateTime(order.acceptedAt)}</Fact>}
-        {order.completedAt && <Fact label="Completed">{formatDateTime(order.completedAt)}</Fact>}
+      <Section title={t('Timeline')}>
+        <Fact label={t('Placed')}>{formatDateTime(order.createdAt)}</Fact>
+        {order.acceptedAt && <Fact label={t('Accepted')}>{formatDateTime(order.acceptedAt)}</Fact>}
+        {order.completedAt && <Fact label={t('Completed')}>{formatDateTime(order.completedAt)}</Fact>}
         {revisions.map((revision, index) => (
           <RevisionHistoryItem key={revision.id} revision={revision} number={index + 1} />
         ))}
-        {isCancelled && <Fact label="Cancelled">{formatDateTime(order.updatedAt)}</Fact>}
+        {isCancelled && <Fact label={t('Cancelled')}>{formatDateTime(order.updatedAt)}</Fact>}
       </Section>
 
       {(review || clientRating) && (
-        <Section title="Reviews">
+        <Section title={t('Reviews')}>
           {review && (
             <div className="rounded-[10px] bg-surface p-[10px]">
               <p className="text-[12px] font-medium text-muted">{t('Client → partner')}</p>

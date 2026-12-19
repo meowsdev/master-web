@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Alert02Icon, CalculatorIcon, Note01Icon, Time02Icon, Wallet01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
@@ -26,10 +26,11 @@ const PRICE_UNIT_OPTIONS: Array<{ value: PriceUnit; label: string }> = [
 
 
 function Toggle({ label, isOn, onChange }: { label: string; isOn: boolean; onChange: (isOn: boolean) => void }) {
+  const t = useT();
   return (
     <label className="flex cursor-pointer items-center gap-[8px] text-[14px] font-semibold text-ink">
       <input type="checkbox" checked={isOn} onChange={(event) => onChange(event.target.checked)} className="size-[18px] accent-primary" />
-      {label}
+      {t(label)}
     </label>
   );
 }
@@ -47,6 +48,7 @@ interface AdminServicePanelProps {
  * backend; the form only collects the fields. Mount it with a key so switching service starts a fresh form.
  */
 export function AdminServicePanel({ service, defaultCategoryId, onClose }: AdminServicePanelProps) {
+  const t = useT();
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
   const { data: categories = [] } = useQuery({ queryKey: ['admin-categories'], queryFn: servicesService.getCategories });
@@ -88,7 +90,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
       return service ? adminService.updateService(service.id, input).then(() => service.id) : adminService.createService(input).then((created) => created.id);
     },
     onSuccess: (savedId) => {
-      toast.success(service ? 'Service saved' : 'Service created');
+      toast.success(service ? t('Service saved') : t('Service created'));
       queryClient.invalidateQueries({ queryKey: ['admin-services'] });
       queryClient.invalidateQueries({ queryKey: ['order-catalog'] });
       queryClient.invalidateQueries({ queryKey: ['admin-catalog-tree'] });
@@ -100,7 +102,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
   });
 
   return (
-    <SidePanelShell title={service ? service.name : 'New service'} onClose={onClose}>
+    <SidePanelShell title={service ? service.name : t('New service')} onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -108,47 +110,47 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
         }}
         className="pb-[24px]"
       >
-          <OrderSelect icon={Wrench01Icon} placeholder="Main service (category)" value={categoryId || null} options={categories.map((category) => ({ value: category.id, label: category.name }))} onChange={setCategoryId} />
+          <OrderSelect icon={Wrench01Icon} placeholder={t('Main service (category)')} value={categoryId || null} options={categories.map((category) => ({ value: category.id, label: category.name }))} onChange={setCategoryId} />
 
           <OrderField icon={Note01Icon}>
-            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Service name" className={fieldControlClass} />
+            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Service name')} className={fieldControlClass} />
           </OrderField>
           <OrderField icon={Note01Icon}>
-            <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="Bengali name (optional)" className={fieldControlClass} />
+            <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={fieldControlClass} />
           </OrderField>
           <OrderField icon={Alert02Icon}>
-            <input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={255} placeholder="Short description" className={fieldControlClass} />
+            <input value={description} onChange={(event) => setDescription(event.target.value)} maxLength={255} placeholder={t('Short description')} className={fieldControlClass} />
           </OrderField>
 
           <div className="flex gap-[16px]">
             <div className="min-w-0 flex-1">
               <OrderField icon={Wallet01Icon}>
-                <input inputMode="numeric" value={basePrice} onChange={(event) => setBasePrice(event.target.value.replace(/\D/g, '').slice(0, 7))} placeholder="Base price (৳)" className={fieldControlClass} />
+                <input inputMode="numeric" value={basePrice} onChange={(event) => setBasePrice(event.target.value.replace(/\D/g, '').slice(0, 7))} placeholder={t('Base price (৳)')} className={fieldControlClass} />
               </OrderField>
             </div>
             <div className="min-w-0 flex-1">
               <OrderField icon={Time02Icon}>
-                <input inputMode="decimal" value={durationHours} onChange={(event) => setDurationHours(sanitizeHoursInput(event.target.value))} placeholder="Work time (hours)" className={fieldControlClass} />
+                <input inputMode="decimal" value={durationHours} onChange={(event) => setDurationHours(sanitizeHoursInput(event.target.value))} placeholder={t('Work time (hours)')} className={fieldControlClass} />
               </OrderField>
             </div>
           </div>
 
-          <OrderSelect icon={CalculatorIcon} placeholder="Countable?" value={priceUnit} options={PRICE_UNIT_OPTIONS} onChange={(value) => value && setPriceUnit(value as PriceUnit)} />
+          <OrderSelect icon={CalculatorIcon} placeholder={t('Countable?')} value={priceUnit} options={PRICE_UNIT_OPTIONS} onChange={(value) => value && setPriceUnit(value as PriceUnit)} />
 
           <PicturePicker value={imageUrl} onChange={setImageUrl} />
           <OrderField icon={Note01Icon}>
-            <textarea value={featuresText} onChange={(event) => setFeaturesText(event.target.value)} rows={3} placeholder="Features, one per line" className={`${fieldControlClass} resize-none`} />
+            <textarea value={featuresText} onChange={(event) => setFeaturesText(event.target.value)} rows={3} placeholder={t('Features, one per line')} className={`${fieldControlClass} resize-none`} />
           </OrderField>
 
           <div className="mt-[20px] flex flex-wrap gap-x-[24px] gap-y-[10px]">
-            <Toggle label="Fixed price" isOn={isFixedPrice} onChange={setIsFixedPrice} />
-            <Toggle label="Popular" isOn={isPopular} onChange={setIsPopular} />
-            <Toggle label="Featured" isOn={isFeatured} onChange={setIsFeatured} />
+            <Toggle label={t('Fixed price')} isOn={isFixedPrice} onChange={setIsFixedPrice} />
+            <Toggle label={t('Popular')} isOn={isPopular} onChange={setIsPopular} />
+            <Toggle label={t('Featured')} isOn={isFeatured} onChange={setIsFeatured} />
           </div>
 
           <div className="mt-[28px] flex justify-center">
             <button type="submit" disabled={!isReady || save.isPending} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-              {save.isPending ? 'Saving...' : service ? 'Save changes' : 'Create service'}
+              {save.isPending ? 'Saving...' : service ? t('Save changes') : t('Create service')}
             </button>
           </div>
       </form>
@@ -159,6 +161,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
 
 /* The priced options of this sub-service. Overview, FAQ, How to order, Review and Details belong to its main service. */
 function ServiceContentSection({ serviceId }: { serviceId: string }) {
+  const t = useT();
   const { mains } = useAdminCatalog();
   const main = mains.find((item) => item.services.some((sub) => sub.id === serviceId));
   const sub = main?.services.find((item) => item.id === serviceId);
@@ -168,8 +171,8 @@ function ServiceContentSection({ serviceId }: { serviceId: string }) {
     <div className="flex flex-col gap-[16px] pb-[24px]">
       <section className="flex flex-col gap-[10px] rounded-[16px] bg-surface p-[14px]">
         <div>
-          <p className="text-[15px] font-semibold text-ink">Options and prices</p>
-          <p className="text-[12px] text-muted">Clients choose from these and add them to the cart.</p>
+          <p className="text-[15px] font-semibold text-ink">{t('Options and prices')}</p>
+          <p className="text-[12px] text-muted">{t('Clients choose from these and add them to the cart.')}</p>
         </div>
         <VariantsEditor sub={sub} />
       </section>

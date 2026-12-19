@@ -17,7 +17,7 @@ export function useOrderPayment(orderId: string, userId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-orders-drawer', userId] }),
     onError: (error) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) || 'Payment could not be completed');
+      toast.error((Array.isArray(message) ? message[0] : message) || translate('Payment could not be completed'));
     },
   });
 }
@@ -45,7 +45,7 @@ export function useSettleWithNothingDue(orderId: string) {
     },
     onError: (error) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) || 'The order could not be completed');
+      toast.error((Array.isArray(message) ? message[0] : message) || translate('The order could not be completed'));
     },
   });
 }

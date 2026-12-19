@@ -53,6 +53,7 @@ interface Bubble {
  * (partner, specialist and staff, never the client) the requests an admin turned down show too, from that admin.
  */
 export function useStatusHistoryItems(orderId: string, showRequests = false): TimedCard[] {
+  const t = useT();
   const { data: entries = [] } = useQuery({
     queryKey: ['order-status-log', orderId],
     queryFn: () => ordersService.getStatusLog(orderId),
@@ -80,7 +81,7 @@ export function useStatusHistoryItems(orderId: string, showRequests = false): Ti
         key: `status-request-${request.id}`,
         by: `${request.decidedByName || translate('Admin')} (${translate('Admin')})`,
         isMine: request.isDecidedByMe === true,
-        title: `${translate(request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? 'Hold' : 'Cancel')} ${translate('request rejected')}`,
+        title: `${translate(request.toStatus === 'COMPLETED' ? 'Work Complete' : request.onHold ? t('Hold') : t('Cancel'))} ${translate('request rejected')}`,
         text: `${translate('Request')}: ${request.reason}\n${translate('Admin')}: ${request.decisionNote ?? ''}`,
         note: `${who(request.requestedByName, request.requestedByRole)} ${translate('asked for it')}`,
         at: request.decidedAt ?? request.createdAt,

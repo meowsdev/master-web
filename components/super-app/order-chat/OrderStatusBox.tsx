@@ -141,7 +141,7 @@ export function OrderStatusBox({ order, canSetAnyStatus = false, isWorker = fals
         ? { key: 'resume', label: 'Resume', dot: ORDER_STATUS_BOX_LABEL[order.orderStatus].dot, change: { onHold: false } }
         : {
             key: 'hold',
-            label: asksAdmin ? 'Hold (needs an admin’s approval)' : 'Hold',
+            label: asksAdmin ? t('Hold (needs an admin’s approval)') : t('Hold'),
             dot: ORDER_STATUS_BOX_LABEL.HOLD.dot,
             change: { onHold: true },
             needsApproval: asksAdmin,

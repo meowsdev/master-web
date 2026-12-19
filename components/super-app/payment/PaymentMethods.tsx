@@ -126,7 +126,7 @@ export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submit
           onClick={() => setIsManualOpen(false)}
           className="mb-[10px] h-[32px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink"
         >
-          Choose another way to pay
+          {t('Choose another way to pay')}
         </button>
         {manualCard}
       </div>
@@ -183,7 +183,7 @@ export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submit
         onClick={() => (method === 'ONLINE' ? start.mutate() : setIsManualOpen(true))}
         className="btn-solid-ink mt-[14px] h-[40px] w-full cursor-pointer rounded-[10px] bg-ink text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {t(start.isPending ? 'Opening the payment page...' : 'Proceed')}
+        {start.isPending ? t('Opening the payment page...') : t('Proceed')}
       </button>
     </div>
   );

@@ -14,6 +14,7 @@ import { useClientDue } from '@/hooks/useClientDue';
 import { ClientDueButton } from './client/ClientDueButton';
 import { MyRatingButton } from './reviews/MyRatingButton';
 import { ProfileTrigger } from './ProfileTrigger';
+import { useT } from '@/lib/i18n';
 
 interface ClientProfileHeaderProps {
   user: User;
@@ -25,6 +26,7 @@ interface ClientProfileHeaderProps {
  * name, rating and how many orders were completed, plus a shortcut to start a new order.
  */
 export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHeaderProps) {
+  const t = useT();
   // Same key as OrdersDrawer / useServicesFilter, so this reuses their cache instead of refetching.
   const { data: orders = [] } = useQuery<Order[]>({
     queryKey: ['my-orders-drawer', user.id],
@@ -48,7 +50,7 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-[8px]">
             <ProfileTrigger className="min-w-0 truncate text-[16px] font-semibold tracking-[-0.32px] text-ink">
-              {user.name || 'My account'}
+              {user.name || t('My account')}
             </ProfileTrigger>
             {/* Their own tick: black once the number is verified, blue with paid verification. */}
             <MemberVerifyTick isVerified={user.isVerified} isPayVerified={user.isPayVerified} />
@@ -62,9 +64,9 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
             </span>
             {/* The same white pill a partner has: what the platform is still owed for their orders. */}
             {isDueLoaded && hasDue && (
-              <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title="What is still due on your orders">
+              <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title={t('What is still due on your orders')}>
                 {formatTaka(dueAmount)}
-                <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">Due</span>
+                <span className="rounded-full border border-ink/40 px-[6px] text-[11px] leading-[15px]">{t('Due')}</span>
               </span>
             )}
           </span>
@@ -83,8 +85,8 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
           <button
             type="button"
             onClick={onStartNewOrder}
-            title="Start a new order"
-            aria-label="Start a new order"
+            title={t('Start a new order')}
+            aria-label={t('Start a new order')}
             // No btn-raised here: this + has no white border, only btn-warm's own soft pink shadow.
             className="btn-warm flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105"
           >

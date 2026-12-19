@@ -1,4 +1,6 @@
-/*
+
+
+import { useT } from '@/lib/i18n';/*
  * Is this person connected right now?
  *
  * Green (#38C792, the brand primary, solid: a dot never wears the gradient): their app or page is open and
@@ -10,9 +12,10 @@
  * they are there. The tick fades at 30% when they have logged out altogether (MemberVerifyTick).
  */
 export function PresenceDot({ isOnline, size = 12 }: { isOnline: boolean; size?: number }) {
+  const t = useT();
   return (
     <span
-      title={isOnline ? 'Online now' : 'Offline, reach them by SMS'}
+      title={isOnline ? t('Online now') : t('Offline, reach them by SMS')}
       style={{ width: size, height: size }}
       className={`block rounded-full border border-white ${isOnline ? 'bg-primary' : 'bg-faint'}`}
     />

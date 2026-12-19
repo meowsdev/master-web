@@ -48,7 +48,7 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
   const t = useT();
 
   return (
-    <SidePanelShell title="Extra Charge" onClose={onClose}>
+    <SidePanelShell title={t('Extra Charge')} onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">{t('Once the client approves it, it is added to the main bill.')}</p>
 
       {/* The example fits the work: parts on a Home & Field job, a page or a revision on digital work. */}
@@ -62,7 +62,7 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {t(isSubmitting ? 'Sending...' : 'Send to the client')}
+          {isSubmitting ? t('Sending...') : t('Send to the client')}
         </button>
       </div>
     </SidePanelShell>

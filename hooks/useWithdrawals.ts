@@ -32,7 +32,7 @@ export function useMyWithdrawals(userId: string) {
       refresh();
       toast.success(translate('The withdrawal request was sent'));
     },
-    onError: (error) => toast.error(errorMessage(error, 'The request could not be sent')),
+    onError: (error) => toast.error(errorMessage(error, translate('The request could not be sent'))),
   });
 
   const cancel = useMutation({
@@ -41,7 +41,7 @@ export function useMyWithdrawals(userId: string) {
       refresh();
       toast.success(translate('The request was cancelled and the money is back in the balance'));
     },
-    onError: (error) => toast.error(errorMessage(error, 'It could not be cancelled')),
+    onError: (error) => toast.error(errorMessage(error, translate('It could not be cancelled'))),
   });
 
   return { list, request, cancel };
@@ -60,7 +60,7 @@ export function useAdminWithdrawals(adminId: string, status?: WithdrawalStatus) 
       refresh();
       toast.success(translate('Marked as paid'));
     },
-    onError: (error) => toast.error(errorMessage(error, 'Could not mark it paid')),
+    onError: (error) => toast.error(errorMessage(error, translate('Could not mark it paid'))),
   });
 
   const reject = useMutation({
@@ -69,7 +69,7 @@ export function useAdminWithdrawals(adminId: string, status?: WithdrawalStatus) 
       refresh();
       toast.success(translate("Rejected; the money went back to the partner's balance"));
     },
-    onError: (error) => toast.error(errorMessage(error, 'Could not reject it')),
+    onError: (error) => toast.error(errorMessage(error, translate('Could not reject it'))),
   });
 
   return { list, markPaid, reject };

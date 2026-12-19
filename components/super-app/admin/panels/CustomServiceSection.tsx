@@ -8,6 +8,7 @@ import { FormPart } from '@/components/modals/place-order/FormPart';
 import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { catalogService } from '@/services/catalog.service';
+import { useT } from '@/lib/i18n';
 
 /** Same bounds as the backend (AdminCustomOrderDto). */
 export const MIN_CUSTOM_ORDER_PRICE = 1;
@@ -57,6 +58,7 @@ export function CustomServiceSection({
   /** false for a Quotation: its price is the quotation's lines, written below. */
   withPrice?: boolean;
 }) {
+  const t = useT();
   const set = (field: keyof CustomServiceForm) => (value: string) => onChange({ ...form, [field]: value });
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [] } = useQuery({ queryKey: ['catalog-main-services-all'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
@@ -74,20 +76,20 @@ export function CustomServiceSection({
   return (
     <FormPart
       step={1}
-      title="Custom service"
-      hint={withPrice ? 'Choose a category and service, write the details and the price' : 'Choose a category and service, write the details'}
+      title={t('Custom service')}
+      hint={withPrice ? t('Choose a category and service, write the details and the price') : t('Choose a category and service, write the details')}
       isDone={customServiceMissing(form, withPrice).length === 0}
     >
       <OrderSelect
         icon={Layers01Icon}
-        placeholder="Category"
+        placeholder={t('Category')}
         value={form.categoryId || null}
         options={groups.map((group) => ({ value: group.id, label: group.name }))}
         onChange={(value) => onChange({ ...form, categoryId: value, mainServiceId: '', mainServiceName: '' })}
       />
       <OrderSelect
         icon={Wrench01Icon}
-        placeholder="Main service"
+        placeholder={t('Main service')}
         value={form.mainServiceId || null}
         disabled={!form.categoryId}
         options={mainOptions.map((main) => ({ value: main.id, label: main.name }))}
@@ -97,7 +99,7 @@ export function CustomServiceSection({
         }}
       />
       <OrderField icon={Alert02Icon}>
-        <input value={form.subServiceName} onChange={(event) => set('subServiceName')(event.target.value)} maxLength={200} placeholder="Sub-service (for example: generator servicing)" className={fieldControlClass} />
+        <input value={form.subServiceName} onChange={(event) => set('subServiceName')(event.target.value)} maxLength={200} placeholder={t('Sub-service (for example: generator servicing)')} className={fieldControlClass} />
       </OrderField>
       <OrderField icon={Note01Icon}>
         <textarea
@@ -105,7 +107,7 @@ export function CustomServiceSection({
           onChange={(event) => set('description')(event.target.value)}
           maxLength={1000}
           rows={2}
-          placeholder="Service details (optional)"
+          placeholder={t('Service details (optional)')}
           className={`${fieldControlClass} resize-none`}
         />
       </OrderField>
@@ -131,6 +133,7 @@ export const parseWorkTime = (hoursText: string) => {
 
 /** How long the work should take, typed in hours (optional). The partner's time to finish counts from their arrival. */
 export function WorkTimeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const t = useT();
   const { minutes, isOutOfRange } = parseWorkTime(value);
   return (
     <>
@@ -139,12 +142,12 @@ export function WorkTimeField({ value, onChange }: { value: string; onChange: (v
           inputMode="decimal"
           value={value}
           onChange={(event) => onChange(sanitizeHoursInput(event.target.value))}
-          placeholder="Work hours"
+          placeholder={t('Work hours')}
           className={fieldControlClass}
         />
       </OrderField>
       {isOutOfRange ? (
-        <p className="mt-[6px] text-[12px] font-semibold text-[#d64545]">The work time has to be between 15 minutes and 24 hours.</p>
+        <p className="mt-[6px] text-[12px] font-semibold text-[#d64545]">{t('The work time has to be between 15 minutes and 24 hours.')}</p>
       ) : (
         minutes !== null && <p className="mt-[6px] text-[12px] font-medium text-muted">The work has to be finished within {formatDuration(minutes)} of arriving.</p>
       )}

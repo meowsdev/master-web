@@ -47,7 +47,7 @@ export function StatusRequestReviewPanel({ order, onClose }: { order: Order; onC
   const request = order.statusRequests?.[0];
   if (!request) {
     return (
-      <SidePanelShell title="Review request" onClose={onClose}>
+      <SidePanelShell title={t('Review request')} onClose={onClose}>
         <p className="text-[14px] font-medium text-muted">{t('No request is waiting.')}</p>
       </SidePanelShell>
     );
@@ -68,7 +68,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
   const [costs, setCosts] = useState<CostsAnswer>(() => sentCosts(request));
 
   const isCancel = !request.onHold;
-  const asked = t(isCancel ? 'Cancel' : 'Hold');
+  const asked = isCancel ? t('Cancel') : t('Hold');
   const who = request.requestedByName || t(ROLE_LABEL[request.requestedByRole] ?? '') || t('Partner');
   const paidAmount = paid.paid ? Number(paid.amount) || 0 : 0;
   // Parts costs count only on a cancel the client paid for.
@@ -134,8 +134,8 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
       )}
 
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-        <ReviewRow label="Asked by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
-        <ReviewRow label="What was asked" value={asked} />
+        <ReviewRow label={t('Asked by')} value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
+        <ReviewRow label={t('What was asked')} value={asked} />
         <p className="mt-[8px] text-ink">{t('Reason')}: &ldquo;{request.reason}&rdquo;</p>
         {/* A hold's follow-up with the client: it goes on the order when approved (the partner's to keep). */}
         {request.onHold && request.followUpAt && <p className="mt-[4px] font-semibold text-ink">{t('Follow-up')}: {formatFollowUpAt(request.followUpAt)}</p>}
@@ -150,7 +150,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
           value={paid}
           onChange={setPaid}
           isCancel={isCancel}
-          hint={isCancel ? 'If the client says a different amount, change it here. The commission is worked out on this money.' : 'On a Hold it is only recorded; no money is taken.'}
+          hint={isCancel ? t('If the client says a different amount, change it here. The commission is worked out on this money.') : t('On a Hold it is only recorded; no money is taken.')}
         />
         {withCosts && <CostsQuestion value={costs} onChange={setCosts} maxTotal={paidAmount} hint=". The commission is taken on what is left after the costs." />}
       </div>
@@ -160,12 +160,12 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
           <p className="font-semibold text-ink">{t('The amounts once you approve')}</p>
           {paidAmount > 0 ? (
             <>
-              <ReviewRow label="Money the client paid (cash)" value={formatTaka(paidAmount)} />
-              {costsTotal > 0 && <ReviewRow label="Cost of parts" value={`− ${formatTaka(costsTotal)}`} />}
-              {costsTotal > 0 && <ReviewRow label="What is left (the commission base)" value={formatTaka(profit)} />}
-              <ReviewRow label="Platform commission rate" value={percentLabel} />
-              <ReviewRow label="The platform gets (taken from the partner’s wallet)" value={formatTaka(commission)} isStrong />
-              <ReviewRow label={costsTotal > 0 ? 'The partner gets (costs + their share)' : 'The partner gets'} value={formatTaka(paidAmount - commission)} />
+              <ReviewRow label={t('Money the client paid (cash)')} value={formatTaka(paidAmount)} />
+              {costsTotal > 0 && <ReviewRow label={t('Cost of parts')} value={`− ${formatTaka(costsTotal)}`} />}
+              {costsTotal > 0 && <ReviewRow label={t('What is left (the commission base)')} value={formatTaka(profit)} />}
+              <ReviewRow label={t('Platform commission rate')} value={percentLabel} />
+              <ReviewRow label={t('The platform gets (taken from the partner’s wallet)')} value={formatTaka(commission)} isStrong />
+              <ReviewRow label={costsTotal > 0 ? t('The partner gets (costs + their share)') : t('The partner gets')} value={formatTaka(paidAmount - commission)} />
             </>
           ) : (
             <p className="mt-[6px]">{t(paid.paid === false ? 'No commission will be taken.' : 'Without an answer about the money there is nothing to work out.')}</p>
@@ -230,7 +230,7 @@ function RequestReview({ order, request, onClose }: { order: Order; request: Pen
               onClick={() => approve.mutate()}
               className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
-              {t(approve.isPending ? 'Approving...' : isEdited && isAnswered ? 'Approve with changes' : 'Approve')}
+              {approve.isPending ? 'Approving...' : isEdited && isAnswered ? t('Approve with changes') : t('Approve')}
             </button>
           </div>
         </>

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useT } from '@/lib/i18n';
 
 interface MemberVerifyTickProps {
   /** The number is verified by OTP. Nothing is shown without it. */
@@ -25,10 +26,11 @@ interface MemberVerifyTickProps {
  * them, an SMS will. The tooltip says it in words, because 30% of a tick is a hint, not a label.
  */
 export function MemberVerifyTick({ isVerified, isPayVerified, isLoggedIn, size = 16 }: MemberVerifyTickProps) {
+  const t = useT();
   if (!isVerified) return null;
   const isPaid = Boolean(isPayVerified);
   const isAway = isLoggedIn === false;
-  const label = isPaid ? 'Paid verified' : 'Number verified';
+  const label = isPaid ? t('Paid verified') : t('Number verified');
   return (
     <Image
       src={isPaid ? '/avatars/pay-verify.svg' : '/avatars/otp-verify.svg'}

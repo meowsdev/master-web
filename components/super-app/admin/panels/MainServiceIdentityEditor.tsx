@@ -8,6 +8,7 @@ import { adminService } from '@/services/admin.service';
 import { AdminMainService } from '@/services/catalog-admin.service';
 import { PicturePicker } from '../PicturePicker';
 import { useAction } from './ServiceContentEditor';
+import { useT } from '@/lib/i18n';
 
 /*
  * Staff, in a main service's details drawer: its picture (the round image clients see beside it, uploaded the same
@@ -15,6 +16,7 @@ import { useAction } from './ServiceContentEditor';
  * under the name when its edit icon is pressed; it starts from what is saved and closes on Save or Cancel.
  */
 export function MainServiceIdentityEditor({ main, onClose }: { main: Pick<AdminMainService, 'id' | 'name' | 'description' | 'iconUrl'>; onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [name, setName] = useState(main.name);
   const [icon, setIcon] = useState(main.iconUrl ?? '');
@@ -42,18 +44,18 @@ export function MainServiceIdentityEditor({ main, onClose }: { main: Pick<AdminM
     >
       <PicturePicker value={icon} onChange={setIcon} />
       <OrderField icon={Wrench01Icon}>
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Main service name" className={fieldControlClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Main service name')} className={fieldControlClass} />
       </OrderField>
       <div className="mt-[14px] flex gap-[8px]">
         <button type="button" onClick={onClose} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="submit"
           disabled={!name.trim() || !isChanged || save.isPending}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {save.isPending ? 'Saving...' : 'Save'}
+          {save.isPending ? t('Saving...') : t('Save')}
         </button>
       </div>
     </form>

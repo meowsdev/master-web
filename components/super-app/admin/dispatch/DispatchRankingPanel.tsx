@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Location01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
@@ -59,12 +59,13 @@ const apiError = (error: unknown, fallback: string) => {
  * are offered the order first. The preview shows, before saving, who would be asked first for a service and place.
  */
 export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; onClose: () => void }) {
+  const t = useT();
   const { data, isLoading, isError } = useQuery({ queryKey: ['admin-dispatch-ranking', adminId], queryFn: dispatchRankingService.get });
 
   return (
-    <SidePanelShell title="How orders are shared out" onClose={onClose}>
+    <SidePanelShell title={t('How orders are shared out')} onClose={onClose}>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">The setting could not be loaded.</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('The setting could not be loaded.')}</p>}
       {/* Keyed by the saved values, so the form starts from them again after every save. */}
       {data && <RankingForm key={JSON.stringify([data.isEnabled, data.weights])} adminId={adminId} saved={data} />}
       {/* Partners often late: who to look at (warn, fewer orders, suspend: the admin decides). */}
@@ -74,6 +75,7 @@ export function DispatchRankingPanel({ adminId, onClose }: { adminId: string; on
 }
 
 function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSettings }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [isEnabled, setIsEnabled] = useState(saved.isEnabled);
   const [weights, setWeights] = useState<RankingWeights>(saved.weights);
@@ -84,7 +86,7 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
   const save = useMutation({
     mutationFn: () => dispatchRankingService.update({ isEnabled, weights }),
     onSuccess: (result) => {
-      toast.success(result.isEnabled ? 'Saved. New orders now go by score.' : 'Saved. New orders go by rating (the old rule).');
+      toast.success(result.isEnabled ? t('Saved. New orders now go by score.') : t('Saved. New orders go by rating (the old rule).'));
       void queryClient.invalidateQueries({ queryKey: ['admin-dispatch-ranking', adminId] });
     },
     onError: (error) => toast.error(apiError(error, translate('It could not be saved.'))),
@@ -101,9 +103,9 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
       <section className={`rounded-[14px] p-[14px] ${isEnabled ? 'bg-secondary/50' : 'bg-surface'}`}>
         <div className="flex items-center justify-between gap-[12px]">
           <span className="flex flex-col">
-            <span className="text-[15px] font-semibold text-ink">Share out by score</span>
+            <span className="text-[15px] font-semibold text-ink">{t('Share out by score')}</span>
             <span className="text-[12px] font-medium text-muted">
-              {isEnabled ? 'On: the best-scoring partner gets the offer first' : 'Off: it goes by rating, the old rule'}
+              {isEnabled ? t('On: the best-scoring partner gets the offer first') : t('Off: it goes by rating, the old rule')}
             </span>
           </span>
           <button
@@ -112,7 +114,7 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
             aria-checked={isEnabled}
             onClick={() => setIsEnabled((value) => !value)}
             className="relative h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full"
-            title={isEnabled ? 'Tap to turn it off (then save)' : 'Tap to turn it on (then save)'}
+            title={isEnabled ? t('Tap to turn it off (then save)') : t('Tap to turn it on (then save)')}
           >
             <span className={`absolute inset-0 rounded-full transition-colors ${isEnabled ? 'bg-primary' : 'bg-muted/40'}`} />
             <span className={`absolute top-[3px] size-[16px] rounded-full bg-white shadow transition-all ${isEnabled ? 'left-[21px]' : 'left-[3px]'}`} />
@@ -123,12 +125,12 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
         </p>
       </section>
 
-      <p className={sectionTitle}>How much each thing counts</p>
+      <p className={sectionTitle}>{t('How much each thing counts')}</p>
       <ChipRow
         chips={PRESETS}
         activeId={activePreset}
         onSelect={(id) => id !== 'CUSTOM' && setWeights(saved.presets[id])}
-        label="Ranking presets"
+        label={t('Ranking presets')}
         rowClassName="px-0 pb-[12px] pt-0"
       />
 
@@ -140,11 +142,11 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
               <div className="flex items-start justify-between gap-[12px]">
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[14px] font-semibold text-ink">{FACTOR_TEXT[factor].title}</span>
-                  <span className="text-[12px] font-medium text-muted">{FACTOR_TEXT[factor].hint}</span>
+                  <span className="text-[12px] font-medium text-muted">{t(FACTOR_TEXT[factor].hint)}</span>
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block text-[16px] font-semibold text-ink">{weights[factor]}</span>
-                  <span className="block text-[11px] font-medium text-muted">{weights[factor] === 0 ? 'Off' : `${share}%`}</span>
+                  <span className="block text-[11px] font-medium text-muted">{weights[factor] === 0 ? t('Off') : `${share}%`}</span>
                 </span>
               </div>
               <input
@@ -154,26 +156,26 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
                 step={1}
                 value={weights[factor]}
                 onChange={(event) => setWeights((current) => ({ ...current, [factor]: Number(event.target.value) }))}
-                aria-label={FACTOR_TEXT[factor].title}
+                aria-label={t(FACTOR_TEXT[factor].title)}
                 className="mt-[8px] w-full cursor-pointer accent-primary"
               />
             </li>
           );
         })}
       </ul>
-      {totalWeight === 0 && <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">Everything set to 0: every score is equal, and the order stays by rating.</p>}
+      {totalWeight === 0 && <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">{t('Everything set to 0: every score is equal, and the order stays by rating.')}</p>}
 
       <div className="mt-[16px] flex flex-wrap gap-[8px]">
         <button type="button" disabled={!isChanged || save.isPending} onClick={() => save.mutate()} className={primaryButton}>
-          {save.isPending ? 'Saving...' : 'Save'}
+          {save.isPending ? t('Saving...') : t('Save')}
         </button>
         <button type="button" disabled={refresh.isPending} onClick={() => refresh.mutate()} className={secondaryButton}>
-          {refresh.isPending ? 'Working it out...' : "Refresh the partners' figures now"}
+          {refresh.isPending ? t('Working it out...') : t("Refresh the partners' figures now")}
         </button>
       </div>
-      <p className="mt-[8px] text-[12px] font-medium text-muted">While this is on, the partner figures (response, quality, behaviour and so on) refresh by themselves every 15 minutes.</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">{t('While this is on, the partner figures (response, quality, behaviour and so on) refresh by themselves every 15 minutes.')}</p>
 
-      <p className={sectionTitle}>Preview: who gets the offer first</p>
+      <p className={sectionTitle}>{t('Preview: who gets the offer first')}</p>
       <RankingPreview weights={weights} />
     </div>
   );
@@ -181,6 +183,7 @@ function RankingForm({ adminId, saved }: { adminId: string; saved: DispatchSetti
 
 /* Who would be asked first for a service and place, with the weights on screen (saved or not). */
 function RankingPreview({ weights }: { weights: RankingWeights }) {
+  const t = useT();
   const [categoryId, setCategoryId] = useState('');
   const [serviceId, setServiceId] = useState('');
   const [districtId, setDistrictId] = useState<number | null>(null);
@@ -199,7 +202,7 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
     <div className="rounded-[12px] border border-line bg-white p-[12px]">
       <OrderSelect
         icon={Wrench01Icon}
-        placeholder="Main service"
+        placeholder={t('Main service')}
         value={categoryId}
         options={(catalog?.categories ?? []).map((item) => ({ value: item.id, label: item.name }))}
         onChange={(value) => {
@@ -209,7 +212,7 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
       />
       <OrderSelect
         icon={Wrench01Icon}
-        placeholder="Sub-service"
+        placeholder={t('Sub-service')}
         value={serviceId}
         disabled={!category}
         options={(category?.services ?? []).map((item) => ({ value: item.id, label: item.name }))}
@@ -217,7 +220,7 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="District (optional)"
+        placeholder={t('District (optional)')}
         value={districtId ? String(districtId) : ''}
         options={districts.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => {
@@ -227,14 +230,14 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="Upazila (optional)"
+        placeholder={t('Upazila (optional)')}
         value={upazilaId ? String(upazilaId) : ''}
         disabled={!districtId}
         options={upazilas.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => setUpazilaId(value ? Number(value) : null)}
       />
       <button type="button" disabled={!serviceId || preview.isPending} onClick={() => preview.mutate()} className={`${primaryButton} mt-[12px] w-full`}>
-        {preview.isPending ? 'Working it out...' : 'Show the preview'}
+        {preview.isPending ? t('Working it out...') : t('Show the preview')}
       </button>
       {preview.data && <PreviewList preview={preview.data} />}
     </div>
@@ -242,12 +245,13 @@ function RankingPreview({ weights }: { weights: RankingWeights }) {
 }
 
 function PreviewList({ preview }: { preview: DispatchPreview }) {
+  const t = useT();
   if (preview.partners.length === 0) {
-    return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">No partner in this service and area can get an offer.</p>;
+    return <p className="mt-[12px] text-center text-[13px] font-medium text-muted">{t('No partner in this service and area can get an offer.')}</p>;
   }
   return (
     <div className="mt-[12px]">
-      {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">Nobody is in the upazila, so the district&apos;s partners are shown.</p>}
+      {preview.area === 'DISTRICT' && <p className="mb-[8px] text-[12px] font-medium text-[#b7791f]">{t('Nobody is in the upazila, so the district&apos;s partners are shown.')}</p>}
       <ol className="flex flex-col gap-[8px]">
         {preview.partners.map((partner) => {
           const top = partner.parts
@@ -268,9 +272,9 @@ function PreviewList({ preview }: { preview: DispatchPreview }) {
                 <div className="h-full rounded-full bg-primary" style={{ width: `${partner.score ?? 50}%` }} />
               </div>
               <p className="mt-[6px] text-[11px] font-medium text-muted">
-                {partner.wave === 1 ? 'Gets the offer in the first group' : `In group ${partner.wave}`}
-                {partner.score === null && ' · not worked out yet (taken as middling)'}
-                {top.length > 0 && ` · ${top.map((factor) => `${FACTOR_TEXT[factor].title.split(' ').slice(1).join(' ')} ${Math.round(partner.parts?.[factor] ?? 0)}`).join(', ')}`}
+                {partner.wave === 1 ? t('Gets the offer in the first group') : `${t('In group')} ${partner.wave}`}
+                {partner.score === null && ` · ${t('not worked out yet (taken as middling)')}`}
+                {top.length > 0 && ` · ${top.map((factor) => `${t(FACTOR_TEXT[factor].title).split(' ').slice(1).join(' ')} ${Math.round(partner.parts?.[factor] ?? 0)}`).join(', ')}`}
               </p>
             </li>
           );

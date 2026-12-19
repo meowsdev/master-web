@@ -38,7 +38,7 @@ export function useSpecialistStatusUpdate(userId: string | undefined, orderId: s
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not update the order');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not update the order'));
     },
   });
   return { updateStatus: (status: OrderStatus) => mutation.mutateAsync(status).then(() => undefined, () => undefined), isUpdating: mutation.isPending };

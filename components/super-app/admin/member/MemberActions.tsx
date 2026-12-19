@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { MemberDetails, MemberStatus, ModerationAction } from '@/types/admin-member.types';
 import { Section } from './MemberParts';
+import { useT } from '@/lib/i18n';
 
 interface MemberActionsProps {
   member: Pick<MemberDetails, 'status' | 'isRestricted' | 'role'>;
@@ -71,6 +72,7 @@ function availableActions(member: MemberActionsProps['member'], canBan: boolean,
 
 /* Restrict / block / ban and lift them. Every action asks for a confirmation first, and a reason when it takes something away. */
 export function MemberActions({ member, partnerStatus, canBan, isBusy, onAct }: MemberActionsProps) {
+  const t = useT();
   const [pending, setPending] = useState<ActionOption | null>(null);
   const [reason, setReason] = useState('');
 
@@ -81,7 +83,7 @@ export function MemberActions({ member, partnerStatus, canBan, isBusy, onAct }: 
   };
 
   return (
-    <Section title="Actions">
+    <Section title={t('Actions')}>
       <div className="flex flex-wrap gap-[8px]">
         {options.map((option) => (
           <button
@@ -91,22 +93,22 @@ export function MemberActions({ member, partnerStatus, canBan, isBusy, onAct }: 
             onClick={() => setPending(option)}
             className={`h-[36px] cursor-pointer rounded-[10px] border px-[14px] text-[14px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${option.isDanger ? 'border-[#d64545] text-[#d64545] hover:bg-[#fde8e8]' : 'border-ink text-ink hover:bg-surface'}`}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         ))}
       </div>
 
       {pending && (
         <div className="mt-[12px] rounded-[12px] border border-line bg-surface p-[12px]">
-          <p className="text-[14px] font-semibold text-ink">{pending.label}?</p>
-          <p className="mt-[2px] text-[13px] font-medium text-muted">{pending.effect}</p>
+          <p className="text-[14px] font-semibold text-ink">{t(pending.label)}?</p>
+          <p className="mt-[2px] text-[13px] font-medium text-muted">{t(pending.effect)}</p>
           {pending.asksReason && (
             <textarea
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               maxLength={300}
               rows={2}
-              placeholder="Reason (kept in the history)"
+              placeholder={t('Reason (kept in the history)')}
               className="mt-[8px] w-full resize-none rounded-[8px] border border-line bg-white p-[8px] text-[14px] font-medium text-ink outline-none focus:border-primary"
             />
           )}
@@ -120,10 +122,10 @@ export function MemberActions({ member, partnerStatus, canBan, isBusy, onAct }: 
               }}
               className={`h-[34px] cursor-pointer rounded-[8px] px-[14px] text-[13px] font-semibold text-white disabled:opacity-50 ${pending.isDanger ? 'bg-[#d64545] hover:bg-[#bd3b3b]' : 'bg-primary hover:bg-primary/90'}`}
             >
-              Confirm
+              {t('Confirm')}
             </button>
             <button type="button" onClick={close} className="h-[34px] cursor-pointer rounded-[8px] border border-chip bg-white px-[14px] text-[13px] font-semibold text-ink">
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>

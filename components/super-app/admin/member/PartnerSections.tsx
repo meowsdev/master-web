@@ -9,6 +9,7 @@ import type { PartnerLevel } from '@/types/partner-earnings.types';
 import { LEVEL_LABEL } from '../../partner/earnings/earnings-format';
 import { Fact, OrderCounts, Section, StatusBadges, formatDate } from './MemberParts';
 import { ModeratedReviewList } from './ModeratedReviewList';
+import { useT } from '@/lib/i18n';
 
 /* A partner: business info, standing, areas, and the specialists who work under them. */
 export function PartnerSections({
@@ -21,6 +22,7 @@ export function PartnerSections({
   /** The partner's user id: every office staff may add a specialist to their team or take one out (owner, 2026-12-09). */
   partnerUserId: string;
 }) {
+  const t = useT();
   const removeSpecialist = useRemovePartnerSpecialist(adminId, partnerUserId);
   const [isAdding, setIsAdding] = useState(false);
   // What they paid the company for their due, online and in cash (owner, 2026-12-09).
@@ -31,16 +33,16 @@ export function PartnerSections({
   };
   return (
     <>
-      <Section title="Partner">
-        {partner.companyName && <Fact label="Company">{partner.companyName}</Fact>}
-        <Fact label="Level">{LEVEL_LABEL[partner.level as PartnerLevel] ?? partner.level}</Fact>
-        <Fact label="Rating">{partner.rating > 0 ? `★ ${partner.rating.toFixed(1)}` : 'New'}</Fact>
-        <Fact label="Experience">{partner.experienceYears} year(s)</Fact>
-        <Fact label="KYC">{partner.kyc?.status ?? 'Not submitted'}</Fact>
-        <Fact label="Services enabled">{partner.skillCount}</Fact>
-        <Fact label="Takes orders">{partner.isAvailable ? 'Yes' : 'No'}</Fact>
-        {partner.isBlockedForNegative && <Fact label="Wallet">Blocked (negative balance)</Fact>}
-        {partner.dueAmount > 0 && <Fact label="Owes the platform"><span className="text-[#d64545]">{formatTaka(partner.dueAmount)}</span></Fact>}
+      <Section title={t('Partner')}>
+        {partner.companyName && <Fact label={t('Company')}>{partner.companyName}</Fact>}
+        <Fact label={t('Level')}>{t(LEVEL_LABEL[partner.level as PartnerLevel] ?? partner.level)}</Fact>
+        <Fact label={t('Rating')}>{partner.rating > 0 ? `★ ${partner.rating.toFixed(1)}` : t('New')}</Fact>
+        <Fact label={t('Experience')}>{partner.experienceYears} {t('year(s)')}</Fact>
+        <Fact label="KYC">{t(partner.kyc?.status ?? 'Not submitted')}</Fact>
+        <Fact label={t('Services enabled')}>{partner.skillCount}</Fact>
+        <Fact label={t('Takes orders')}>{partner.isAvailable ? t('Yes') : t('No')}</Fact>
+        {partner.isBlockedForNegative && <Fact label={t('Wallet')}>{t('Blocked (negative balance)')}</Fact>}
+        {partner.dueAmount > 0 && <Fact label={t('Owes the platform')}><span className="text-[#d64545]">{formatTaka(partner.dueAmount)}</span></Fact>}
         {partner.bio && <p className="mt-[8px] text-[14px] font-medium leading-relaxed text-ink">{partner.bio}</p>}
       </Section>
 
@@ -57,9 +59,9 @@ export function PartnerSections({
         <ModeratedReviewList reviews={partner.reviews} />
       </Section>
 
-      <Section title="Areas served">
+      <Section title={t('Areas served')}>
         {partner.areas.length === 0 ? (
-          <p className="text-[14px] font-medium text-[#d64545]">No area chosen: this partner gets no new orders.</p>
+          <p className="text-[14px] font-medium text-[#d64545]">{t('No area chosen: this partner gets no new orders.')}</p>
         ) : (
           <p className="flex flex-wrap gap-[6px]">
             {partner.areas.map((area) => (
@@ -83,13 +85,13 @@ export function PartnerSections({
               + Add a specialist
             </button>
           ))}
-        {partner.specialists.length === 0 && <p className="text-[14px] font-medium text-muted">No specialists yet.</p>}
+        {partner.specialists.length === 0 && <p className="text-[14px] font-medium text-muted">{t('No specialists yet.')}</p>}
         <ul className="flex flex-col gap-[10px]">
           {partner.specialists.map((specialist) => (
             <li key={specialist.id} className="rounded-[10px] bg-surface p-[10px]">
               <div className="flex items-center justify-between gap-[8px]">
                 <p className="truncate text-[14px] font-semibold text-ink">
-                  {specialist.name || 'Unnamed'}
+                  {specialist.name || t('Unnamed')}
                   {specialist.username && <span className="font-medium text-muted"> @{specialist.username}</span>}
                 </p>
                 <span className="flex shrink-0 items-center gap-[8px]">
@@ -101,7 +103,7 @@ export function PartnerSections({
                       onClick={() => askRemove(specialist.profileId!, specialist.name || specialist.mobileNumber)}
                       className="cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Remove
+                      {t('Remove')}
                     </button>
                   )}
                 </span>

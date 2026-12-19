@@ -16,6 +16,7 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { roleLabelsFor } from '@/lib/role-labels';
 import { SidebarEmpty, SidebarError, SidebarScroll } from '../../SidebarList';
+import { useT } from '@/lib/i18n';
 const TYPE_LABEL: Record<PendingRequestType, string> = {
   COMPLETED: 'Work done',
   HOLD: 'Hold',
@@ -52,6 +53,7 @@ const shortTime = (iso: string) =>
  * sender's number, the TrxID and the screenshot) and is answered right here: approving it runs the real payment.
  */
 export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode; profileSlot?: ReactNode }) {
+  const t = useT();
   const { data: requests = [], isLoading, isError } = useAdminPendingRequests(user.id);
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
@@ -108,20 +110,20 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
         categoryNames={FILTERS}
         chipCounts={chipCounts}
         isSearchCollapsed={false}
-        searchPlaceholder="Search by order number or name..."
+        searchPlaceholder={t('Search by order number or name...')}
         topSlot={topSlot}
         profileSlot={profileSlot ?? <StaffSidebarHeader user={user} />}
       />
 
       <SidebarScroll>
         {isLoading && <LoadingState />}
-        {isError && <SidebarError>It could not be loaded.</SidebarError>}
+        {isError && <SidebarError>{t('It could not be loaded.')}</SidebarError>}
         {!isLoading && !isError && visible.length === 0 && (
-          <SidebarEmpty>{requests.length === 0 ? 'Nothing is waiting for approval.' : 'Nothing matched.'}</SidebarEmpty>
+          <SidebarEmpty>{requests.length === 0 ? t('Nothing is waiting for approval.') : t('Nothing matched.')}</SidebarEmpty>
         )}
         {visible.map((request) => {
-          const name = request.requestedByName || 'Partner';
-          const who = [name, request.requestedByRole ? ROLE_LABEL[request.requestedByRole] : null].filter(Boolean).join(' · ');
+          const name = request.requestedByName || t('Partner');
+          const who = [name, request.requestedByRole ? t(ROLE_LABEL[request.requestedByRole]) : null].filter(Boolean).join(' · ');
           const isCash = request.type === 'DUE_CASH';
           const isBkash = request.type === 'MANUAL_PAYMENT';
           return (
@@ -139,10 +141,10 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                 </span>
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[13px] font-medium text-muted">
-                    {request.referenceCode ? `#${request.referenceCode}` : 'No order'}
+                    {request.referenceCode ? `#${request.referenceCode}` : t('No order')}
                     {request.serviceName ? ` · ${request.serviceName}` : ''} · {shortTime(request.createdAt)}
                   </span>
-                  <span className={`shrink-0 rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${TYPE_CLASS[request.type]}`}>{TYPE_LABEL[request.type]}</span>
+                  <span className={`shrink-0 rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${TYPE_CLASS[request.type]}`}>{t(TYPE_LABEL[request.type])}</span>
                 </span>
               </span>
             </button>
@@ -150,7 +152,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
               // The proof, so the money is checked against the bKash account before it is accepted.
               <div className="flex flex-col gap-[8px] pb-[10px] pl-[66px] pr-[10px]">
                 <p className="text-[12px] font-medium text-muted">
-                  Sent from: <b className="text-ink">{request.senderNumber}</b> · TrxID: <b className="text-ink">{request.transactionId}</b>
+                  {t('Sent from:')} <b className="text-ink">{request.senderNumber}</b> · {t('TrxID:')} <b className="text-ink">{request.transactionId}</b>
                   {request.payerNote ? ` · ${request.payerNote}` : ''}
                 </p>
                 {request.screenshotUrl && (
@@ -166,7 +168,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                     onClick={() => decideBkash.mutate({ id: request.id, isReceived: true })}
                     className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
                   >
-                    I received the money
+                    {t('I received the money')}
                   </button>
                   <button
                     type="button"
@@ -178,7 +180,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                     }}
                     className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    I did not get it
+                    {t('I did not get it')}
                   </button>
                 </div>
               </div>
@@ -191,7 +193,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                   onClick={() => decideCash.mutate({ id: request.id, isReceived: true })}
                   className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
                 >
-                  I received the money
+                  {t('I received the money')}
                 </button>
                 <button
                   type="button"
@@ -201,7 +203,7 @@ export function ApprovalsSidebar({ user, onOpened, onOpenAuth, topSlot, profileS
                   }}
                   className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  I did not get it
+                  {t('I did not get it')}
                 </button>
               </div>
             )}

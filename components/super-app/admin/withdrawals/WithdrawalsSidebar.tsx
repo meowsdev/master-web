@@ -14,15 +14,17 @@ import { WITHDRAWAL_STATUS_CLASS, WITHDRAWAL_STATUS_LABEL, payoutDestination } f
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { SidebarEmpty, SidebarError, SidebarScroll } from '../../SidebarList';
+import { useT, translate } from '@/lib/i18n';
 const STATUSES: WithdrawalStatus[] = ['PENDING', 'PAID', 'REJECTED', 'CANCELLED'];
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = STATUSES.map((status) => WITHDRAWAL_STATUS_LABEL[status]);
 
 export const partnerDisplayName = (partner?: { companyName: string | null; user: { name: string | null; username: string | null; mobileNumber: string } }) =>
-  partner ? partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber : 'Partner';
+  partner ? partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber : translate('Partner');
 
 /* Admin's Withdrawals tab: every partner's request (waiting ones first by default), a row opens it to pay or reject. */
 export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { user: User; onWithdrawalOpened: () => void; onOpenAuth: () => void }) {
+  const t = useT();
   const { list } = useAdminWithdrawals(user.id);
   const openPanel = useOrderPanelStore((state) => state.open);
   const openId = useOrderPanelStore((state) => (state.kind === 'adminWithdrawal' ? state.orderId : null));
@@ -52,7 +54,7 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
         onSelectFilterChip={setFilter}
         categoryNames={FILTERS}
         isSearchCollapsed={false}
-        searchPlaceholder="Search by partner or number..."
+        searchPlaceholder={t('Search by partner or number...')}
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
@@ -63,8 +65,8 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
           </p>
         )}
         {list.isLoading && <LoadingState />}
-        {list.isError && <SidebarError>It could not be loaded.</SidebarError>}
-        {!list.isLoading && !list.isError && visible.length === 0 && <SidebarEmpty>There is no withdrawal request.</SidebarEmpty>}
+        {list.isError && <SidebarError>{t('It could not be loaded.')}</SidebarError>}
+        {!list.isLoading && !list.isError && visible.length === 0 && <SidebarEmpty>{t('There is no withdrawal request.')}</SidebarEmpty>}
         {visible.map((item) => {
           const name = partnerDisplayName(item.partner);
           return (
@@ -87,7 +89,7 @@ export function WithdrawalsSidebar({ user, onWithdrawalOpened, onOpenAuth }: { u
                   <span className="truncate text-[13px] font-medium text-muted">
                     {payoutDestination(item)} · {formatLongDate(item.createdAt)}
                   </span>
-                  <span className={`shrink-0 rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${WITHDRAWAL_STATUS_CLASS[item.status]}`}>{WITHDRAWAL_STATUS_LABEL[item.status]}</span>
+                  <span className={`shrink-0 rounded-full px-[8px] py-[1px] text-[11px] font-semibold ${WITHDRAWAL_STATUS_CLASS[item.status]}`}>{t(WITHDRAWAL_STATUS_LABEL[item.status])}</span>
                 </span>
               </span>
             </button>

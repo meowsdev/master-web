@@ -109,7 +109,7 @@ export function PartnerProfileHeader({ user }: { user: User }) {
             {t('Pay Now')}
           </button>
         ) : (
-          <PlusMenuButton items={partnerPlusMenu()} label="New order or quotation" tone="warm" />
+          <PlusMenuButton items={partnerPlusMenu()} label={t('New order or quotation')} tone="warm" />
         ))}
       </div>
 

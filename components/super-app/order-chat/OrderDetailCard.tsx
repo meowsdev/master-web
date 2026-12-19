@@ -73,7 +73,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
             title={!canPayAdvance && !isPaid && !isCancelled ? t('You can pay once a partner accepts your order') : undefined}
             className="cursor-pointer rounded-[8px] border border-chip bg-white px-[12px] py-[6px] text-[13px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-muted disabled:opacity-80"
           >
-            {t(isPaid ? 'Paid' : 'Pay Now')}
+            {isPaid ? t('Paid') : t('Pay Now')}
           </button>
         </div>
       </header>
@@ -109,7 +109,7 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
         {!isCancelled && (
           <div className="flex items-center gap-[12px]">
             <span className="text-[13px] font-medium">
-              {t(isWaiting ? 'Waiting time' : 'Accepted in')}: {waitingTime}
+              {isWaiting ? t('Waiting time') : t('Accepted in')}: {waitingTime}
             </span>
             {/* Once a partner has accepted, cancelling is no longer possible: the button stays but is disabled. */}
             <button

@@ -31,7 +31,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
   const specialists = data?.specialists ?? [];
 
   return (
-    <SidePanelShell title="Assign Worker" onClose={onClose}>
+    <SidePanelShell title={t('Assign Worker')} onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">{t('Worker on this order')}</p>
       <p className="mb-[16px] mt-[4px] text-[16px] font-semibold text-ink">{order.assignee?.specialist ?? t('No worker assigned yet')}</p>
 
@@ -59,7 +59,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
 
       {data && specialists.length === 0 && !isAdding && (
         <p className="rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-          {t(canAddWorker ? 'No specialist yet. Add one with “Add worker” above.' : 'This partner has no specialists yet.')}
+          {canAddWorker ? t('No specialist yet. Add one with “Add worker” above.') : t('This partner has no specialists yet.')}
         </p>
       )}
 
@@ -97,7 +97,7 @@ export function AssignWorkerPanel({ order, userId, onClose }: { order: Order; us
             onClick={() => selectedId && change.mutate(selectedId)}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {t(change.isPending ? 'Saving...' : 'Assign worker')}
+            {change.isPending ? t('Saving...') : t('Assign worker')}
           </button>
           {currentId && (
             <button

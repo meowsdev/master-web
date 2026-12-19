@@ -34,7 +34,7 @@ export function useSetPartnerLevel(adminId: string, partnerUserId: string) {
       void queryClient.invalidateQueries({ queryKey: ['level-partners', adminId] });
       toast.success(translate('The level was saved'));
     },
-    onError: (error) => toast.error(errorMessage(error, 'The level could not be saved')),
+    onError: (error) => toast.error(errorMessage(error, translate('The level could not be saved'))),
   });
 }
 
@@ -49,7 +49,7 @@ export function useSetLevelTargets(adminId: string) {
       void queryClient.invalidateQueries({ queryKey: ['admin-partner-level', adminId] });
       toast.success(translate('The target was saved. The next review works out levels against the new target.'));
     },
-    onError: (error) => toast.error(errorMessage(error, 'The target could not be saved')),
+    onError: (error) => toast.error(errorMessage(error, translate('The target could not be saved'))),
   });
 }
 
@@ -75,7 +75,7 @@ export function useSetLevelForMany(adminId: string) {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
       toast.success(`${translate('Levels saved for')} ${result.updatedCount} ${translate('partners')}`);
     },
-    onError: (error) => toast.error(errorMessage(error, 'The level could not be saved')),
+    onError: (error) => toast.error(errorMessage(error, translate('The level could not be saved'))),
   });
 }
 
@@ -96,6 +96,6 @@ export function useRunLevelEvaluation(adminId: string) {
       void queryClient.invalidateQueries({ queryKey: ['level-partners', adminId] });
       toast.success(`${translate('Levels worked out')}: ${result.updatedCount} ${translate('partners changed level')}`);
     },
-    onError: (error) => toast.error(errorMessage(error, 'The levels could not be worked out')),
+    onError: (error) => toast.error(errorMessage(error, translate('The levels could not be worked out'))),
   });
 }

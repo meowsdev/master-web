@@ -193,7 +193,7 @@ export function OrderChatComposer({ draft, onDraftChange, onSubmit, canSend, isD
           onChange={(event) => onDraftChange(event.target.value)}
           maxLength={1000}
           disabled={isDisabled}
-          placeholder={t(isDisabled && disabledHint ? disabledHint : photo ? 'Write something with the photo (optional)' : 'Type a message')}
+          placeholder={isDisabled && disabledHint ? disabledHint : photo ? t('Write something with the photo (optional)') : t('Type a message')}
           className="min-w-0 flex-1 bg-transparent px-[4px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
         />
 

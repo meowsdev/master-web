@@ -49,7 +49,7 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
       </button>
 
       {isOpen && (
-        <SidePanelShell title="My team" onClose={close}>
+        <SidePanelShell title={t('My team')} onClose={close}>
           <div className="pb-[24px]">
             {isAdding ? (
               <AddSpecialistForm userId={userId} onDone={() => setIsAdding(false)} onCancel={() => setIsAdding(false)} />
@@ -93,7 +93,7 @@ export function TeamButton({ userId, variant }: { userId: string; /** rail: the 
                         type="button"
                         disabled={remove.isPending || specialist.activeJobs > 0}
                         onClick={() => askRemove(specialist.id, name)}
-                        title={t(specialist.activeJobs > 0 ? 'They can be removed once the running jobs are finished' : 'Remove from the team')}
+                        title={specialist.activeJobs > 0 ? t('They can be removed once the running jobs are finished') : t('Remove from the team')}
                         className="cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:cursor-not-allowed disabled:text-faint disabled:no-underline"
                       >
                         {t('Remove')}

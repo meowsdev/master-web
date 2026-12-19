@@ -23,7 +23,7 @@ export function PartnerKindTabs({ kind, isChanging, onChange }: { kind: ServiceK
       <ChipRow
         chips={KINDS}
         activeId={kind}
-        label="Kind of partner"
+        label={t('Kind of partner')}
         rowClassName="py-[10px]"
         onSelect={(next) => {
           if (next !== kind && !isChanging) onChange(next);

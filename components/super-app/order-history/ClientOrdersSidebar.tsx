@@ -10,6 +10,7 @@ import { OrderHistoryListItem } from './OrderHistoryListItem';
 import { CLIENT_ORDER_LIST_CHIPS } from '../order-list-filters';
 import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
 import { useOrderListFiltering } from '@/hooks/useOrderListFiltering';
+import { useT } from '@/lib/i18n';
 
 interface ClientOrdersSidebarProps {
   user: User;
@@ -25,6 +26,7 @@ interface ClientOrdersSidebarProps {
  * services list, but the rows are the client's own orders, newest first, filtered by status.
  */
 export function ClientOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpenProfile, onOrderOpened }: ClientOrdersSidebarProps) {
+  const t = useT();
   const { data: orders = [], isLoading } = useMyOrders(user.id);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
   const selectOrder = useOrderHistoryStore((state) => state.select);
@@ -59,10 +61,10 @@ export function ClientOrdersSidebar({ user, onStartNewOrder, onOpenAuth, onOpenP
       />
 
       <SidebarScroll>
-        {isLoading && <SidebarLoading>Loading orders...</SidebarLoading>}
+        {isLoading && <SidebarLoading>{t('Loading orders...')}</SidebarLoading>}
         {!isLoading && visibleOrders.length === 0 && (
           <SidebarEmpty>
-            {orders.length === 0 ? 'You have not placed any order yet.' : 'No orders match.'}
+            {orders.length === 0 ? t('You have not placed any order yet.') : t('No orders match.')}
           </SidebarEmpty>
         )}
         {visibleOrders.map((order) => (

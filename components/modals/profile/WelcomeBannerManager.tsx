@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -49,6 +49,7 @@ async function shrunk(file: File): Promise<File> {
  * the newest 5 shown to visitors. A slide is added or deleted at once.
  */
 export function WelcomeBannerManager() {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: slides = [], isLoading } = useQuery({ queryKey: ADMIN_WELCOME_SLIDES_QUERY_KEY, queryFn: welcomeBannerService.listAll });
   const fileRef = useRef<HTMLInputElement>(null);
@@ -71,7 +72,7 @@ export function WelcomeBannerManager() {
       setCover(null);
       refresh();
     },
-    onError: (err) => toast.error(errorMessage(err, 'It could not be added')),
+    onError: (err) => toast.error(errorMessage(err, translate('It could not be added'))),
   });
   const addVideo = useMutation({
     mutationFn: welcomeBannerService.createYouTube,
@@ -80,7 +81,7 @@ export function WelcomeBannerManager() {
       setYoutubeLink(null);
       refresh();
     },
-    onError: (err) => toast.error(errorMessage(err, 'It could not be added')),
+    onError: (err) => toast.error(errorMessage(err, translate('It could not be added'))),
   });
   const remove = useMutation({
     mutationFn: welcomeBannerService.remove,
@@ -88,7 +89,7 @@ export function WelcomeBannerManager() {
       toast.success(translate('It was deleted'));
       refresh();
     },
-    onError: (err) => toast.error(errorMessage(err, 'It could not be deleted')),
+    onError: (err) => toast.error(errorMessage(err, translate('It could not be deleted'))),
   });
 
   const choose = (file: File | undefined) => {
@@ -114,13 +115,13 @@ export function WelcomeBannerManager() {
         </div>
         {!pendingAudio && youtubeLink === null && (
           <div className="flex shrink-0 items-center gap-[8px]">
-            <button type="button" disabled={isFull || addVideo.isPending} onClick={() => setYoutubeLink('')} className={secondaryButtonClass} title="YouTube video link">
+            <button type="button" disabled={isFull || addVideo.isPending} onClick={() => setYoutubeLink('')} className={secondaryButtonClass} title={t('YouTube video link')}>
               <HugeiconsIcon icon={YoutubeIcon} size={18} strokeWidth={2} />
-              Video link
+              {t('Video link')}
             </button>
             <button type="button" disabled={isFull || add.isPending} onClick={() => fileRef.current?.click()} className={secondaryButtonClass}>
               <HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={2} />
-              {add.isPending ? 'Uploading...' : 'Add'}
+              {add.isPending ? t('Uploading...') : t('Add')}
             </button>
           </div>
         )}
@@ -139,7 +140,7 @@ export function WelcomeBannerManager() {
 
       {youtubeLink !== null && (
         <div className="rounded-[12px] border border-line bg-surface p-[12px]">
-          <p className="text-[13px] font-semibold text-ink">The YouTube video link</p>
+          <p className="text-[13px] font-semibold text-ink">{t('The YouTube video link')}</p>
           <p className="mt-[2px] text-[12px] font-medium text-muted">For example: https://www.youtube.com/watch?v=... or https://youtu.be/...</p>
           <input
             type="url"
@@ -149,10 +150,10 @@ export function WelcomeBannerManager() {
             onKeyDown={(event) => {
               if (event.key === 'Enter' && youtubeLink.trim() && !addVideo.isPending) addVideo.mutate(youtubeLink.trim());
             }}
-            placeholder="https://youtu.be/..."
+            placeholder={t('https://youtu.be/...')}
             className="mt-[10px] h-[40px] w-full rounded-[10px] border border-chip bg-white px-[12px] text-[14px] text-ink outline-none placeholder:text-faint focus:border-primary"
           />
-          {youtubeLink.trim() !== '' && youTubeIdOf(youtubeLink.trim()) === null && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">This does not look like a YouTube video link.</p>}
+          {youtubeLink.trim() !== '' && youTubeIdOf(youtubeLink.trim()) === null && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">{t('This does not look like a YouTube video link.')}</p>}
           <div className="mt-[10px] flex flex-wrap gap-[8px]">
             <button
               type="button"
@@ -160,10 +161,10 @@ export function WelcomeBannerManager() {
               onClick={() => addVideo.mutate(youtubeLink.trim())}
               className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled"
             >
-              {addVideo.isPending ? 'Adding...' : 'Add'}
+              {addVideo.isPending ? t('Adding...') : t('Add')}
             </button>
             <button type="button" disabled={addVideo.isPending} onClick={() => setYoutubeLink(null)} className={secondaryButtonClass}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>
@@ -172,14 +173,14 @@ export function WelcomeBannerManager() {
       {pendingAudio && (
         <div className="rounded-[12px] border border-line bg-surface p-[12px]">
           <p className="truncate text-[13px] font-semibold text-ink">Audio: {pendingAudio.name}</p>
-          <p className="mt-[2px] text-[12px] font-medium text-muted">Add a cover photo if you want; it shows while the audio plays.</p>
+          <p className="mt-[2px] text-[12px] font-medium text-muted">{t('Add a cover photo if you want; it shows while the audio plays.')}</p>
           <input ref={coverRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => setCover(event.target.files?.[0] ?? null)} />
           <div className="mt-[10px] flex flex-wrap gap-[8px]">
             <button type="button" onClick={() => coverRef.current?.click()} className={secondaryButtonClass}>
               {cover ? `Cover: ${cover.name.slice(0, 18)}` : 'Choose a cover photo'}
             </button>
             <button type="button" disabled={add.isPending} onClick={() => add.mutate({ file: pendingAudio, coverFile: cover })} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-              {add.isPending ? 'Uploading...' : 'Upload'}
+              {add.isPending ? t('Uploading...') : t('Upload')}
             </button>
             <button
               type="button"
@@ -190,7 +191,7 @@ export function WelcomeBannerManager() {
               }}
               className={secondaryButtonClass}
             >
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>
@@ -206,7 +207,7 @@ export function WelcomeBannerManager() {
             <li key={slide.id} className="overflow-hidden rounded-[12px] border border-line bg-white">
               <div className="relative aspect-square bg-surface">
                 {youTubeId ? (
-                  <a href={slide.url} target="_blank" rel="noreferrer" className="block size-full" title="Watch on YouTube">
+                  <a href={slide.url} target="_blank" rel="noreferrer" className="block size-full" title={t('Watch on YouTube')}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own still */}
                     <img src={youTubeThumb(youTubeId)} alt="" className="size-full object-cover" />
                     <span className="absolute inset-0 flex items-center justify-center text-white drop-shadow">
@@ -224,7 +225,7 @@ export function WelcomeBannerManager() {
                   </div>
                 )}
                 <span className={`absolute left-[8px] top-[8px] rounded-full px-[8px] py-[2px] text-[11px] font-semibold ${isShown ? 'bg-primary text-white' : 'bg-white text-muted'}`}>
-                  {isShown ? 'Shown' : 'Hidden'}
+                  {isShown ? t('Shown') : t('Hidden')}
                 </span>
               </div>
               {slide.kind === 'AUDIO' && <audio src={uploadedFileSrc(slide.url)} controls preload="none" className="w-full" />}
@@ -232,7 +233,7 @@ export function WelcomeBannerManager() {
                 <span className="text-[12px] font-semibold text-muted">
                   {KIND_LABEL[slide.kind]} · {new Date(slide.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                 </span>
-                <button type="button" disabled={remove.isPending} onClick={() => confirmRemove(slide)} aria-label="Delete" className="cursor-pointer text-muted hover:text-[#d64545] disabled:opacity-50">
+                <button type="button" disabled={remove.isPending} onClick={() => confirmRemove(slide)} aria-label={t('Delete')} className="cursor-pointer text-muted hover:text-[#d64545] disabled:opacity-50">
                   <HugeiconsIcon icon={Delete02Icon} size={18} />
                 </button>
               </div>

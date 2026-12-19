@@ -24,6 +24,7 @@ import { SupportMessageTicks } from './SupportMessageTicks';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogBubble } from '@/components/call/CallLogBubble';
+import { useT } from '@/lib/i18n';
 interface SupportChatWindowProps {
   userId: string;
   threadId: string | null;
@@ -70,6 +71,7 @@ const isUploadPath = (path: string | null | undefined, folder: string): path is 
   Boolean(path && path.startsWith(`/uploads/${folder}/`));
 
 function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { message: SupportMessage; isMine: boolean; threadId: string | null; onCall?: () => void; otherReadAt: string | null }) {
+  const t = useT();
   const { type = 'TEXT', fileUrl } = message;
   // A call's history line (saved by the server when the call ended). 1-to-1: my side made it when it is on my side;
   // answered means both sides were in it.
@@ -82,20 +84,20 @@ function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { mes
       {type === 'AUDIO' && isUploadPath(fileUrl, 'voice-messages') && <VoiceMessagePlayer fileUrl={fileUrl} />}
       {/* A photo: up to 260px wide; tap it to see it full screen here, with zoom (ImageViewer). */}
       {type === 'IMAGE' && isUploadPath(fileUrl, 'chat-images') && (
-        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(fileUrl))} title="View it larger" className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
+        <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(fileUrl))} title={t('View it larger')} className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- photos come from the backend's uploads folder */}
           <img src={uploadedFileSrc(fileUrl)} alt="Photo" loading="lazy" className="max-h-[320px] w-[260px] max-w-full rounded-[8px] bg-surface object-cover" />
         </button>
       )}
       {/* A PDF: its name in a card; opens in a new tab (the browser's own PDF viewer, with download). */}
       {type === 'FILE' && isUploadPath(fileUrl, 'chat-documents') ? (
-        <a href={uploadedFileSrc(fileUrl)} target="_blank" rel="noopener noreferrer" title="Open the PDF" className="flex min-w-[200px] items-center gap-[10px] rounded-[8px] bg-white/70 p-[8px] ring-1 ring-line transition-colors hover:bg-white">
+        <a href={uploadedFileSrc(fileUrl)} target="_blank" rel="noopener noreferrer" title={t('Open the PDF')} className="flex min-w-[200px] items-center gap-[10px] rounded-[8px] bg-white/70 p-[8px] ring-1 ring-line transition-colors hover:bg-white">
           <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-surface text-[#d64545]">
             <HugeiconsIcon icon={Pdf01Icon} size={22} />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-[14px] font-semibold">{message.text || 'Document'}</span>
-            <span className="text-[12px] font-medium text-muted">PDF · tap to open</span>
+            <span className="text-[12px] font-medium text-muted">{t('PDF · tap to open')}</span>
           </span>
         </a>
       ) : (
@@ -112,6 +114,7 @@ function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { mes
 
 /* One support conversation: header, messages and the message box. Used by staff and by partners/clients alike. */
 export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false, plusMenu }: SupportChatWindowProps) {
+  const t = useT();
   // Staff: one person handles a thread at a time; the others read only (support lock). Members are never locked.
   const support = useSupportLock(userId, threadId, isViewerSupport);
   const isReadOnly = support.isLockedByOther || support.isWaiting;
@@ -184,7 +187,7 @@ export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle
     <>
       <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center gap-[10px] border-b border-line bg-white px-[16px]`}>
         {onBack && (
-          <button type="button" onClick={onBack} aria-label="Back" className="cursor-pointer md:hidden">
+          <button type="button" onClick={onBack} aria-label={t('Back')} className="cursor-pointer md:hidden">
             <HugeiconsIcon icon={ArrowLeft01Icon} size={22} className="text-ink" />
           </button>
         )}
@@ -214,7 +217,7 @@ export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle
           </p>
           {canTakeOver && (
             <button type="button" onClick={support.takeOver} className="h-[34px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[13px] font-semibold text-ink hover:bg-surface">
-              I will take it
+              {t('I will take it')}
             </button>
           )}
         </div>
@@ -247,7 +250,7 @@ export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle
         <div className="relative">
           <OrderChatComposer draft="" onDraftChange={() => {}} onSubmit={() => {}} canSend={false} isDisabled disabledHint="Log in to write a message" />
           {/* Covers the whole box, so any tap (text, attach, voice, send) asks for the login. */}
-          <button type="button" onClick={onRequireAuth} aria-label="Log in to write a message" className="absolute inset-0 cursor-pointer" />
+          <button type="button" onClick={onRequireAuth} aria-label={t('Log in to write a message')} className="absolute inset-0 cursor-pointer" />
         </div>
       ) : (
         <OrderChatComposer

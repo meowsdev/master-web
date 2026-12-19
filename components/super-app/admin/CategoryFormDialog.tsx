@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
@@ -33,6 +33,7 @@ export function CategoryFormDialog({
   onClose: () => void;
   onSaved?: (name: string) => void;
 }) {
+  const t = useT();
   const isEdit = Boolean(group);
   const [name, setName] = useState(group?.name ?? '');
   const [nameBn, setNameBn] = useState(group?.nameBn ?? '');
@@ -48,7 +49,7 @@ export function CategoryFormDialog({
       };
       return group ? catalogAdminService.updateGroup(group.id, body) : catalogAdminService.createGroup({ ...body, ...(kind ? { kind } : {}) });
     },
-    isEdit ? 'Category updated' : 'Category added',
+    isEdit ? t('Category updated') : t('Category added'),
   );
 
   // Escape closes it, like any dialog.
@@ -78,7 +79,7 @@ export function CategoryFormDialog({
   const canSave = name.trim().length > 0 && !isUploading && !save.isPending;
 
   return (
-    <SidePanelShell title={isEdit ? 'Edit category' : 'Add category'} onClose={onClose}>
+    <SidePanelShell title={isEdit ? t('Edit category') : t('Add category')} onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -88,21 +89,21 @@ export function CategoryFormDialog({
       >
         {/* The icon is changed exactly like a profile photo: press the circle, pick a picture, it uploads at once. */}
         <div className="flex flex-col items-center gap-[8px]">
-          <ProfilePhoto photoUrl={iconUrl} onPick={(file) => void pickIcon(file)} isUploading={isUploading} label="Choose category icon" isLogo />
+          <ProfilePhoto photoUrl={iconUrl} onPick={(file) => void pickIcon(file)} isUploading={isUploading} label={t('Choose category icon')} isLogo />
           <span className="text-[13px] font-medium text-muted">
-            {isUploading ? 'Uploading...' : iconUrl ? 'Tap the picture to change it' : 'Choose an icon (JPG, PNG, WEBP)'}
+            {isUploading ? t('Uploading...') : iconUrl ? t('Tap the picture to change it') : t('Choose an icon (JPG, PNG, WEBP)')}
           </span>
         </div>
 
-        <input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Category name" className={inputClass} />
-        <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder="Bengali name (optional)" className={inputClass} />
+        <input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Category name')} className={inputClass} />
+        <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={inputClass} />
 
         <button
           type="submit"
           disabled={!canSave}
           className="mx-auto mt-[12px] block h-[40px] w-fit min-w-[220px] cursor-pointer rounded-[10px] border border-chip bg-white px-[24px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
         >
-          {save.isPending ? 'Saving...' : 'Save'}
+          {save.isPending ? t('Saving...') : t('Save')}
         </button>
       </form>
     </SidePanelShell>

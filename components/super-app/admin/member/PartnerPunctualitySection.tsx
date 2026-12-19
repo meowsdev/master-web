@@ -6,7 +6,8 @@ import { orderTimingService } from '@/services/order-timing.service';
 import { Fact, Section } from './MemberParts';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
-const percent = (part: number, whole: number) => (whole > 0 ? `${Math.round((100 * part) / whole)}% (${part}/${whole})` : 'none yet');
+import { translate, useT } from '@/lib/i18n';
+const percent = (part: number, whole: number) => (whole > 0 ? `${Math.round((100 * part) / whole)}% (${part}/${whole})` : translate('none yet'));
 
 /** Score colour: the watch line is 80 (backend WATCH_SCORE_BELOW). */
 const scoreClass = (score: number | null) => (score === null ? 'text-muted' : score < 80 ? 'text-[#d64545]' : 'text-primary');
@@ -18,6 +19,7 @@ const scoreClass = (score: number | null) => (score === null ? 'text-muted' : sc
  * the admin's call. Hidden for staff who may not see it.
  */
 export function PartnerPunctualitySection({ adminId, partnerUserId }: { adminId: string; partnerUserId: string }) {
+  const t = useT();
   const { data: report, isError } = useQuery({
     queryKey: ['partner-punctuality', adminId, partnerUserId],
     queryFn: () => orderTimingService.partnerReport(partnerUserId),
@@ -32,15 +34,15 @@ export function PartnerPunctualitySection({ adminId, partnerUserId }: { adminId:
         <LoadingState />
       ) : (
         <>
-          <Fact label="Punctuality score">
-            <span className={scoreClass(report.score)}>{report.score === null ? 'none yet' : `${report.score}/100`}</span>
+          <Fact label={t('Punctuality score')}>
+            <span className={scoreClass(report.score)}>{report.score === null ? t('none yet') : `${report.score}/100`}</span>
           </Fact>
-          <Fact label="Arrived on time">{percent(report.onTimeArrivals, report.arrivalsCounted)}</Fact>
-          <Fact label="Finished on time">{percent(report.onTimeFinishes, report.finishesCounted)}</Fact>
-          {report.avgLateMin > 0 && <Fact label="Late on average">{formatDuration(report.avgLateMin)}</Fact>}
-          <Fact label="Took an extension">{report.extensions} times</Fact>
+          <Fact label={t('Arrived on time')}>{percent(report.onTimeArrivals, report.arrivalsCounted)}</Fact>
+          <Fact label={t('Finished on time')}>{percent(report.onTimeFinishes, report.finishesCounted)}</Fact>
+          {report.avgLateMin > 0 && <Fact label={t('Late on average')}>{formatDuration(report.avgLateMin)}</Fact>}
+          <Fact label={t('Took an extension')}>{report.extensions} times</Fact>
           {report.confirmedNoShows > 0 && (
-            <Fact label="Did not turn up (confirmed)">
+            <Fact label={t('Did not turn up (confirmed)')}>
               <span className="text-[#d64545]">{report.confirmedNoShows} times</span>
             </Fact>
           )}
@@ -55,10 +57,10 @@ export function PartnerPunctualitySection({ adminId, partnerUserId }: { adminId:
                   </div>
                   <p className="mt-[2px] font-medium text-[#d64545]">
                     {[
-                      order.arrivalLateMin > 0 && `${formatDuration(order.arrivalLateMin)} late arriving`,
-                      order.workLateMin > 0 && `${formatDuration(order.workLateMin)} late finishing`,
+                      order.arrivalLateMin > 0 && `${formatDuration(order.arrivalLateMin)} ${t('late arriving')}`,
+                      order.workLateMin > 0 && `${formatDuration(order.workLateMin)} ${t('late finishing')}`,
                       order.arrivalDisputedAt &&
-                        (order.arrivalDisputeConfirmed === true ? 'Did not turn up (confirmed)' : order.arrivalDisputeConfirmed === false ? 'Objection: they did come' : 'The client says they did not come'),
+                        (order.arrivalDisputeConfirmed === true ? t('Did not turn up (confirmed)') : order.arrivalDisputeConfirmed === false ? t('Objection: they did come') : t('The client says they did not come')),
                     ]
                       .filter(Boolean)
                       .join(' · ')}

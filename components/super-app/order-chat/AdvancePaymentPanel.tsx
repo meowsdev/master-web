@@ -27,7 +27,7 @@ export function AdvancePaymentPanel({ order, onClose }: { order: Order; onClose:
   const isAmountValid = amount >= 1 && amount <= dueAmount;
 
   return (
-    <SidePanelShell title="Pay in advance" onClose={onClose}>
+    <SidePanelShell title={t('Pay in advance')} onClose={onClose}>
       <div className="rounded-[12px] border border-line bg-surface p-[14px]">
         <div className="flex justify-between text-[13px] font-medium text-muted"><span>{t('Total bill')}</span><span>{formatTaka(order.totalPrice)}</span></div>
         <div className="mt-[6px] flex justify-between text-[13px] font-medium text-muted"><span>{t('Already paid in advance')}</span><span>{formatTaka(paidSoFar)}</span></div>

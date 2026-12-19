@@ -1,8 +1,20 @@
+'use client';
+
+import Link from 'next/link';
+import { House, SearchX, TriangleAlert } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 import type { ReactNode } from 'react';
 
+/*
+ * A server component (app/not-found.tsx) cannot hand a component down to a client one, so the icon is named rather
+ * than passed: `iconName`. A client page may still pass the icon itself.
+ */
+const ICONS = { search: SearchX, warning: TriangleAlert } as const;
+
 interface StatusPageProps {
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  iconName?: keyof typeof ICONS;
   code?: string;
   title: string;
   description: string;
@@ -25,13 +37,16 @@ const gradientRing =
  * WhatsApp-style tokens, so every fallback page looks identical.
  */
 export default function StatusPage({
-  icon: Icon,
+  icon,
+  iconName = 'warning',
   code,
   title,
   description,
   actions,
   footnote,
 }: StatusPageProps) {
+  const t = useT();
+  const Icon = icon ?? ICONS[iconName];
   return (
     <main className="flex h-screen w-screen items-center justify-center overflow-y-auto bg-surface px-4 dark:bg-[#0b141a]">
       <section
@@ -51,10 +66,10 @@ export default function StatusPage({
           </p>
         )}
         <h1 className="text-2xl font-semibold text-[#111b21] dark:text-[#F7F5F3]">
-          {title}
+          {t(title)}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted dark:text-[#697586]">
-          {description}
+          {t(description)}
         </p>
         {actions && (
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
@@ -77,3 +92,13 @@ export const primaryBtn =
 /** Home: the plain outlined button it has always been, and the gradient ring when a pointer is on it. */
 export const secondaryBtn =
   `inline-flex items-center justify-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-[#111b21] transition hover:border-transparent hover:[background:linear-gradient(#ffffff,#ffffff)_padding-box,var(--gradient-primary)_border-box] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-[#313d45] dark:text-[#F7F5F3] dark:hover:[background:linear-gradient(#202c33,#202c33)_padding-box,var(--gradient-primary)_border-box]`;
+
+/** The way back from a status page, in the reader's language (the 404 page itself stays a server component). */
+export function StatusHomeLink({ label = 'Back to home', variant = 'primary' }: { label?: string; variant?: 'primary' | 'secondary' }) {
+  const t = useT();
+  return (
+    <Link href="/" className={variant === 'secondary' ? secondaryBtn : primaryBtn}>
+      <House className="h-4 w-4" aria-hidden /> {t(label)}
+    </Link>
+  );
+}

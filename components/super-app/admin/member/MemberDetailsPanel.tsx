@@ -24,6 +24,7 @@ import { PartnerKycSection } from './PartnerKycSection';
 import { ModeratedReviewList } from './ModeratedReviewList';
 import { SpecialistPartnerControl } from './SpecialistPartnerControl';
 import { roleLabelsFor } from '@/lib/role-labels';
+import { useT } from '@/lib/i18n';
 
 const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST', 'CLIENT');
 
@@ -32,6 +33,7 @@ const ROLE_LABEL = roleLabelsFor('PARTNER', 'SPECIALIST', 'CLIENT');
  * chat. Everything shown comes from the backend; the action buttons only ask it to act.
  */
 export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: string; memberId: string; onClose: () => void }) {
+  const t = useT();
   const { data: member, isLoading, isError } = useAdminMember(adminId, memberId);
   const moderate = useModerateMember(adminId, memberId);
   const { canBanMembers, canManageSpecialists, canSetCommission, canViewKyc, canReviewKyc, canManageDues } = useStaffPermissions();
@@ -44,7 +46,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
     return (
       <AdminAddPartnerPanel
         adminId={adminId}
-        title="Switch to Partner"
+        title={t('Switch to Partner')}
         existing={{
           userId: member.id,
           mobileNumber: member.mobileNumber,
@@ -58,9 +60,9 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
     );
 
   return (
-    <SidePanelShell title={member ? ROLE_LABEL[member.role] : 'Details'} onClose={onClose}>
-      {isLoading && <p className="text-[14px] font-medium text-muted">Loading details...</p>}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">Could not load the details.</p>}
+    <SidePanelShell title={member ? t(ROLE_LABEL[member.role]) : t('Details')} onClose={onClose}>
+      {isLoading && <p className="text-[14px] font-medium text-muted">{t('Loading details...')}</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('Could not load the details.')}</p>}
       {member && (
         <div>
           {/* Wrapping row: the due reminder's writing box opens on a line of its own under the name. */}
@@ -68,7 +70,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
             <SupportAvatar name={member.name || member.mobileNumber} photo={member.profilePhoto} sizeClass="size-[64px]" isOnline={member.isOnline ?? false} />
             <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
               <p className="flex min-w-0 items-center gap-[6px] text-[18px] font-semibold tracking-[-0.36px] text-ink">
-                <span className="truncate">{member.name || 'No name yet'}</span>
+                <span className="truncate">{member.name || t('No name yet')}</span>
                 {/* Beside the name: black tick = number verified by OTP, blue = paid verification too. */}
                 <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} isLoggedIn={member.isLoggedIn} size={18} />
               </p>
@@ -77,7 +79,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
               {member.partner?.isCompanyEmployee && <PermanentTag />}
               {member.partner?.partnerStatus && member.partner.partnerStatus !== 'ACTIVE' && (
                 <span className="w-fit rounded-full bg-[#fde8e8] px-[8px] py-[2px] text-[12px] font-semibold text-[#d64545]">
-                  {member.partner.partnerStatus === 'BANNED' ? 'Partner banned' : 'Partner blocked'}
+                  {member.partner.partnerStatus === 'BANNED' ? t('Partner banned') : t('Partner blocked')}
                 </span>
               )}
             </div>
@@ -92,20 +94,20 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
                 onClick={() => setIsMakingPartner(true)}
                 className="h-[36px] shrink-0 cursor-pointer self-start rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink hover:bg-surface"
               >
-                Switch to Partner
+                {t('Switch to Partner')}
               </button>
             )}
           </div>
 
-          <Section title="Contact">
-            <Fact label="Phone"><span className="inline-flex items-center gap-[2px]">{member.mobileNumber}<PhoneCopyButton number={member.mobileNumber} /></span></Fact>
-            {member.email && <Fact label="Email">{member.email}</Fact>}
-            {member.area && <Fact label="Area">{member.area}</Fact>}
+          <Section title={t('Contact')}>
+            <Fact label={t('Phone')}><span className="inline-flex items-center gap-[2px]">{member.mobileNumber}<PhoneCopyButton number={member.mobileNumber} /></span></Fact>
+            {member.email && <Fact label={t('Email')}>{member.email}</Fact>}
+            {member.area && <Fact label={t('Area')}>{member.area}</Fact>}
             {member.addresses.map((address) => (
-              <Fact key={address.addressText} label={address.isDefault ? 'Address (default)' : 'Address'}>{address.addressText}</Fact>
+              <Fact key={address.addressText} label={address.isDefault ? t('Address (default)') : t('Address')}>{address.addressText}</Fact>
             ))}
-            <Fact label="Joined">{formatDate(member.createdAt)}</Fact>
-            <Fact label="Number verified">{member.isVerified ? 'Yes' : 'No'}</Fact>
+            <Fact label={t('Joined')}>{formatDate(member.createdAt)}</Fact>
+            <Fact label={t('Number verified')}>{member.isVerified ? 'Yes' : 'No'}</Fact>
           </Section>
 
           {/* The blue tick: an admin switches it on once the payment is in (no gateway for it yet). */}
@@ -161,7 +163,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
           <MemberActions member={member} partnerStatus={member.partner?.partnerStatus} canBan={canBanMembers} isBusy={moderate.isPending} onAct={(action, reason) => moderate.mutate({ action, reason })} />
 
           {member.moderationLog.length > 0 && (
-            <Section title="History">
+            <Section title={t('History')}>
               <ul className="flex flex-col gap-[6px]">
                 {member.moderationLog.map((entry) => (
                   <li key={`${entry.action}-${entry.createdAt}`} className="text-[13px] font-medium text-ink">

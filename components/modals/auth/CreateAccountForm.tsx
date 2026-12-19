@@ -145,7 +145,7 @@ export function CreateAccountForm({
         type="text"
         value={fullName}
         onChange={(event) => setFullName(event.target.value)}
-        placeholder="Full name"
+        placeholder={t('Full name')}
         maxLength={100}
       />
 
@@ -155,7 +155,7 @@ export function CreateAccountForm({
           type="text"
           value={username}
           onChange={(event) => setUsername(event.target.value.toLowerCase())}
-          placeholder="Username"
+          placeholder={t('Username')}
           maxLength={20}
           autoCapitalize="none"
           trailing={<UsernameStatusIcon status={usernameStatus} />}
@@ -174,7 +174,7 @@ export function CreateAccountForm({
 
       <LocationSelect
         icon={BadgeCheck}
-        placeholder="District"
+        placeholder={t('District')}
         options={districts.map((district) => ({ id: district.id, label: district.name }))}
         value={districtId}
         onChange={handleDistrictChange}
@@ -182,7 +182,7 @@ export function CreateAccountForm({
 
       <LocationSelect
         icon={MapPin}
-        placeholder={isLoadingUpazilas ? 'Loading...' : 'Upazila'}
+        placeholder={isLoadingUpazilas ? t('Loading...') : t('Upazila')}
         options={upazilas.map((upazila) => ({ id: upazila.id, label: upazila.name }))}
         value={upazilaId}
         onChange={setUpazilaId}
@@ -195,13 +195,13 @@ export function CreateAccountForm({
           type="text"
           value={addressText}
           onChange={(event) => setAddressText(event.target.value)}
-          placeholder="Address (house, road, area)"
+          placeholder={t('Address (house, road, area)')}
           maxLength={255}
         />
       )}
 
       <button type="submit" disabled={!canSave} className={primaryButtonClass}>
-        {t(isSaving ? 'Saving...' : 'Save')}
+        {isSaving ? t('Saving...') : t('Save')}
       </button>
 
     </form>

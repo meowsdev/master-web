@@ -175,7 +175,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const title = isProfileStep ? 'Edit Account' : isTechLogin ? 'Specialist Login' : 'Login';
+  const title = isProfileStep ? t('Edit Account') : isTechLogin ? t('Specialist Login') : t('Login');
 
   return (
     // The profile step is optional: closing it keeps the phone-number login.
@@ -206,12 +206,12 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
               type="password"
               value={techPassword}
               onChange={(e) => setTechPassword(e.target.value)}
-              placeholder="Password"
+              placeholder={t('Password')}
               required
             />
           </div>
           <AuthPrimaryButton disabled={isTechLoggingIn}>
-            {t(isTechLoggingIn ? 'Logging in...' : 'Login as Specialist')}
+            {isTechLoggingIn ? t('Logging in...') : t('Login as Specialist')}
           </AuthPrimaryButton>
           <button type="button" onClick={() => setIsTechLogin(false)} className={authLinkClass}>
             ← {t('Back to Phone OTP Login')}

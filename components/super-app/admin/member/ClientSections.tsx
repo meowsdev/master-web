@@ -3,6 +3,7 @@ import { OrderStatus } from '@/types/order.types';
 import { MemberDetails } from '@/types/admin-member.types';
 import { ORDER_STATUS_LABEL } from '../../order-history/order-status';
 import { Fact, OrderCounts, ReviewList, Section, formatDate } from './MemberParts';
+import { useT } from '@/lib/i18n';
 
 /**
  * The server counts per service, and several services share a name (every category has its own hidden "Custom
@@ -16,12 +17,13 @@ function servicesByName(services: Array<{ name: string; count: number }>) {
 
 /* A client: how much they order, what for, and each recent order. */
 export function ClientSections({ client }: { client: NonNullable<MemberDetails['client']> }) {
+  const t = useT();
   return (
     <>
-      <Section title="Orders">
-        <Fact label="Total orders">{client.orderCount}</Fact>
-        <Fact label="Spent on completed orders">{formatTaka(client.totalSpent)}</Fact>
-        <Fact label="Rating">{client.rating > 0 ? `★ ${client.rating.toFixed(1)}` : 'New'}</Fact>
+      <Section title={t('Orders')}>
+        <Fact label={t('Total orders')}>{client.orderCount}</Fact>
+        <Fact label={t('Spent on completed orders')}>{formatTaka(client.totalSpent)}</Fact>
+        <Fact label={t('Rating')}>{client.rating > 0 ? `★ ${client.rating.toFixed(1)}` : 'New'}</Fact>
         <div className="mt-[6px]">
           <OrderCounts byStatus={client.ordersByStatus} />
         </div>
@@ -31,8 +33,8 @@ export function ClientSections({ client }: { client: NonNullable<MemberDetails['
         <ReviewList reviews={client.ratings} />
       </Section>
 
-      <Section title="Services they use">
-        {client.services.length === 0 && <p className="text-[14px] font-medium text-muted">Nothing ordered yet.</p>}
+      <Section title={t('Services they use')}>
+        {client.services.length === 0 && <p className="text-[14px] font-medium text-muted">{t('Nothing ordered yet.')}</p>}
         <p className="flex flex-wrap gap-[6px]">
           {servicesByName(client.services).map((service) => (
             <span key={service.name} className="rounded-full bg-surface px-[10px] py-[3px] text-[12px] font-semibold text-ink">
@@ -42,7 +44,7 @@ export function ClientSections({ client }: { client: NonNullable<MemberDetails['
         </p>
       </Section>
 
-      <Section title="Recent orders">
+      <Section title={t('Recent orders')}>
         <ul className="flex flex-col gap-[8px]">
           {client.recentOrders.map((order) => {
             const status = ORDER_STATUS_LABEL[order.orderStatus as OrderStatus];

@@ -2,9 +2,11 @@
 
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowUp01Icon, Delete02Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
+import { useT } from '@/lib/i18n';
 
 /** A list of lines an admin writes, in the order the client reads them: add, change, move, remove. */
 export function PointListEditor({ points, onChange, addLabel, max = 12 }: { points: string[]; onChange: (points: string[]) => void; addLabel: string; max?: number }) {
+  const t = useT();
   const replace = (index: number, text: string) => onChange(points.map((point, at) => (at === index ? text : point)));
   const remove = (index: number) => onChange(points.filter((_, at) => at !== index));
   const move = (index: number, by: number) => {
@@ -40,7 +42,7 @@ export function PointListEditor({ points, onChange, addLabel, max = 12 }: { poin
           className="flex h-[36px] w-fit cursor-pointer items-center gap-[6px] rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink hover:bg-surface"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={16} />
-          {addLabel}
+          {t(addLabel)}
         </button>
       )}
     </div>

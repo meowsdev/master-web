@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
 import { AdminRequestAlert, adminRequestsService } from '@/services/admin-requests.service';
+import { translate } from '@/lib/i18n';
 
 export const adminRequestCountsKey = (userId: string | undefined) => ['admin-request-counts', userId] as const;
 export const adminPendingRequestsKey = (userId: string | undefined) => ['admin-requests-pending', userId] as const;
@@ -61,10 +62,10 @@ export function useAdminRequestSocket(userId: string | undefined, enabled: boole
     const handle = (alert: AdminRequestAlert) => {
       refresh();
       if (alert.action !== 'CREATED') return;
-      toast.warning(TITLE[alert.kind], {
+      toast.warning(translate(TITLE[alert.kind]), {
         description: alert.text,
         duration: 15000,
-        action: { label: 'View', onClick: () => openRef.current(alert) },
+        action: { label: translate('View'), onClick: () => openRef.current(alert) },
       });
     };
     socket.on('adminRequest', handle);

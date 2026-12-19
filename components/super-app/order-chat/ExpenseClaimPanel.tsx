@@ -20,11 +20,12 @@ type ClaimViewer = 'PARTNER' | 'SPECIALIST' | 'ADMIN';
  * The partner and the specialist write new costs only in the Work Complete, Revision Done or Cancel form.
  */
 export function ExpenseClaimPanel({ order, userId, viewer = 'PARTNER', onClose }: { order: Order; userId: string; viewer?: ClaimViewer; onClose: () => void }) {
+  const t = useT();
   const { claims } = useExpenseClaims(order.id, userId);
   const returned = viewer === 'SPECIALIST' ? claims.find((claim) => claim.status === 'RETURNED_TO_SPECIALIST') : undefined;
   // A key per claim: the form starts from the returned amounts, or empty for new costs.
   return (
-    <SidePanelShell title="Parts / costs" onClose={onClose}>
+    <SidePanelShell title={t('Parts / costs')} onClose={onClose}>
       <ClaimForm key={returned?.id ?? 'new'} order={order} userId={userId} viewer={viewer} returned={returned} onClose={onClose} />
     </SidePanelShell>
   );
@@ -78,7 +79,7 @@ function ClaimForm({ order, userId, viewer, returned, onClose }: { order: Order;
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={send} disabled={isSending} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {t(isSending ? 'Sending...' : isAdmin ? 'Add and approve' : isSpecialist ? 'Send to the partner' : 'Send to an admin')}
+          {isSending ? 'Sending...' : isAdmin ? 'Add and approve' : isSpecialist ? t('Send to the partner') : t('Send to an admin')}
         </button>
       </div>
     </>

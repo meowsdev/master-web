@@ -106,7 +106,7 @@ export function ClientChatCanvas({
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping shrink-0" />
             <span className="font-bold text-amber-900 dark:text-amber-200 truncate">
-              {t('Order')} #{activeOrder.orderId} • {t(activeOrder.hasActiveRevision ? 'Revision Running ⚠️' : 'Running ⚡')}
+              {t('Order')} #{activeOrder.orderId} • {activeOrder.hasActiveRevision ? t('Revision Running ⚠️') : t('Running ⚡')}
             </span>
             <span className="hidden sm:inline text-amber-700 dark:text-amber-400">
               ({activeOrder.scheduleTime} • {activeOrder.address})

@@ -132,7 +132,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
   };
 
   return (
-    <FormPart step={3} title="Your number" hint="Verify and the order is placed" isDone={false}>
+    <FormPart step={3} title={t('Your number')} hint={t('Verify and the order is placed')} isDone={false}>
       <p className="mt-[14px] text-[14px] font-semibold text-ink">{t('Verify your number to order')}</p>
       <OrderField icon={UserIcon}>
         <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} placeholder={t('Your name (optional)')} className={fieldControlClass} />

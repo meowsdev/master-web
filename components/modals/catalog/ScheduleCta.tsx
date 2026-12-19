@@ -26,7 +26,7 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
     return (
       <div className="flex h-[56px] items-center justify-center gap-[8px] rounded-[14px] border border-dashed border-brand-red/30 bg-brand-pink/10 text-[14px] font-medium text-muted">
         <HugeiconsIcon icon={Calendar03Icon} size={18} className="text-brand-red" />
-        {t('Add an option, then')} {t(isDeadline ? 'set the deadline' : 'Schedule')} {t('here')}
+        {t('Add an option, then')} {isDeadline ? t('set the deadline') : t('Schedule')} {t('here')}
       </div>
     );
   }

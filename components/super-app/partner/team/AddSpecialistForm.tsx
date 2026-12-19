@@ -42,7 +42,7 @@ export function AddSpecialistForm({ userId, onDone, onCancel }: { userId: string
           onClick={() => add.mutate({ mobileNumber: phone, name: name.trim() })}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {t(add.isPending ? 'Adding...' : 'Add')}
+          {add.isPending ? t('Adding...') : t('Add')}
         </button>
         {onCancel && (
           <button type="button" onClick={onCancel} className="cursor-pointer rounded-[8px] px-[16px] py-[8px] text-[14px] font-semibold text-muted hover:bg-surface">

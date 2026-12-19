@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
@@ -18,6 +18,7 @@ const inputClass = `${fieldControlClass} w-full rounded-[10px] border border-lin
  * says, when it goes out — with the send bar pinned at the bottom so it is never scrolled away (owner, 2026-12-19).
  */
 export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { adminId: string; channel: BroadcastChannel; initialRole: BroadcastAudienceRole; onSent: () => void }) {
+  const t = useT();
   const isNotification = channel === 'NOTIFICATION';
   const queryClient = useQueryClient();
   const [audience, setAudience] = useState<BroadcastAudience>({ audienceRole: initialRole, verification: 'ALL', presence: 'ALL', pickMode: 'ALL', topN: 5, includeIds: [], excludeIds: [] });
@@ -77,19 +78,19 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
    */
   const sendBlockReason =
     message.trim().length === 0
-      ? 'Write the message first.'
+      ? t('Write the message first.')
       : isNotification && title.trim().length === 0
-        ? 'Write the title first.'
+        ? t('Write the title first.')
         : !viaApp && !viaSms
-          ? 'Choose how it goes out: app or SMS.'
+          ? t('Choose how it goes out: app or SMS.')
           : count === 0
-            ? 'Nobody matches this selection.'
+            ? t('Nobody matches this selection.')
             : !isScheduleValid
-              ? 'Choose a time in the future.'
+              ? t('Choose a time in the future.')
               : viaSms && smsPlan.isFetching
-                ? 'Working out the SMS cost...'
+                ? t('Working out the SMS cost...')
                 : isSmsBlocked && !viaApp
-                  ? (plan?.blockers[0] ?? 'SMS cannot go out right now.')
+                  ? (plan?.blockers[0] ?? t('SMS cannot go out right now.'))
                   : null;
 
   const canSend =
@@ -133,13 +134,13 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
       <BroadcastAudienceStep audience={audience} onChange={(next) => setAudience((current) => ({ ...current, ...next }))} preview={preview} count={count} />
 
       <section className="mt-[24px]">
-        <p className={stepLabelClass}>2 · What you send</p>
+        <p className={stepLabelClass}>{t('2 · What you send')}</p>
         {isNotification && (
           <>
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value.slice(0, MAX_TITLE))}
-              placeholder="Title, e.g. 20% off AC servicing this week"
+              placeholder={t('Title, e.g. 20% off AC servicing this week')}
               className={`${inputClass} mt-[10px] h-[40px]`}
             />
             <p className={`text-right ${bodyClass}`}>
@@ -151,7 +152,7 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
           value={message}
           onChange={(event) => setMessage(event.target.value.slice(0, MAX_MESSAGE))}
           rows={5}
-          placeholder={isNotification ? 'What shows under the title' : 'e.g. 20% off AC servicing this week!'}
+          placeholder={isNotification ? t('What shows under the title') : t('e.g. 20% off AC servicing this week!')}
           className={`${inputClass} ${isNotification ? 'mt-[2px]' : 'mt-[10px]'} resize-y py-[10px] leading-relaxed`}
         />
         <p className={`text-right ${bodyClass}`}>
@@ -162,22 +163,22 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
           <Choice
             checked={viaApp}
             onChange={setViaApp}
-            title={isNotification ? 'In the app (notifications)' : 'In the app (Support chat)'}
-            note={isNotification ? 'It waits unread under their bell, with a popup if their app is open.' : 'It sits in their Support chat, with a notification.'}
+            title={isNotification ? t('In the app (notifications)') : t('In the app (Support chat)')}
+            note={isNotification ? t('It waits unread under their bell, with a popup if their app is open.') : t('It sits in their Support chat, with a notification.')}
           />
           {!isNotification && (
             <Choice
               checked={viaSms}
               onChange={setViaSms}
-              title="SMS to their mobile"
+              title={t('SMS to their mobile')}
               note={
                 !viaSms
-                  ? 'Costs money. You see the full cost before anything goes out.'
+                  ? t('Costs money. You see the full cost before anything goes out.')
                   : plan === null
-                    ? 'Write the message to see what it costs.'
+                    ? t('Write the message to see what it costs.')
                     : plan.balance === null
-                      ? 'The gateway balance could not be read.'
-                      : `Balance Tk ${plan.balance} - about ${plan.affordableSms} SMS left.`
+                      ? t('The gateway balance could not be read.')
+                      : `${t('Balance Tk')} ${plan.balance} - ${t('about')} ${plan.affordableSms} ${t('SMS left.')}`
               }
               noteClassName={viaSms ? undefined : 'text-[#b7791f]'}
               isSecond
@@ -189,16 +190,16 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
       </section>
 
       <section className="mt-[24px]">
-        <p className={stepLabelClass}>3 · When</p>
+        <p className={stepLabelClass}>{t('3 · When')}</p>
         {isMoment ? (
-          <p className={`mt-[10px] ${bodyClass}`}>It goes out now. Who is online or logged out is true this minute, so that list cannot wait for a set time.</p>
+          <p className={`mt-[10px] ${bodyClass}`}>{t('It goes out now. Who is online or logged out is true this minute, so that list cannot wait for a set time.')}</p>
         ) : (
           <>
-            <ChipRow chips={WHEN} activeId={when} onSelect={setWhenChoice} label="When" rowClassName="px-0 pb-[2px] pt-[10px]" />
+            <ChipRow chips={WHEN} activeId={when} onSelect={setWhenChoice} label={t('When')} rowClassName="px-0 pb-[2px] pt-[10px]" />
             {when === 'LATER' && (
               <input type="datetime-local" value={scheduledAt} min={toLocalInput(new Date(nowMs))} onChange={(event) => setScheduledAt(event.target.value)} className={`${inputClass} mt-[10px] h-[40px]`} />
             )}
-            {when === 'LATER' && !isScheduleValid && <p className="mt-[6px] text-[13px] font-normal text-[#d64545]">Choose a time in the future.</p>}
+            {when === 'LATER' && !isScheduleValid && <p className="mt-[6px] text-[13px] font-normal text-[#d64545]">{t('Choose a time in the future.')}</p>}
           </>
         )}
       </section>
@@ -208,7 +209,7 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
         {isConfirming ? (
           <>
             <p className={leadClass}>{when === 'NOW' ? `Send to ${count} people now?` : `Send to ${count} people at ${scheduleDate ? dateTime(scheduleDate.toISOString()) : ''}?`}</p>
-            <p className={`mt-[6px] ${bodyClass}`}>A sent message cannot be taken back. A scheduled one can be cancelled before it goes out.</p>
+            <p className={`mt-[6px] ${bodyClass}`}>{t('A sent message cannot be taken back. A scheduled one can be cancelled before it goes out.')}</p>
             {/* The money, worked out by the server, before a single SMS is charged for (owner, 2026-12-19). */}
             {viaSms && !isNotification && <BroadcastSmsCost plan={plan} appCount={viaApp ? count : 0} isLoading={smsPlan.isFetching} />}
             <div className="mt-[16px] flex max-w-[400px] gap-[8px]">
@@ -221,7 +222,7 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
                 onClick={() => send.mutate()}
                 className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white disabled:bg-primary-disabled"
               >
-                {send.isPending ? 'Sending...' : isSmsBlocked && viaApp ? 'Send in the app only' : 'Yes, send it'}
+                {send.isPending ? t('Sending...') : isSmsBlocked && viaApp ? t('Send in the app only') : t('Yes, send it')}
               </button>
             </div>
           </>
@@ -233,7 +234,7 @@ export function BroadcastComposer({ adminId, channel, initialRole, onSent }: { a
               onClick={() => setIsConfirming(true)}
               className="h-[40px] shrink-0 cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
-              {when === 'NOW' ? 'Send' : 'Schedule it'}
+              {when === 'NOW' ? t('Send') : t('Schedule it')}
             </button>
             <p className={`min-w-0 flex-1 ${sendBlockReason ? 'text-[13px] font-normal leading-relaxed text-[#d64545]' : `truncate ${bodyClass}`}`}>
               {sendBlockReason ?? `To ${count} ${count === 1 ? 'person' : 'people'}`}

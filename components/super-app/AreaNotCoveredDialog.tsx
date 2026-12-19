@@ -17,7 +17,7 @@ export function AreaNotCoveredDialog() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-[16px]">
-      <div role="dialog" aria-label="Area not covered yet" className="w-full max-w-[360px] rounded-[16px] bg-white p-[20px] text-center text-ink shadow-xl">
+      <div role="dialog" aria-label={t('Area not covered yet')} className="w-full max-w-[360px] rounded-[16px] bg-white p-[20px] text-center text-ink shadow-xl">
         <div className="mx-auto flex h-[48px] w-[48px] items-center justify-center rounded-full bg-secondary text-primary">
           <HugeiconsIcon icon={Location01Icon} size={24} strokeWidth={1.8} />
         </div>

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useT } from '@/lib/i18n';
 
 interface QrLoginCardProps {
   onOtpLogin: () => void;
@@ -6,6 +7,7 @@ interface QrLoginCardProps {
 
 /* Right 500×500 welcome card: QR login with an OTP fallback link. */
 export function QrLoginCard({ onOtpLogin }: QrLoginCardProps) {
+  const t = useT();
   return (
     <div className="relative size-[500px] shrink-0 overflow-clip rounded-[12px] bg-white">
       {/* Soft brand-green wash rising from the bottom edge */}
@@ -22,15 +24,15 @@ export function QrLoginCard({ onOtpLogin }: QrLoginCardProps) {
 
         <div className="flex w-full flex-col items-center gap-[12px] text-center text-[18px]">
           <p className="w-full whitespace-nowrap font-semibold tracking-[-0.36px] text-ink">
-            Login with QR from <span className="text-primary">Mobile App</span>
+            Login with QR from <span className="text-primary">{t('Mobile App')}</span>
           </p>
-          <p className="w-full font-medium text-muted">or</p>
+          <p className="w-full font-medium text-muted">{t('or')}</p>
           <button
             type="button"
             onClick={onOtpLogin}
             className="w-full cursor-pointer font-semibold tracking-[-0.36px] text-muted underline"
           >
-            OTP Login
+            {t('OTP Login')}
           </button>
         </div>
       </div>

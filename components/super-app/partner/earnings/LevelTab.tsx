@@ -305,7 +305,7 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
           </span>
           {admin && !isEditingLevel && (
             <span className="ml-auto">
-              <EditButton label="Edit the level" onClick={() => setIsEditingLevel(true)} />
+              <EditButton label={t('Edit the level')} onClick={() => setIsEditingLevel(true)} />
             </span>
           )}
         </div>
@@ -341,7 +341,7 @@ export function LevelView({ data, admin }: { data: PartnerLevelProgress; admin?:
         </ul>
       </div>
 
-      {isAllMet && <QualifiesBox label={data.nextLevel ? 'Every condition is met. You move up at the next review.' : 'Every condition is met. You keep Top rated at the next review.'} />}
+      {isAllMet && <QualifiesBox label={data.nextLevel ? t('Every condition is met. You move up at the next review.') : t('Every condition is met. You keep Top rated at the next review.')} />}
 
       <p className="mt-[12px] text-center text-[12px] font-medium text-muted">
         {t('Reviewed on the 1st · all six needed · score and response: last')} {formatNumber(data.windowDays)} {t('days')}

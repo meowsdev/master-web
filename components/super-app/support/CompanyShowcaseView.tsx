@@ -9,6 +9,7 @@ import { AppStoreBadge, GooglePlayBadge } from '../StoreBadges';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { COUNT_UP_STEP_MS, CountUp } from '@/components/ui/CountUp';
 import { PAGER_DOT_ACTIVE, PAGER_DOT_ACTIVE_STYLE, PAGER_DOT_IDLE } from '../pager-dot';
+import { useT } from '@/lib/i18n';
 
 /*
  * The showcase sections of the company's Support drawer, each shown only once an admin has filled it. CompanyInfoView
@@ -35,9 +36,10 @@ export const sectionBodyClass = 'text-[13px] font-normal leading-relaxed text-mu
  * carries the section, and the brand colour is left to the buttons.
  */
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title?: string }) {
+  const t = useT();
   return (
     <div className="flex flex-col items-start gap-[6px]">
-      <span className={sectionLabelClass}>{eyebrow}</span>
+      <span className={sectionLabelClass}>{t(eyebrow)}</span>
       {title && <h3 className={sectionTitleClass}>{title}</h3>}
     </div>
   );
@@ -64,10 +66,11 @@ function ShowcaseImage({ src, className }: { src: string; className: string }) {
  * after the one before. CountUp keeps whatever the admin typed around the number ("+", "৳", "/7") untouched.
  */
 export function ShowcaseStats({ stats }: { stats: CompanyShowcase['stats'] }) {
+  const t = useT();
   if (stats.length === 0) return null;
   const isOdd = stats.length % 2 === 1;
   return (
-    <section aria-label="Our numbers" className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line">
+    <section aria-label={t('Our numbers')} className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-[16px] border border-line bg-line">
       {stats.map((stat, index) => (
         <div
           key={index}
@@ -236,6 +239,7 @@ const arrowClass =
 
 /** Client stories, one at a time with arrows and dots, so a long list never makes the drawer endless. */
 export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories'] }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   if (stories.items.length === 0) return null;
   const current = Math.min(index, stories.items.length - 1);
@@ -247,10 +251,10 @@ export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories
         <SectionHeading eyebrow="What clients say" title={stories.title || undefined} />
         {hasMany && (
           <span className="flex shrink-0 gap-[6px]">
-            <button type="button" aria-label="Previous story" disabled={current === 0} onClick={() => setIndex(current - 1)} className={arrowClass}>
+            <button type="button" aria-label={t('Previous story')} disabled={current === 0} onClick={() => setIndex(current - 1)} className={arrowClass}>
               <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2} />
             </button>
-            <button type="button" aria-label="Next story" disabled={current === stories.items.length - 1} onClick={() => setIndex(current + 1)} className={arrowClass}>
+            <button type="button" aria-label={t('Next story')} disabled={current === stories.items.length - 1} onClick={() => setIndex(current + 1)} className={arrowClass}>
               <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} />
             </button>
           </span>
@@ -308,6 +312,7 @@ export function whatsappHref(whatsapp: string | null | undefined, phone: string 
 
 /** WhatsApp beside the call button: white with a 1px brand gradient border (the utility draws 2px). */
 export function WhatsAppButton({ href }: { href: string }) {
+  const t = useT();
   return (
     <a
       href={href}
@@ -317,20 +322,21 @@ export function WhatsAppButton({ href }: { href: string }) {
       className="btn-outline-gradient flex h-[44px] min-w-0 flex-1 items-center justify-center gap-[8px] rounded-[10px] bg-white px-[12px] text-[14px] font-semibold text-ink"
     >
       <HugeiconsIcon icon={WhatsappIcon} size={18} className="shrink-0" />
-      <span className="truncate">WhatsApp</span>
+      <span className="truncate">{t('WhatsApp')}</span>
     </a>
   );
 }
 
 /** "Call us": the one call button of Company Info (under the name and in the hotline), in the brand gradient. */
 export function CallButton({ phone, className = '' }: { phone: string; className?: string }) {
+  const t = useT();
   return (
     <a
       href={`tel:${phone}`}
       className={`flex h-[44px] min-w-0 flex-1 items-center justify-center gap-[8px] rounded-[10px] bg-primary px-[12px] text-[14px] font-semibold text-white hover:bg-primary/90 ${className}`}
     >
       <HugeiconsIcon icon={Call02Icon} size={18} className="shrink-0" />
-      <span className="truncate">Call us</span>
+      <span className="truncate">{t('Call us')}</span>
     </a>
   );
 }

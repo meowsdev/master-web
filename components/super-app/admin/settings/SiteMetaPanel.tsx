@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -25,14 +25,15 @@ const inputClass = 'h-[40px] w-full rounded-[10px] border border-line px-[12px] 
  * site looks exactly as it does today until an admin fills one in.
  */
 export function SiteMetaPanel({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useQuery({ queryKey: SITE_META_KEY, queryFn: siteMetaService.get });
 
   return (
-    <SidePanelShell title="Link share card" onClose={onClose}>
+    <SidePanelShell title={t('Link share card')} onClose={onClose}>
       <div className="pb-[24px]">
         {isLoading && <LoadingState />}
-        {isError && <p className="text-[14px] font-medium text-[#d64545]">These settings could not be fetched.</p>}
+        {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('These settings could not be fetched.')}</p>}
         {data && <Editor key={data.updatedAt ?? 'new'} saved={data} onSaved={() => void queryClient.invalidateQueries({ queryKey: SITE_META_KEY })} />}
       </div>
     </SidePanelShell>
@@ -40,6 +41,7 @@ export function SiteMetaPanel({ onClose }: { onClose: () => void }) {
 }
 
 function Editor({ saved, onSaved }: { saved: SiteMeta; onSaved: () => void }) {
+  const t = useT();
   const [shareTitle, setShareTitle] = useState(saved.shareTitle ?? '');
   const [shareDescription, setShareDescription] = useState(saved.shareDescription ?? '');
   const [shareImageUrl, setShareImageUrl] = useState(saved.shareImageUrl ?? '');
@@ -56,36 +58,36 @@ function Editor({ saved, onSaved }: { saved: SiteMeta; onSaved: () => void }) {
 
   return (
     <div>
-      <p className={hintClass}>What a shared link shows. Each one left empty keeps the built-in.</p>
+      <p className={hintClass}>{t('What a shared link shows. Each one left empty keeps the built-in.')}</p>
 
       {/* The card as the person sharing it will see it: picture on top, title, then the line under it. */}
       <section className="mt-[24px]">
-        <p className={labelClass}>The card</p>
+        <p className={labelClass}>{t('The card')}</p>
         <div className="mt-[10px] overflow-hidden rounded-[16px] border border-line bg-white">
           <PicturePicker value={shareImageUrl} onChange={setShareImageUrl} shape="wide" />
           <div className="border-t border-line p-[14px]">
-            <p className="text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{shareTitle || 'The title goes here'}</p>
-            <p className={`mt-[4px] ${hintClass}`}>{shareDescription || 'And the line under it goes here.'}</p>
+            <p className="text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{shareTitle || t('The title goes here')}</p>
+            <p className={`mt-[4px] ${hintClass}`}>{shareDescription || t('And the line under it goes here.')}</p>
           </div>
         </div>
-        <p className={`mt-[8px] ${hintClass}`}>Upload it 1200 × 630 pixels. Anything else is cut to that shape.</p>
+        <p className={`mt-[8px] ${hintClass}`}>{t('Upload it 1200 × 630 pixels. Anything else is cut to that shape.')}</p>
       </section>
 
       <section className="mt-[24px]">
-        <p className={labelClass}>Title</p>
-        <input value={shareTitle} onChange={(event) => setShareTitle(event.target.value.slice(0, MAX_TITLE))} placeholder="SupeerApp | Fast, Trusted & Chat-Simple Services." className={`${inputClass} mt-[10px]`} />
+        <p className={labelClass}>{t('Title')}</p>
+        <input value={shareTitle} onChange={(event) => setShareTitle(event.target.value.slice(0, MAX_TITLE))} placeholder={t('SupeerApp | Fast, Trusted & Chat-Simple Services.')} className={`${inputClass} mt-[10px]`} />
         <p className={`text-right ${hintClass}`}>
           {shareTitle.length}/{MAX_TITLE}
         </p>
       </section>
 
       <section className="mt-[14px]">
-        <p className={labelClass}>The line under it</p>
+        <p className={labelClass}>{t('The line under it')}</p>
         <textarea
           value={shareDescription}
           onChange={(event) => setShareDescription(event.target.value.slice(0, MAX_DESCRIPTION))}
           rows={3}
-          placeholder="Super app - On-demand services and instant consultation"
+          placeholder={t('Super app - On-demand services and instant consultation')}
           className={`${inputClass} mt-[10px] h-auto resize-y py-[10px] leading-relaxed`}
         />
         <p className={`text-right ${hintClass}`}>
@@ -94,11 +96,11 @@ function Editor({ saved, onSaved }: { saved: SiteMeta; onSaved: () => void }) {
       </section>
 
       <section className="mt-[14px]">
-        <p className={labelClass}>Browser tab icon</p>
+        <p className={labelClass}>{t('Browser tab icon')}</p>
         <div className="mt-[10px]">
           <PicturePicker value={faviconUrl} onChange={setFaviconUrl} shape="square" />
         </div>
-        <p className={`mt-[6px] ${hintClass}`}>A square picture, 512 × 512 or smaller.</p>
+        <p className={`mt-[6px] ${hintClass}`}>{t('A square picture, 512 × 512 or smaller.')}</p>
       </section>
 
       <div className="mt-[24px] max-w-[400px]">
@@ -108,10 +110,10 @@ function Editor({ saved, onSaved }: { saved: SiteMeta; onSaved: () => void }) {
           onClick={() => save.mutate()}
           className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white disabled:bg-primary-disabled"
         >
-          {save.isPending ? 'Saving...' : 'Save'}
+          {save.isPending ? t('Saving...') : t('Save')}
         </button>
         <p className={`mt-[10px] ${hintClass}`}>
-          It shows on new shares within five minutes. A link already shared keeps its old card until Facebook reads the page again — paste it into their Sharing Debugger and press Scrape Again.
+          {t('It shows on new shares within five minutes. A link already shared keeps its old card until Facebook reads the page again — paste it into their Sharing Debugger and press Scrape Again.')}
         </p>
       </div>
     </div>

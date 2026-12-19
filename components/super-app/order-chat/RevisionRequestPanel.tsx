@@ -16,7 +16,7 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
   const isReady = issue.trim().length >= 5 && !request.isPending;
 
   return (
-    <SidePanelShell title="Send for revision" onClose={onClose}>
+    <SidePanelShell title={t('Send for revision')} onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -45,7 +45,7 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
             disabled={!isReady}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {t(request.isPending ? 'Sending...' : 'Send for revision')}
+            {request.isPending ? t('Sending...') : t('Send for revision')}
           </button>
         </div>
       </form>

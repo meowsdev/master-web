@@ -20,6 +20,7 @@ import { formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { SidebarEmpty, SidebarError } from '../../SidebarList';
+import { useT } from '@/lib/i18n';
 type Tab = 'SUMMARY' | 'MONTHLY' | 'PARTNERS';
 const TABS = [
   { id: 'SUMMARY', label: 'Summary' },
@@ -36,6 +37,7 @@ const percent = (value: number) => `${formatNumber(value, 2)}%`;
  * A partner row opens their details, where the commission percent is set.
  */
 export function AdminEarningsSidebar({ user, onPartnerOpened }: { user: User; onPartnerOpened: () => void }) {
+  const t = useT();
   const [tab, setTab] = useState<Tab>('SUMMARY');
   const { data, isLoading, isError } = useQuery({ queryKey: ['admin-earnings', user.id], queryFn: adminEarningsService.report, refetchInterval: 60000 });
 
@@ -44,12 +46,12 @@ export function AdminEarningsSidebar({ user, onPartnerOpened }: { user: User; on
       <SidebarHeaderBar>
         <StaffSidebarHeader user={user} />
       </SidebarHeaderBar>
-      <h2 className="shrink-0 px-[16px] pt-[14px] text-[18px] font-semibold tracking-[-0.36px] text-ink">Earnings</h2>
-      <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label="Earnings" />
+      <h2 className="shrink-0 px-[16px] pt-[14px] text-[18px] font-semibold tracking-[-0.36px] text-ink">{t('Earnings')}</h2>
+      <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label={t('Earnings')} />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-[16px] pb-[24px]">
         {isLoading && <LoadingState />}
-        {isError && <SidebarError>The earnings could not be loaded.</SidebarError>}
+        {isError && <SidebarError>{t('The earnings could not be loaded.')}</SidebarError>}
         {data && tab === 'SUMMARY' && <Summary report={data} />}
         {data && tab === 'MONTHLY' && <Monthly report={data} />}
         {data && tab === 'PARTNERS' && <Partners report={data} onPartnerOpened={onPartnerOpened} />}
@@ -59,13 +61,14 @@ export function AdminEarningsSidebar({ user, onPartnerOpened }: { user: User; on
 }
 
 function Summary({ report }: { report: AdminEarningsReport }) {
+  const t = useT();
   const { summary, wallets } = report;
   const change = summary.thisMonth - summary.lastMonth;
 
   return (
     <>
       <div className="rounded-[14px] bg-secondary p-[16px]">
-        <p className="text-[13px] font-semibold text-ink">Total commission income</p>
+        <p className="text-[13px] font-semibold text-ink">{t('Total commission income')}</p>
         <p className="mt-[2px] text-[28px] font-semibold tracking-[-0.6px] text-ink">{formatTaka(summary.commissionTotal)}</p>
         <p className="mt-[4px] text-[12px] font-medium text-ink">
           From {formatNumber(summary.completedOrders)} finished orders · {percent(summary.averageCommissionPercent)} of the billed total on average
@@ -73,29 +76,29 @@ function Summary({ report }: { report: AdminEarningsReport }) {
       </div>
 
       <div className="mt-[12px] grid grid-cols-2 gap-[8px]">
-        <StatTile label="This month" value={formatTaka(summary.thisMonth)} hint={`${change >= 0 ? '+' : ''}${formatTaka(change)} against last month`} />
-        <StatTile label="Expected commission" value={formatTaka(summary.expectedCommission)} hint={`${formatNumber(summary.activeOrders)} running orders`} />
-        <StatTile label="Total billed (GMV)" value={formatTaka(summary.billedTotal)} />
-        <StatTile label="Partner tips" value={formatTaka(summary.partnerTips)} hint="The partner keeps all of it" />
-        <StatTile label="Commission on cash jobs" value={formatTaka(summary.cashCommission)} hint="It arrives when the partner pays the due" />
-        <StatTile label="Commission on online jobs" value={formatTaka(summary.onlineCommission)} hint="Kept straight from the payment" />
-        <StatTile label="Approved parts / costs" value={formatTaka(summary.approvedCosts)} />
-        <StatTile label="Commission lost to costs" value={formatTaka(summary.commissionReducedByCosts)} />
+        <StatTile label={t('This month')} value={formatTaka(summary.thisMonth)} hint={`${change >= 0 ? '+' : ''}${formatTaka(change)} against last month`} />
+        <StatTile label={t('Expected commission')} value={formatTaka(summary.expectedCommission)} hint={`${formatNumber(summary.activeOrders)} running orders`} />
+        <StatTile label={t('Total billed (GMV)')} value={formatTaka(summary.billedTotal)} />
+        <StatTile label={t('Partner tips')} value={formatTaka(summary.partnerTips)} hint={t('The partner keeps all of it')} />
+        <StatTile label={t('Commission on cash jobs')} value={formatTaka(summary.cashCommission)} hint={t('It arrives when the partner pays the due')} />
+        <StatTile label={t('Commission on online jobs')} value={formatTaka(summary.onlineCommission)} hint={t('Kept straight from the payment')} />
+        <StatTile label={t('Approved parts / costs')} value={formatTaka(summary.approvedCosts)} />
+        <StatTile label={t('Commission lost to costs')} value={formatTaka(summary.commissionReducedByCosts)} />
       </div>
 
-      <p className={sectionTitleClass}>Money with partners</p>
+      <p className={sectionTitleClass}>{t('Money with partners')}</p>
       <div className="grid grid-cols-2 gap-[8px]">
-        <StatTile label="Owed to us" value={formatTaka(wallets.duesReceivable)} hint={`by ${formatNumber(wallets.partnersWithDue)} partners`} tone={wallets.duesReceivable > 0 ? 'danger' : 'normal'} />
-        <StatTile label="Partner balances" value={formatTaka(wallets.partnerBalances)} hint={`owed to ${formatNumber(wallets.partnersWithBalance)} people`} />
-        <StatTile label="Withdrawals pending" value={formatTaka(wallets.pendingWithdrawals)} hint={`${formatNumber(wallets.pendingWithdrawalCount)} requests`} />
-        <StatTile label="Paid out in total" value={formatTaka(wallets.paidOut)} />
+        <StatTile label={t('Owed to us')} value={formatTaka(wallets.duesReceivable)} hint={`by ${formatNumber(wallets.partnersWithDue)} partners`} tone={wallets.duesReceivable > 0 ? 'danger' : 'normal'} />
+        <StatTile label={t('Partner balances')} value={formatTaka(wallets.partnerBalances)} hint={`owed to ${formatNumber(wallets.partnersWithBalance)} people`} />
+        <StatTile label={t('Withdrawals pending')} value={formatTaka(wallets.pendingWithdrawals)} hint={`${formatNumber(wallets.pendingWithdrawalCount)} requests`} />
+        <StatTile label={t('Paid out in total')} value={formatTaka(wallets.paidOut)} />
       </div>
       <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
         Commission is taken from finished orders, after approved parts and costs, at each order&apos;s partner rate. Commission on extra billing from revisions is included.
       </p>
 
       {/* Both global rates in one place; a partner's own rates are set on their details. */}
-      <p className={sectionTitleClass}>Global commission</p>
+      <p className={sectionTitleClass}>{t('Global commission')}</p>
       <div className="flex flex-col gap-[10px]">
         <PlatformCommissionCard />
         <PartnerOrderChargeCard />
@@ -125,8 +128,9 @@ function Monthly({ report }: { report: AdminEarningsReport }) {
 }
 
 function Partners({ report, onPartnerOpened }: { report: AdminEarningsReport; onPartnerOpened: () => void }) {
+  const t = useT();
   const openPanel = useOrderPanelStore((state) => state.open);
-  if (report.partners.length === 0) return <SidebarEmpty>No order is finished yet.</SidebarEmpty>;
+  if (report.partners.length === 0) return <SidebarEmpty>{t('No order is finished yet.')}</SidebarEmpty>;
 
   return (
     <div className="mt-[4px] flex flex-col">

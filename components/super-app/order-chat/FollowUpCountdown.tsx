@@ -16,7 +16,7 @@ function Ticking({ order, variant }: { order: Order; variant: 'header' | 'row' }
   // Due today: warning amber, counting down. Missed: danger red, how long ago.
   const tone = state.isOverdue ? 'bg-[#fdecec] text-[#d64545]' : 'bg-[#fff4e5] text-[#b7791f]';
   const time = formatCountdown(state.ms);
-  const label = t(state.isMissed ? 'Follow-up missed' : state.isOverdue ? 'Follow-up overdue' : 'Follow-up');
+  const label = state.isMissed ? 'Follow-up missed' : state.isOverdue ? t('Follow-up overdue') : t('Follow-up');
 
   if (variant === 'row') {
     return (

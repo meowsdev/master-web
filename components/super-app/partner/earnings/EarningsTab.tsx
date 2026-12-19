@@ -28,8 +28,8 @@ function Message({ children, isError = false }: { children: ReactNode; isError?:
 export function EarningsTab({ userId }: { userId: string }) {
   const t = useT();
   const { data, isLoading, isError } = usePartnerEarnings(userId, true);
-  if (isLoading) return <LoadingState label="Loading the earnings" />;
-  if (isError || !data) return <Message isError>The earnings could not be loaded.</Message>;
+  if (isLoading) return <LoadingState label={t('Loading the earnings')} />;
+  if (isError || !data) return <Message isError>{t('The earnings could not be loaded.')}</Message>;
 
   const { summary, monthly, transactions } = data;
   const change = summary.thisMonth - summary.lastMonth;
@@ -52,19 +52,19 @@ export function EarningsTab({ userId }: { userId: string }) {
 
       <div className="mt-[12px] grid grid-cols-2 gap-[8px]">
         <StatTile
-          label="This month"
+          label={t('This month')}
           value={formatTaka(summary.thisMonth)}
           hint={summary.lastMonth > 0 || summary.thisMonth > 0 ? `${change >= 0 ? '+' : ''}${formatTaka(change)} ${t('vs last month')}` : undefined}
         />
-        <StatTile label="Expected income" value={formatTaka(summary.expectedEarnings)} hint={`${formatNumber(summary.activeOrders)} ${t('running jobs')}`} />
-        <StatTile label="Average order" value={formatTaka(summary.averageOrderValue)} />
-        <StatTile label="Tips" value={formatTaka(summary.tips)} />
-        <StatTile label="Cash income" value={formatTaka(summary.cashIncome)} hint="Taken on site" />
-        <StatTile label="Online income" value={formatTaka(summary.onlineIncome)} hint="In your balance" />
-        <StatTile label="Commission" value={formatTaka(summary.commissionPaid)} />
-        <StatTile label="Parts / costs" value={formatTaka(summary.costsTotal ?? 0)} hint="Spent on the job, not income" />
+        <StatTile label={t('Expected income')} value={formatTaka(summary.expectedEarnings)} hint={`${formatNumber(summary.activeOrders)} ${t('running jobs')}`} />
+        <StatTile label={t('Average order')} value={formatTaka(summary.averageOrderValue)} />
+        <StatTile label={t('Tips')} value={formatTaka(summary.tips)} />
+        <StatTile label={t('Cash income')} value={formatTaka(summary.cashIncome)} hint={t('Taken on site')} />
+        <StatTile label={t('Online income')} value={formatTaka(summary.onlineIncome)} hint={t('In your balance')} />
+        <StatTile label={t('Commission')} value={formatTaka(summary.commissionPaid)} />
+        <StatTile label={t('Parts / costs')} value={formatTaka(summary.costsTotal ?? 0)} hint={t('Spent on the job, not income')} />
         <StatTile
-          label="Due"
+          label={t('Due')}
           value={summary.dueAmount > 0 ? formatTaka(summary.dueAmount) : t('None')}
           hint={summary.dueAmount > 0 ? 'Commission on cash jobs' : undefined}
           tone={summary.dueAmount > 0 ? 'danger' : 'normal'}

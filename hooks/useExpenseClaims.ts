@@ -37,7 +37,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const submit = useMutation({
     mutationFn: (items: ExpenseItem[]) => expenseClaimService.submit(orderId, items),
     onSuccess: (claim) => {
-      toast.success(claim.status === 'PARTNER_REVIEW' ? 'The expense list was sent to the partner.' : 'The expense list was sent to the admin for review.');
+      toast.success(translate(claim.status === 'PARTNER_REVIEW' ? 'The expense list was sent to the partner.' : 'The expense list was sent to the admin for review.'));
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, translate('The expenses could not be sent.'))),

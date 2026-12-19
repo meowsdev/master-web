@@ -93,7 +93,7 @@ export function WelcomeScreen({
         <div className="space-y-[12px]">
           <Image src="/chat-list/brand-logo.svg" alt="" width={64} height={64} className="mx-auto" />
           <h2 className="text-[32px] font-semibold tracking-[-0.64px] text-ink">
-            {t('Welcome to')} <span className="text-primary">Super app</span>
+            {t('Welcome to')} <span className="text-primary">{t('Super app')}</span>
           </h2>
           <p className="mx-auto max-w-[480px] text-[16px] font-medium leading-relaxed text-muted">
             {t('Your instant specialist messaging and on-demand home service platform. Select any service from the left list to start live chatting with verified counselors.')}

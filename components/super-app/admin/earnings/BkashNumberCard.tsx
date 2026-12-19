@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -17,6 +17,7 @@ const BKASH = '#e2136e';
  * already sent to the old number is unaffected, it is checked and approved as usual.
  */
 export function BkashNumberCard() {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: saved, isLoading } = useBkashNumber();
   const [numberText, setNumberText] = useState<string | null>(null);
@@ -36,9 +37,9 @@ export function BkashNumberCard() {
   return (
     <div className="rounded-[12px] border border-line bg-white p-[14px]">
       <p className="text-[14px] font-semibold text-ink">
-        bKash number for payments <span className="text-[12px] font-semibold" style={{ color: BKASH }}>· Personal</span>
+        {t('bKash number for payments')} <span className="text-[12px] font-semibold" style={{ color: BKASH }}>· {t('Personal')}</span>
       </p>
-      <p className="mt-[2px] text-[12px] font-medium text-muted">Clients and partners Send Money to this number.</p>
+      <p className="mt-[2px] text-[12px] font-medium text-muted">{t('Clients and partners Send Money to this number.')}</p>
 
       {isLoading ? (
         <Skeleton className="mt-[12px] h-[40px] w-full" />
@@ -48,7 +49,7 @@ export function BkashNumberCard() {
             inputMode="numeric"
             value={value}
             onChange={(event) => setNumberText(event.target.value.replace(/\D/g, '').slice(0, 11))}
-            aria-label="bKash number"
+            aria-label={t('bKash number')}
             placeholder="01XXXXXXXXX"
             className="h-[40px] flex-1 rounded-[10px] border border-line px-[12px] text-[15px] font-semibold tracking-[0.5px] text-ink outline-none focus:border-primary"
           />
@@ -58,11 +59,11 @@ export function BkashNumberCard() {
             onClick={() => save.mutate()}
             className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {save.isPending ? 'Saving...' : 'Save'}
+            {save.isPending ? t('Saving...') : t('Save')}
           </button>
         </div>
       )}
-      {!isValid && value.length > 0 && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">Write an 11-digit number, starting with 01.</p>}
+      {!isValid && value.length > 0 && <p className="mt-[6px] text-[12px] font-medium text-[#d64545]">{t('Write an 11-digit number, starting with 01.')}</p>}
     </div>
   );
 }

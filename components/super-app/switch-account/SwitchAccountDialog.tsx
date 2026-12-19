@@ -3,6 +3,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Briefcase01Icon, UserIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
 import { SwitchOption, SwitchPrompt, switchOptionKey } from './useSwitchAccount';
+import { useT } from '@/lib/i18n';
 
 const TEXT: Record<Exclude<SwitchPrompt, 'CHOOSE'>, { title: string; body: string; yes: string; no: string; isPartner: boolean }> = {
   BECOME_PARTNER: {
@@ -57,11 +58,12 @@ export function SwitchAccountDialog({
   /** Still has a specialist side: switching to partner ends it, and the dialog says so. */
   isSpecialist?: boolean;
 }) {
+  const t = useT();
   if (prompt === 'CHOOSE') {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-[16px]" onClick={isBusy ? undefined : onCancel}>
-        <div role="dialog" aria-modal="true" aria-label="Switch Account" className="w-full max-w-[340px] rounded-[16px] bg-white p-[20px] text-ink shadow-xl" onClick={(event) => event.stopPropagation()}>
-          <h3 className="text-[17px] font-semibold">Switch Account</h3>
+        <div role="dialog" aria-modal="true" aria-label={t('Switch Account')} className="w-full max-w-[340px] rounded-[16px] bg-white p-[20px] text-ink shadow-xl" onClick={(event) => event.stopPropagation()}>
+          <h3 className="text-[17px] font-semibold">{t('Switch Account')}</h3>
           <div className="mt-[14px] flex flex-col gap-[8px]">
             {options.map((option) => (
               <button key={switchOptionKey(option)} type="button" disabled={isBusy} onClick={() => onChoose?.(option)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50">

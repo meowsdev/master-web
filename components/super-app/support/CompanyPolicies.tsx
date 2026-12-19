@@ -79,6 +79,7 @@ export function CompanyQuickContact({ hotline, whatsapp }: { hotline: string | n
 
 /** One tab per written page; the open one is lit. Without onOpen (the admin's preview) the tabs only show. */
 export function CompanyPageTabs({ onOpen }: { onOpen?: (key: CompanyPageKey) => void }) {
+  const t = useT();
   const role = useAuthStore((state) => state.activeRole ?? state.user?.role);
   const isLoggedIn = useAuthStore((state) => Boolean(state.user));
   const openKey = useInfoPageStore((state) => state.openKey);
@@ -113,13 +114,14 @@ export function CompanyPageTabs({ onOpen }: { onOpen?: (key: CompanyPageKey) => 
   if (tabs.length === 0) return null;
   return (
     <div className="w-full">
-      <ChipRow chips={tabs} activeId={openKey} onSelect={(key) => onOpen?.(key)} label="Information and policies" rowClassName="py-[4px]" />
+      <ChipRow chips={tabs} activeId={openKey} onSelect={(key) => onOpen?.(key)} label={t('Information and policies')} rowClassName="py-[4px]" />
     </div>
   );
 }
 
 /** "About us": About Us' opening text, and the whole page (in the middle area) when it has more. */
 export function CompanyAbout({ fallback, onOpen }: { fallback: string; onOpen?: (key: CompanyPageKey) => void }) {
+  const t = useT();
   const { data: page, isLoading } = useSitePage('ABOUT');
   if (isLoading) return <Skeleton className="h-[96px] w-full rounded-[12px]" />;
   // Until About Us is written, the company's old "about" text still shows.
@@ -129,13 +131,14 @@ export function CompanyAbout({ fallback, onOpen }: { fallback: string; onOpen?: 
     <section className="flex w-full flex-col gap-[10px]">
       <SectionHeading eyebrow="About us" />
       <p className="whitespace-pre-wrap break-words text-[14px] leading-[1.7] text-ink">{about}</p>
-      {onOpen && hasMore(page) && <ReadMore label="Read all of it" onClick={() => onOpen('ABOUT')} />}
+      {onOpen && hasMore(page) && <ReadMore label={t('Read all of it')} onClick={() => onOpen('ABOUT')} />}
     </section>
   );
 }
 
 /** Contact Us at a glance: office, phone, email, hours; the whole page when it says more. */
 export function CompanyContactCard({ onOpen }: { onOpen?: (key: CompanyPageKey) => void }) {
+  const t = useT();
   const { data: page, isLoading } = useSitePage('CONTACT');
   if (isLoading) return <Skeleton className="h-[140px] w-full rounded-[16px]" />;
   const contact = page?.contact;
@@ -170,7 +173,7 @@ export function CompanyContactCard({ onOpen }: { onOpen?: (key: CompanyPageKey) 
           </li>
         ))}
       </ul>
-      {onOpen && hasMore(page) && <ReadMore label="All the contact details" onClick={() => onOpen('CONTACT')} />}
+      {onOpen && hasMore(page) && <ReadMore label={t('All the contact details')} onClick={() => onOpen('CONTACT')} />}
     </section>
   );
 }
@@ -213,6 +216,7 @@ export function CompanyDrawerFooter() {
 
 /** One page in full: the middle area's reader. When it was last changed, and its own public page to keep or share. */
 export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
+  const t = useT();
   const isPartnerTerms = pageKey === 'PARTNER_TERMS';
   const sitePage = useQuery({
     queryKey: ['site-page', pageKey],
@@ -235,7 +239,7 @@ export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
     );
   }
   const body = isPartnerTerms ? partnerTerms.data && <TermsText terms={partnerTerms.data} /> : sitePage.data && <SitePageView page={sitePage.data} />;
-  if (!body) return <p className="py-[24px] text-center text-[14px] font-medium text-muted">This page has not been written yet.</p>;
+  if (!body) return <p className="py-[24px] text-center text-[14px] font-medium text-muted">{t('This page has not been written yet.')}</p>;
   return (
     <div className="flex flex-col gap-[12px]">
       {body}
@@ -248,7 +252,7 @@ export function CompanyPageContent({ pageKey }: { pageKey: CompanyPageKey }) {
         {!isPartnerTerms && (
           <a href={SITE_PAGE_PATH[pageKey as SitePageKey]} target="_blank" rel="noreferrer" className="flex items-center gap-[4px] text-[13px] font-semibold text-primary hover:underline">
             <HugeiconsIcon icon={LinkSquare02Icon} size={16} />
-            Open on the website
+            {t('Open on the website')}
           </a>
         )}
       </div>

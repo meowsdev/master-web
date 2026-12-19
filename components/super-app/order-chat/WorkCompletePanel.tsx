@@ -133,7 +133,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
   };
 
   return (
-    <SidePanelShell title="Finish the revision" onClose={onClose}>
+    <SidePanelShell title={t('Finish the revision')} onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
         {t('What the client reported')}: &ldquo;{issue}&rdquo;
       </p>
@@ -191,7 +191,7 @@ function RevisionDonePanel({ order, onClose }: { order: Order; onClose: () => vo
           onClick={submit}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {t(finish.isPending ? 'Finishing...' : 'Revision done')}
+          {finish.isPending ? t('Finishing...') : t('Revision done')}
         </button>
       </div>
       {!isReady && (
@@ -283,7 +283,7 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
   };
 
   return (
-    <SidePanelShell title="Finish the work" onClose={onClose}>
+    <SidePanelShell title={t('Finish the work')} onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">{t('Total bill')}: {formatTaka(order.totalPrice)} • {t('due')}: {formatTaka(order.dueAmount)}</p>
 
       {isDigital ? (
@@ -292,7 +292,7 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
           <input
             value={deliveryLink}
             onChange={(event) => setDeliveryLink(event.target.value.slice(0, 500))}
-            placeholder="https://drive.google.com/..."
+            placeholder={t('https://drive.google.com/...')}
             aria-label={t('Work link')}
             className="mt-[10px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
           />
@@ -396,7 +396,7 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting || !isReady} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {t(isSubmitting ? 'One moment...' : isCash ? 'Send for approval' : 'Confirm the work is done')}
+          {isSubmitting ? 'One moment...' : isCash ? t('Send for approval') : t('Confirm the work is done')}
         </button>
       </div>
       {!isReady && (

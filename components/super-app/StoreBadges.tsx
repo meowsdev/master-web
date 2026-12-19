@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
+import { useT } from '@/lib/i18n';
 
 /*
  * The store badges are exported from Figma as pieces that are stored flipped
@@ -39,8 +40,9 @@ function StoreLink({ href, label, children }: { href: string | null; label: stri
 }
 
 export function AppStoreBadge() {
+  const t = useT();
   return (
-    <StoreLink href={useStoreLink('appStoreUrl')} label="Download on the App Store">
+    <StoreLink href={useStoreLink('appStoreUrl')} label={t('Download on the App Store')}>
       <div className={BADGE_BOX}>
         <div className={BADGE_ART}>
           <Image
@@ -90,7 +92,7 @@ export function AppStoreBadge() {
           style={{ width: 103.375, height: 9.079 }}
           className="absolute left-[58.23px] top-[8.52px] max-w-none"
         />
-        <span className="sr-only">Download on the App Store</span>
+        <span className="sr-only">{t('Download on the App Store')}</span>
         </div>
       </div>
     </StoreLink>
@@ -98,8 +100,9 @@ export function AppStoreBadge() {
 }
 
 export function GooglePlayBadge() {
+  const t = useT();
   return (
-    <StoreLink href={useStoreLink('playStoreUrl')} label="Get it on Google Play">
+    <StoreLink href={useStoreLink('playStoreUrl')} label={t('Get it on Google Play')}>
       <div className={BADGE_BOX}>
         <div className={`${BADGE_ART} flex items-center justify-center`}>
           <Image

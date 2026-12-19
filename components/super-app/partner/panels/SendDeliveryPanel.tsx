@@ -40,7 +40,7 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
   const t = useT();
 
   return (
-    <SidePanelShell title="Work delivery" onClose={onClose}>
+    <SidePanelShell title={t('Work delivery')} onClose={onClose}>
       {!isDigital ? (
         <p className="text-[13px] font-medium leading-relaxed text-muted">{t('This order is not a digital service, so no link needs to be sent here.')}</p>
       ) : (
@@ -90,7 +90,7 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
               <input
                 value={link}
                 onChange={(event) => setLink(event.target.value.slice(0, 500))}
-                placeholder="https://drive.google.com/..."
+                placeholder={t('https://drive.google.com/...')}
                 aria-label={t('Work link')}
                 className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
               />
@@ -111,7 +111,7 @@ export function SendDeliveryPanel({ order, userId, onClose }: { order: Order; us
                   disabled={!isReady || add.isPending}
                   className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
                 >
-                  {t(add.isPending ? 'Sending...' : 'Send to the client')}
+                  {add.isPending ? t('Sending...') : t('Send to the client')}
                 </button>
               </div>
             </>

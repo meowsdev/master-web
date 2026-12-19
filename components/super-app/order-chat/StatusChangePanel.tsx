@@ -65,7 +65,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
       void queryClient.invalidateQueries({ queryKey: ['order-status-log', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['order-status-requests', order.id] });
       void queryClient.invalidateQueries({ queryKey: ['expense-claims'] });
-      toast.success(translate(chosen.needsApproval ? (chosen.isClientRequest ? 'Your request was sent' : 'Sent for an admin’s approval') : 'The status was changed'));
+      toast.success(translate(chosen.needsApproval ? (chosen.isClientRequest ? t('Your request was sent') : t('Sent for an admin’s approval')) : 'The status was changed'));
       onClose();
     },
     onError: (error) => toast.error(apiErrorMessage(error, translate('The status could not be changed'))),
@@ -80,7 +80,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
   ].filter(Boolean);
 
   return (
-    <SidePanelShell title={chosen.isClientRequest ? 'Ask to cancel the order' : 'Change the status'} onClose={onClose}>
+    <SidePanelShell title={chosen.isClientRequest ? t('Ask to cancel the order') : t('Change the status')} onClose={onClose}>
       <p className="text-[15px] font-semibold text-ink">{t(chosen.label)}</p>
       {chosen.warning && <p className="mt-[10px] rounded-[10px] bg-[#fdecec] px-[12px] py-[8px] text-[13px] font-medium text-[#d64545]">{t(chosen.warning)}</p>}
       {chosen.needsApproval && (
@@ -128,7 +128,7 @@ function StatusChangeForm({ order, onClose }: { order: Order; onClose: () => voi
           onClick={() => save.mutate()}
           className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {t(save.isPending ? 'Saving...' : chosen.needsApproval ? 'Send the request' : 'Confirm')}
+          {save.isPending ? 'Saving...' : chosen.needsApproval ? t('Send the request') : t('Confirm')}
         </button>
       </div>
       {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed')}: {missing.join(', ')}</p>}

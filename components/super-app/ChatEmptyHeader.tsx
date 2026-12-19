@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { HeaderMenuItem } from './HeaderOptionsMenu';
 import { SwitchOption, switchOptionKey } from './switch-account/useSwitchAccount';
+import { useT } from '@/lib/i18n';
 
 interface ChatEmptyHeaderProps {
   /** Clients and partners only; without it the button is not shown (specialists, staff). */
@@ -16,6 +17,7 @@ interface ChatEmptyHeaderProps {
 
 /* Header while no service is open (Figma): an empty bar with Switch Account (a dropdown for specialists) and ⋮ on the right. */
 export function ChatEmptyHeader({ onSwitchAccount, switchOptions, onChooseSwitch }: ChatEmptyHeaderProps) {
+  const t = useT();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   return (
     <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[12px] border-b border-line bg-white px-[16px]`}>
@@ -28,7 +30,7 @@ export function ChatEmptyHeader({ onSwitchAccount, switchOptions, onChooseSwitch
             onClick={() => setIsMenuOpen((open) => !open)}
             className="h-[36px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
           >
-            Switch Account
+            {t('Switch Account')}
           </button>
           {isMenuOpen && (
             <>
@@ -59,7 +61,7 @@ export function ChatEmptyHeader({ onSwitchAccount, switchOptions, onChooseSwitch
           onClick={onSwitchAccount}
           className="h-[36px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
         >
-          Switch Account
+          {t('Switch Account')}
         </button>
       )}
       {/* <HeaderOptionsMenu items={menuItems} /> */}

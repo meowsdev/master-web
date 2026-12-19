@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { authService } from '@/services/auth.service';
@@ -49,6 +49,7 @@ const isNotFound = (error: unknown) => (error as { response?: { status?: number 
  * KYC) and picks from a menu (`options` / `choose`). Staff have no Switch Account button at all.
  */
 export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSwitched: (me: User) => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [prompt, setPrompt] = useState<SwitchPrompt | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -131,7 +132,7 @@ export function useSwitchAccount({ user, onSwitched }: { user: User | null; onSw
       // Every list and screen belongs to the side just left: start them all again on the new side.
       await queryClient.invalidateQueries();
       onSwitched(me);
-      toast.success(me.role === UserRole.PARTNER ? 'You are in the partner account.' : me.role === UserRole.SPECIALIST ? 'You are in the specialist account.' : 'You are in the client account.');
+      toast.success(me.role === UserRole.PARTNER ? 'You are in the partner account.' : me.role === UserRole.SPECIALIST ? t('You are in the specialist account.') : t('You are in the client account.'));
     } catch (error) {
       toast.error(apiError(error, translate('The switch did not work.')));
     } finally {

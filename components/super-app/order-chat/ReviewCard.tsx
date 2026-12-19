@@ -33,7 +33,7 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
 
   if (sentReview) {
     return (
-      <ReviewCardShell title="Your review">
+      <ReviewCardShell title={t('Your review')}>
         <StarRow value={sentReview.clientRating} />
         <ReviewComment text={sentReview.reviewComment} />
         <ReviewWindowNote order={order} isMineGiven other="the service provider" />
@@ -42,14 +42,14 @@ export function ReviewCard({ order, userId }: { order: Order; userId: string }) 
   }
 
   if (!isReviewOpen(order)) {
-    return <ReviewCardShell title="Review" hint={t('The time to review this order has passed.')} />;
+    return <ReviewCardShell title={t('Review')} hint={t('The time to review this order has passed.')} />;
   }
 
   return (
     <ReviewCardShell
-      title="Tell us what you think"
-      hint={t(order.counterpartReviewed ? 'The service provider rated you. Both reviews become visible once you give yours.' : 'How was the work?')}
-      footer={<ReviewSubmitButton label={submitReview.isPending ? 'Sending...' : 'Send the review'} disabled={rating === 0 || submitReview.isPending} onClick={() => submitReview.mutate()} />}
+      title={t('Tell us what you think')}
+      hint={order.counterpartReviewed ? t('The service provider rated you. Both reviews become visible once you give yours.') : t('How was the work?')}
+      footer={<ReviewSubmitButton label={submitReview.isPending ? t('Sending...') : t('Send the review')} disabled={rating === 0 || submitReview.isPending} onClick={() => submitReview.mutate()} />}
     >
       <StarRow value={rating} onChange={setRating} />
       <ReviewCommentInput value={comment} onChange={setComment} maxLength={500} />

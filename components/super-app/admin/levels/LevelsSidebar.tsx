@@ -16,6 +16,7 @@ import { LevelChip } from '../../partner/earnings/LevelTab';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { SidebarEmpty, SidebarError, SidebarScroll } from '../../SidebarList';
+import { useT } from '@/lib/i18n';
 const LEVELS: PartnerLevel[] = ['LEVEL_0', 'LEVEL_1', 'LEVEL_2', 'TOP_RATED'];
 const LOCKED_FILTER = 'Locked';
 /** The sidebar adds its own "All" chip first. */
@@ -36,6 +37,7 @@ const inputClass = 'h-[40px] w-full rounded-[8px] border border-chip bg-white px
  * Shown in the partners tab ("Chat | Level"), or as its own rail tab for staff who cannot chat with partners.
  */
 export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: User; onOpened: () => void; onOpenAuth: () => void; topSlot?: ReactNode }) {
+  const t = useT();
   const { canManageLevels, canReviewKyc } = useStaffPermissions();
   const openPanel = useOrderPanelStore((state) => state.open);
   const openKind = useOrderPanelStore((state) => state.kind);
@@ -119,18 +121,18 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         chipCounts={chipCounts}
         topSlot={topSlot}
         isSearchCollapsed={false}
-        searchPlaceholder="Search by partner or number..."
+        searchPlaceholder={t('Search by partner or number...')}
         profileSlot={<StaffSidebarHeader user={user} />}
       />
 
       <SidebarScroll>
         {/* Settings: one row per page, each saying in one line what it is for. */}
         <section className="mt-[4px] overflow-hidden rounded-[14px] border border-line bg-white">
-          <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">Settings (one set for every partner)</p>
+          <p className="px-[14px] pb-[4px] pt-[12px] text-[12px] font-semibold text-muted">{t('Settings (one set for every partner)')}</p>
           <SettingRow
             icon={Target02Icon}
-            title={canManageLevels ? 'Level targets' : 'Level targets (view)'}
-            hint="How many jobs, what rating and so on each level needs"
+            title={canManageLevels ? t('Level targets') : t('Level targets (view)')}
+            hint={t('How many jobs, what rating and so on each level needs')}
             isOpen={openKind === 'adminLevelTargets'}
             onClick={() => open('targets', 'adminLevelTargets')}
           />
@@ -138,8 +140,8 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
           {canManageLevels && (
             <SettingRow
               icon={RankingIcon}
-              title="How orders are shared out"
-              hint="Which partner gets a new order first"
+              title={t('How orders are shared out')}
+              hint={t('Which partner gets a new order first')}
               isOpen={openKind === 'adminDispatchRanking'}
               onClick={() => open(null, 'adminDispatchRanking')}
             />
@@ -148,8 +150,8 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
           {canReviewKyc && (
             <SettingRow
               icon={LegalDocument01Icon}
-              title="Partner terms"
-              hint="The rules a partner agrees to work by"
+              title={t('Partner terms')}
+              hint={t('The rules a partner agrees to work by')}
               isOpen={openKind === 'adminPartnerTerms'}
               onClick={() => open(null, 'adminPartnerTerms')}
             />
@@ -160,18 +162,18 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         <div className="mt-[8px] flex items-center gap-[10px] rounded-[14px] bg-secondary/30 px-[14px] py-[10px]">
           <HugeiconsIcon icon={Calculator01Icon} size={20} strokeWidth={1.8} className="shrink-0 text-primary" />
           <p className="min-w-0 flex-1 text-[12px] font-medium leading-[1.45] text-muted">
-            Levels are worked out by themselves on the 1st of each month. A locked level does not change.
+            {t('Levels are worked out by themselves on the 1st of each month. A locked level does not change.')}
           </p>
           {canManageLevels && (
             <button
               type="button"
               disabled={run.isPending}
               onClick={() => {
-                if (window.confirm('Every partner\'s level will be worked out again now against the targets (locked ones excepted). Run it?')) run.mutate();
+                if (window.confirm(t("Every partner's level will be worked out again now against the targets (locked ones excepted). Run it?"))) run.mutate();
               }}
               className="h-[32px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[10px] text-[12px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed"
             >
-              {run.isPending ? 'Working it out...' : 'Work it out now'}
+              {run.isPending ? t('Working it out...') : t('Work it out now')}
             </button>
           )}
         </div>
@@ -190,12 +192,12 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
               }}
               className="h-[32px] cursor-pointer rounded-[10px] px-[10px] text-[12px] font-semibold text-primary hover:bg-surface"
             >
-              {isBulkMode ? 'Cancel' : 'Set levels together'}
+              {isBulkMode ? t('Cancel') : t('Set levels together')}
             </button>
           )}
         </div>
         <p className="px-[4px] pb-[4px] text-[12px] font-medium text-muted">
-          {isBulkMode ? 'Tick whose level you are changing. Pick a level below and save.' : 'Tap a name: their level, their progress and the option to change it open on the right.'}
+          {isBulkMode ? t('Tick whose level you are changing. Pick a level below and save.') : t('Tap a name: their level, their progress and the option to change it open on the right.')}
         </p>
 
         {isBulkMode && visible.length > 0 && (
@@ -206,8 +208,8 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         )}
 
         {isLoading && <LoadingState />}
-        {isError && <SidebarError>The partner list could not be loaded.</SidebarError>}
-        {!isLoading && visible.length === 0 && <SidebarEmpty>Nobody matches this filter.</SidebarEmpty>}
+        {isError && <SidebarError>{t('The partner list could not be loaded.')}</SidebarError>}
+        {!isLoading && visible.length === 0 && <SidebarEmpty>{t('Nobody matches this filter.')}</SidebarEmpty>}
 
         {visible.map((row) => {
           const isOpen = openKind === 'adminPartnerLevel' && openTarget === row.userId;
@@ -242,7 +244,7 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
                     </span>
                     {/* Working from before KYC, still in the grace period: they get orders but must verify. */}
                     {row.isKycApproved === false && (
-                      <span className="shrink-0 rounded-full bg-[#fff4e5] px-[6px] py-[1px] text-[11px] font-semibold text-[#b7791f]">KYC pending</span>
+                      <span className="shrink-0 rounded-full bg-[#fff4e5] px-[6px] py-[1px] text-[11px] font-semibold text-[#b7791f]">{t('KYC pending')}</span>
                     )}
                   </span>
                 </span>
@@ -256,30 +258,30 @@ export function LevelsSidebar({ user, onOpened, onOpenAuth, topSlot }: { user: U
         <div className="shrink-0 border-t border-line bg-white px-[16px] py-[12px]">
           <p className="text-[13px] font-semibold text-ink">{formatNumber(selected.size)} selected: set their level together</p>
           <div className="mt-[8px] flex gap-[8px]">
-            <select value={bulkLevel} onChange={(event) => setBulkLevel(event.target.value as PartnerLevel)} className={`${inputClass} cursor-pointer`} aria-label="Level">
+            <select value={bulkLevel} onChange={(event) => setBulkLevel(event.target.value as PartnerLevel)} className={`${inputClass} cursor-pointer`} aria-label={t('Level')}>
               {LEVELS.map((level) => (
                 <option key={level} value={level}>
-                  {LEVEL_LABEL[level]}
+                  {t(LEVEL_LABEL[level])}
                 </option>
               ))}
             </select>
             <label className="flex shrink-0 cursor-pointer items-center gap-[6px] text-[13px] font-medium text-ink">
               <input type="checkbox" checked={bulkLocked} onChange={(event) => setBulkLocked(event.target.checked)} className="size-[16px] cursor-pointer accent-primary" />
-              Lock
+              {t('Lock')}
             </label>
           </div>
           {bulkLocked && (
-            <input value={bulkReason} maxLength={300} onChange={(event) => setBulkReason(event.target.value)} placeholder="Reason (the partner sees it, optional)" className={`${inputClass} mt-[8px]`} />
+            <input value={bulkReason} maxLength={300} onChange={(event) => setBulkReason(event.target.value)} placeholder={t('Reason (the partner sees it, optional)')} className={`${inputClass} mt-[8px]`} />
           )}
           <p className="mt-[6px] text-[12px] font-medium text-muted">
-            {bulkLocked ? 'While it is locked the monthly review does not change this level.' : 'Set without a lock, it is worked out again at the next review (and any earlier lock is released).'}
+            {bulkLocked ? t('While it is locked the monthly review does not change this level.') : t('Set without a lock, it is worked out again at the next review (and any earlier lock is released).')}
           </p>
           <div className="mt-[8px] flex gap-[8px]">
             <button type="button" disabled={setMany.isPending} onClick={applyBulk} className={primaryButton}>
-              {setMany.isPending ? 'Saving...' : 'Save'}
+              {setMany.isPending ? t('Saving...') : t('Save')}
             </button>
             <button type="button" onClick={() => setSelected(new Set())} className={secondaryButton}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { uploadedFileSrc } from '@/lib/voice-message';
 import { WelcomeSlide, youTubeIdOf } from '@/services/welcome-banner.service';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
+import { useT } from '@/lib/i18n';
 
 /** How long a picture stays (and an audio slide nobody played). A video stays until it ends. */
 const IMAGE_MS = 4000;
@@ -187,6 +188,7 @@ function WholePicture({ src }: { src: string }) {
  * tap anywhere on the banner puts them away or brings them back, and a playing video hides them after 3 seconds.
  */
 export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
@@ -285,7 +287,7 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
         <button
           type="button"
           onClick={toggleAudio}
-          aria-label={isAudioPlaying ? 'Pause' : 'Play'}
+          aria-label={isAudioPlaying ? t('Pause') : t('Play')}
           className="absolute left-1/2 top-1/2 z-20 flex size-[64px] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-ink shadow-lg transition-transform hover:scale-105"
         >
           <HugeiconsIcon icon={isAudioPlaying ? PauseIcon : PlayIcon} size={28} />
@@ -294,10 +296,10 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
 
       {slides.length > 1 && (
         <>
-          <button type="button" onClick={() => goTo(position - 1)} aria-label="Previous" className={`${roundButtonClass} ${controlsClass} absolute left-[12px] top-1/2 z-20 -translate-y-1/2`}>
+          <button type="button" onClick={() => goTo(position - 1)} aria-label={t('Previous')} className={`${roundButtonClass} ${controlsClass} absolute left-[12px] top-1/2 z-20 -translate-y-1/2`}>
             <HugeiconsIcon icon={ArrowLeft01Icon} size={20} />
           </button>
-          <button type="button" onClick={next} aria-label="Next" className={`${roundButtonClass} ${controlsClass} absolute right-[12px] top-1/2 z-20 -translate-y-1/2`}>
+          <button type="button" onClick={next} aria-label={t('Next')} className={`${roundButtonClass} ${controlsClass} absolute right-[12px] top-1/2 z-20 -translate-y-1/2`}>
             <HugeiconsIcon icon={ArrowRight01Icon} size={20} />
           </button>
           <div className="absolute bottom-[80px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-[5px]">

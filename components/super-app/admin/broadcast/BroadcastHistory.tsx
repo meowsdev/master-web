@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { BroadcastChannel, broadcastService } from '@/services/broadcast.service';
@@ -18,6 +18,7 @@ const SMS_STATUS_LABEL: Record<string, string> = {
 
 /** What has been sent before, newest first: the counts, and the way to call back a scheduled one. */
 export function BroadcastHistory({ adminId, channel }: { adminId: string; channel: BroadcastChannel }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const queryKey = ['broadcasts', adminId];
   // While one is sending or waiting, keep the counts fresh.
@@ -48,18 +49,18 @@ export function BroadcastHistory({ adminId, channel }: { adminId: string; channe
           <li key={row.id} className="p-[14px]">
             <div className="flex items-center justify-between gap-[8px]">
               <span className={bodyClass}>
-                {row.status === 'SENT' && row.sentAt ? dateTime(row.sentAt) : dateTime(row.scheduledAt)} · {ROLE_WORD[row.audienceRole]}
-                {row.pickMode === 'TOP' && row.topN ? ` · top ${row.topN}` : ''}
-                {row.pickMode === 'SELECTED' ? ' · a chosen list' : ''}
+                {row.status === 'SENT' && row.sentAt ? dateTime(row.sentAt) : dateTime(row.scheduledAt)} · {t(ROLE_WORD[row.audienceRole])}
+                {row.pickMode === 'TOP' && row.topN ? ` · ${t('top')} ${row.topN}` : ''}
+                {row.pickMode === 'SELECTED' ? ` · ${t('a chosen list')}` : ''}
               </span>
               <span className={`shrink-0 text-[13px] font-semibold ${status.className}`}>{status.text}</span>
             </div>
             {row.title && <p className="mt-[6px] text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{row.title}</p>}
             <p className={`mt-[4px] line-clamp-3 whitespace-pre-wrap ${row.title ? bodyClass : 'text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink'}`}>{row.message}</p>
             <p className={`mt-[8px] ${bodyClass}`}>
-              {row.recipientCount} people
-              {row.viaApp && ` · ${row.channel === 'NOTIFICATION' ? 'notification' : 'in the app'}, ${row.appSent} received it`}
-              {row.viaSms && ` · ${SMS_STATUS_LABEL[row.smsStatus] ?? 'SMS'}`}
+              {row.recipientCount} {t('people')}
+              {row.viaApp && ` · ${row.channel === 'NOTIFICATION' ? t('notification') : t('in the app')}, ${row.appSent} ${t('received it')}`}
+              {row.viaSms && ` · ${t(SMS_STATUS_LABEL[row.smsStatus] ?? 'SMS')}`}
             </p>
             {row.status === 'FAILED' && row.error && <p className="mt-[4px] text-[13px] font-normal text-[#d64545]">{row.error}</p>}
             {row.status === 'SCHEDULED' && (
@@ -69,7 +70,7 @@ export function BroadcastHistory({ adminId, channel }: { adminId: string; channe
                 onClick={() => cancel.mutate(row.id)}
                 className="mt-[10px] h-[40px] w-full max-w-[400px] cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:opacity-50"
               >
-                Cancel it
+                {t('Cancel it')}
               </button>
             )}
           </li>

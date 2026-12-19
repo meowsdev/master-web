@@ -43,9 +43,9 @@ export function useCounselorOrderAlerts({ isCounselor, userId, playSound }: { is
       // Their own new order needs no popup: they just made it.
       if (notice.kind === 'OWN') return;
       playSound('offer');
-      toast.success(notice.kind === 'HANDOVER' ? `An order was handed over to you${label}` : `You have a new order${label}`, {
+      toast.success(notice.kind === 'HANDOVER' ? `${translate('An order was handed over to you')}${label}` : `${translate('You have a new order')}${label}`, {
         duration: 10000,
-        action: { label: 'View', onClick: () => selectOrder(userId, notice.orderId) },
+        action: { label: translate('View'), onClick: () => selectOrder(userId, notice.orderId) },
       });
     };
 

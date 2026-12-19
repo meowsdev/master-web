@@ -40,9 +40,9 @@ export function EarningsButton({ userId, variant }: { userId: string; /** rail: 
       </button>
 
       {isOpen && (
-        <SidePanelShell title="Earnings and level" onClose={close}>
+        <SidePanelShell title={t('Earnings and level')} onClose={close}>
           <div className="mb-[8px]">
-            <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label="Earnings and level" rowClassName="pb-[12px]" />
+            <ChipRow chips={TABS} activeId={tab} onSelect={setTab} label={t('Earnings and level')} rowClassName="pb-[12px]" />
           </div>
           {tab === 'EARNINGS' ? <EarningsTab userId={userId} /> : <LevelTab userId={userId} />}
         </SidePanelShell>

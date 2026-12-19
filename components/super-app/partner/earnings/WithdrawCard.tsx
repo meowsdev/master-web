@@ -79,9 +79,9 @@ export function WithdrawCard({ userId, wallet }: { userId: string; wallet: Partn
       </div>
 
       <dl className="grid grid-cols-3 divide-x divide-line border-t border-line">
-        <Figure label="Available" value={formatTaka(wallet.availableForWithdrawal)} isLead />
-        <Figure label="Requested" value={formatTaka(wallet.pendingWithdrawal)} />
-        <Figure label="Withdrawn" value={formatTaka(wallet.withdrawn)} />
+        <Figure label={t('Available')} value={formatTaka(wallet.availableForWithdrawal)} isLead />
+        <Figure label={t('Requested')} value={formatTaka(wallet.pendingWithdrawal)} />
+        <Figure label={t('Withdrawn')} value={formatTaka(wallet.withdrawn)} />
       </dl>
 
       {wallet.pendingClearance > 0 && (
@@ -214,7 +214,7 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
       )}
 
       <p className={labelClass}>{t('Where to send it')}</p>
-      <ChipRow chips={METHOD_CHIPS} activeId={method} onSelect={setMethod} label="Payout method" rowClassName="pb-[4px]" />
+      <ChipRow chips={METHOD_CHIPS} activeId={method} onSelect={setMethod} label={t('Payout method')} rowClassName="pb-[4px]" />
 
       <label className={labelClass} htmlFor="withdraw-number">{isBank ? t('Account number') : `${PAYOUT_METHOD_LABEL[method]} ${t('number')}`}</label>
       <input
@@ -257,7 +257,7 @@ function WithdrawForm({ total, clearances, available, minimum, isSending, onCanc
           }
           className={moneyButton}
         >
-          {t(isSending ? 'Sending...' : 'Send the request')}
+          {isSending ? t('Sending...') : t('Send the request')}
         </button>
         <button type="button" onClick={onCancel} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
           {t('Discard')}

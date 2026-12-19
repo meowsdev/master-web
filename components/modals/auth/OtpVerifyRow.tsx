@@ -55,11 +55,11 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
         <div className="ml-auto flex items-center gap-[12px]">
           {isCodeSent ? (
             <button type="button" onClick={otp.onVerify} disabled={!canVerify} className={primaryButtonClass}>
-              {t(otp.isVerifying ? 'Verifying...' : 'Verify')}
+              {otp.isVerifying ? t('Verifying...') : t('Verify')}
             </button>
           ) : (
             <button type="button" onClick={otp.onSend} disabled={!canSendOtp} className={primaryButtonClass}>
-              {t(otp.isSending ? 'Sending...' : 'Send OTP')}
+              {otp.isSending ? t('Sending...') : t('Send OTP')}
             </button>
           )}
         </div>
@@ -72,7 +72,7 @@ export function OtpVerifyRow({ otp, isPhoneValid }: OtpVerifyRowProps) {
           disabled={!canSendOtp}
           className="cursor-pointer text-[14px] font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted disabled:no-underline"
         >
-          {t(otp.isSending ? 'Sending...' : 'Resend OTP')}
+          {otp.isSending ? t('Sending...') : t('Resend OTP')}
           {otp.secondsLeft > 0 && ` ${t('in')} ${formatCountdown(otp.secondsLeft)}`}
         </button>
       )}

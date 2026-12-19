@@ -183,7 +183,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
 
       {/* Same chips as the sidebar filters; stays on top while the sections scroll by. */}
       <div className="sticky top-[-20px] z-10 -mx-[20px] bg-white">
-        <ChipRow label="service information" chips={SECTIONS} activeId={activeSection} onSelect={jumpTo} rowClassName="px-[20px] py-[10px]" />
+        <ChipRow label={t('service information')} chips={SECTIONS} activeId={activeSection} onSelect={jumpTo} rowClassName="px-[20px] py-[10px]" />
       </div>
 
       <Section id="overview" title={`${t('Overview of')} ${data.name}`} action={editButton('overview')}>
@@ -191,8 +191,8 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
           <OverviewTab kind="main" id={data.id} included={stored.included} excluded={stored.excluded} />
         ) : (
           <>
-            <Checklist title="What's included?" items={data.included} isIncluded />
-            <Checklist title="What's excluded?" items={data.excluded} isIncluded={false} />
+            <Checklist title={t("What's included?")} items={data.included} isIncluded />
+            <Checklist title={t("What's excluded?")} items={data.excluded} isIncluded={false} />
             {data.included.length === 0 && data.excluded.length === 0 && <Empty text="No information has been added yet." />}
           </>
         )}
@@ -218,7 +218,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         )}
       </Section>
 
-      <Section id="how-to-order" title="How to order" action={editButton('how-to-order')}>
+      <Section id="how-to-order" title={t('How to order')} action={editButton('how-to-order')}>
         {editing === 'how-to-order' && stored ? (
           <HowToOrderTab id={data.id} steps={stored.howToOrder} />
         ) : (
@@ -250,7 +250,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         <Reviews mainServiceId={data.id} />
       </Section>
 
-      <Section id="details" title="Details" action={editButton('details')}>
+      <Section id="details" title={t('Details')} action={editButton('details')}>
         {editing === 'details' && stored ? (
           <DetailsTab kind="main" id={data.id} details={stored.details ?? ''} />
         ) : data.details ? (
@@ -364,7 +364,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
       </ul>
       {hasMore && (
         <button type="button" onClick={loadMore} disabled={isLoadingMore} className="cursor-pointer self-start text-[14px] font-semibold text-primary underline disabled:opacity-50">
-          {t(isLoadingMore ? 'Loading...' : 'View more reviews')}
+          {isLoadingMore ? t('Loading...') : t('View more reviews')}
         </button>
       )}
     </div>

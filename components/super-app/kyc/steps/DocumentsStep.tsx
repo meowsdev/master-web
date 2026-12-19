@@ -20,9 +20,9 @@ export function DocumentsStep({ draft, setDraft, upload = partnerKycService.uplo
         <input value={draft.tradeLicenseNo} onChange={(event) => setDraft({ tradeLicenseNo: event.target.value })} maxLength={40} placeholder={t('Trade licence number (if you have one)')} className={fieldControlClass} />
       </OrderField>
       <div className="mt-[18px] grid grid-cols-3 gap-[8px]">
-        <DocumentUpload label="NID front" fileKey={draft.nidFrontKey} upload={upload} onUploaded={(nidFrontKey) => setDraft({ nidFrontKey })} />
-        <DocumentUpload label="NID back" fileKey={draft.nidBackKey} upload={upload} onUploaded={(nidBackKey) => setDraft({ nidBackKey })} />
-        <DocumentUpload label="Your photo" fileKey={draft.selfieKey} upload={upload} onUploaded={(selfieKey) => setDraft({ selfieKey })} isPhoto isMine={isMine} />
+        <DocumentUpload label={t('NID front')} fileKey={draft.nidFrontKey} upload={upload} onUploaded={(nidFrontKey) => setDraft({ nidFrontKey })} />
+        <DocumentUpload label={t('NID back')} fileKey={draft.nidBackKey} upload={upload} onUploaded={(nidBackKey) => setDraft({ nidBackKey })} />
+        <DocumentUpload label={t('Your photo')} fileKey={draft.selfieKey} upload={upload} onUploaded={(selfieKey) => setDraft({ selfieKey })} isPhoto isMine={isMine} />
       </div>
       <p className="mt-[8px] text-[12px] font-medium text-muted">{t('Keep them clear. The NID pictures stay private; your photo becomes your profile picture.')}</p>
     </>

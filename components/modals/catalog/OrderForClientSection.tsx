@@ -69,7 +69,7 @@ export function OrderForClientSection({ client, onChange, place, isNameOptional 
   const t = useT();
   const isDone = clientMissing(client, { isNameOptional }).length === 0;
   return (
-    <FormPart step={0} title="Who the order is for" hint="The client's number and name" isDone={isDone}>
+    <FormPart step={0} title={t('Who the order is for')} hint={t("The client's number and name")} isDone={isDone}>
       <div className="mt-[14px]">
         <p className="text-[15px] font-semibold text-ink">{t('Who are you ordering for?')}</p>
         <p className="mb-[4px] text-[12px] text-muted">{t(isNameOptional ? 'Give the client’s number; the name is optional.' : 'Give the client’s number and name.')} {t('A new number creates a new client account.')}</p>
@@ -81,7 +81,7 @@ export function OrderForClientSection({ client, onChange, place, isNameOptional 
             value={client.name}
             onChange={(event) => onChange({ ...client, name: event.target.value })}
             maxLength={100}
-            placeholder={t(isNameOptional ? 'Client’s name (optional)' : 'Client’s name')}
+            placeholder={isNameOptional ? t('Client’s name (optional)') : t('Client’s name')}
             className={fieldControlClass}
           />
         </OrderField>

@@ -46,7 +46,7 @@ export function DuePaymentHistory({ payments, onDecide, isDeciding = false }: {
             </p>
             {isCash && payment.reviewedBy && (
               <p className="text-[12px] font-medium text-ink">
-                {t(payment.status === 'CONFIRMED' ? 'Accepted by' : 'Rejected by')}: {person(payment.reviewedBy)}
+                {payment.status === 'CONFIRMED' ? t('Accepted by') : t('Rejected by')}: {person(payment.reviewedBy)}
                 {payment.reviewedAt ? ` · ${formatLongDate(payment.reviewedAt)}` : ''}
               </p>
             )}

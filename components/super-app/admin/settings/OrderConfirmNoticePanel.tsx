@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -19,14 +19,15 @@ import { PointListEditor } from './PointListEditor';
  * every order, so there is nothing here to retype and nothing to get wrong.
  */
 export function OrderConfirmNoticePanel({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useQuery({ queryKey: ['order-confirm-settings'], queryFn: orderConfirmFlowService.settings });
 
   return (
-    <SidePanelShell title="After an order is confirmed" onClose={onClose}>
+    <SidePanelShell title={t('After an order is confirmed')} onClose={onClose}>
       <div className="pb-[24px]">
         {isLoading && <LoadingState />}
-        {isError && <p className="text-[14px] font-medium text-[#d64545]">These settings could not be fetched.</p>}
+        {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('These settings could not be fetched.')}</p>}
         {data && <Editor key={JSON.stringify(data)} saved={data} onSaved={() => {
           void queryClient.invalidateQueries({ queryKey: ['order-confirm-settings'] });
           void queryClient.invalidateQueries({ queryKey: ORDER_CONFIRM_NOTICE_KEY });
@@ -37,6 +38,7 @@ export function OrderConfirmNoticePanel({ onClose }: { onClose: () => void }) {
 }
 
 function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () => void }) {
+  const t = useT();
   const [form, setForm] = useState(saved);
   const set = <K extends keyof OrderConfirmSettings['notice']>(key: K, value: OrderConfirmSettings['notice'][K]) =>
     setForm((current) => ({ ...current, notice: { ...current.notice, [key]: value } }));
@@ -49,18 +51,18 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save'));
     },
   });
 
   return (
     <div className="flex flex-col gap-[20px]">
-      <Row title="Show these panels" hint="Off: no notice, no pay offer">
+      <Row title={t('Show these panels')} hint={t('Off: no notice, no pay offer')}>
         <button
           type="button"
           role="switch"
           aria-checked={form.notice.isOn}
-          aria-label="Show these panels"
+          aria-label={t('Show these panels')}
           onClick={() => set('isOn', !form.notice.isOn)}
           className="relative h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full"
         >
@@ -69,15 +71,15 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
         </button>
       </Row>
 
-      <Section title="1 · The notice" hint="Opens on confirm. The order stands either way.">
-        <Field label="The points they agree to">
-          <PointListEditor points={form.notice.points} onChange={(points) => set('points', points)} addLabel="Add a point" />
+      <Section title={t('1 · The notice')} hint={t('Opens on confirm. The order stands either way.')}>
+        <Field label={t('The points they agree to')}>
+          <PointListEditor points={form.notice.points} onChange={(points) => set('points', points)} addLabel={t('Add a point')} />
         </Field>
       </Section>
 
-      <Section title="2 · Pay now, while the order runs" hint="Shown once each visit while the order runs and money is owed.">
-        <Field label="What they get for paying early">
-          <PointListEditor points={form.notice.benefits} onChange={(benefits) => set('benefits', benefits)} addLabel="Add a benefit" />
+      <Section title={t('2 · Pay now, while the order runs')} hint={t('Shown once each visit while the order runs and money is owed.')}>
+        <Field label={t('What they get for paying early')}>
+          <PointListEditor points={form.notice.benefits} onChange={(benefits) => set('benefits', benefits)} addLabel={t('Add a benefit')} />
         </Field>
       </Section>
 
@@ -93,7 +95,7 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
         onClick={() => save.mutate()}
         className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled"
       >
-        {save.isPending ? 'Saving...' : 'Save'}
+        {save.isPending ? t('Saving...') : t('Save')}
       </button>
     </div>
   );

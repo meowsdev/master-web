@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { adminOrdersService, AssignmentMode } from '@/services/admin-orders.service';
+import { translate } from '@/lib/i18n';
 
 /* Keys carry the admin's user id (AGENTS.md §7). */
 export function useAssignablePartners(adminId: string, orderId: string) {
@@ -32,12 +33,12 @@ export function useReassignOrder(adminId: string, orderId: string, onSent: () =>
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-reassignments', adminId, orderId] });
       void queryClient.invalidateQueries({ queryKey: ['order-status-log', orderId] });
-      toast.success(mode === 'OFFER' ? 'The offer was sent to the new partner. If they accept, the order goes to them.' : 'The partner was changed. The previous partner has been removed.');
+      toast.success(translate(mode === 'OFFER' ? 'The offer was sent to the new partner. If they accept, the order goes to them.' : 'The partner was changed. The previous partner has been removed.'));
       onSent();
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'The partner could not be changed');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('The partner could not be changed'));
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
     },
   });
@@ -50,12 +51,12 @@ export function useAssignOrder(adminId: string, orderId: string, onSent: () => v
       adminOrdersService.assign(orderId, partnerId, mode, visit),
     onSuccess: (result, { mode }) => {
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
-      toast.success(mode === 'OFFER' ? `The offer was sent to ${result.offeredCount ?? ''} partners. If nobody takes it, it goes to the next group.` : 'Order assigned to the partner');
+      toast.success(mode === 'OFFER' ? `${translate('The offer was sent to')} ${result.offeredCount ?? ''} ${translate('partners. If nobody takes it, it goes to the next group.')}` : translate('Order assigned to the partner'));
       onSent();
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not send the order');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not send the order'));
       // A "no longer waiting" answer means the list is stale.
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', adminId] });
     },

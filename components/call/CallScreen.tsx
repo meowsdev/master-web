@@ -19,6 +19,7 @@ import type { CallSummary } from '@/lib/call/call-types';
 import { useCall } from '@/hooks/useCall';
 import { PeerLinkState, useCallStore } from '@/store/useCallStore';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useT } from '@/lib/i18n';
 
 const roundButton = 'flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105';
 const smallRound = 'flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105';
@@ -143,6 +144,7 @@ function VideoTile({ stream, name, seed, photo, isCameraOff, isMine = false }: {
 }
 
 function PersonRow({ socketId }: { socketId: string }) {
+  const t = useT();
   const person = useCallStore((state) => state.peers[socketId]);
   const stream = useCallStore((state) => state.remoteStreams[socketId]);
   const linkState = useCallStore((state) => state.peerStates[socketId] ?? 'connecting');
@@ -154,26 +156,28 @@ function PersonRow({ socketId }: { socketId: string }) {
       <Avatar seed={person.userId} name={person.name} photo={person.photo} size={32} isSpeaking={isSpeaking && !person.muted} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-medium text-ink">{person.name}</span>
-        {note && <span className={`block text-[12px] font-medium ${linkState === 'failed' ? 'text-[#d64545]' : 'text-muted'}`}>{note}</span>}
+        {note && <span className={`block text-[12px] font-medium ${linkState === 'failed' ? 'text-[#d64545]' : 'text-muted'}`}>{t(note)}</span>}
       </span>
-      {person.muted && <HugeiconsIcon icon={MicOff01Icon} size={16} className="text-muted" aria-label="Muted" />}
+      {person.muted && <HugeiconsIcon icon={MicOff01Icon} size={16} className="text-muted" aria-label={t('Muted')} />}
     </li>
   );
 }
 
 /** The viewer as the card shows them: their own name and photo, marked "(you)". */
 function useMe() {
+  const t = useT();
   const user = useAuthStore((state) => state.user);
   const name = user?.name?.trim() || '';
   return {
     seed: user?.id ?? 'me',
     name: name || 'Y',
     photo: user?.profilePhoto ?? null,
-    label: name ? `${name} (you)` : 'You',
+    label: name ? `${name} (${t('you')})` : t('You'),
   };
 }
 
 function MeRow() {
+  const t = useT();
   const localStream = useCallStore((state) => state.localStream);
   const muted = useCallStore((state) => state.muted);
   const me = useMe();
@@ -182,7 +186,7 @@ function MeRow() {
     <li className="flex items-center gap-[10px]">
       <Avatar seed={me.seed} name={me.name} photo={me.photo} size={32} isSpeaking={isSpeaking && !muted} />
       <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink">{me.label}</span>
-      {muted && <HugeiconsIcon icon={MicOff01Icon} size={16} className="text-muted" aria-label="Muted" />}
+      {muted && <HugeiconsIcon icon={MicOff01Icon} size={16} className="text-muted" aria-label={t('Muted')} />}
     </li>
   );
 }
@@ -203,15 +207,17 @@ function useCallHeading(call: CallSummary): { name: string; photo?: string | nul
 }
 
 function useStatusLine(call: CallSummary, peerName?: string) {
+  const t = useT();
   const status = useCallStore((state) => state.status);
   const clock = useCallClock(call.startedAt);
-  if (status === 'reconnecting') return 'Reconnecting...';
-  if (status === 'connecting') return 'Connecting...';
-  if (status === 'outgoing') return call.mode === 'GROUP' ? 'Ringing...' : `Calling ${peerName ?? 'Support'}...`;
-  return clock ?? 'Connecting...';
+  if (status === 'reconnecting') return t('Reconnecting...');
+  if (status === 'connecting') return t('Connecting...');
+  if (status === 'outgoing') return call.mode === 'GROUP' ? t('Ringing...') : `${t('Calling')} ${peerName ?? t('Support')}...`;
+  return clock ?? t('Connecting...');
 }
 
 function CallControls({ size = 'large' }: { size?: 'large' | 'small' }) {
+  const t = useT();
   const { hangUp, toggleMute, toggleCamera } = useCall();
   const muted = useCallStore((state) => state.muted);
   const cameraOff = useCallStore((state) => state.cameraOff);
@@ -220,15 +226,15 @@ function CallControls({ size = 'large' }: { size?: 'large' | 'small' }) {
   const icon = size === 'large' ? 20 : 16;
   return (
     <>
-      <button type="button" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Mic on' : 'Mic off'} className={`${button} ${muted ? toggleOn : toggleOff}`}>
+      <button type="button" onClick={toggleMute} aria-label={muted ? t('Unmute') : t('Mute')} title={muted ? t('Mic on') : t('Mic off')} className={`${button} ${muted ? toggleOn : toggleOff}`}>
         <HugeiconsIcon icon={muted ? MicOff01Icon : Mic01Icon} size={icon} />
       </button>
       {canUseCamera && (
-        <button type="button" onClick={toggleCamera} aria-label={cameraOff ? 'Camera on' : 'Camera off'} title={cameraOff ? 'Camera on' : 'Camera off'} className={`${button} ${cameraOff ? toggleOn : toggleOff}`}>
+        <button type="button" onClick={toggleCamera} aria-label={cameraOff ? t('Camera on') : t('Camera off')} title={cameraOff ? t('Camera on') : t('Camera off')} className={`${button} ${cameraOff ? toggleOn : toggleOff}`}>
           <HugeiconsIcon icon={cameraOff ? VideoOffIcon : Video01Icon} size={icon} />
         </button>
       )}
-      <button type="button" onClick={hangUp} aria-label="End call" title="End call" className={`${button} ${endButton}`}>
+      <button type="button" onClick={hangUp} aria-label={t('End call')} title={t('End call')} className={`${button} ${endButton}`}>
         <HugeiconsIcon icon={CallEnd01Icon} size={size === 'large' ? 22 : 16} />
       </button>
     </>
@@ -236,6 +242,7 @@ function CallControls({ size = 'large' }: { size?: 'large' | 'small' }) {
 }
 
 function ActiveCallCard({ call }: { call: CallSummary }) {
+  const t = useT();
   const peers = useCallStore((state) => state.peers);
   const remoteStreams = useCallStore((state) => state.remoteStreams);
   const localStream = useCallStore((state) => state.localStream);
@@ -247,7 +254,7 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
   const me = useMe();
 
   return (
-    <div role="dialog" aria-label="Call" className={`${isVideo ? 'w-[420px]' : 'w-[340px]'} max-w-[calc(100vw-32px)] rounded-[16px] border border-line bg-white p-[16px] shadow-lg`}>
+    <div role="dialog" aria-label={t('Call')} className={`${isVideo ? 'w-[420px]' : 'w-[340px]'} max-w-[calc(100vw-32px)] rounded-[16px] border border-line bg-white p-[16px] shadow-lg`}>
       <div className="flex items-center gap-[12px]">
         <Avatar seed={heading.seed} name={heading.name} photo={heading.photo} size={44} />
         <div className="min-w-0 flex-1">
@@ -257,7 +264,7 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
             {call.mode === 'GROUP' && ` · ${others.length + 1} people`}
           </p>
         </div>
-        <button type="button" onClick={() => useCallStore.setState({ minimized: true })} aria-label="Minimize" title="Minimize" className={`${smallRound} ${toggleOff}`}>
+        <button type="button" onClick={() => useCallStore.setState({ minimized: true })} aria-label={t('Minimize')} title={t('Minimize')} className={`${smallRound} ${toggleOff}`}>
           <HugeiconsIcon icon={ArrowUp01Icon} size={16} />
         </button>
       </div>
@@ -287,20 +294,21 @@ function ActiveCallCard({ call }: { call: CallSummary }) {
 
 /** The call shrunk to a bar: still on top, still showing the time, mute and end. */
 function MinimizedCallBar({ call }: { call: CallSummary }) {
+  const t = useT();
   const heading = useCallHeading(call);
   const statusLine = useStatusLine(call, heading.name);
   const count = useCallStore((state) => Object.keys(state.peers).length + 1);
   return (
-    <div role="dialog" aria-label="Call" className="flex w-[340px] max-w-[calc(100vw-32px)] items-center gap-[8px] rounded-full border border-line bg-white py-[6px] pl-[14px] pr-[6px] shadow-lg">
+    <div role="dialog" aria-label={t('Call')} className="flex w-[340px] max-w-[calc(100vw-32px)] items-center gap-[8px] rounded-full border border-line bg-white py-[6px] pl-[14px] pr-[6px] shadow-lg">
       <span className="size-[10px] shrink-0 animate-pulse rounded-full bg-primary" />
-      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} className="min-w-0 flex-1 cursor-pointer text-left" title="Expand">
+      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} className="min-w-0 flex-1 cursor-pointer text-left" title={t('Expand')}>
         <span className="block truncate text-[13px] font-semibold text-ink">{heading.name}</span>
         <span className="block text-[12px] font-medium text-muted">
           {statusLine}
           {call.mode === 'GROUP' && ` · ${count} people`}
         </span>
       </button>
-      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} aria-label="Expand" title="Expand" className={`${smallRound} ${toggleOff}`}>
+      <button type="button" onClick={() => useCallStore.setState({ minimized: false })} aria-label={t('Expand')} title={t('Expand')} className={`${smallRound} ${toggleOff}`}>
         <HugeiconsIcon icon={ArrowDown01Icon} size={16} />
       </button>
       <CallControls size="small" />
@@ -309,21 +317,22 @@ function MinimizedCallBar({ call }: { call: CallSummary }) {
 }
 
 function IncomingCard({ call }: { call: CallSummary }) {
+  const t = useT();
   const { joinCall, declineCall } = useCall();
   return (
-    <div role="alertdialog" aria-label="Incoming call" className="flex w-[340px] max-w-[calc(100vw-32px)] items-center gap-[12px] rounded-[16px] border border-line bg-white p-[14px] shadow-lg">
+    <div role="alertdialog" aria-label={t('Incoming call')} className="flex w-[340px] max-w-[calc(100vw-32px)] items-center gap-[12px] rounded-[16px] border border-line bg-white p-[14px] shadow-lg">
       <Avatar seed={call.caller.userId} name={call.caller.name} photo={call.caller.photo} size={44} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-semibold text-ink">{call.caller.name}</p>
         <p className="truncate text-[13px] font-medium text-muted">
-          {call.kind === 'VIDEO' ? 'Video call' : 'Audio call'}
-          {call.mode === 'GROUP' ? ` · Group · ${call.title}` : ` · ${call.title}`}
+          {call.kind === 'VIDEO' ? t('Video call') : t('Audio call')}
+          {call.mode === 'GROUP' ? ` · ${t('Group')} · ${call.title}` : ` · ${call.title}`}
         </p>
       </div>
-      <button type="button" onClick={() => declineCall(call.id)} aria-label="Decline" title="Decline" className={`${roundButton} ${endButton} size-[40px]`}>
+      <button type="button" onClick={() => declineCall(call.id)} aria-label={t('Decline')} title={t('Decline')} className={`${roundButton} ${endButton} size-[40px]`}>
         <HugeiconsIcon icon={CallEnd01Icon} size={18} />
       </button>
-      <button type="button" onClick={() => void joinCall(call)} aria-label="Answer" title="Answer" className={`${roundButton} size-[40px] animate-pulse bg-primary text-white`}>
+      <button type="button" onClick={() => void joinCall(call)} aria-label={t('Answer')} title={t('Answer')} className={`${roundButton} size-[40px] animate-pulse bg-primary text-white`}>
         <HugeiconsIcon icon={call.kind === 'VIDEO' ? Video01Icon : CallIcon} size={18} />
       </button>
     </div>
@@ -370,6 +379,7 @@ function useRingTone(kind: 'incoming' | 'outgoing' | null) {
  * ended, for a moment. The call's sound plays from hidden <audio> elements outside the card.
  */
 export function CallScreen() {
+  const t = useT();
   const incoming = useCallStore((state) => state.incoming);
   const status = useCallStore((state) => state.status);
   const call = useCallStore((state) => state.call);
@@ -390,12 +400,12 @@ export function CallScreen() {
       ))}
       <div className="pointer-events-none fixed right-[16px] top-[16px] z-[1000] flex flex-col items-end gap-[8px] [&>*]:pointer-events-auto">
         {status === 'ended' && endedReason && (
-          <div className="w-[340px] max-w-[calc(100vw-32px)] rounded-[16px] border border-line bg-white px-[16px] py-[12px] text-[14px] font-semibold text-ink shadow-lg">{endedReason}</div>
+          <div className="w-[340px] max-w-[calc(100vw-32px)] rounded-[16px] border border-line bg-white px-[16px] py-[12px] text-[14px] font-semibold text-ink shadow-lg">{t(endedReason)}</div>
         )}
         {isInCall && call && audioBlocked && (
           <button type="button" onClick={() => callEngine.resumeAudio()} className="flex h-[40px] cursor-pointer items-center gap-[8px] rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white shadow-lg hover:bg-primary/90">
             <HugeiconsIcon icon={VolumeHighIcon} size={18} />
-            Turn on sound
+            {t('Turn on sound')}
           </button>
         )}
         {isInCall && call && (minimized ? <MinimizedCallBar call={call} /> : <ActiveCallCard call={call} />)}

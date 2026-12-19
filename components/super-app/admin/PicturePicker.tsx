@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { toast } from 'sonner';
 import { adminService } from '@/services/admin.service';
@@ -44,6 +44,7 @@ interface PicturePickerProps {
  * before (old icons included) keep showing as they are.
  */
 export function PicturePicker({ value, onChange, shape = 'circle', inherited, inheritedFrom }: PicturePickerProps) {
+  const t = useT();
   const fileInput = useRef<HTMLInputElement>(null);
   const [isBusy, setIsBusy] = useState(false);
   const look = SHAPES[shape];
@@ -68,7 +69,7 @@ export function PicturePicker({ value, onChange, shape = 'circle', inherited, in
         type="button"
         disabled={isBusy}
         onClick={() => fileInput.current?.click()}
-        aria-label={value ? 'Change picture' : 'Upload picture'}
+        aria-label={value ? t('Change picture') : t('Upload picture')}
         className={`relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden bg-surface disabled:cursor-wait ${look.frame}`}
       >
         {shown && isImageSource(shown) ? (
@@ -79,7 +80,7 @@ export function PicturePicker({ value, onChange, shape = 'circle', inherited, in
         ) : (
           <Skeleton className={`size-full ${look.skeleton}`} />
         )}
-        {isBusy && <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-[13px] font-semibold text-white">Uploading...</span>}
+        {isBusy && <span className="absolute inset-0 flex items-center justify-center bg-ink/40 text-[13px] font-semibold text-white">{t('Uploading...')}</span>}
       </button>
 
       {isInherited ? (
@@ -92,7 +93,7 @@ export function PicturePicker({ value, onChange, shape = 'circle', inherited, in
             onClick={() => onChange('')}
             className={`cursor-pointer font-semibold text-[#d64545] disabled:cursor-not-allowed disabled:opacity-50 ${look.isSmall ? 'self-start text-[12px]' : 'text-[13px]'}`}
           >
-            {inherited ? `Use the ${inheritedFrom ?? 'parent'} picture` : 'Remove picture'}
+            {inherited ? `${t('Use the')} ${inheritedFrom ?? t('parent')} ${t('picture')}` : t('Remove picture')}
           </button>
         )
       )}

@@ -5,6 +5,7 @@ import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { Order, OrderStatus } from '@/types/order.types';
 import { CanvasDialog } from '../CanvasDialog';
 import { matchesOrderListFilter } from '../order-list-filters';
+import { useT } from '@/lib/i18n';
 
 /**
  * A running order: one whose chat is open, so its people (and support) can talk and call inside it. The server's
@@ -34,19 +35,20 @@ export function runningOrdersChip(orders: Order[]): string {
  * With no running order this never shows and the call goes straight through.
  */
 export function SupportCallGateDialog({ onYes, onNo, onClose }: { onYes: () => void; onNo: () => void; onClose: () => void }) {
+  const t = useT();
   return (
-    <CanvasDialog label="Call support">
-      <div role="dialog" aria-modal="true" aria-label="Call support" className="relative w-full max-w-[320px] rounded-[16px] bg-white p-[20px] text-center text-ink shadow-xl">
-        <button type="button" onClick={onClose} aria-label="Close" className="absolute right-[12px] top-[12px] cursor-pointer text-muted hover:text-ink">
+    <CanvasDialog label={t('Call support')}>
+      <div role="dialog" aria-modal="true" aria-label={t('Call support')} className="relative w-full max-w-[320px] rounded-[16px] bg-white p-[20px] text-center text-ink shadow-xl">
+        <button type="button" onClick={onClose} aria-label={t('Close')} className="absolute right-[12px] top-[12px] cursor-pointer text-muted hover:text-ink">
           <HugeiconsIcon icon={Cancel01Icon} size={20} />
         </button>
-        <h3 className="px-[20px] text-[16px] font-semibold">Do you want to talk about an order?</h3>
+        <h3 className="px-[20px] text-[16px] font-semibold">{t('Do you want to talk about an order?')}</h3>
         <div className="mt-[16px] flex gap-[8px]">
           <button type="button" onClick={onNo} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink">
             No
           </button>
           <button type="button" onClick={onYes} autoFocus className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90">
-            Yes
+            {t('Yes')}
           </button>
         </div>
       </div>

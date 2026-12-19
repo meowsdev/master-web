@@ -39,7 +39,7 @@ export function usePayDueCash(userId: string | undefined, onDone?: () => void) {
       toast.success(translate('The cash deposit request went to the counselor. The due drops once they accept it.'));
       onDone?.();
     },
-    onError: (error) => toast.error(apiMessage(error, 'The request could not be sent')),
+    onError: (error) => toast.error(apiMessage(error, translate('The request could not be sent'))),
   });
 }
 
@@ -59,9 +59,9 @@ export function useDecideDueCash(staffId: string | undefined, orderId: string | 
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: ['partner-due-payments-staff', staffId] });
-      toast.success(result.status === 'CONFIRMED' ? "The cash was accepted and the partner's due has dropped" : 'The request was cancelled');
+      toast.success(translate(result.status === 'CONFIRMED' ? "The cash was accepted and the partner's due has dropped" : 'The request was cancelled'));
     },
-    onError: (error) => toast.error(apiMessage(error, 'It could not be saved')),
+    onError: (error) => toast.error(apiMessage(error, translate('It could not be saved'))),
   });
 }
 
@@ -93,9 +93,9 @@ export function useDueCashRequestSocket(staffId: string | undefined, onOpen: (or
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       toast.warning(translate('Cash deposit request'), {
-        description: `${alert.partnerName ?? 'Partner'}${alert.referenceCode ? ` · #${alert.referenceCode}` : ''} · ৳${alert.amount.toLocaleString('en-US')}`,
+        description: `${alert.partnerName ?? translate('Partner')}${alert.referenceCode ? ` · #${alert.referenceCode}` : ''} · ৳${alert.amount.toLocaleString('en-US')}`,
         duration: 15000,
-        action: { label: 'View', onClick: () => openRef.current(orderId) },
+        action: { label: translate('View'), onClick: () => openRef.current(orderId) },
       });
     };
     socket.on('dueCashRequest', handle);

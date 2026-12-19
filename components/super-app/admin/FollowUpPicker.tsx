@@ -38,7 +38,7 @@ export function FollowUpPicker({ order, onClose }: { order: Order; onClose: () =
       onClose();
     } catch (error) {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'The follow-up time could not be changed');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('The follow-up time could not be changed'));
     } finally {
       setIsSaving(false);
     }

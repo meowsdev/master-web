@@ -28,7 +28,7 @@ export function useModerateMember(adminId: string, memberId: string) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not complete the action');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not complete the action'));
     },
   });
 }
@@ -44,7 +44,7 @@ export function useSetPartnerDueLimit(adminId: string, memberId: string) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save the due limit');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save the due limit'));
     },
   });
 }
@@ -59,7 +59,7 @@ export function useSetPartnerCommission(adminId: string, memberId: string) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save the commission');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save the commission'));
     },
   });
 }
@@ -78,7 +78,7 @@ export function useChangeSpecialistPartner(adminId: string) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not change the partner');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not change the partner'));
     },
   });
 }
@@ -94,7 +94,7 @@ export function useSetPartnerOwnOrderCharge(adminId: string, memberId: string) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save the charge');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save the charge'));
     },
   });
 }
@@ -106,11 +106,11 @@ export function useSetPartnerAutoApprove(adminId: string, memberId: string) {
     mutationFn: (enabled: boolean) => adminMembersService.setAutoApprove(memberId, enabled),
     onSuccess: (details) => {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
-      toast.success(details.partner?.autoApproveRequests ? 'Auto-approval is on' : 'Auto-approval is off');
+      toast.success(translate(details.partner?.autoApproveRequests ? 'Auto-approval is on' : 'Auto-approval is off'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save'));
     },
   });
 }
@@ -122,11 +122,11 @@ function usePartnerSetupMutation<T>(adminId: string, memberId: string, run: (val
     mutationFn: run,
     onSuccess: (details) => {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
-      toast.success(done(details));
+      toast.success(translate(done(details)));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save'));
     },
   });
 }
@@ -171,7 +171,7 @@ export function useAddPartnerSpecialist(adminId: string, partnerUserId: string, 
       toast.success(`${specialist.name} ${translate('joined the partner’s team')}`);
       onAdded?.();
     },
-    onError: (error: unknown) => toast.error(apiMessage(error, 'It could not be added')),
+    onError: (error: unknown) => toast.error(apiMessage(error, translate('It could not be added'))),
   });
 }
 
@@ -185,6 +185,6 @@ export function useRemovePartnerSpecialist(adminId: string, partnerUserId: strin
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       toast.success(translate("The specialist was removed from this partner's team"));
     },
-    onError: (error: unknown) => toast.error(apiMessage(error, 'It could not be removed')),
+    onError: (error: unknown) => toast.error(apiMessage(error, translate('It could not be removed'))),
   });
 }

@@ -9,6 +9,7 @@ import { SITE_PAGES } from '../site-pages/site-page-list';
 import { User } from '@/types/auth.types';
 import { ClientSidebarTop } from '../../ClientSidebarTop';
 import { StaffSidebarHeader } from '../AdminProfileHeader';
+import { useT } from '@/lib/i18n';
 
 /*
  * The rail's settings tab (owner, 2026-12-07): the app's own content in one list, each opening its editor on the right.
@@ -25,6 +26,7 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
  * A new item of this kind (app content an admin edits) goes here as one more row.
  */
 export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: User; onOpened: () => void; onOpenAuth: () => void }) {
+  const t = useT();
   const { canEditPartnerTerms, canManageWelcomeBanner, canEditCompanyProfile } = useStaffPermissions();
   const openTarget = useOrderPanelStore((state) => state.orderId);
   const openKind = useOrderPanelStore((state) => state.kind);
@@ -57,8 +59,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canEditCompanyProfile && (
             <SettingRow
               icon={Building03Icon}
-              title="Company Profile"
-              hint="Logo, name, tagline"
+              title={t('Company Profile')}
+              hint={t('Logo, name, tagline')}
               isOpen={openKind === 'adminCompanyProfile'}
               onClick={() => open('adminCompanyProfile')}
             />
@@ -69,8 +71,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
               <SettingRow
                 key={key}
                 icon={COMPANY_SECTION_ICON[key]}
-                title={COMPANY_SECTIONS[key].name}
-                hint={COMPANY_SECTIONS[key].hint}
+                title={t(COMPANY_SECTIONS[key].name)}
+                hint={t(COMPANY_SECTIONS[key].hint)}
                 isOpen={openKind === 'adminCompanySection' && openTarget === key}
                 onClick={() => open('adminCompanySection', key)}
               />
@@ -78,8 +80,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canEditPartnerTerms && (
             <SettingRow
               icon={LegalDocument01Icon}
-              title="Partner terms"
-              hint="The rules a partner agrees to"
+              title={t('Partner terms')}
+              hint={t('The rules a partner agrees to')}
               isOpen={openKind === 'adminPartnerTerms'}
               onClick={() => open('adminPartnerTerms')}
             />
@@ -88,8 +90,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canEditCompanyProfile && (
             <SettingRow
               icon={Note01Icon}
-              title="After an order is confirmed"
-              hint="The advance offer and the client notice"
+              title={t('After an order is confirmed')}
+              hint={t('The advance offer and the client notice')}
               isOpen={openKind === 'adminOrderConfirmNotice'}
               onClick={() => open('adminOrderConfirmNotice')}
             />
@@ -98,8 +100,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canEditCompanyProfile && (
             <SettingRow
               icon={Link01Icon}
-              title="Link share card"
-              hint="The picture and words a shared link shows"
+              title={t('Link share card')}
+              hint={t('The picture and words a shared link shows')}
               isOpen={openKind === 'adminSiteMeta'}
               onClick={() => open('adminSiteMeta')}
             />
@@ -107,8 +109,8 @@ export function AdminSettingsSidebar({ user, onOpened, onOpenAuth }: { user: Use
           {canManageWelcomeBanner && (
             <SettingRow
               icon={Image01Icon}
-              title="Banner before login"
-              hint="What a visitor sees before logging in"
+              title={t('Banner before login')}
+              hint={t('What a visitor sees before logging in')}
               isOpen={openKind === 'adminWelcomeBanner'}
               onClick={() => open('adminWelcomeBanner')}
             />

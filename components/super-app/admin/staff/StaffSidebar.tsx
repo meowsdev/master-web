@@ -10,11 +10,13 @@ import { StaffSidebarHeader } from '../AdminProfileHeader';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { SidebarEmpty, SidebarScroll } from '../../SidebarList';
+import { useT } from '@/lib/i18n';
 /** The sidebar adds its own "All" chip first. */
 const FILTERS = ['Manager', 'Support', 'HR', 'Counselor', 'Closed'] as const;
 
 /* Admin's Staff tab: every office account (search, filter by position), + adds one, a row opens its details. */
 export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; onStaffOpened: () => void; onOpenAuth: () => void }) {
+  const t = useT();
   const { staff, isLoading } = useStaffAccounts(user.id);
   const openPanel = useOrderPanelStore((state) => state.open);
   const openId = useOrderPanelStore((state) => (state.kind === 'adminStaff' ? state.orderId : null));
@@ -42,14 +44,14 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
         onSelectFilterChip={setFilter}
         categoryNames={[...FILTERS]}
         isSearchCollapsed={false}
-        searchPlaceholder="Search by name or number..."
-        profileSlot={<StaffSidebarHeader user={user} action={{ label: 'Add a new staff member', onClick: () => openPanel(null, 'adminAddStaff') }} />}
+        searchPlaceholder={t('Search by name or number...')}
+        profileSlot={<StaffSidebarHeader user={user} action={{ label: t('Add a new staff member'), onClick: () => openPanel(null, 'adminAddStaff') }} />}
       />
 
       <SidebarScroll>
-        {!isLoading && <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">Staff in total: {visible.length.toLocaleString('en-GB')}</p>}
+        {!isLoading && <p className="px-[10px] pb-[4px] pt-[8px] text-[13px] font-semibold text-muted">{t('Staff in total:')} {visible.length.toLocaleString('en-GB')}</p>}
         {isLoading && <LoadingState />}
-        {!isLoading && visible.length === 0 && <SidebarEmpty>No staff member was found.</SidebarEmpty>}
+        {!isLoading && visible.length === 0 && <SidebarEmpty>{t('No staff member was found.')}</SidebarEmpty>}
         {visible.map((person) => {
           const name = person.name || person.mobileNumber;
           const isOff = person.status !== 'ACTIVE';
@@ -67,11 +69,11 @@ export function StaffSidebar({ user, onStaffOpened, onOpenAuth }: { user: User; 
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{name}</span>
-                  <span className={`shrink-0 text-[12px] font-semibold ${isOff ? 'text-[#d64545]' : 'text-primary'}`}>{isOff ? 'Closed' : STAFF_ROLE_LABEL[person.role] ?? person.role}</span>
+                  <span className={`shrink-0 text-[12px] font-semibold ${isOff ? 'text-[#d64545]' : 'text-primary'}`}>{isOff ? t('Closed') : t(STAFF_ROLE_LABEL[person.role] ?? person.role)}</span>
                 </span>
                 <span className="truncate text-[13px] font-medium text-muted">
                   {person.mobileNumber}
-                  {!person.isVerified && ' · has not logged in yet'}
+                  {!person.isVerified && ` · ${t('has not logged in yet')}`}
                 </span>
               </span>
             </button>

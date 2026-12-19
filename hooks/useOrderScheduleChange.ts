@@ -50,7 +50,7 @@ export function useOrderScheduleChange(order: Pick<Order, 'id' | 'orderStatus'>,
     mutationFn: (body: { scheduledDate: string; timeSlot?: string; reason?: string }) =>
       orderScheduleService.request(order.id, { ...body, ...(body.timeSlot ? {} : { timeSlot: undefined }) }),
     onSuccess: (change) => {
-      toast.success(change.state === 'APPROVED' ? 'The new schedule is in place' : 'The schedule change request was sent');
+      toast.success(translate(change.state === 'APPROVED' ? 'The new schedule is in place' : 'The schedule change request was sent'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, translate('The schedule could not be changed'))),
@@ -59,7 +59,7 @@ export function useOrderScheduleChange(order: Pick<Order, 'id' | 'orderStatus'>,
   const respond = useMutation({
     mutationFn: ({ id, approve, note }: { id: string; approve: boolean; note?: string }) => orderScheduleService.respond(id, { approve, note }),
     onSuccess: (_change, { approve }) => {
-      toast.success(approve ? 'The new schedule is agreed' : 'The request was declined');
+      toast.success(translate(approve ? 'The new schedule is agreed' : 'The request was declined'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, translate('The answer could not be sent'))),

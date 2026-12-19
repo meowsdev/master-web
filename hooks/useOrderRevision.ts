@@ -28,7 +28,7 @@ export function useOrderRevision(orderId: string) {
   const finish = useMutation({
     mutationFn: (body: FinishRevisionRequest) => orderCompletionService.finishRevision(orderId, body),
     onSuccess: (_result, body) => {
-      toast.success(body.paymentMode === 'ONLINE' ? 'A payment request was sent to the client.' : 'The revision is complete.');
+      toast.success(translate(body.paymentMode === 'ONLINE' ? 'A payment request was sent to the client.' : 'The revision is complete.'));
       void refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, translate('The revision could not be finished.'))),

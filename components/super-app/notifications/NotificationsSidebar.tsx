@@ -10,6 +10,7 @@ import { AppNotification } from '@/types/notification.types';
 import { ClientSidebarTop } from '../ClientSidebarTop';
 import { SupportAvatar } from '../support/SupportAvatar';
 import { SidebarScroll } from '../SidebarList';
+import { useT } from '@/lib/i18n';
 
 const ALL = 'All';
 const UNREAD = 'Unread';
@@ -38,6 +39,7 @@ export function NotificationsSidebar({
   onOpenOrderTab?: () => void;
   profileSlot?: React.ReactNode;
 }) {
+  const t = useT();
   const { items, isLoading, markRead, markAllRead } = useNotifications(true);
   const selectOrder = useOrderHistoryStore((state) => state.select);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(user.id));
@@ -91,7 +93,7 @@ export function NotificationsSidebar({
       />
 
       <div className="flex items-center justify-between gap-[8px] px-[16px] pb-[6px]">
-        <p className="text-[13px] font-semibold text-ink">Notifications</p>
+        <p className="text-[13px] font-semibold text-ink">{t('Notifications')}</p>
         {chipCounts[UNREAD] > 0 && (
           <button
             type="button"
@@ -99,7 +101,7 @@ export function NotificationsSidebar({
             disabled={markAllRead.isPending}
             className="cursor-pointer text-[12px] font-semibold text-primary disabled:text-faint"
           >
-            Mark all read
+            {t('Mark all read')}
           </button>
         )}
       </div>
@@ -108,7 +110,7 @@ export function NotificationsSidebar({
         {isLoading && <LoadingState />}
         {!isLoading && visible.length === 0 && (
           <p className="p-[24px] text-center text-[14px] font-medium leading-relaxed text-muted">
-            {items.length === 0 ? 'No notification yet.' : 'Nothing matched.'}
+            {items.length === 0 ? t('No notification yet.') : t('Nothing matched.')}
           </p>
         )}
         {visible.map((item) => (
@@ -125,7 +127,7 @@ export function NotificationsSidebar({
             <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
               <span className="flex items-start justify-between gap-[8px]">
                 <span className={`min-w-0 text-[14px] leading-snug tracking-[-0.3px] text-ink ${item.readAt ? 'font-medium' : 'font-semibold'}`}>{item.title}</span>
-                {!item.readAt && <span aria-label="Unread" className="mt-[6px] size-[8px] shrink-0 rounded-full bg-primary" />}
+                {!item.readAt && <span aria-label={t('Unread')} className="mt-[6px] size-[8px] shrink-0 rounded-full bg-primary" />}
               </span>
               {item.body && <span className="text-[13px] font-medium leading-snug text-muted">{item.body}</span>}
               <span className="text-[12px] font-medium text-faint">

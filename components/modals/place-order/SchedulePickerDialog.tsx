@@ -141,7 +141,7 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
         <div className="min-h-0 flex-1 overflow-y-auto px-[20px] py-[20px]">
           <p className="text-center text-[18px] font-semibold text-ink">{t(isDeadline ? 'By when must the work be finished?' : 'When do you want the service?')}</p>
           <p className="mt-[6px] text-center text-[13px] font-medium text-muted">
-            {t(isDeadline ? 'Pick the likely finish date - that is the deadline for the work' : 'Pick a date')}
+            {isDeadline ? t('Pick the likely finish date - that is the deadline for the work') : t('Pick a date')}
           </p>
 
           <div className="relative mt-[14px]">

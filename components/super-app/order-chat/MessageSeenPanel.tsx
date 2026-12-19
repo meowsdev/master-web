@@ -48,7 +48,7 @@ export function MessageSeenPanel({ onClose }: { onClose: () => void }) {
   const { seen, notSeen } = splitBySeen(people, target.messageAt, target.senderId);
 
   return (
-    <SidePanelShell title="Who has seen it" onClose={onClose}>
+    <SidePanelShell title={t('Who has seen it')} onClose={onClose}>
       <div className="flex flex-col gap-[18px] pb-[24px]">
         {/* Whose message this is: the office opens this on anyone's message, so it has to say. */}
         <p className="px-[8px] text-[12px] font-medium text-muted">

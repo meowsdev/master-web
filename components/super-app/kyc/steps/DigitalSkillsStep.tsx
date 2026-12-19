@@ -80,7 +80,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
                 maxLength={300}
                 inputMode="url"
                 aria-label={`${t('Link')} ${index + 1}`}
-                placeholder="https://..."
+                placeholder={t('https://...')}
                 className={fieldControlClass}
               />
             </OrderField>

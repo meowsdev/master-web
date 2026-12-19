@@ -86,7 +86,7 @@ export function PartnerOrderInfoCard({ order, actions, showParties = false }: Pa
           </OrderDetailLine>
         )}
         {/* Until a partner accepts, the partner on the order is only a stand-in, so nobody is named. */}
-        {showParties && !order.isAccepted && <OrderDetailLine icon={Store01Icon}>{t(isUnassigned ? 'Partner: Unassigned, no partner yet' : 'Partner: waiting for a partner to accept')}</OrderDetailLine>}
+        {showParties && !order.isAccepted && <OrderDetailLine icon={Store01Icon}>{isUnassigned ? t('Partner: Unassigned, no partner yet') : t('Partner: waiting for a partner to accept')}</OrderDetailLine>}
         {showParties && order.isAccepted && (
           <OrderDetailLine icon={Store01Icon}>
             {t('Partner')}: {order.partner?.companyName || order.partner?.user?.name || '—'}

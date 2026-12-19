@@ -136,7 +136,7 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
       <button
         type="button"
         onClick={toggle}
-        aria-label={t(isPlaying ? 'Pause voice message' : 'Play voice message')}
+        aria-label={isPlaying ? t('Pause voice message') : t('Play voice message')}
         className="flex size-[26px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-ink/5"
       >
         <HugeiconsIcon icon={isPlaying ? PauseIcon : PlayIcon} size={20} fill="currentColor" />

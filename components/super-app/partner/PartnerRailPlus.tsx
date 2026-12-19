@@ -3,6 +3,7 @@
 import { usePartnerWallet } from '@/hooks/usePartnerWallet';
 import { newOrderMenu } from '@/lib/new-order-menu';
 import { PlusMenuButton } from '../PlusMenuButton';
+import { useT } from '@/lib/i18n';
 
 /*
  * The partner's + on the rail, right above the profile picture (owner, 2026-12-09). It shows only while a due is open:
@@ -10,7 +11,8 @@ import { PlusMenuButton } from '../PlusMenuButton';
  * header (PartnerProfileHeader) and this one hides, so there is always exactly one.
  */
 export function PartnerRailPlus({ userId }: { userId: string }) {
+  const t = useT();
   const { dueAmount, isLoaded } = usePartnerWallet(userId);
   if (!isLoaded || dueAmount <= 0) return null;
-  return <PlusMenuButton items={newOrderMenu('partnerOrder', true)} label="New order or quotation" opens="right" tone="warm" size="rail" />;
+  return <PlusMenuButton items={newOrderMenu('partnerOrder', true)} label={t('New order or quotation')} opens="right" tone="warm" size="rail" />;
 }

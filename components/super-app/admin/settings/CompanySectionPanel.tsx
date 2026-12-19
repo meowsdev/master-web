@@ -6,6 +6,7 @@ import { CompanyReviewsManager } from '@/components/modals/profile/CompanyProfil
 import { CompanyShowcaseEditor, ShowcasePart } from '@/components/modals/profile/CompanyShowcaseEditor';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
+import { useT } from '@/lib/i18n';
 
 /*
  * Parts of the company profile, each its own row in Settings (owner, 2026-12-07: taken out of the one long company
@@ -45,21 +46,23 @@ export const isCompanySectionKey = (value: string | null): value is CompanySecti
 
 /** Hotline and social media links (company profile), shown inside the Contact Us page editor. */
 export function CompanyContactEditor() {
+  const t = useT();
   const { data, isLoading, isError } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get });
   if (isLoading) return <LoadingState />;
-  if (isError || !data) return <p className="text-[14px] font-medium text-[#d64545]">The hotline and social media could not be fetched.</p>;
+  if (isError || !data) return <p className="text-[14px] font-medium text-[#d64545]">{t('The hotline and social media could not be fetched.')}</p>;
   return (
     <CompanyShowcaseEditor
       key={JSON.stringify(data.showcase ?? null)}
       profile={data}
       parts={['hotline', 'social']}
-      title="Hotline and social media"
-      hint="Shown in Support. No link, no icon. Saves on its own."
+      title={t('Hotline and social media')}
+      hint={t('Shown in Support. No link, no icon. Saves on its own.')}
     />
   );
 }
 
 export function CompanySectionPanel({ section, onClose }: { section: CompanySectionKey; onClose: () => void }) {
+  const t = useT();
   const info = COMPANY_SECTIONS[section];
   const { data, isLoading, isError } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, enabled: section !== 'REVIEWS' });
 
@@ -71,7 +74,7 @@ export function CompanySectionPanel({ section, onClose }: { section: CompanySect
         ) : (
           <>
             {isLoading && <LoadingState />}
-            {isError && <p className="text-[14px] font-medium text-[#d64545]">The company profile could not be fetched.</p>}
+            {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('The company profile could not be fetched.')}</p>}
             {/* Keyed by the saved showcase, so the form starts from the newest saved values. */}
             {data && <CompanyShowcaseEditor key={JSON.stringify(data.showcase ?? null)} profile={data} parts={info.parts} title={info.name} hint={info.note} />}
           </>

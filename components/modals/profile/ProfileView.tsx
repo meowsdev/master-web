@@ -16,6 +16,7 @@ import { PartnerOfferingsView } from '@/components/modals/profile/PartnerOfferin
 import { User, UserRole } from '@/types/auth.types';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
+import { useT } from '@/lib/i18n';
 /** Staff accounts have no orders or reviews, so their profile shows only the details. */
 const ROLES_WITH_STATS: string[] = [UserRole.CLIENT, UserRole.PARTNER, UserRole.SPECIALIST];
 
@@ -43,6 +44,7 @@ export function ProfilePhoto({
    */
   isLogo?: boolean;
 }) {
+  const t = useT();
   const fileInput = useRef<HTMLInputElement>(null);
   // A link that does not load (a deleted upload, a host that is down) must not leave the alt text sitting on the
   // page: it falls back to the same skeleton as a picture that was never uploaded.
@@ -51,7 +53,7 @@ export function ProfilePhoto({
   const picture = photoUrl && !hasFailed ? (
     <Image
       src={photoUrl}
-      alt={isLogo ? 'Company logo' : 'Profile photo'}
+      alt={isLogo ? t('Company logo') : t('Profile photo')}
       width={120}
       height={120}
       unoptimized
@@ -96,7 +98,7 @@ export function ProfilePhoto({
             isUploading ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100 pointer-coarse:bg-ink/25'
           }`}
         >
-          {isUploading ? <span className="text-[13px] font-semibold">Uploading...</span> : <HugeiconsIcon icon={CameraAdd01Icon} size={34} strokeWidth={1.8} />}
+          {isUploading ? <span className="text-[13px] font-semibold">{t('Uploading...')}</span> : <HugeiconsIcon icon={CameraAdd01Icon} size={34} strokeWidth={1.8} />}
         </span>
       </button>
       <input
@@ -125,10 +127,11 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 /*
  * The signed-in person's profile, read-only: the same fields as Edit Profile (so nothing looks different;
- * the edit icon sits beside the photo), and below it what they have done here, the way a marketplace profile shows it: completed
+ * the edit icon sits on the photo), and below it what they have done here, the way a marketplace profile shows it: completed
  * orders, rating, money spent (client) or earned (partner, specialist), and the reviews about them.
  */
 export function ProfileView({ user }: { user: User }) {
+  const t = useT();
   const hasStats = ROLES_WITH_STATS.includes(user.role);
   const { districts, upazilas } = useLocationOptions(user.districtId ?? null);
   const districtName = districts.find((district) => district.id === user.districtId)?.name ?? '';
@@ -138,16 +141,16 @@ export function ProfileView({ user }: { user: User }) {
   return (
     <>
       <div className="flex w-full flex-col items-center gap-[48px]">
-        <AuthField icon={UserIcon} type="text" value={user.name ?? ''} placeholder="Full name" readOnly />
-        <AuthField icon={AtSign} type="text" value={user.username ?? ''} placeholder="Username" readOnly />
+        <AuthField icon={UserIcon} type="text" value={user.name ?? ''} placeholder={t('Full name')} readOnly />
+        <AuthField icon={AtSign} type="text" value={user.username ?? ''} placeholder={t('Username')} readOnly />
         <PhoneNumberField value={user.mobileNumber} onChange={() => undefined} readOnly trailing={<Check className="size-[24px] shrink-0 text-primary" strokeWidth={1.5} />} />
-        <AuthField icon={BadgeCheck} type="text" value={districtName} placeholder="District" readOnly />
-        <AuthField icon={MapPin} type="text" value={upazilaName} placeholder="Upazila" readOnly />
+        <AuthField icon={BadgeCheck} type="text" value={districtName} placeholder={t('District')} readOnly />
+        <AuthField icon={MapPin} type="text" value={upazilaName} placeholder={t('Upazila')} readOnly />
         {/* Saved from the last order; the Place Order form starts with it. */}
-        <AuthField icon={Home} type="text" value={savedAddress} placeholder="Detail Address" readOnly />
+        <AuthField icon={Home} type="text" value={savedAddress} placeholder={t('Detail Address')} readOnly />
       </div>
 
-      {/* A partner sees what they offer and where, read-only; the edit icon opens the editable sections. */}
+      {/* A partner sees what they offer and where, read-only; the edit icon on the photo opens the editable sections. */}
       {user.role === UserRole.PARTNER && <PartnerOfferingsView userId={user.id} />}
 
       {hasStats && <ProfileStats user={user} />}
@@ -156,27 +159,28 @@ export function ProfileView({ user }: { user: User }) {
 }
 
 function ProfileStats({ user }: { user: User }) {
+  const t = useT();
   const { data, isLoading, isError } = useMyReviews(user.id);
   const isClient = user.role === UserRole.CLIENT;
-  const amountLabel = isClient ? 'Total spent' : user.role === UserRole.SPECIALIST ? 'Total earned from work' : 'Total earned';
+  const amountLabel = isClient ? 'Total spent' : user.role === UserRole.SPECIALIST ? t('Total earned from work') : t('Total earned');
 
   return (
     <section className="flex w-full flex-col gap-[16px]">
-      <h4 className="text-[16px] font-semibold tracking-[-0.32px] text-ink">Activity</h4>
+      <h4 className="text-[16px] font-semibold tracking-[-0.32px] text-ink">{t('Activity')}</h4>
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">The details could not be loaded.</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('The details could not be loaded.')}</p>}
       {data && (
         <>
           <div className="grid grid-cols-3 gap-[8px]">
-            <Stat value={String(data.completedOrders)} label="Completed orders" />
+            <Stat value={String(data.completedOrders)} label={t('Completed orders')} />
             <Stat value={data.rating > 0 ? `★ ${data.rating.toFixed(1)}` : 'New'} label={`Rating (${data.count})`} />
             <Stat value={formatTaka(data.totalAmount)} label={amountLabel} />
           </div>
 
           <h4 className="pt-[8px] text-[16px] font-semibold tracking-[-0.32px] text-ink">
-            {isClient ? 'Reviews from partners' : 'Reviews from clients'}
+            {isClient ? t('Reviews from partners') : t('Reviews from clients')}
           </h4>
-          <ReviewList reviews={data.reviews} emptyText="No reviews yet" />
+          <ReviewList reviews={data.reviews} emptyText={t('No reviews yet')} />
         </>
       )}
     </section>

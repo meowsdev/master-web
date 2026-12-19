@@ -45,9 +45,9 @@ export function ClientRatingCard({ order, userId }: { order: Order; userId: stri
   if (order.orderStatus !== OrderStatus.COMPLETED || !saved) return null;
 
   if (saved.rating !== null) {
-    const by = saved.ratedBy && !saved.ratedBy.isMe ? (saved.ratedBy.name ?? t(saved.ratedBy.role === 'SPECIALIST' ? 'Your specialist' : 'The partner')) : null;
+    const by = saved.ratedBy && !saved.ratedBy.isMe ? (saved.ratedBy.name ?? saved.ratedBy.role === 'SPECIALIST' ? t('Your specialist') : t('The partner')) : null;
     return (
-      <ReviewCardShell title="Rating given to the client" hint={by ? `${by} ${t('gave the rating.')}` : undefined}>
+      <ReviewCardShell title={t('Rating given to the client')} hint={by ? `${by} ${t('gave the rating.')}` : undefined}>
         <StarRow value={saved.rating!} />
         <ReviewComment text={saved.comment} />
         <ReviewWindowNote order={order} isMineGiven other="the client" />
@@ -56,20 +56,20 @@ export function ClientRatingCard({ order, userId }: { order: Order; userId: stri
   }
 
   if (!isReviewOpen(order)) {
-    return <ReviewCardShell title="Rate the client" hint="The time to rate on this order has passed." />;
+    return <ReviewCardShell title={t('Rate the client')} hint={t('The time to rate on this order has passed.')} />;
   }
 
   return (
     <ReviewCardShell
-      title="Rate the client"
+      title={t('Rate the client')}
       hint={
         order.counterpartReviewed
           ? 'The client has reviewed you. Once you rate them, both are shown.'
           : 'Either the partner or the specialist can give it.'
       }
-      footer={<ReviewSubmitButton label={submit.isPending ? 'Sending...' : 'Send the rating'} disabled={rating === 0 || submit.isPending} onClick={() => submit.mutate()} />}
+      footer={<ReviewSubmitButton label={submit.isPending ? t('Sending...') : t('Send the rating')} disabled={rating === 0 || submit.isPending} onClick={() => submit.mutate()} />}
     >
-      <StarRow value={rating} onChange={setRating} label="Client rating" />
+      <StarRow value={rating} onChange={setRating} label={t('Client rating')} />
       <ReviewCommentInput value={comment} onChange={setComment} maxLength={300} />
       <ReviewWindowNote order={order} isMineGiven={false} other="the client" />
     </ReviewCardShell>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogAdminService } from '@/services/catalog-admin.service';
 import { toast } from 'sonner';
@@ -31,6 +31,7 @@ interface DraftFaq {
  * its details panel opens so the rest can be added there.
  */
 export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const selectMainService = useAdminCatalogStore((state) => state.selectMainService);
   const openMainService = useCatalogPanelStore((state) => state.openMainService);
@@ -76,7 +77,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
             ...(content.details ? { details: content.details } : {}),
           });
         } catch {
-          failed.push('Overview / How to Order / Details');
+          failed.push(t('Overview / How to Order / Details'));
         }
       }
 
@@ -106,7 +107,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
   });
 
   return (
-    <SidePanelShell title="New main service" onClose={onClose}>
+    <SidePanelShell title={t('New main service')} onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -117,11 +118,11 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
         <PicturePicker value={picture} onChange={setPicture} />
 
         <OrderField icon={Wrench01Icon}>
-          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Main service name" className={fieldControlClass} />
+          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Main service name')} className={fieldControlClass} />
         </OrderField>
         <OrderField icon={Layers01Icon}>
           <select value={groupId} onChange={(event) => setGroupId(event.target.value)} className={`${fieldControlClass} cursor-pointer appearance-none`}>
-            <option value="">Category (top bar)</option>
+            <option value="">{t('Category (top bar)')}</option>
             {/*
               * The category decides which of the two tabs the main service lands in (docs/digital-service.md), so the
               * tab is never picked by hand; a digital category says so here.
@@ -129,40 +130,40 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
             {groups.map((group) => (
               <option key={group.id} value={group.id}>
                 {group.name}
-                {group.kind === 'DIGITAL' ? ' · Digital' : ''}
+                {group.kind === 'DIGITAL' ? ` · ${t('Digital')}` : ''}
               </option>
             ))}
           </select>
         </OrderField>
 
         <section className="mt-[28px] flex flex-col gap-[10px]">
-          <TabHeading title="Overview" hint="One per line. Shows on every package." />
+          <TabHeading title={t('Overview')} hint={t('One per line. Shows on every package.')} />
           <label className="flex flex-col gap-[4px]">
             <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> Included
+              <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> {t('Included')}
             </span>
-            <textarea value={includedText} onChange={(event) => setIncludedText(event.target.value)} rows={3} placeholder={'filter cleaning\ngas pressure check'} className={inputClass} />
+            <textarea value={includedText} onChange={(event) => setIncludedText(event.target.value)} rows={3} placeholder={t('filter cleaning\ngas pressure check')} className={inputClass} />
           </label>
           <label className="flex flex-col gap-[4px]">
             <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
-              <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> Excluded
+              <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> {t('Excluded')}
             </span>
-            <textarea value={excludedText} onChange={(event) => setExcludedText(event.target.value)} rows={2} placeholder={'price of parts'} className={inputClass} />
+            <textarea value={excludedText} onChange={(event) => setExcludedText(event.target.value)} rows={2} placeholder={t('price of parts')} className={inputClass} />
           </label>
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="How to Order" hint="One step per line (max 10). Empty = default steps." />
-          <textarea value={howToOrderText} onChange={(event) => setHowToOrderText(event.target.value)} rows={3} placeholder={'choose the service\ngive address and time\nconfirm the order'} className={inputClass} />
+          <TabHeading title={t('How to Order')} hint={t('One step per line (max 10). Empty = default steps.')} />
+          <textarea value={howToOrderText} onChange={(event) => setHowToOrderText(event.target.value)} rows={3} placeholder={t('choose the service\ngive address and time\nconfirm the order')} className={inputClass} />
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="Details" hint="Shows on every package." />
-          <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={5} maxLength={10000} placeholder="What it is, how it is done, how long it takes" className={inputClass} />
+          <TabHeading title={t('Details')} hint={t('Shows on every package.')} />
+          <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={5} maxLength={10000} placeholder={t('What it is, how it is done, how long it takes')} className={inputClass} />
         </section>
 
         <section className="mt-[24px] flex flex-col gap-[10px]">
-          <TabHeading title="FAQ" hint="Shown on every package of this service" />
+          <TabHeading title="FAQ" hint={t('Shown on every package of this service')} />
           {faqs.map((faq, index) => (
             <div key={index} className="flex items-start gap-[8px] rounded-[8px] bg-surface p-[10px]">
               <div className="min-w-0 flex-1">
@@ -171,7 +172,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
               </div>
               <button
                 type="button"
-                aria-label="Remove FAQ"
+                aria-label={t('Remove FAQ')}
                 onClick={() => setFaqs((current) => current.filter((_, at) => at !== index))}
                 className="cursor-pointer rounded-full p-[4px] text-[#d64545] hover:bg-[#fdecec]"
               >
@@ -179,8 +180,8 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
               </button>
             </div>
           ))}
-          <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={300} placeholder="Question" className={inputClass} />
-          <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} rows={2} maxLength={5000} placeholder="Answer" className={inputClass} />
+          <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={300} placeholder={t('Question')} className={inputClass} />
+          <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} rows={2} maxLength={5000} placeholder={t('Answer')} className={inputClass} />
           <button
             type="button"
             onClick={addFaq}
@@ -197,7 +198,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
             disabled={!name.trim() || !groupId || create.isPending}
             className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {create.isPending ? 'Creating...' : 'Create main service'}
+            {create.isPending ? t('Creating...') : t('Create main service')}
           </button>
         </div>
       </form>

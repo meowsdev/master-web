@@ -115,7 +115,7 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
     const voiceMsg: ChatMessage = {
       id: 'vmsg-' + Date.now(),
       sender: 'me',
-      text: '🎙️ Voice note (0:14)',
+      text: translate('🎙️ Voice note (0:14)'),
       time: currentTime,
       status: 'read',
     };

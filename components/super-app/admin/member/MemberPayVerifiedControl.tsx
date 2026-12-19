@@ -2,6 +2,7 @@
 
 import { useSetPayVerified } from '@/hooks/useAdminMember';
 import { Section } from './MemberParts';
+import { useT } from '@/lib/i18n';
 
 interface MemberPayVerifiedControlProps {
   adminId: string;
@@ -19,19 +20,20 @@ interface MemberPayVerifiedControlProps {
  * panel sees the state; only an admin changes it.
  */
 export function MemberPayVerifiedControl({ adminId, memberId, isVerified, isOn, canChange }: MemberPayVerifiedControlProps) {
+  const t = useT();
   const save = useSetPayVerified(adminId, memberId);
 
   return (
-    <Section title="Verification">
+    <Section title={t('Verification')}>
       <div className="flex items-center justify-between gap-[12px]">
         <span className="flex flex-col">
-          <span className="text-[14px] font-semibold text-ink">Paid verification (blue tick)</span>
+          <span className="text-[14px] font-semibold text-ink">{t('Paid verification (blue tick)')}</span>
           <span className="text-[12px] font-medium leading-relaxed text-muted">
             {!isVerified
-              ? 'Their number is not verified by OTP yet, so no tick is shown beside their name, paid or not.'
+              ? t('Their number is not verified by OTP yet, so no tick is shown beside their name, paid or not.')
               : isOn
-                ? 'On · a blue tick shows beside their name everywhere.'
-                : 'Off · a black tick shows beside their name (number verified only).'}
+                ? t('On · a blue tick shows beside their name everywhere.')
+                : t('Off · a black tick shows beside their name (number verified only).')}
           </span>
         </span>
         {canChange && (
@@ -39,11 +41,11 @@ export function MemberPayVerifiedControl({ adminId, memberId, isVerified, isOn, 
             type="button"
             role="switch"
             aria-checked={isOn}
-            aria-label="Paid verification"
+            aria-label={t('Paid verification')}
             disabled={save.isPending}
             onClick={() => save.mutate(!isOn)}
             className="relative h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            title={isOn ? 'Tap to turn paid verification off' : 'Tap to turn paid verification on'}
+            title={isOn ? t('Tap to turn paid verification off') : t('Tap to turn paid verification on')}
           >
             <span className={`absolute inset-0 rounded-full ${isOn ? 'bg-primary' : 'bg-muted/40'}`} />
             <span className={`absolute top-[3px] size-[16px] rounded-full bg-white shadow transition-all ${isOn ? 'left-[21px]' : 'left-[3px]'}`} />

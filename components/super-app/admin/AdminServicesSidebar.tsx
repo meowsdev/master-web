@@ -23,18 +23,19 @@ import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { ServiceKindTabs, kindOf } from '../ServiceKindTabs';
 import type { ServiceKind } from '@/types/catalog.types';
 import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
+import { useT } from '@/lib/i18n';
 
 const NO_CATEGORY = 'No category';
 
 /* A main service clients cannot see yet (hidden, or in no category), shaped like a list row. */
-function hiddenEntry(main: AdminMainEntry): Service {
+function hiddenEntry(main: AdminMainEntry, t: (text: string) => string): Service {
   const now = new Date(0).toISOString();
   return {
     id: main.id,
     categoryId: main.id,
     kind: main.kind ?? 'HOME',
     name: main.name,
-    description: main.group ? 'Hidden' : NO_CATEGORY,
+    description: main.group ? t('Hidden') : t(NO_CATEGORY),
     isFixedPrice: false,
     basePrice: 0,
     isActive: false,
@@ -48,6 +49,7 @@ function hiddenEntry(main: AdminMainEntry): Service {
 
 /* The "Add" chip: opens the same box as Edit, for the new category's name and icon, in the open tab. */
 function AddCategoryChip({ kind }: { kind: ServiceKind }) {
+  const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   // The same chip as the filters beside it.
   const chipClass = filterChipClass(false);
@@ -55,7 +57,7 @@ function AddCategoryChip({ kind }: { kind: ServiceKind }) {
   return (
     <>
       <button type="button" onClick={() => setIsOpen(true)} className={`${chipClass} cursor-pointer hover:bg-surface`}>
-        Add
+        {t('Add')}
       </button>
       {isOpen && <CategoryFormDialog kind={kind} onClose={() => setIsOpen(false)} />}
     </>
@@ -69,6 +71,7 @@ function AddCategoryChip({ kind }: { kind: ServiceKind }) {
  * the main services clients cannot see yet at the end.
  */
 export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { user: User; onServiceOpened: () => void; onOpenAuth: () => void }) {
+  const t = useT();
   const { data: publicEntries = [], isLoading } = useQuery<Service[]>({
     queryKey: ['super-app-services'],
     queryFn: async () => (await catalogService.getMainServices()).map(mainServiceToEntry),
@@ -91,8 +94,8 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
 
   const entries = useMemo(() => {
     const shown = new Set(publicEntries.map((entry) => entry.id));
-    return [...publicEntries, ...mains.filter((main) => !shown.has(main.id)).map(hiddenEntry)];
-  }, [publicEntries, mains]);
+    return [...publicEntries, ...mains.filter((main) => !shown.has(main.id)).map((main) => hiddenEntry(main, t))];
+  }, [publicEntries, mains, t]);
   const hasUngrouped = mains.some((main) => !main.group);
   /*
    * Home & Field keeps every chip it always had. Digital shows only the chips that hold a digital main service, so
@@ -158,13 +161,13 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
             : undefined
         }
         isSearchCollapsed={false}
-        searchPlaceholder="Search services..."
-        profileSlot={<StaffSidebarHeader user={user} action={canEdit ? { label: 'New main service', onClick: newMainService } : undefined} />}
+        searchPlaceholder={t('Search services...')}
+        profileSlot={<StaffSidebarHeader user={user} action={canEdit ? { label: t('New main service'), onClick: newMainService } : undefined} />}
       />
 
       <SidebarScroll bottom="24px">
-        {isLoading && <SidebarLoading>Loading services...</SidebarLoading>}
-        {!isLoading && visibleEntries.length === 0 && <SidebarEmpty>No services match.</SidebarEmpty>}
+        {isLoading && <SidebarLoading>{t('Loading services...')}</SidebarLoading>}
+        {!isLoading && visibleEntries.length === 0 && <SidebarEmpty>{t('No services match.')}</SidebarEmpty>}
         {visibleEntries.map((entry) => (
           <div key={entry.id} className={entry.isActive ? '' : 'opacity-60'}>
             <ServiceListItem service={entry} isSelected={entry.id === selectedId} onSelect={select} isDarkMode={false} />
@@ -177,7 +180,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
           className="mx-auto mt-[16px] flex h-[40px] cursor-pointer items-center gap-[6px] rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
-          Add New Services
+          {t('Add New Services')}
         </button>
         )}
       </SidebarScroll>

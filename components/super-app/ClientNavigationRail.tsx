@@ -87,7 +87,7 @@ export function ClientNavigationRail({
         // Disabled for guests is a UI hint only; the orders API itself rejects unauthenticated requests.
         <RailIconButton
           icon={ShoppingBag02Icon}
-          label={t(isAuthenticated ? 'My Orders & History' : 'Log in to view your orders')}
+          label={isAuthenticated ? t('My Orders & History') : t('Log in to view your orders')}
           isActive={selection === 'ORDERS'}
           onClick={() => onSelectTab('ORDERS')}
           disabled={!isAuthenticated}

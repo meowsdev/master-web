@@ -25,7 +25,7 @@ export function useSetCounselorPaused(userId?: string | null) {
     mutationFn: ({ counselorId, isPaused }: { counselorId: string; isPaused: boolean }) => orderCounselorService.setPaused(counselorId, isPaused),
     onSuccess: (_saved, { isPaused }) => {
       void queryClient.invalidateQueries({ queryKey: listKey(userId) });
-      toast.success(isPaused ? 'You will not get new orders from now on' : 'You will get new orders again');
+      toast.success(translate(isPaused ? 'You will not get new orders from now on' : 'You will get new orders again'));
     },
     onError: () => toast.error(translate('Not saved, please try again')),
   });
@@ -42,6 +42,6 @@ export function useHandoverOrder(userId?: string | null) {
       void queryClient.invalidateQueries({ queryKey: ['order-counselor-history', orderId] });
       toast.success(translate('The order was handed over'));
     },
-    onError: (error: { response?: { data?: { message?: string } } }) => toast.error(error.response?.data?.message ?? 'The handover failed, please try again'),
+    onError: (error: { response?: { data?: { message?: string } } }) => toast.error(error.response?.data?.message ?? translate('The handover failed, please try again')),
   });
 }

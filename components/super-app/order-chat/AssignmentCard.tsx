@@ -45,7 +45,7 @@ export function AssignmentCard({ order }: { order: Order }) {
   const card = order.assignmentCard;
   if (!card) return null;
   const detail = order.bookingDetail;
-  const roleLabel = t(card.role === 'SPECIALIST' ? 'Specialist' : 'Partner');
+  const roleLabel = card.role === 'SPECIALIST' ? t('Specialist') : t('Partner');
 
   return (
     <article className="w-full max-w-[420px] rounded-[20px] bg-white p-[16px]">

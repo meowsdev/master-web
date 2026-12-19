@@ -41,7 +41,7 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
       <input
         value={link}
         onChange={(event) => setLink(event.target.value.slice(0, 500))}
-        placeholder="https://drive.google.com/..."
+        placeholder={t('https://drive.google.com/...')}
         aria-label={t('Work link')}
         className="w-full rounded-[10px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
       />
@@ -66,7 +66,7 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
           }}
           className={`${chatActionClass} flex-1`}
         >
-          {t(isSending ? 'Sending...' : 'Send')}
+          {isSending ? t('Sending...') : t('Send')}
         </button>
         <button type="button" onClick={() => setIsOpen(false)} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-line bg-white text-[14px] font-medium text-muted">
           {t('Cancel')}

@@ -16,6 +16,7 @@ import { supportUnreadKey, useMySupportThread, useSupportUnreadForStaff } from '
 import { notificationsKey, notificationsUnreadKey } from './useNotifications';
 import { AppNotification } from '@/types/notification.types';
 import { roleLabelsFor } from '@/lib/role-labels';
+import { translate } from '@/lib/i18n';
 
 interface ChatNotificationsProps {
   userId?: string | null;
@@ -75,9 +76,9 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       // The chat is open and in front: it marks the message read itself; no alert.
       if (alert.orderId && useOpenChatStore.getState().orderId === alert.orderId && isWatching()) return;
 
-      const who = [alert.senderName, alert.senderRole ? ROLE_LABEL[alert.senderRole] : null].filter(Boolean).join(' · ');
+      const who = [alert.senderName, alert.senderRole ? translate(ROLE_LABEL[alert.senderRole]) : null].filter(Boolean).join(' · ');
       const where = [alert.orderRef ? `#${alert.orderRef}` : null, alert.serviceName].filter(Boolean).join(' · ');
-      const title = `💬 ${who || 'New message'}`;
+      const title = `💬 ${who || translate('New message')}`;
       playSound('receive');
       toast(title, { description: where ? `${where}: ${alert.preview}` : alert.preview, duration: 8000 });
       showSystemNotification(where ? `${title} (${where})` : title, alert.preview, alert.orderId ?? alert.conversationId);
@@ -95,9 +96,9 @@ export function useChatNotifications({ userId, playSound }: ChatNotificationsPro
       if (useOpenChatStore.getState().supportThreadId === alert.threadId && isWatching()) return;
 
       // Staff see who wrote and from which list; members only ever see "Support".
-      const who = alert.fromSupport ? 'Support' : [alert.memberName, alert.memberRole ? ROLE_LABEL[alert.memberRole] : null].filter(Boolean).join(' · ') || 'New message';
+      const who = alert.fromSupport ? translate('Support') : [alert.memberName, alert.memberRole ? translate(ROLE_LABEL[alert.memberRole]) : null].filter(Boolean).join(' · ') || translate('New message');
       const title = `💬 ${who}`;
-      const description = alert.fromSupport ? alert.preview : `Support chat: ${alert.preview}`;
+      const description = alert.fromSupport ? alert.preview : `${translate('Support chat')}: ${alert.preview}`;
       playSound('receive');
       toast(title, { description, duration: 8000 });
       showSystemNotification(title, description, `support-${alert.threadId}`);

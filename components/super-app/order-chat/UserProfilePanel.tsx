@@ -52,7 +52,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
   const offersWork = data?.role === 'PARTNER' || data?.role === 'SPECIALIST';
 
   return (
-    <SidePanelShell title="Profile" onClose={onClose}>
+    <SidePanelShell title={t('Profile')} onClose={onClose}>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('This profile cannot be shown.')}</p>}
       {data && (
@@ -75,7 +75,7 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
             {data.isOnline !== undefined && (
               <span className="flex items-center gap-[6px] text-[13px] font-medium text-muted">
                 <PresenceDot isOnline={data.isOnline} size={8} />
-                {t(data.isOnline ? 'Online now' : 'Offline')}
+                {data.isOnline ? t('Online now') : t('Offline')}
               </span>
             )}
           </div>
@@ -87,13 +87,13 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
             </div>
           )}
 
-          {offersWork && <OfferedServicesView title="Services" services={offered} isLoading={false} emptyText="No service added yet." />}
-          {data.role === 'PARTNER' && <ServiceAreasView title="Service areas" areas={data.areas} isLoading={false} emptyText="No service area added yet." />}
+          {offersWork && <OfferedServicesView title={t('Services')} services={offered} isLoading={false} emptyText={t('No service added yet.')} />}
+          {data.role === 'PARTNER' && <ServiceAreasView title={t('Service areas')} areas={data.areas} isLoading={false} emptyText={t('No service area added yet.')} />}
 
           {data.stats && (
             <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">
               <h4 className="text-[16px] font-semibold text-ink">{t('Reviews')}</h4>
-              <ReviewList reviews={data.stats.reviews} emptyText="No reviews yet." />
+              <ReviewList reviews={data.stats.reviews} emptyText={t('No reviews yet.')} />
             </section>
           )}
         </div>

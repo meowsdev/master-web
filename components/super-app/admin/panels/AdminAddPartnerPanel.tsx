@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Store01Icon } from '@hugeicons/core-free-icons';
@@ -51,6 +51,7 @@ export interface ExistingMember {
 }
 
 export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add partner' }: { adminId: string; onClose: () => void; existing?: ExistingMember; title?: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const selectMember = useSupportChatStore((state) => state.select);
   const [draft, setDraftState] = useState<KycDraft>(() => ({
@@ -145,7 +146,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
-      toast.success(existing ? 'The partner side was created and verified.' : 'The partner was added and verified, and now gets orders.');
+      toast.success(existing ? t('The partner side was created and verified.') : t('The partner was added and verified, and now gets orders.'));
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
@@ -167,7 +168,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
 
   if (isReadingTerms)
     return (
-      <SidePanelShell title={title} onClose={onClose}>
+      <SidePanelShell title={t(title)} onClose={onClose}>
         <PartnerTermsView
           terms={termsQuery.data ?? null}
           isLoadingTerms={termsQuery.isLoading}
@@ -176,7 +177,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
           isSending={verify.isPending}
           onBack={() => setIsReadingTerms(false)}
           onConfirm={() => verify.mutate()}
-          confirmLabel="Save and verify"
+          confirmLabel={t('Save and verify')}
           intro="Read the terms below out to the partner. If they agree, tick the box and save."
           acceptLabel="The partner has been told these terms and accepts them. Their work and conduct are their own responsibility."
         />
@@ -184,7 +185,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
     );
 
   return (
-    <SidePanelShell title={title} onClose={onClose}>
+    <SidePanelShell title={t(title)} onClose={onClose}>
       <div className="pb-[24px]">
         <p className="rounded-[12px] bg-surface p-[12px] text-[12px] font-medium leading-relaxed text-muted">
           {existing
@@ -195,21 +196,21 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         <StepBar current={draft.step} isDone={(index) => stepMissing(index).length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
 
         <h3 className="mt-[18px] text-[16px] font-semibold text-ink">
-          Step {STEP_NUMBERS[draft.step]}: {STEPS[draft.step]}
+          {t('Step')} {STEP_NUMBERS[draft.step]}: {t(STEPS[draft.step])}
         </h3>
 
         {draft.step === 0 && (
           <>
             <PersonalStep draft={draft} setDraft={setDraft} editablePhone isPhoneLocked={memberId !== null} />
             <OrderField icon={Store01Icon}>
-              <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} maxLength={120} placeholder="Company / shop name (if any)" className={fieldControlClass} />
+              <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} maxLength={120} placeholder={t('Company / shop name (if any)')} className={fieldControlClass} />
             </OrderField>
           </>
         )}
         {draft.step === 1 && memberId && hasPartnerSide && <DocumentsStep draft={draft} setDraft={setDraft} upload={(file) => partnerKycService.uploadForMember(memberId, file)} />}
         {draft.step === 2 && (
           <>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">Choose the upazilas they will travel to for work. Only orders in that area go to them.</p>
+            <p className="mt-[4px] text-[12px] font-medium text-muted">{t('Choose the upazilas they will travel to for work. Only orders in that area go to them.')}</p>
             <AreaPicker areas={areas} onChange={setAreas} />
           </>
         )}
@@ -218,7 +219,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         <div className="mt-[28px] flex items-center gap-[10px]">
           {draft.step > 0 && (
             <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-              Back
+              {t('Back')}
             </button>
           )}
           <button
@@ -233,7 +234,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
             }}
             className="h-[40px] flex-1 cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {isCreating ? 'Creating...' : isLast ? 'Terms and verify' : 'Next'}
+            {isCreating ? 'Creating...' : isLast ? t('Terms and verify') : t('Next')}
           </button>
         </div>
         {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}

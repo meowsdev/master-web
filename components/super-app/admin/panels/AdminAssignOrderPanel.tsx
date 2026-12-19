@@ -11,6 +11,7 @@ import { useAssignablePartners, useAssignOrder, useReassignOrder } from '@/hooks
 import { AssignablePartner, AssignmentMode } from '@/services/admin-orders.service';
 import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
+import { useT } from '@/lib/i18n';
 
 const MODES: Array<{ mode: AssignmentMode; title: string; text: string }> = [
   { mode: 'OFFER', title: 'Offer', text: 'By the system rule the offer goes to 5 partners at a time (by ranking, starting fresh). Whoever accepts first gets the order; if nobody takes it, the next 5.' },
@@ -26,7 +27,8 @@ const REASSIGN_MODES: Array<{ mode: AssignmentMode; title: string; text: string 
 const displayName = (partner: AssignablePartner) => partner.companyName || partner.user.name || partner.user.username || partner.user.mobileNumber;
 
 function PartnerRow({ partner, isSelected, onSelect }: { partner: AssignablePartner; isSelected: boolean; onSelect: () => void }) {
-  const coverage = partner.coversUpazila ? 'Covers this upazila' : partner.coversDistrict ? 'Covers this district' : 'Other area';
+  const t = useT();
+  const coverage = partner.coversUpazila ? t('Covers this upazila') : partner.coversDistrict ? t('Covers this district') : t('Other area');
   return (
     <button
       type="button"
@@ -42,12 +44,12 @@ function PartnerRow({ partner, isSelected, onSelect }: { partner: AssignablePart
           {partner.isCompanyEmployee && <PermanentTag small />}
         </span>
         <span className="truncate text-[12px] font-medium text-muted">
-          {partner.user.mobileNumber} · {partner.rating > 0 ? `★ ${partner.rating.toFixed(1)}` : 'New'}
+          {partner.user.mobileNumber} · {partner.rating > 0 ? `★ ${partner.rating.toFixed(1)}` : t('New')}
         </span>
         {partner.canAssign ? (
           <span className={`text-[12px] font-semibold ${partner.coversUpazila ? 'text-primary' : partner.coversDistrict ? 'text-[#b7791f]' : 'text-muted'}`}>
             {coverage}
-            {partner.hasOpenOffer && ' · has an open offer'}
+            {partner.hasOpenOffer && ` · ${t('has an open offer')}`}
           </span>
         ) : (
           <span className="text-[12px] font-semibold text-[#d64545]">{partner.blockedReason}</span>
@@ -65,6 +67,7 @@ function PartnerRow({ partner, isSelected, onSelect }: { partner: AssignablePart
  * not in the list).
  */
 export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = false }: { adminId: string; orderId: string; onClose: () => void; isReassign?: boolean }) {
+  const t = useT();
   const { data: partners = [], isLoading, isError, error } = useAssignablePartners(adminId, orderId);
   const assign = useAssignOrder(adminId, orderId, onClose);
   const reassign = useReassignOrder(adminId, orderId, onClose);
@@ -94,7 +97,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
   const needsPick = !isSystemOffer;
 
   return (
-    <SidePanelShell title={isReassign ? 'Change the partner' : 'Send to a partner'} onClose={onClose}>
+    <SidePanelShell title={isReassign ? t('Change the partner') : t('Send to a partner')} onClose={onClose}>
       <div className="pb-[24px]">
         {isReassign && (
           <>
@@ -106,7 +109,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
               onChange={(event) => setReason(event.target.value)}
               maxLength={300}
               rows={2}
-              placeholder="Why? e.g. 3 hours late, not answering"
+              placeholder={t('Why? e.g. 3 hours late, not answering')}
               className="mb-[12px] w-full resize-none rounded-[10px] border border-line bg-white px-[12px] py-[8px] text-[13px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
           </>
@@ -114,14 +117,14 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
         {needsVisit && (
           <div className="mb-[16px]">
             <p className="mb-[8px] text-[13px] font-medium leading-relaxed text-muted">
-              This is an Unassigned order: the visit day is not set yet. Talk to the client and give a visit day and time.
+              {t('This is an Unassigned order: the visit day is not set yet. Talk to the client and give a visit day and time.')}
             </p>
             <button
               type="button"
               onClick={() => setIsPickingVisit(true)}
               className={`flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border px-[16px] text-[15px] font-semibold ${visit ? 'gradient-frame-warm chip-soft-warm border-transparent text-ink [--frame-inset:0px]' : 'border-dashed border-brand-red/50 text-brand-red hover:bg-brand-pink/10'}`}
             >
-              {visit && visitSlot ? `${visit.scheduledDate} · ${visitSlot.range} ${visitSlot.period}` : 'Tap to Schedule (visit)'}
+              {visit && visitSlot ? `${visit.scheduledDate} · ${visitSlot.range} ${visitSlot.period}` : t('Tap to Schedule (visit)')}
             </button>
             {isPickingVisit && (
               <SchedulePickerDialog
@@ -142,19 +145,19 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
             <label key={option.mode} className={`flex cursor-pointer gap-[10px] rounded-[12px] border p-[10px] ${mode === option.mode ? 'border-primary bg-secondary' : 'border-line'}`}>
               <input type="radio" name="assign-mode" checked={mode === option.mode} onChange={() => setMode(option.mode)} className="mt-[3px] accent-primary" />
               <span>
-                <span className="block text-[14px] font-semibold text-ink">{option.title}</span>
-                <span className="block text-[12px] font-medium leading-relaxed text-muted">{option.text}</span>
+                <span className="block text-[14px] font-semibold text-ink">{t(option.title)}</span>
+                <span className="block text-[12px] font-medium leading-relaxed text-muted">{t(option.text)}</span>
               </span>
             </label>
           ))}
         </fieldset>
 
-        {isError && <p className="mb-[10px] text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? "This order's partner can no longer be changed." : 'This order is no longer waiting for a partner.')}</p>}
+        {isError && <p className="mb-[10px] text-[14px] font-medium text-[#d64545]">{loadError ?? (isReassign ? t("This order's partner can no longer be changed.") : t('This order is no longer waiting for a partner.'))}</p>}
         {needsPick && (
           <>
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search partners..." className="mb-[10px] h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] text-ink outline-none focus:border-primary" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('Search partners...')} className="mb-[10px] h-[40px] w-full rounded-[8px] border border-line px-[10px] text-[14px] text-ink outline-none focus:border-primary" />
 
-            {isLoading && <p className="text-[14px] font-medium text-muted">Loading partners...</p>}
+            {isLoading && <p className="text-[14px] font-medium text-muted">{t('Loading partners...')}</p>}
             <ul className="flex flex-col gap-[8px]">
               {visible.map((partner) => (
                 <li key={partner.id}>
@@ -162,11 +165,11 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
                 </li>
               ))}
             </ul>
-            {!isLoading && !isError && visible.length === 0 && <p className="py-[12px] text-[14px] font-medium text-muted">No partner found.</p>}
+            {!isLoading && !isError && visible.length === 0 && <p className="py-[12px] text-[14px] font-medium text-muted">{t('No partner found.')}</p>}
           </>
         )}
 
-        {needsPick && isOutsideArea && <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[13px] font-medium text-[#b7791f]">This partner does not cover the order&apos;s area. You can still send it.</p>}
+        {needsPick && isOutsideArea && <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[13px] font-medium text-[#b7791f]">{t('This partner does not cover the order&apos;s area. You can still send it.')}</p>}
 
         <div className="mt-[20px] flex justify-center">
           <button
@@ -183,7 +186,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
             }}
             className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
           >
-            {isSending ? 'Sending...' : isReassign ? (mode === 'OFFER' ? 'Send the offer' : 'Change the partner') : mode === 'OFFER' ? 'Send offer' : 'Assign order'}
+            {isSending ? t('Sending...') : isReassign ? (mode === 'OFFER' ? t('Send the offer') : t('Change the partner')) : mode === 'OFFER' ? t('Send offer') : t('Assign order')}
           </button>
         </div>
       </div>

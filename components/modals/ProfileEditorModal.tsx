@@ -87,7 +87,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     } catch (err: unknown) {
       const apiMessage = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
       const message = Array.isArray(apiMessage) ? apiMessage[0] : apiMessage;
-      toast.error(message || 'Profile photo could not be updated');
+      toast.error(message || translate('Profile photo could not be updated'));
     } finally {
       setIsUploadingPhoto(false);
     }
@@ -108,16 +108,16 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   );
 
   /*
-   * The photo in the middle (one click changes it, in both modes) and, on its right under Log out, a small column:
-   * the round icon that switches mode (a pencil to edit, a cross to leave the edit without saving), under it the
-   * sound switch: one round bell, crossed out when sound is off; pressing it turns sound on or off. (The company
-   * profile moved to the rail's Settings tab, owner 2026-12-07.)
+   * The photo in the middle (one click changes it, in both modes), with the mode switch sitting on its lower-right
+   * corner: a pencil to edit, a cross to leave the edit without saving (owner, 2026-12-20). On its right, under
+   * Log out, a small column: the language switch and the sound switch, one round bell, crossed out when sound is
+   * off; pressing it turns sound on or off. (The company profile moved to the rail's Settings tab, owner 2026-12-07.)
    * The column fits beside the photo on phones too.
    */
   const soundButton = onToggleSound && (
     <PanelIconButton
       icon={soundEnabled ? Notification01Icon : NotificationOff01Icon}
-      label={t(soundEnabled ? 'Sound on' : 'Sound off')}
+      label={soundEnabled ? t('Sound on') : t('Sound off')}
       role="switch"
       isActive={Boolean(soundEnabled)}
       onClick={onToggleSound}
@@ -127,18 +127,24 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
 
   const avatarRow = (
     <div className="relative flex w-full justify-center">
-      <ProfilePhoto photoUrl={user.profilePhoto ?? null} onPick={(file) => void changePhoto(file)} isUploading={isUploadingPhoto} />
-      <div className={`absolute right-0 top-0 ${PANEL_ICON_COLUMN_CLASS}`}>
-        {/* English ⇄ Bangla, for every role, above Edit (owner, 2026-12-19). */}
-        <LanguageToggleButton />
+      <div className="relative">
+        <ProfilePhoto photoUrl={user.profilePhoto ?? null} onPick={(file) => void changePhoto(file)} isUploading={isUploadingPhoto} />
         {/* Nothing to switch to while the profile has to be completed: the form is the only screen. */}
         {!mustComplete && (
-          <PanelIconButton
-            icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon}
-            label={t(mode === 'view' ? 'Edit profile' : 'Cancel editing')}
+          <button
+            type="button"
             onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
-          />
+            title={mode === 'view' ? t('Edit profile') : t('Cancel editing')}
+            aria-label={mode === 'view' ? t('Edit profile') : t('Cancel editing')}
+            className="absolute bottom-[2px] right-[2px] flex size-[34px] cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink shadow-[0_2px_8px_rgba(32,41,57,0.12)] transition-colors hover:bg-surface"
+          >
+            <HugeiconsIcon icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon} size={17} strokeWidth={1.8} />
+          </button>
         )}
+      </div>
+      <div className={`absolute right-0 top-0 ${PANEL_ICON_COLUMN_CLASS}`}>
+        {/* English ⇄ Bangla, for every role (owner, 2026-12-19). */}
+        <LanguageToggleButton />
         {soundButton}
       </div>
     </div>
@@ -146,7 +152,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
 
   if (mode === 'view') {
     return (
-      <AuthDrawerShell title="My Profile" onClose={onClose} avatar={avatarRow} headerAction={logoutLink}>
+      <AuthDrawerShell title={t('My Profile')} onClose={onClose} avatar={avatarRow} headerAction={logoutLink}>
         {/* Phones only: the chat area's header (where wider screens switch) is not on screen there. */}
         {onSwitchAccount && (
           <button
@@ -183,7 +189,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     } catch (err: unknown) {
       const apiMessage = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
       const message = Array.isArray(apiMessage) ? apiMessage[0] : apiMessage;
-      toast.error(message || (err instanceof Error ? err.message : 'Failed to update profile'));
+      toast.error(message || (err instanceof Error ? err.message : translate('Failed to update profile')));
     } finally {
       setIsSaving(false);
     }
@@ -191,7 +197,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
 
   return (
     <AuthDrawerShell
-      title={mustComplete ? 'Complete your profile' : 'Edit Profile'}
+      title={mustComplete ? t('Complete your profile') : t('Edit Profile')}
       onClose={mustComplete ? undefined : onClose}
       blockOutside={mustComplete}
       avatar={avatarRow}
@@ -199,7 +205,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     >
       {mustComplete && (
         <div className="w-full rounded-[12px] border border-line bg-surface p-[14px]">
-          <p className="text-[14px] font-semibold text-ink">Fill in your profile to start working</p>
+          <p className="text-[14px] font-semibold text-ink">{t('Fill in your profile to start working')}</p>
         
         </div>
       )}

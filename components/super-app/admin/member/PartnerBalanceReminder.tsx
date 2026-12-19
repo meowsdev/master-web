@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useDueReminder } from '../dues/DuesSidebar';
 import { defaultDueMessage, partnerBalanceLabel } from '../dues/partner-balance';
+import { useT } from '@/lib/i18n';
 
 interface PartnerBalanceReminderProps {
   /** The staff member looking: the dues query is kept per viewer. */
@@ -23,6 +24,7 @@ interface PartnerBalanceReminderProps {
  * (the header is a wrapping flex row).
  */
 export function PartnerBalanceReminder({ staffId, partnerId, walletBalance }: PartnerBalanceReminderProps) {
+  const t = useT();
   const balance = partnerBalanceLabel(walletBalance);
   const remind = useDueReminder(staffId);
   const [message, setMessage] = useState<string | null>(null);
@@ -41,7 +43,7 @@ export function PartnerBalanceReminder({ staffId, partnerId, walletBalance }: Pa
   return (
     <>
       <div className="shrink-0 self-start text-right">
-        <p className="text-[12px] font-medium text-muted">{balance.dueAmount > 0 ? 'Owes the platform' : 'Balance'}</p>
+        <p className="text-[12px] font-medium text-muted">{balance.dueAmount > 0 ? t('Owes the platform') : t('Balance')}</p>
         <p className={`text-[16px] font-semibold tracking-[-0.3px] ${balance.className}`}>{balance.text}</p>
         {balance.dueAmount > 0 && message === null && (
           <button
@@ -49,7 +51,7 @@ export function PartnerBalanceReminder({ staffId, partnerId, walletBalance }: Pa
             onClick={() => setMessage(standardMessage)}
             className="mt-[6px] h-[32px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink hover:bg-surface"
           >
-            Reminder
+            {t('Reminder')}
           </button>
         )}
       </div>
@@ -61,10 +63,10 @@ export function PartnerBalanceReminder({ staffId, partnerId, walletBalance }: Pa
             onChange={(event) => setMessage(event.target.value)}
             maxLength={500}
             rows={4}
-            aria-label="Due reminder message"
+            aria-label={t('Due reminder message')}
             className="w-full rounded-[8px] border border-line bg-white p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
           />
-          <p className="mt-[4px] text-[12px] font-medium text-muted">It goes to their Support chat, and they see it at once if the app is open.</p>
+          <p className="mt-[4px] text-[12px] font-medium text-muted">{t('It goes to their Support chat, and they see it at once if the app is open.')}</p>
           <div className="mt-[8px] flex gap-[8px]">
             <button
               type="button"
@@ -72,14 +74,14 @@ export function PartnerBalanceReminder({ staffId, partnerId, walletBalance }: Pa
               onClick={send}
               className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
-              {remind.isPending ? 'Sending...' : 'Send'}
+              {remind.isPending ? t('Sending...') : t('Send')}
             </button>
             <button
               type="button"
               onClick={() => setMessage(null)}
               className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface"
             >
-              Discard
+              {t('Discard')}
             </button>
           </div>
         </div>

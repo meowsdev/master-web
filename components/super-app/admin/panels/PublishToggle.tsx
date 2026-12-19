@@ -1,7 +1,10 @@
 'use client';
 
+import { useT } from '@/lib/i18n';
+
 /* Staff only: a small switch, Published (clients see it) or Unpublished (only staff see it). */
 export function PublishToggle({ isPublished, onChange, disabled = false }: { isPublished: boolean; onChange: (isPublished: boolean) => void; disabled?: boolean }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -12,13 +15,13 @@ export function PublishToggle({ isPublished, onChange, disabled = false }: { isP
         event.stopPropagation();
         onChange(!isPublished);
       }}
-      title={isPublished ? 'Clients can see it. Tap to hide it.' : 'Clients cannot see it. Tap to show it.'}
+      title={isPublished ? t('Clients can see it. Tap to hide it.') : t('Clients cannot see it. Tap to show it.')}
       className="flex shrink-0 cursor-pointer items-center gap-[6px] text-[12px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span className={`relative h-[18px] w-[32px] rounded-full transition-colors ${isPublished ? 'bg-primary' : 'bg-muted/40'}`}>
         <span className={`absolute top-[2px] size-[14px] rounded-full bg-white shadow transition-all ${isPublished ? 'left-[16px]' : 'left-[2px]'}`} />
       </span>
-      <span className={isPublished ? 'text-primary' : 'text-muted'}>{isPublished ? 'Published' : 'Unpublished'}</span>
+      <span className={isPublished ? 'text-primary' : 'text-muted'}>{isPublished ? t('Published') : t('Unpublished')}</span>
     </button>
   );
 }

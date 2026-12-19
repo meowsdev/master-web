@@ -27,7 +27,7 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
   if (payments.length === 0) return null;
 
   return (
-    <Section title="Cash deposit (the partner’s due)">
+    <Section title={t('Cash deposit (the partner’s due)')}>
       <ul className="flex flex-col gap-[8px]">
         {payments.map((payment) => (
           <li key={payment.id} className="rounded-[10px] border border-line bg-white p-[10px]">
@@ -41,7 +41,7 @@ export function OrderDueCashSection({ orderId }: { orderId: string }) {
             )}
             {payment.reviewedBy && payment.reviewedAt && (
               <p className="text-[12px] font-semibold text-ink">
-                {t(payment.status === 'CONFIRMED' ? 'Accepted by' : 'Rejected by')}: {t(ROLE_TEXT[payment.reviewedBy.role] ?? '')} {payment.reviewedBy.name ?? ''} · {formatWhen(payment.reviewedAt)}
+                {payment.status === 'CONFIRMED' ? t('Accepted by') : t('Rejected by')}: {t(ROLE_TEXT[payment.reviewedBy.role] ?? '')} {payment.reviewedBy.name ?? ''} · {formatWhen(payment.reviewedAt)}
               </p>
             )}
             {payment.canDecide && (

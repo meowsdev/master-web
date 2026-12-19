@@ -167,7 +167,7 @@ export function BkashManualPay({ purpose, orderId, amount, tipAmount = 0, submit
           className="flex h-[40px] cursor-pointer items-center justify-center gap-[8px] rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
         >
           <HugeiconsIcon icon={screenshotUrl ? CheckmarkCircle02Icon : Image01Icon} size={18} strokeWidth={1.8} className={screenshotUrl ? 'text-primary' : ''} />
-          {t(isUploading ? 'Uploading...' : screenshotUrl ? 'Screenshot added · change it' : 'Add the payment screenshot')}
+          {isUploading ? 'Uploading...' : screenshotUrl ? t('Screenshot added · change it') : t('Add the payment screenshot')}
         </button>
         {screenshotUrl && (
           // eslint-disable-next-line @next/next/no-img-element

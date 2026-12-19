@@ -48,7 +48,7 @@ export function ReviewList({
                   onClick={() => onToggleVisibility(review)}
                   className="h-[30px] cursor-pointer rounded-[8px] border border-chip bg-white px-[12px] text-[12px] font-semibold text-ink hover:bg-white/70 disabled:opacity-50"
                 >
-                  {t(isHidden ? 'Make it public' : 'Hide it')}
+                  {isHidden ? t('Make it public') : t('Hide it')}
                 </button>
               </div>
             )}

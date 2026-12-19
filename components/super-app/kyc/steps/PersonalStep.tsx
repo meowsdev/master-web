@@ -73,14 +73,14 @@ export function PersonalStep({ draft, setDraft, editablePhone = false, isPhoneLo
       <p className="mt-[28px] text-[13px] font-semibold text-ink">{t('Address (as on NID)')}</p>
       <OrderSelect
         icon={Location01Icon}
-        placeholder="District"
+        placeholder={t('District')}
         value={draft.districtId ? String(draft.districtId) : ''}
         options={districts.map((item) => ({ value: String(item.id), label: item.name }))}
         onChange={(value) => setDraft({ districtId: value ? Number(value) : null, upazilaId: null })}
       />
       <OrderSelect
         icon={Location01Icon}
-        placeholder="Upazila"
+        placeholder={t('Upazila')}
         value={draft.upazilaId ? String(draft.upazilaId) : ''}
         disabled={!draft.districtId}
         options={upazilas.map((item) => ({ value: String(item.id), label: item.name }))}

@@ -7,6 +7,7 @@ import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { locationsService } from '@/services/locations.service';
 import { DistrictOption } from '@/types/location.types';
 import { SupportDirectoryEntry } from '@/types/support-chat.types';
+import { useT } from '@/lib/i18n';
 
 /** The Support page's place filter: division → district → upazila, each narrower one optional. */
 export interface LocationFilterValue {
@@ -46,6 +47,7 @@ const selectClass =
 
 /* Three small dropdowns in the row beside the search icon. Picking a wider place clears the narrower ones. */
 export function SupportLocationFilter({ value, onChange }: { value: LocationFilterValue; onChange: (value: LocationFilterValue) => void }) {
+  const t = useT();
   const { data: divisions = [] } = useQuery({ queryKey: ['locations', 'divisions'], queryFn: locationsService.getDivisions, staleTime: Infinity });
   const { districts, upazilas } = useLocationOptions(value.districtId);
   const districtChoices = value.divisionId === null ? districts : districts.filter((district) => district.divisionId === value.divisionId);
@@ -54,13 +56,13 @@ export function SupportLocationFilter({ value, onChange }: { value: LocationFilt
   return (
     <div className="grid min-w-0 flex-1 grid-cols-3 gap-[6px]">
       <LocationSelect
-        label="Division"
+        label={t('Division')}
         value={value.divisionId}
         options={divisions}
         onChange={(raw) => onChange({ divisionId: toId(raw), districtId: null, upazilaId: null })}
       />
       <LocationSelect
-        label="District"
+        label={t('District')}
         value={value.districtId}
         options={districtChoices}
         onChange={(raw) => {
@@ -70,7 +72,7 @@ export function SupportLocationFilter({ value, onChange }: { value: LocationFilt
         }}
       />
       <LocationSelect
-        label="Upazila"
+        label={t('Upazila')}
         value={value.upazilaId}
         options={upazilas}
         disabled={value.districtId === null}

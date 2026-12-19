@@ -3,6 +3,7 @@
 import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
 import { SupportMemberRole } from '@/types/support-chat.types';
 import { UnderlineTabs } from '../UnderlineTabs';
+import { useT } from '@/lib/i18n';
 
 const ROLE_TABS: ReadonlyArray<{ id: SupportMemberRole; label: string }> = [
   { id: 'CLIENT', label: 'Client' },
@@ -16,6 +17,7 @@ const ROLE_TABS: ReadonlyArray<{ id: SupportMemberRole; label: string }> = [
  * icon above the profile photo.
  */
 export function SupportHubTop({ userId, role, onSelectRole }: { userId: string; role: SupportMemberRole; onSelectRole: (role: SupportMemberRole) => void }) {
+  const t = useT();
   const { data: unread } = useSupportUnreadForStaff(userId, true);
   const tabs = ROLE_TABS.map((tab) => {
     const count = unread?.[tab.id] ?? 0;
@@ -24,7 +26,7 @@ export function SupportHubTop({ userId, role, onSelectRole }: { userId: string; 
 
   return (
     <div className="shrink-0">
-      <UnderlineTabs label="Support" tabs={tabs} activeId={role} onSelect={onSelectRole} />
+      <UnderlineTabs label={t('Support')} tabs={tabs} activeId={role} onSelect={onSelectRole} />
     </div>
   );
 }

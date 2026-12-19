@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { usePartnerAreas, useSavePartnerAreas } from '@/hooks/usePartnerAreas';
+import { useT } from '@/lib/i18n';
 
 const selectClass =
   'h-[44px] w-full cursor-pointer rounded-[10px] border border-line bg-white px-[12px] text-[15px] font-medium text-ink outline-none focus:border-primary';
@@ -13,6 +14,7 @@ const selectClass =
  * Edit Profile and saves on its own button.
  */
 export function PartnerAreasSection({ userId }: { userId: string }) {
+  const t = useT();
   const { data: savedAreas, isLoading } = usePartnerAreas(userId);
   const save = useSavePartnerAreas(userId);
 
@@ -60,14 +62,14 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
-      <h4 className="text-[16px] font-semibold text-ink">Where I work</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{t('Where I work')}</h4>
       <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">
         Orders come to you from these upazilas only.
-        {hasLoadedSaved && selected.size === 0 && <span className="font-semibold text-[#b7791f]"> None chosen: no orders.</span>}
+        {hasLoadedSaved && selected.size === 0 && <span className="font-semibold text-[#b7791f]"> {t('None chosen: no orders.')}</span>}
       </p>
 
-      <select value={districtId ?? ''} onChange={(event) => setDistrictId(event.target.value ? Number(event.target.value) : null)} className={`mt-[12px] ${selectClass}`} aria-label="District">
-        <option value="">Choose a district</option>
+      <select value={districtId ?? ''} onChange={(event) => setDistrictId(event.target.value ? Number(event.target.value) : null)} className={`mt-[12px] ${selectClass}`} aria-label={t('District')}>
+        <option value="">{t('Choose a district')}</option>
         {districts.map((district) => (
           <option key={district.id} value={district.id}>
             {district.name} ({district.name}){countsByDistrict.get(district.id) ? ` · ${countsByDistrict.get(district.id)}` : ''}
@@ -77,10 +79,10 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
 
       {districtId !== null && (
         <div className="mt-[12px] flex flex-col gap-[10px]">
-          {isLoadingUpazilas && <p className="text-[14px] font-medium text-muted">Loading upazilas...</p>}
+          {isLoadingUpazilas && <p className="text-[14px] font-medium text-muted">{t('Loading upazilas...')}</p>}
           {upazilas.length > 0 && (
             <button type="button" onClick={toggleAllShown} className="w-fit cursor-pointer text-[14px] font-semibold text-primary hover:underline">
-              {allShownSelected ? 'Clear this district' : 'Select the whole district'}
+              {allShownSelected ? t('Clear this district') : t('Select the whole district')}
             </button>
           )}
           <div className="flex flex-wrap gap-[8px]">
@@ -110,7 +112,7 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
           onClick={handleSave}
           className="h-[38px] cursor-pointer rounded-[8px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {save.isPending ? 'Saving...' : 'Save areas'}
+          {save.isPending ? t('Saving...') : t('Save areas')}
         </button>
       </div>
     </section>

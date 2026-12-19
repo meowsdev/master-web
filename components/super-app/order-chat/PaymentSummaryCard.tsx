@@ -38,9 +38,9 @@ export function PaymentSummaryCard({ order, viewer }: { order: Order; viewer: 'C
         <CardLine icon={Invoice01Icon}>{t('Service and parts')}: {formatTaka(billAmount)}</CardLine>
         {advanceAmount > 0 && <CardLine icon={Wallet01Icon}>{t('Advance (already paid)')}: −{formatTaka(advanceAmount)}</CardLine>}
         <CardLine icon={UserIcon}>{t('Tip')}: {tipAmount > 0 ? formatTaka(tipAmount) : t('none')}</CardLine>
-        <CardLine icon={Wallet01Icon}>{t(advanceAmount > 0 ? 'Final payment' : 'Total payment')}: {formatTaka(totalPaid)}</CardLine>
+        <CardLine icon={Wallet01Icon}>{advanceAmount > 0 ? t('Final payment') : t('Total payment')}: {formatTaka(totalPaid)}</CardLine>
         <CardLine icon={CreditCardIcon}>{t('Paid by')}: {t((order.paymentMode && METHOD_LABEL[order.paymentMode]) || order.paymentMode || '')}</CardLine>
-        {partnerOwesCompany && <CardLine icon={Money01Icon}>{t(viewer === 'ADMIN' ? 'Owed to the company (the partner’s due)' : 'To pay the company')}: {formatTaka(companyShare)}</CardLine>}
+        {partnerOwesCompany && <CardLine icon={Money01Icon}>{viewer === 'ADMIN' ? t('Owed to the company (the partner’s due)') : t('To pay the company')}: {formatTaka(companyShare)}</CardLine>}
       </ul>
 
       {partnerOwesCompany && viewer === 'PARTNER' && (
@@ -49,7 +49,7 @@ export function PaymentSummaryCard({ order, viewer }: { order: Order; viewer: 'C
 
       <footer className="mt-[16px] flex justify-end">
         <span className={`rounded-[10px] px-[16px] py-[8px] text-[15px] font-semibold text-muted ${isMine ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]' : 'bg-surface'}`}>
-          {t(isMine ? 'Paid' : 'Received')}- {formatTaka(totalPaid)}
+          {isMine ? t('Paid') : t('Received')}- {formatTaka(totalPaid)}
         </span>
       </footer>
     </article>

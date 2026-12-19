@@ -108,7 +108,7 @@ class CallEngine {
 
   /** Call from a place: an order's chat (group) or a support thread (1-to-1). Throws a Bangla message on failure. */
   async start(target: CallTarget) {
-    if (this.isBusy()) throw new Error('You are already on a call');
+    if (this.isBusy()) throw new Error(translate('You are already on a call'));
     const kind = target.kind ?? 'AUDIO';
     set({ status: 'connecting', endedReason: null, minimized: false });
     try {
@@ -124,7 +124,7 @@ class CallEngine {
   /** Answer a ringing call, or join a group call that is running (also a call missed earlier). */
   async join(call: Pick<CallSummary, 'id' | 'kind'>) {
     if (get().call?.id === call.id && this.isBusy()) return;
-    if (this.isBusy()) throw new Error('End the call you are on first');
+    if (this.isBusy()) throw new Error(translate('End the call you are on first'));
     set((state) => ({ status: 'connecting', endedReason: null, minimized: false, incoming: state.incoming.filter((c) => c.id !== call.id) }));
     try {
       await Promise.all([this.openMedia(call.kind === 'VIDEO'), this.loadIceServers()]);
@@ -208,10 +208,10 @@ class CallEngine {
     set((state) => ({ incoming: state.incoming.filter((c) => c.id !== callId) }));
     // Did not pick up in time, but the group call goes on: offer to join (the chat shows the same in its bar).
     if (reason === 'timeout' && missed?.mode === 'GROUP' && get().call?.id !== callId) {
-      toast('Missed call', {
-        description: `${missed.title}: the call is still running`,
+      toast(translate('Missed call'), {
+        description: `${missed.title}: ${translate('the call is still running')}`,
         duration: 15_000,
-        action: { label: 'Join', onClick: () => void this.join(missed).catch((err: Error) => toast.error(err.message)) },
+        action: { label: translate('Join'), onClick: () => void this.join(missed).catch((err: Error) => toast.error(err.message)) },
       });
     }
   };
@@ -499,7 +499,7 @@ class CallEngine {
   /** Microphone (and camera for a video call). A camera that cannot start leaves a working audio call. */
   private async openMedia(withVideo: boolean) {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      throw new Error('This browser cannot make calls (HTTPS is needed)');
+      throw new Error(translate('This browser cannot make calls (HTTPS is needed)'));
     }
     const audio: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
     if (withVideo) {
@@ -516,9 +516,9 @@ class CallEngine {
       set({ localStream: stream, muted: false, cameraOff: true, noCamera: withVideo });
     } catch (err) {
       const name = err instanceof DOMException ? err.name : '';
-      if (name === 'NotFoundError') throw new Error('No microphone was found');
-      if (name === 'NotReadableError') throw new Error('Another app is using the microphone');
-      throw new Error('Allow microphone access (the padlock next to the browser address bar)');
+      if (name === 'NotFoundError') throw new Error(translate('No microphone was found'));
+      if (name === 'NotReadableError') throw new Error(translate('Another app is using the microphone'));
+      throw new Error(translate('Allow microphone access (the padlock next to the browser address bar)'));
     }
   }
 

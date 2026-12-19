@@ -61,7 +61,7 @@ export function PayDueCard({ userId }: { userId: string }) {
       {dueAmount > 0 && (
         <>
           <div className="mt-[12px]">
-            <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label="How to pay" rowClassName="py-[2px]" />
+            <ChipRow chips={MODES} activeId={mode} onSelect={setMode} label={t('How to pay')} rowClassName="py-[2px]" />
           </div>
 
           {mode === 'ONLINE' ? (

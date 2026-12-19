@@ -6,6 +6,7 @@ import { useFitScale } from '@/hooks/useFitScale';
 import { MobileAppPromoCard } from './MobileAppPromoCard';
 import { QrLoginCard } from './QrLoginCard';
 import { LandingPage, LandingProgress, NextPageButton, useLandingPages } from './GuestLanding';
+import { useT } from '@/lib/i18n';
 
 interface GuestWelcomeProps {
   /** Logged out: the header's one Join Now. A signed-in person is already in, so they get the header without it. */
@@ -35,6 +36,7 @@ const MIN_ROW_SCALE = 1;
  * the --font-brand stack (app/globals.css).
  */
 export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
+  const t = useT();
   const contentAreaRef = useRef<HTMLDivElement>(null);
   // Under the banner: every part of the company's info as its own page, each sliding up over the one before.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -64,7 +66,7 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
           >
             {/* A soft light sweeps left to right across it, like the Tap to Schedule bar. */}
             <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-            <span className="relative">Join Now</span>
+            <span className="relative">{t('Join Now')}</span>
           </button>
         )}
       </header>

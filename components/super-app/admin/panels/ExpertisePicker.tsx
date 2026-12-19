@@ -5,12 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services/catalog.service';
 import { servicesService } from '@/services/services.service';
 import { Service } from '@/types/service.types';
+import { useT } from '@/lib/i18n';
 
 /*
  * Expertise: which services this person works in, chosen the same way as a partner's skills — a category,
  * then its main services; a main service on means all of its sub-services. Controlled: it holds no state of its own.
  */
 export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { value: string[]; onChange: (serviceIds: string[]) => void; groupId: string | null; onGroupChange: (groupId: string | null) => void }) {
+  const t = useT();
   const { data: services = [], isLoading } = useQuery<Service[]>({ queryKey: ['partner-skill-services'], queryFn: () => servicesService.getServices(), staleTime: 60_000 });
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [] } = useQuery({ queryKey: ['partner-skill-main-services'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
@@ -36,14 +38,14 @@ export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { v
 
   return (
     <div className="mt-[10px]">
-      <p className="mb-[6px] text-[13px] font-semibold text-ink">Expertise (services)</p>
+      <p className="mb-[6px] text-[13px] font-semibold text-ink">{t('Expertise (services)')}</p>
       <select
         value={groupId ?? ''}
         onChange={(event) => onGroupChange(event.target.value || null)}
-        aria-label="Category"
+        aria-label={t('Category')}
         className="h-[44px] w-full cursor-pointer rounded-[10px] border border-line bg-white px-[12px] text-[14px] font-medium text-ink"
       >
-        <option value="">{isLoading ? 'Loading...' : 'Choose a category'}</option>
+        <option value="">{isLoading ? t('Loading...') : t('Choose a category')}</option>
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
             {group.name}
@@ -72,7 +74,7 @@ export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { v
             })}
         </div>
       )}
-      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? 'No service chosen' : `${chosenCount} services chosen`}</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? t('No service chosen') : `${chosenCount} ${t('services chosen')}`}</p>
     </div>
   );
 }

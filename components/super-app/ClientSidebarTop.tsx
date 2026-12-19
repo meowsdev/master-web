@@ -118,7 +118,7 @@ export function ClientSidebarTop({
           ) : (
             <div className="flex items-center gap-[8px]">
               <BrandLogo alt="" />
-              <span className="text-[18px] font-semibold tracking-[-0.36px] text-ink">SupeerApp</span>
+              <span className="text-[18px] font-semibold tracking-[-0.36px] text-ink">{t('SupeerApp')}</span>
             </div>
           )}
           {!isAuthenticated && (
@@ -251,7 +251,7 @@ export function ClientSidebarTop({
 
       {/* Many categories overflow the row: wheel, drag and the arrows all scroll it sideways. */}
       {hideChips ? <div className="h-[2px]" /> : <ChipRow
-        label="categories"
+        label={t('categories')}
         chips={filterChips.map((chip) => ({ id: chip, label: chipCounts?.[chip] !== undefined ? `${t(chip)} (${chipCounts[chip]})` : chip }))}
         activeId={activeFilterChip}
         onSelect={onSelectFilterChip}

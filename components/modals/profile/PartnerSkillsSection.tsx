@@ -8,6 +8,7 @@ import { catalogService } from '@/services/catalog.service';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { ServiceKind } from '@/types/catalog.types';
 import { Service } from '@/types/service.types';
+import { useT } from '@/lib/i18n';
 
 const selectClass =
   'h-[44px] w-full cursor-pointer rounded-[10px] border border-line bg-white px-[12px] text-[15px] font-medium text-ink outline-none focus:border-primary';
@@ -24,6 +25,7 @@ const selectClass =
  * the list is the whole catalog, as it always was.
  */
 export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: ServiceKind }) {
+  const t = useT();
   const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
   // The kind of the account's own partner side, when the caller does not say which.
   const { data: myKyc } = useQuery({
@@ -110,14 +112,14 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
-      <h4 className="text-[16px] font-semibold text-ink">Services I offer</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{t('Services I offer')}</h4>
       <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">
         Pick a category, tick what you do.
-        {hasLoadedSaved && selectedIds.size === 0 && <span className="font-semibold text-[#b7791f]"> None ticked: no orders.</span>}
+        {hasLoadedSaved && selectedIds.size === 0 && <span className="font-semibold text-[#b7791f]"> {t('None ticked: no orders.')}</span>}
       </p>
 
-      <select value={openGroupId ?? ''} onChange={(event) => setGroupId(event.target.value || null)} className={`mt-[12px] ${selectClass}`} aria-label="Category">
-        <option value="">{isLoading ? 'Loading categories...' : 'Choose a category'}</option>
+      <select value={openGroupId ?? ''} onChange={(event) => setGroupId(event.target.value || null)} className={`mt-[12px] ${selectClass}`} aria-label={t('Category')}>
+        <option value="">{isLoading ? t('Loading categories...') : t('Choose a category')}</option>
         {shownGroups.map((group) => (
           <option key={group.id} value={group.id}>
             {group.name}
@@ -130,10 +132,10 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
 
       {openGroupId !== null && (
         <div className="mt-[12px] flex flex-col gap-[10px]">
-          {shownMains.length === 0 && <p className="text-[14px] font-medium text-muted">No service in this category yet.</p>}
+          {shownMains.length === 0 && <p className="text-[14px] font-medium text-muted">{t('No service in this category yet.')}</p>}
           {shownSubs.length > 0 && (
             <button type="button" onClick={toggleAllShown} className="w-fit cursor-pointer text-[14px] font-semibold text-primary hover:underline">
-              {allShownSelected ? 'Clear this category' : 'Select the whole category'}
+              {allShownSelected ? t('Clear this category') : t('Select the whole category')}
             </button>
           )}
           <div className="flex flex-wrap gap-[8px]">
@@ -168,7 +170,7 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
           onClick={() => save.mutate([...selectedIds])}
           className="h-[38px] cursor-pointer rounded-[8px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {save.isPending ? 'Saving...' : 'Save services'}
+          {save.isPending ? t('Saving...') : t('Save services')}
         </button>
       </div>
     </section>

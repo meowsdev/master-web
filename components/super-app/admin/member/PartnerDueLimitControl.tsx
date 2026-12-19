@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useSetPartnerDueLimit } from '@/hooks/useAdminMember';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { Fact, Section } from './MemberParts';
+import { useT } from '@/lib/i18n';
 
 const inputClass = 'h-[40px] w-full rounded-[8px] border border-line bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 const saveButtonClass =
@@ -32,6 +33,7 @@ interface PartnerDueLimitControlProps {
  * them. Empty box = the limit every partner shares. Every staff member sees it; only an admin changes it.
  */
 export function PartnerDueLimitControl({ adminId, memberId, dueAmount, dueLimit, dueLimitIsCustom, globalDueLimit, isCompanyEmployee, canChange }: PartnerDueLimitControlProps) {
+  const t = useT();
   const save = useSetPartnerDueLimit(adminId, memberId);
   // null = no edit yet, so the box shows what is saved.
   const [draft, setDraft] = useState<string | null>(null);
@@ -39,23 +41,23 @@ export function PartnerDueLimitControl({ adminId, memberId, dueAmount, dueLimit,
   const isStopped = !isCompanyEmployee && dueAmount >= dueLimit;
 
   return (
-    <Section title="Due limit">
-      <Fact label="Owes now">
+    <Section title={t('Due limit')}>
+      <Fact label={t('Owes now')}>
         {formatTaka(dueAmount)}
-        {isStopped && <span className="font-semibold text-[#d64545]"> · cannot accept new orders</span>}
+        {isStopped && <span className="font-semibold text-[#d64545]"> · {t('cannot accept new orders')}</span>}
       </Fact>
-      <Fact label="May owe up to">
-        {formatTaka(dueLimit)} {!dueLimitIsCustom && <span className="font-medium text-muted">(global)</span>}
+      <Fact label={t('May owe up to')}>
+        {formatTaka(dueLimit)} {!dueLimitIsCustom && <span className="font-medium text-muted">({t('global')})</span>}
       </Fact>
 
       {isCompanyEmployee ? (
         <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
-          A company employee is never stopped by a due: their cash goes to a counselor, so this limit does not apply to them.
+          {t('A company employee is never stopped by a due: their cash goes to a counselor, so this limit does not apply to them.')}
         </p>
       ) : (
         canChange && (
           <>
-            <p className="mb-[6px] mt-[14px] text-[13px] font-semibold text-ink">This partner&apos;s own limit (৳)</p>
+            <p className="mb-[6px] mt-[14px] text-[13px] font-semibold text-ink">{t('This partner&apos;s own limit (৳)')}</p>
             <input
               type="number"
               inputMode="numeric"
@@ -65,9 +67,9 @@ export function PartnerDueLimitControl({ adminId, memberId, dueAmount, dueLimit,
               placeholder={`Empty = the shared limit (${formatTaka(globalDueLimit)})`}
               onChange={(event) => setDraft(event.target.value)}
               className={inputClass}
-              aria-label="This partner's own due limit"
+              aria-label={t("This partner's own due limit")}
             />
-            {text.trim() !== '' && !isLimit(text) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">Write a whole number, 0 or more, or leave it empty.</p>}
+            {text.trim() !== '' && !isLimit(text) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">{t('Write a whole number, 0 or more, or leave it empty.')}</p>}
             <p className="mt-[6px] text-[12px] font-medium text-muted">
               Owing less than this they can still take work; at this amount they cannot accept, though the order and its notification still reach them.
             </p>
@@ -81,7 +83,7 @@ export function PartnerDueLimitControl({ adminId, memberId, dueAmount, dueLimit,
                 onClick={() => save.mutate(text.trim() === '' ? null : Number(text))}
                 className={saveButtonClass}
               >
-                {save.isPending ? 'Saving...' : 'Save'}
+                {save.isPending ? t('Saving...') : t('Save')}
               </button>
             </div>
           </>

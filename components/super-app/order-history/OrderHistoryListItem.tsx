@@ -19,6 +19,7 @@ import { useOrderUnreadCount } from '@/hooks/useChatUnread';
 import { scopeKey } from '@/lib/call/call-types';
 import { useCallStore } from '@/store/useCallStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
+import { useT } from '@/lib/i18n';
 
 interface OrderHistoryListItemProps {
   order: Order;
@@ -43,6 +44,7 @@ interface OrderHistoryListItemProps {
 
 /* One row of the Orders list, in the same shape as a service row: picture, title, subtitle, status. */
 export function OrderHistoryListItem({ order, isSelected, onSelect, title, avatar, statusOverride, isStaffList = false, staffCounselor = null }: OrderHistoryListItemProps) {
+  const t = useT();
   // A held order says so on every role's list, before any other note; then a late one (past its arrival or work deadline).
   const status = heldStatusLabel(order)
     ?? (isOrderLate(order)
@@ -78,7 +80,7 @@ export function OrderHistoryListItem({ order, isSelected, onSelect, title, avata
           {inCall ? (
             <span className="flex shrink-0 items-center gap-[4px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">
               <HugeiconsIcon icon={CallIcon} size={13} strokeWidth={2.2} className="animate-pulse" />
-              Call in progress
+              {t('Call in progress')}
             </span>
           ) : (
             <span className={`flex shrink-0 items-center gap-[4px] text-[12px] font-semibold ${status.className}`}>

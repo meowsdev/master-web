@@ -54,7 +54,7 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
     setIsSubmitting(true);
     try {
       await catalogService.sendQuote(order.id, { items, note: noteText.trim() || undefined });
-      toast.success(t(isQuotation ? 'The new quotation was sent to the client.' : 'The price was sent to the client.'));
+      toast.success(isQuotation ? t('The new quotation was sent to the client.') : t('The price was sent to the client.'));
       void queryClient.invalidateQueries({ queryKey: ['order-quotes', userId, order.id] });
       onClose();
     } catch (error) {
@@ -65,7 +65,7 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
   };
 
   return (
-    <SidePanelShell title={isQuotation ? 'Quotation edit' : latest ? 'Adjust the price' : 'Set the price'} onClose={onClose}>
+    <SidePanelShell title={isQuotation ? 'Quotation edit' : latest ? t('Adjust the price') : t('Set the price')} onClose={onClose}>
       <p className="text-[13px] font-medium text-muted">
         {isQuotation
           ? t('Talk to the client and raise or lower the price. The new quotation replaces the old one, and once the client accepts it, that is the order price. Sending it restarts the 72 hours.')
@@ -93,7 +93,7 @@ function LinePricePanel({ order, userId, onClose }: { order: Order; userId: stri
 
       <div className="mt-[28px] flex justify-center">
         <button type="button" onClick={submit} disabled={isSubmitting} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {t(isSubmitting ? 'Sending...' : isQuotation ? 'Send the new quotation' : latest ? 'Send the new price' : 'Send to the client')}
+          {isSubmitting ? 'Sending...' : isQuotation ? 'Send the new quotation' : latest ? t('Send the new price') : t('Send to the client')}
         </button>
       </div>
     </SidePanelShell>
@@ -146,7 +146,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
   };
 
   return (
-    <SidePanelShell title={latest ? 'Adjust the price' : 'Set the price'} onClose={onClose}>
+    <SidePanelShell title={latest ? t('Adjust the price') : t('Set the price')} onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
         {t('Write as points what you will deliver and give a total price. Once the client accepts it, that is the order price.')}
       </p>
@@ -195,7 +195,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
           disabled={!isReady || isSubmitting}
           className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {t(isSubmitting ? 'Sending...' : 'Send to the client')}
+          {isSubmitting ? t('Sending...') : t('Send to the client')}
         </button>
       </div>
       {!isReady && (

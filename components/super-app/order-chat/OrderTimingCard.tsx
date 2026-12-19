@@ -77,7 +77,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
 
   const phaseBadge = isDone ? (
     <span className={`${badgeClass} ${timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'bg-[#fff4e5] text-[#b7791f]' : 'bg-secondary text-ink'}`}>
-      {t(timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? 'Finished late' : 'On time')}
+      {timing.arrivalLateMin > 0 || timing.workLateMin > 0 ? t('Finished late') : t('On time')}
     </span>
   ) : isOnHold ? (
     <span className={`${badgeClass} bg-[#fff4e5] text-[#b7791f]`}>{t('Hold: the clock is stopped')}</span>
@@ -145,7 +145,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             onClick={() => markArrived.mutate()}
             className={`mt-[12px] w-full ${chatActionClass}`}
           >
-            {t(markArrived.isPending ? 'Saving...' : 'Arrived, start work')}
+            {markArrived.isPending ? t('Saving...') : t('Arrived, start work')}
           </button>
           <p className="mt-[6px] text-[12px] text-muted">
             {timing.canMarkArrived
@@ -166,7 +166,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               <div key={extension.id} className={`rounded-[10px] border p-[10px] ${isOpen ? 'border-primary' : 'border-line'}`}>
                 <div className="flex items-center justify-between gap-[8px]">
                   <p className="text-[13px] font-semibold text-ink">
-                    {t('Asking for')} {formatDuration(extension.minutes)} {t('more')} {t(extension.kind === 'ARRIVAL' ? 'to arrive' : 'to finish the work')}
+                    {t('Asking for')} {formatDuration(extension.minutes)} {t('more')} {extension.kind === 'ARRIVAL' ? t('to arrive') : t('to finish the work')}
                   </p>
                   <span className={`${badgeClass} ${isOpen ? 'bg-[#fff4e5] text-[#b7791f]' : extension.status === 'DECLINED' ? 'bg-surface text-muted' : 'bg-secondary text-ink'}`}>
                     {t(EXTENSION_STATUS_LABEL[extension.status])}
@@ -234,7 +234,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
               onChange={(event) => setAskReason(event.target.value)}
               maxLength={300}
               rows={2}
-              placeholder={t(kind === 'ARRIVAL' ? 'Why? (e.g. traffic jam, stuck on an earlier job)' : 'Why? (e.g. the job is big, parts are needed)')}
+              placeholder={kind === 'ARRIVAL' ? t('Why? (e.g. traffic jam, stuck on an earlier job)') : t('Why? (e.g. the job is big, parts are needed)')}
               className="w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
             />
             <p className="text-[12px] text-muted">{t('If the client accepts, the deadline moves; with no answer in 30 minutes it is accepted automatically. You can ask at most twice each time.')}</p>
@@ -247,7 +247,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
                 disabled={!isAskValid || requestExtension.isPending}
                 className={`flex-1 ${chatActionClass}`}
               >
-                {t(requestExtension.isPending ? 'Sending...' : 'Send the request')}
+                {requestExtension.isPending ? t('Sending...') : t('Send the request')}
               </button>
             </div>
           </form>
@@ -257,7 +257,7 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             onClick={() => setIsAsking(true)}
             className="mt-[10px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface"
           >
-            {t(kind === 'ARRIVAL' ? 'Running late? Ask for more time' : 'Need more time on the work? Ask for it')}
+            {kind === 'ARRIVAL' ? t('Running late? Ask for more time') : t('Need more time on the work? Ask for it')}
           </button>
         ))}
 

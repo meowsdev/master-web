@@ -249,7 +249,7 @@ export function ServiceList({
           <div
             onClick={onOpenProfile}
             className="flex items-center gap-2.5 min-w-0 cursor-pointer group hover:opacity-90 transition-opacity"
-            title="Click to view & edit Profile"
+            title={t('Click to view & edit Profile')}
           >
             <div className="w-8 h-8 rounded-full overflow-hidden bg-primary text-white flex items-center justify-center text-xs font-bold shrink-0">
               {user?.profilePhoto ? (

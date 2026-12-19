@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useSetPartnerCommission, useSetPartnerOwnOrderCharge } from '@/hooks/useAdminMember';
 import { Fact, Section } from './MemberParts';
+import { useT } from '@/lib/i18n';
 
 const inputClass = 'h-[40px] w-full rounded-[8px] border border-line bg-white px-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 const saveButtonClass =
@@ -33,6 +34,7 @@ interface PartnerCommissionControlProps {
  * partner already has keep their percent.
  */
 export function PartnerCommissionControl({ adminId, memberId, commissionRate, commissionIsCustom, globalCommissionRate, ownOrderChargeRate, globalOwnOrderChargeRate, canChange }: PartnerCommissionControlProps) {
+  const t = useT();
   const saveCommission = useSetPartnerCommission(adminId, memberId);
   const saveOwnCharge = useSetPartnerOwnOrderCharge(adminId, memberId);
   // null = no edit yet, so the box shows the saved percent.
@@ -45,18 +47,18 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
   const effectiveOwn = usesGlobal ? globalOwnOrderChargeRate : ownOrderChargeRate;
 
   return (
-    <Section title="Commission">
-      <Fact label="Platform orders">
+    <Section title={t('Commission')}>
+      <Fact label={t('Platform orders')}>
         {commissionRate}% of each job {!commissionIsCustom && <span className="font-medium text-muted">(global)</span>}
       </Fact>
-      <Fact label="Partner created orders">
+      <Fact label={t('Partner created orders')}>
         {effectiveOwn}% {usesGlobal && <span className="font-medium text-muted">(global)</span>}
       </Fact>
 
       {canChange && (
         <>
           {/* 1. Orders the platform sends this partner. */}
-          <p className="mb-[6px] mt-[14px] text-[13px] font-semibold text-ink">Commission on platform orders (%)</p>
+          <p className="mb-[6px] mt-[14px] text-[13px] font-semibold text-ink">{t('Commission on platform orders (%)')}</p>
           <input
             type="number"
             inputMode="decimal"
@@ -67,9 +69,9 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
             placeholder={`Empty = the global rate (${globalCommissionRate}%)`}
             onChange={(event) => setCommissionDraft(event.target.value)}
             className={inputClass}
-            aria-label="Commission on platform orders"
+            aria-label={t('Commission on platform orders')}
           />
-          {commissionText.trim() !== '' && !isPercent(commissionText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">Write a number between 0 and 100, or leave it empty.</p>}
+          {commissionText.trim() !== '' && !isPercent(commissionText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">{t('Write a number between 0 and 100, or leave it empty.')}</p>}
           <p className="mt-[6px] text-[12px] font-medium text-muted">Orders this partner gets from a client or from the platform. Left empty, the global rate applies (now {globalCommissionRate}%).</p>
           <div className="mt-[10px] flex flex-wrap gap-[8px]">
             <button
@@ -81,7 +83,7 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
               onClick={() => saveCommission.mutate(commissionText.trim() === '' ? null : Number(commissionText), { onSuccess: () => setCommissionDraft(null) })}
               className={saveButtonClass}
             >
-              {saveCommission.isPending ? 'Saving...' : 'Save'}
+              {saveCommission.isPending ? t('Saving...') : t('Save')}
             </button>
             {commissionIsCustom && (
               <button
@@ -90,14 +92,14 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
                 onClick={() => saveCommission.mutate(null, { onSuccess: () => setCommissionDraft(null) })}
                 className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50"
               >
-                Back to the global rate
+                {t('Back to the global rate')}
               </button>
             )}
           </div>
 
           {/* 2. Orders the partner brings in themselves. Empty = the global rule. */}
           <div className="mt-[18px] border-t border-line pt-[14px]">
-            <p className="mb-[6px] text-[13px] font-semibold text-ink">Charge on orders they bring in (%) · Partner created</p>
+            <p className="mb-[6px] text-[13px] font-semibold text-ink">{t('Charge on orders they bring in (%) · Partner created')}</p>
             <input
               type="number"
               inputMode="decimal"
@@ -108,9 +110,9 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
               placeholder={`Empty = the global rule (${globalOwnOrderChargeRate}%)`}
               onChange={(event) => setOwnDraft(event.target.value)}
               className={inputClass}
-              aria-label="Charge on partner-created orders"
+              aria-label={t('Charge on partner-created orders')}
             />
-            {ownText.trim() !== '' && !isPercent(ownText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">Write a number between 0 and 100, or leave it empty.</p>}
+            {ownText.trim() !== '' && !isPercent(ownText) && <p className="mt-[6px] text-[13px] font-medium text-[#d64545]">{t('Write a number between 0 and 100, or leave it empty.')}</p>}
             <p className="mt-[6px] text-[12px] font-medium text-muted">
               It only applies to orders the partner creates themselves. Left empty, the same global rule applies to everyone (now {globalOwnOrderChargeRate}%).
             </p>
@@ -124,7 +126,7 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
                 onClick={() => saveOwnCharge.mutate(ownText.trim() === '' ? null : Number(ownText), { onSuccess: () => setOwnDraft(null) })}
                 className={saveButtonClass}
               >
-                {saveOwnCharge.isPending ? 'Saving...' : 'Save'}
+                {saveOwnCharge.isPending ? t('Saving...') : t('Save')}
               </button>
               {!usesGlobal && (
                 <button
@@ -133,13 +135,13 @@ export function PartnerCommissionControl({ adminId, memberId, commissionRate, co
                   onClick={() => saveOwnCharge.mutate(null, { onSuccess: () => setOwnDraft(null) })}
                   className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface disabled:opacity-50"
                 >
-                  Back to the global rule
+                  {t('Back to the global rule')}
                 </button>
               )}
             </div>
           </div>
 
-          <p className="mt-[12px] text-[12px] font-medium text-muted">It only applies to new orders; this partner&apos;s running orders keep the old rate.</p>
+          <p className="mt-[12px] text-[12px] font-medium text-muted">{t('It only applies to new orders; this partner&apos;s running orders keep the old rate.')}</p>
         </>
       )}
     </Section>

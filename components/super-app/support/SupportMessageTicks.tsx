@@ -2,6 +2,7 @@
 
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Tick02Icon, TickDouble02Icon } from '@hugeicons/core-free-icons';
+import { useT } from '@/lib/i18n';
 
 /*
  * The ticks on my own support message (owner, 2026-12-12), the same as an order chat's (MessageTicks):
@@ -12,8 +13,9 @@ import { Tick02Icon, TickDouble02Icon } from '@hugeicons/core-free-icons';
  * Support has read (never which staff member), and staff see whether the member has read.
  */
 export function SupportMessageTicks({ messageAt, otherReadAt, isFromSupport }: { messageAt: string; otherReadAt: string | null; isFromSupport: boolean }) {
+  const t = useT();
   const isRead = otherReadAt !== null && new Date(otherReadAt).getTime() >= new Date(messageAt).getTime();
-  const who = isFromSupport ? 'They' : 'Support';
+  const who = isFromSupport ? t('They') : t('Support');
   const label = isRead ? `${who} saw it` : 'Sent';
   return (
     <span title={label} aria-label={label} className="flex shrink-0 items-center">

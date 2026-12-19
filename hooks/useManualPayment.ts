@@ -64,7 +64,7 @@ export function useDecideManualPayment(staffId: string | undefined) {
     mutationFn: ({ id, isReceived, reviewNote }: { id: string; isReceived: boolean; reviewNote?: string }) =>
       isReceived ? manualPaymentService.approve(id) : manualPaymentService.reject(id, reviewNote),
     onSuccess: (_result, variables) => {
-      toast.success(variables.isReceived ? 'The payment was accepted.' : 'The payment was rejected.');
+      toast.success(translate(variables.isReceived ? 'The payment was accepted.' : 'The payment was rejected.'));
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });

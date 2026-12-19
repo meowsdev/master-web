@@ -1,6 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
 import { useState } from 'react';
@@ -15,7 +15,7 @@ const CREATOR_LABEL = { CLIENT: 'The client', ADMIN: 'Staff', PARTNER: 'Partner'
 
 const errorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return Array.isArray(message) ? message[0] : message || 'Could not save';
+  return Array.isArray(message) ? message[0] : message || translate('Could not save');
 };
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
@@ -35,6 +35,7 @@ const buttonClass = 'h-[40px] cursor-pointer rounded-[10px] border border-chip b
  * the client once the area is covered, and mark it: told (NOTIFIED), done with (CLOSED), or open again.
  */
 export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId: string; requestId: string; onClose: () => void }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: requests = [] } = useUnservedRequests(staffId);
   const request = requests.find((item) => item.id === requestId);
@@ -62,17 +63,17 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
     : null;
 
   return (
-    <SidePanelShell title="Unserved order" onClose={onClose}>
+    <SidePanelShell title={t('Unserved order')} onClose={onClose}>
       <p className="rounded-[12px] bg-surface p-[12px] text-[13px] font-medium text-muted">
         There was no partner for this service in this area, so no order was created. Once the area is covered, tell the client and mark it &quot;Told them&quot;.
       </p>
 
       <div className="mt-[12px] divide-y divide-line">
-        <Row label="Status" value={UNSERVED_STATUS_LABEL[request.status].text} />
-        <Row label="Service" value={request.serviceName} />
-        <Row label="Client" value={request.client.name || 'Client'} />
+        <Row label={t('Status')} value={t(UNSERVED_STATUS_LABEL[request.status].text)} />
+        <Row label={t('Service')} value={request.serviceName} />
+        <Row label={t('Client')} value={request.client.name || t('Client')} />
         <Row
-          label="Phone"
+          label={t('Phone')}
           value={
             <span className="inline-flex items-center gap-[2px]">
               {request.client.mobileNumber}
@@ -80,17 +81,17 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
             </span>
           }
         />
-        <Row label="Area" value={unservedPlace(request)} />
-        <Row label="Address" value={request.addressDetail} />
-        <Row label="Wanted on" value={wantedOn} />
-        <Row label="Placed by" value={CREATOR_LABEL[request.createdByRole]} />
-        <Row label="Tried at" value={new Date(request.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} />
-        <Row label="Total" value={request.totalAmount ? formatTaka(request.totalAmount) : null} />
+        <Row label={t('Area')} value={unservedPlace(request)} />
+        <Row label={t('Address')} value={request.addressDetail} />
+        <Row label={t('Wanted on')} value={wantedOn} />
+        <Row label={t('Placed by')} value={t(CREATOR_LABEL[request.createdByRole])} />
+        <Row label={t('Tried at')} value={new Date(request.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} />
+        <Row label={t('Total')} value={request.totalAmount ? formatTaka(request.totalAmount) : null} />
       </div>
 
       {request.description && (
         <div className="mt-[12px] rounded-[12px] bg-surface p-[12px] text-[13px] text-ink">
-          <p className="mb-[4px] font-semibold">Details</p>
+          <p className="mb-[4px] font-semibold">{t('Details')}</p>
           {request.description}
         </div>
       )}
@@ -114,28 +115,28 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
         onChange={(event) => setNote(event.target.value)}
         maxLength={500}
         rows={2}
-        placeholder="Staff note (optional)"
+        placeholder={t('Staff note (optional)')}
         className="mt-[16px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
       />
 
       <div className="mt-[16px] flex flex-wrap justify-center gap-[8px]">
         {request.status !== 'NOTIFIED' && (
           <button type="button" disabled={isSaving} onClick={() => save('NOTIFIED')} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-            Told them
+            {t('Told them')}
           </button>
         )}
         {request.status !== 'CLOSED' && (
           <button type="button" disabled={isSaving} onClick={() => save('CLOSED')} className={buttonClass}>
-            Close
+            {t('Close')}
           </button>
         )}
         {request.status !== 'OPEN' && (
           <button type="button" disabled={isSaving} onClick={() => save('OPEN')} className={buttonClass}>
-            Open again
+            {t('Open again')}
           </button>
         )}
         <button type="button" disabled={isSaving} onClick={() => save()} className={buttonClass}>
-          Save note
+          {t('Save note')}
         </button>
       </div>
     </SidePanelShell>

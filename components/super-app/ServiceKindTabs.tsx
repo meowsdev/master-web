@@ -2,6 +2,7 @@
 
 import { ServiceKind } from '@/types/catalog.types';
 import { UnderlineTabs } from './UnderlineTabs';
+import { useT } from '@/lib/i18n';
 
 /*
  * The two kinds of service (owner, 2026-12-12; docs/digital-service.md), between the search box and the category
@@ -17,9 +18,10 @@ export const SERVICE_KIND_TABS: ReadonlyArray<{ id: ServiceKind; label: string }
 ];
 
 export function ServiceKindTabs({ activeKind, onSelect }: { activeKind: ServiceKind; onSelect: (kind: ServiceKind) => void }) {
+  const t = useT();
   return (
     <div className="-mx-[16px] px-[16px]">
-      <UnderlineTabs tabs={SERVICE_KIND_TABS} activeId={activeKind} onSelect={onSelect} label="Service kind" />
+      <UnderlineTabs tabs={SERVICE_KIND_TABS} activeId={activeKind} onSelect={onSelect} label={t('Service kind')} />
     </div>
   );
 }

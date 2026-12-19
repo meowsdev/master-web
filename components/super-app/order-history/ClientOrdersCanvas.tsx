@@ -11,6 +11,7 @@ import { canAskRevisionBeforeAccepting } from '@/lib/revision';
 import { OrderPeopleStack } from '../order-chat/OrderPeopleStack';
 import { buildOrderTabLabel } from '../order-chat/order-labels';
 import { OrderAvatar } from './OrderAvatar';
+import { useT } from '@/lib/i18n';
 
 interface ClientOrdersCanvasProps {
   userId: string;
@@ -22,6 +23,7 @@ interface ClientOrdersCanvasProps {
  * The header names the order, who handles it and the partner's company, like the Figma chat header.
  */
 export function ClientOrdersCanvas({ userId, onBackMobile }: ClientOrdersCanvasProps) {
+  const t = useT();
   const { data: orders = [] } = useMyOrders(userId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -32,7 +34,7 @@ export function ClientOrdersCanvas({ userId, onBackMobile }: ClientOrdersCanvasP
   if (!order) {
     return (
       <div className="flex flex-1 items-center justify-center bg-surface p-[24px] text-center text-[15px] font-medium text-muted">
-        Select an order to see its full chat history.
+        {t('Select an order to see its full chat history.')}
       </div>
     );
   }

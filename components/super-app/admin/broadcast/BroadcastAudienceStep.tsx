@@ -10,6 +10,7 @@ import { BroadcastAudience, BroadcastPerson, BroadcastPreview, broadcastService 
 import { ChipRow, filterChipClass } from '../../ChipRow';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { PICKS, PRESENCES, PRESENCE_NOTE, ROLES, ROLE_WORD, TOP_PRESETS, VERIFICATIONS, bodyClass, stepLabelClass, useDebounced } from './broadcast-options';
+import { useT } from '@/lib/i18n';
 
 /** The first step of a broadcast: narrow down who, then read back how many that is. */
 export function BroadcastAudienceStep({
@@ -23,6 +24,7 @@ export function BroadcastAudienceStep({
   preview: { data?: BroadcastPreview; isFetching: boolean };
   count: number;
 }) {
+  const t = useT();
   const [search, setSearch] = useState('');
   const [showPeople, setShowPeople] = useState(false);
   const debouncedSearch = useDebounced(search);
@@ -46,12 +48,12 @@ export function BroadcastAudienceStep({
 
   return (
     <section>
-      <p className={stepLabelClass}>1 · Who gets it</p>
-      <ChipRow chips={ROLES} activeId={audience.audienceRole} onSelect={(id) => reset({ audienceRole: id })} label="Who" rowClassName="px-0 pb-[6px] pt-[10px]" />
-      <ChipRow chips={VERIFICATIONS} activeId={audience.verification} onSelect={(id) => reset({ verification: id })} label="Verification" rowClassName="px-0 py-[3px]" />
-      <ChipRow chips={PRESENCES} activeId={audience.presence} onSelect={(id) => reset({ presence: id })} label="Right now" rowClassName="px-0 py-[3px]" />
-      <ChipRow chips={PICKS} activeId={audience.pickMode} onSelect={(id) => onChange({ pickMode: id })} label="How many" rowClassName="px-0 pb-[2px] pt-[3px]" />
-      {audience.verification !== 'ALL' && <p className={bodyClass}>A partner counts as verified once KYC is approved, anyone else once their number is.</p>}
+      <p className={stepLabelClass}>{t('1 · Who gets it')}</p>
+      <ChipRow chips={ROLES} activeId={audience.audienceRole} onSelect={(id) => reset({ audienceRole: id })} label={t('Who')} rowClassName="px-0 pb-[6px] pt-[10px]" />
+      <ChipRow chips={VERIFICATIONS} activeId={audience.verification} onSelect={(id) => reset({ verification: id })} label={t('Verification')} rowClassName="px-0 py-[3px]" />
+      <ChipRow chips={PRESENCES} activeId={audience.presence} onSelect={(id) => reset({ presence: id })} label={t('Right now')} rowClassName="px-0 py-[3px]" />
+      <ChipRow chips={PICKS} activeId={audience.pickMode} onSelect={(id) => onChange({ pickMode: id })} label={t('How many')} rowClassName="px-0 pb-[2px] pt-[3px]" />
+      {audience.verification !== 'ALL' && <p className={bodyClass}>{t('A partner counts as verified once KYC is approved, anyone else once their number is.')}</p>}
       {PRESENCE_NOTE[audience.presence] && <p className={bodyClass}>{PRESENCE_NOTE[audience.presence]}</p>}
 
       {audience.pickMode === 'TOP' && (
@@ -72,7 +74,7 @@ export function BroadcastAudienceStep({
               className="w-[64px] bg-transparent text-ink outline-none"
             />
           </label>
-          <p className={`w-full ${bodyClass}`}>Whoever completed the most orders comes first.</p>
+          <p className={`w-full ${bodyClass}`}>{t('Whoever completed the most orders comes first.')}</p>
         </div>
       )}
 
@@ -85,7 +87,7 @@ export function BroadcastAudienceStep({
             ) : (
               <p className="text-[26px] font-semibold leading-none tracking-[-0.8px] text-ink">{count}</p>
             )}
-            <p className={`mt-[7px] ${bodyClass}`}>{count === 1 ? 'person gets it' : 'people get it'}</p>
+            <p className={`mt-[7px] ${bodyClass}`}>{count === 1 ? t('person gets it') : t('people get it')}</p>
           </div>
           {preview.data && preview.data.sample.length > 0 && (
             <div className="flex shrink-0 items-center">
@@ -111,10 +113,10 @@ export function BroadcastAudienceStep({
           className="flex w-full items-center justify-between gap-[8px] border-t border-line px-[14px] py-[11px] text-left enabled:cursor-pointer"
         >
           <span className="text-[13px] font-semibold text-ink">
-            {isPicking ? `${included.length} ticked below` : 'Leave someone out'}
-            {!isPicking && excluded.length > 0 && <span className="text-[#d64545]"> · {excluded.length} left out</span>}
+            {isPicking ? `${included.length} ${t('ticked below')}` : t('Leave someone out')}
+            {!isPicking && excluded.length > 0 && <span className="text-[#d64545]"> · {excluded.length} {t('left out')}</span>}
           </span>
-          {!isPicking && <span className="shrink-0 text-[13px] font-semibold text-primary">{showPeople ? 'Hide' : 'See the list'}</span>}
+          {!isPicking && <span className="shrink-0 text-[13px] font-semibold text-primary">{showPeople ? t('Hide') : t('See the list')}</span>}
         </button>
         {(isPicking || showPeople) && (
           <PeopleList
@@ -124,11 +126,11 @@ export function BroadcastAudienceStep({
             onSearch={setSearch}
             isChecked={isChecked}
             onToggle={toggle}
-            hint={isPicking ? 'Tick whoever you send it to.' : 'Untick anyone who should not get it.'}
+            hint={isPicking ? t('Tick whoever you send it to.') : t('Untick anyone who should not get it.')}
           />
         )}
       </div>
-      <p className={`mt-[8px] ${bodyClass}`}>A banned account never gets it.</p>
+      <p className={`mt-[8px] ${bodyClass}`}>{t('A banned account never gets it.')}</p>
     </section>
   );
 }
@@ -150,11 +152,12 @@ function PeopleList({
   onToggle: (id: string) => void;
   hint: string;
 }) {
+  const t = useT();
   return (
     <div className="border-t border-line p-[14px]">
       <div className="flex items-center gap-[8px] rounded-[10px] border border-line px-[10px] py-[8px]">
         <HugeiconsIcon icon={Search01Icon} size={16} className="text-muted" />
-        <input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search by name or number" className={fieldControlClass} />
+        <input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={t('Search by name or number')} className={fieldControlClass} />
       </div>
       <p className={`mt-[8px] ${bodyClass}`}>{hint}</p>
       <ul className="mt-[6px] max-h-[280px] overflow-y-auto">
@@ -164,7 +167,7 @@ function PeopleList({
             <Skeleton className="h-[40px] w-full rounded-[10px]" />
           </li>
         )}
-        {people?.length === 0 && <li className={`py-[12px] text-center ${bodyClass}`}>Nobody was found.</li>}
+        {people?.length === 0 && <li className={`py-[12px] text-center ${bodyClass}`}>{t('Nobody was found.')}</li>}
         {people?.slice(0, 200).map((person) => {
           const name = person.name || person.mobileNumber;
           return (
@@ -175,7 +178,7 @@ function PeopleList({
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[14px] font-semibold text-ink">{name}</span>
                   <span className="truncate text-[12px] font-normal text-muted">
-                    {ROLE_WORD[person.role]} · {person.isVerified ? 'verified' : 'not verified'} · {person.completedOrders} orders completed
+                    {t(ROLE_WORD[person.role])} · {person.isVerified ? t('verified') : t('not verified')} · {person.completedOrders} {t('orders completed')}
                   </span>
                 </span>
               </label>

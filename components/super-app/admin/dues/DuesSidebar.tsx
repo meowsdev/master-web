@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -25,7 +25,7 @@ const primaryButton = 'h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16p
 
 const errorMessage = (error: unknown) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-  return (Array.isArray(message) ? message[0] : message) ?? 'The reminder could not be sent';
+  return (Array.isArray(message) ? message[0] : message) ?? translate('The reminder could not be sent');
 };
 
 /** Not reminded yet, or not within the automatic interval. */
@@ -45,6 +45,7 @@ const daysAgo = (iso: string) => {
  * not reminded for a few days. A row opens the partner's details.
  */
 export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User; onPartnerOpened: () => void; onOpenAuth: () => void }) {
+  const t = useT();
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<string>('All');
   return (
@@ -61,7 +62,7 @@ export function DuesSidebar({ user, onPartnerOpened, onOpenAuth }: { user: User;
         onSelectFilterChip={setFilter}
         categoryNames={[...FILTERS]}
         isSearchCollapsed={false}
-        searchPlaceholder="Search by partner or number..."
+        searchPlaceholder={t('Search by partner or number...')}
         profileSlot={<StaffSidebarHeader user={user} />}
       />
       <DuesListBody userId={user.id} searchQuery={searchQuery} filter={filter} onPartnerOpened={() => onPartnerOpened()} />
@@ -104,6 +105,7 @@ export function DuesListBody({
   onPartnerOpened?: (row: { userId: string; name: string; profilePhoto: string | null }) => void;
   summaryOnly?: boolean;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
   const openMemberId = useOrderPanelStore((state) => (state.kind === 'adminMember' ? state.orderId : null));
@@ -146,23 +148,23 @@ export function DuesListBody({
   return (
       <div className={summaryOnly ? '' : 'min-h-0 flex-1 overflow-y-auto px-[16px] pb-[8px]'}>
         {outerFilter === undefined && !summaryOnly && (
-          <ChipRow label="Due filter" chips={DUE_SUB_CHIPS} activeId={innerFilter} onSelect={setInnerFilter} rowClassName="pb-[6px] pt-[2px]" />
+          <ChipRow label={t('Due filter')} chips={DUE_SUB_CHIPS} activeId={innerFilter} onSelect={setInnerFilter} rowClassName="pb-[6px] pt-[2px]" />
         )}
         {isLoading && <LoadingState />}
-        {isError && <SidebarError>The due list could not be loaded.</SidebarError>}
+        {isError && <SidebarError>{t('The due list could not be loaded.')}</SidebarError>}
 
         {data && (
           <div className="mb-[8px] mt-[4px] rounded-[14px] bg-[#fdecec] p-[14px]">
-            <p className="text-[13px] font-semibold text-ink">Total owed</p>
+            <p className="text-[13px] font-semibold text-ink">{t('Total owed')}</p>
             <p className="text-[24px] font-semibold tracking-[-0.5px] text-[#d64545]">{formatTaka(data.totalDue)}</p>
             <p className="text-[12px] font-medium text-ink">
-              Owed by {formatNumber(data.count)} partners ·{' '}
-              {data.isAutoReminderOn ? `A reminder goes out by itself every ${formatNumber(intervalDays)} days (at 10am)` : 'Automatic reminders are off'}
+              {t('Owed by')} {formatNumber(data.count)} {t('partners')} ·{' '}
+              {data.isAutoReminderOn ? `${t('A reminder goes out by itself every')} ${formatNumber(intervalDays)} ${t('days (at 10am)')}` : t('Automatic reminders are off')}
             </p>
 
             {!isComposing ? (
               <button type="button" disabled={visible.length === 0 || remind.isPending} onClick={() => setIsComposing(true)} className={`${primaryButton} mt-[10px]`}>
-                {filter === 'All' && !searchQuery ? 'Send everyone a reminder' : `Remind the ${formatNumber(visible.length)} shown`}
+                {filter === 'All' && !searchQuery ? t('Send everyone a reminder') : `${t('Remind the')} ${formatNumber(visible.length)} ${t('shown')}`}
               </button>
             ) : (
               <div className="mt-[10px]">
@@ -171,19 +173,19 @@ export function DuesListBody({
                   onChange={(event) => setMessage(event.target.value)}
                   maxLength={500}
                   rows={3}
-                  placeholder="Your own words (optional). The amount is added by itself."
+                  placeholder={t('Your own words (optional). The amount is added by itself.')}
                   className="w-full rounded-[8px] border border-line bg-white p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
-                  aria-label="Reminder message"
+                  aria-label={t('Reminder message')}
                 />
                 <p className="mt-[4px] text-[12px] font-medium text-muted">
                   {formatNumber(visible.length)} people · {formatTaka(visibleDue)} in total · it goes to their support chat, and they see it at once if the app is open.
                 </p>
                 <div className="mt-[8px] flex gap-[8px]">
                   <button type="button" disabled={remind.isPending} onClick={sendToVisible} className={primaryButton}>
-                    {remind.isPending ? 'Sending...' : 'Send'}
+                    {remind.isPending ? t('Sending...') : t('Send')}
                   </button>
                   <button type="button" onClick={() => setIsComposing(false)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink hover:bg-surface">
-                    Discard
+                    {t('Discard')}
                   </button>
                 </div>
               </div>
@@ -191,7 +193,7 @@ export function DuesListBody({
           </div>
         )}
 
-        {!summaryOnly && data && visible.length === 0 && <SidebarEmpty>{data.count === 0 ? 'No partner owes anything.' : 'Nobody matches this filter.'}</SidebarEmpty>}
+        {!summaryOnly && data && visible.length === 0 && <SidebarEmpty>{data.count === 0 ? t('No partner owes anything.') : t('Nobody matches this filter.')}</SidebarEmpty>}
 
         {!summaryOnly && visible.map((row) => (
           <div key={row.partnerId} className={`flex items-center gap-[8px] rounded-[12px] p-[10px] transition-colors hover:bg-surface ${openMemberId === row.userId ? 'bg-surface' : ''}`}>
@@ -211,12 +213,12 @@ export function DuesListBody({
                 </span>
                 <span className="truncate text-[12px] font-medium text-muted">
                   {row.mobileNumber}
-                  {row.isBlocked && ' · orders blocked'}
+                  {row.isBlocked && ` · ${t('orders blocked')}`}
                 </span>
                 <span className="truncate text-[12px] font-medium text-muted">
                   {row.lastReminderAt
-                    ? `Last reminder ${daysAgo(row.lastReminderAt)}${row.lastReminderWasAutomatic ? ' (automatic)' : ''} · ${formatNumber(row.reminderCount)} times in all`
-                    : 'No reminder has gone out yet'}
+                    ? `${t('Last reminder')} ${daysAgo(row.lastReminderAt)}${row.lastReminderWasAutomatic ? ` (${t('automatic')})` : ''} · ${formatNumber(row.reminderCount)} ${t('times in all')}`
+                    : t('No reminder has gone out yet')}
                 </span>
               </span>
             </button>
@@ -224,7 +226,7 @@ export function DuesListBody({
               type="button"
               disabled={remind.isPending}
               onClick={() => remind.mutate({ partnerIds: [row.partnerId] })}
-              title="Send a reminder"
+              title={t('Send a reminder')}
               aria-label={`Send ${row.name} a reminder`}
               className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full text-primary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
             >

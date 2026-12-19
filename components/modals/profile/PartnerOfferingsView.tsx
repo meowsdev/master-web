@@ -133,6 +133,7 @@ export function ServiceAreasView({ title, areas, isLoading, emptyText }: { title
  * edit sections (PartnerSkillsSection, PartnerAreasSection), so a save there shows here at once.
  */
 export function PartnerOfferingsView({ userId }: { userId: string }) {
+  const t = useT();
   const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
   const { data: areas, isLoading: isLoadingAreas } = usePartnerAreas(userId);
 
@@ -151,16 +152,16 @@ export function PartnerOfferingsView({ userId }: { userId: string }) {
   return (
     <>
       <OfferedServicesView
-        title="Services I offer"
+        title={t('Services I offer')}
         services={offered}
         isLoading={isLoadingSkills}
-        emptyText="No service chosen yet, so you get no new orders. Tap the edit icon to add."
+        emptyText={t('No service chosen yet, so you get no new orders. Tap the edit icon to add.')}
       />
       <ServiceAreasView
-        title="Where I work"
+        title={t('Where I work')}
         areas={areas ?? []}
         isLoading={isLoadingAreas}
-        emptyText="No area chosen yet, so you get no new orders. Tap the edit icon to add."
+        emptyText={t('No area chosen yet, so you get no new orders. Tap the edit icon to add.')}
       />
     </>
   );

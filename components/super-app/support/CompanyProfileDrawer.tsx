@@ -7,6 +7,7 @@ import { showcaseOf } from '@/lib/company-showcase';
 import { useInfoPageStore, CompanyPageKey } from '@/store/useInfoPageStore';
 import { CompanyInfoView } from './CompanyInfoView';
 import { CompanySocialLinks } from './CompanySocialLinks';
+import { useT } from '@/lib/i18n';
 
 /** Phones and small tablets: the drawer covers the middle area, so it steps aside for the page. */
 const isWideScreen = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1400px)').matches;
@@ -18,13 +19,14 @@ const isWideScreen = () => typeof window !== 'undefined' && window.matchMedia('(
  * closes. Before an admin fills it in, it shows plain "Support" and how to reach the team.
  */
 export function CompanyProfileDrawer({ profile, onClose }: { profile: CompanyProfile; onClose: () => void }) {
+  const t = useT();
   const openPage = (key: CompanyPageKey) => {
     useInfoPageStore.getState().open(key);
     if (!isWideScreen()) onClose();
   };
 
   return (
-    <SidePanelShell title="Company Info" onClose={onClose} showStoreBadges>
+    <SidePanelShell title={t('Company Info')} onClose={onClose} showStoreBadges>
       <div className="flex flex-col items-center gap-[32px]">
         {/* The logo in the middle; the social media icons stacked down the right side beside it. A grid, so a long
             column of icons makes the row taller instead of running over the info below. */}

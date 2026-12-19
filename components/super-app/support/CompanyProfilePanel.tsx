@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { CompanyProfileDrawer } from './CompanyProfileDrawer';
+import { useT } from '@/lib/i18n';
 
 /*
  * The one Company Info drawer of the page (app/page.tsx), open while the right-hand panel is 'companyProfile'.
@@ -14,6 +15,7 @@ import { CompanyProfileDrawer } from './CompanyProfileDrawer';
  * Until the company profile has come from the server (or if it cannot), the drawer shows a skeleton, no defaults.
  */
 export function CompanyProfilePanel() {
+  const t = useT();
   const isOpen = useOrderPanelStore((state) => state.kind === 'companyProfile');
   const close = useOrderPanelStore((state) => state.close);
   const { data: company } = useQuery({
@@ -25,7 +27,7 @@ export function CompanyProfilePanel() {
   if (!isOpen) return null;
   if (!company) {
     return (
-      <AuthDrawerShell title="Company Info" onClose={close} avatar={<Skeleton className="size-[120px] rounded-full" />}>
+      <AuthDrawerShell title={t('Company Info')} onClose={close} avatar={<Skeleton className="size-[120px] rounded-full" />}>
         <div className="flex flex-col items-center gap-[10px]">
           <Skeleton className="h-[18px] w-[160px] rounded-[4px]" />
           <Skeleton className="h-[12px] w-[220px] rounded-[4px]" />

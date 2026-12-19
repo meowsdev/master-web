@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, ReactNode, useRef, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -59,6 +59,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
  * saves the moment it is chosen; store reviews are added, edited and removed one by one.
  */
 export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { onClose: () => void; headerAction?: ReactNode; sideButtons: ReactNode }) {
+  const t = useT();
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const { data, isLoading, isError } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get });
 
@@ -66,14 +67,14 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
   const modeButton = (
     <PanelIconButton
       icon={mode === 'view' ? PencilEdit02Icon : Cancel01Icon}
-      label={mode === 'view' ? 'Edit company profile' : 'Back to preview'}
+      label={mode === 'view' ? t('Edit company profile') : t('Back to preview')}
       onClick={() => setMode(mode === 'view' ? 'edit' : 'view')}
     />
   );
 
   return (
     <AuthDrawerShell
-      title={mode === 'view' ? 'Company Profile' : 'Edit Company Profile'}
+      title={mode === 'view' ? t('Company Profile') : t('Edit Company Profile')}
       onClose={onClose}
       headerAction={headerAction}
       avatar={
@@ -90,7 +91,7 @@ export function CompanyProfileEditor({ onClose, headerAction, sideButtons }: { o
       }
     >
       {isLoading && <LoadingState />}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">Company profile could not be loaded. Try again later.</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('Company profile could not be loaded. Try again later.')}</p>}
       {data && mode === 'view' && (
         <div className="flex w-full flex-col gap-[16px]">     
           <div className="flex w-full flex-col items-center gap-[8px] text-center">
@@ -120,6 +121,7 @@ function useSaveCompanyProfile() {
 }
 
 function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string | null; canChange: boolean; sideButtons: ReactNode }) {
+  const t = useT();
   const [isUploading, setIsUploading] = useState(false);
   const save = useSaveCompanyProfile();
 
@@ -134,7 +136,7 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
       await save.mutateAsync({ logoUrl: url });
       toast.success(translate('Company logo updated'));
     } catch (err) {
-      toast.error(errorMessage(err, 'Company logo could not be updated'));
+      toast.error(errorMessage(err, translate('Company logo could not be updated')));
     } finally {
       setIsUploading(false);
     }
@@ -146,7 +148,7 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
     // running over the note below.
     <div className="grid w-full grid-cols-[1fr_auto_1fr] items-start">
       <div className="col-start-2">
-        <ProfilePhoto photoUrl={logoUrl} onPick={canChange ? (file) => void changeLogo(file) : undefined} isUploading={isUploading} label="Change company logo" isLogo />
+        <ProfilePhoto photoUrl={logoUrl} onPick={canChange ? (file) => void changeLogo(file) : undefined} isUploading={isUploading} label={t('Change company logo')} isLogo />
       </div>
       <div className={`${PANEL_ICON_COLUMN_CLASS} justify-self-end`}>{sideButtons}</div>
     </div>
@@ -154,6 +156,7 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
 }
 
 function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
+  const t = useT();
   const [name, setName] = useState(profile.name ?? '');
   const [tagline, setTagline] = useState(profile.tagline ?? '');
   const save = useSaveCompanyProfile();
@@ -167,20 +170,20 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
       { name, tagline },
       {
         onSuccess: () => toast.success(translate('Company profile saved')),
-        onError: (err) => toast.error(errorMessage(err, 'Company profile could not be saved')),
+        onError: (err) => toast.error(errorMessage(err, translate('Company profile could not be saved'))),
       },
     );
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col items-center gap-[32px]">
-      <Field label="Company name">
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="e.g. Super Service Ltd." className={fieldClass} />
+      <Field label={t('Company name')}>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={t('e.g. Super Service Ltd.')} className={fieldClass} />
       </Field>
-      <Field label="Tagline">
-        <input value={tagline} onChange={(e) => setTagline(e.target.value)} maxLength={160} placeholder="One line under the name" className={fieldClass} />
+      <Field label={t('Tagline')}>
+        <input value={tagline} onChange={(e) => setTagline(e.target.value)} maxLength={160} placeholder={t('One line under the name')} className={fieldClass} />
       </Field>
-      <AuthPrimaryButton disabled={!isChanged || save.isPending}>{save.isPending ? 'Saving...' : 'Save'}</AuthPrimaryButton>
+      <AuthPrimaryButton disabled={!isChanged || save.isPending}>{save.isPending ? t('Saving...') : t('Save')}</AuthPrimaryButton>
     </form>
   );
 }
@@ -191,6 +194,7 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
 type ReviewEditing = CompanyReview | 'new' | null;
 
 export function CompanyReviewsManager() {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: reviews = [], isLoading, isError } = useCompanyReviews();
   const [editing, setEditing] = useState<ReviewEditing>(null);
@@ -203,7 +207,7 @@ export function CompanyReviewsManager() {
       toast.success(translate('Review removed'));
       void refresh();
     },
-    onError: (err) => toast.error(errorMessage(err, 'Review could not be removed')),
+    onError: (err) => toast.error(errorMessage(err, translate('Review could not be removed'))),
   });
 
   const confirmRemove = (review: CompanyReview) => {
@@ -214,13 +218,13 @@ export function CompanyReviewsManager() {
     <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">
       <div className="flex items-center justify-between gap-[8px]">
         <div className="flex flex-col">
-          <h3 className="text-[16px] font-semibold text-ink">Store reviews</h3>
-          <span className="text-[12px] font-medium text-muted">Copied from Google Play or the App Store</span>
+          <h3 className="text-[16px] font-semibold text-ink">{t('Store reviews')}</h3>
+          <span className="text-[12px] font-medium text-muted">{t('Copied from Google Play or the App Store')}</span>
         </div>
         {editing === null && (
           <button type="button" onClick={() => setEditing('new')} className={secondaryButtonClass}>
             <HugeiconsIcon icon={Add01Icon} size={18} strokeWidth={2} />
-            Add review
+            {t('Add review')}
           </button>
         )}
       </div>
@@ -237,9 +241,9 @@ export function CompanyReviewsManager() {
         />
       )}
 
-      {isLoading && <p className="text-[14px] font-medium text-muted">Loading reviews...</p>}
-      {isError && <p className="text-[14px] font-medium text-[#d64545]">Reviews could not be loaded.</p>}
-      {!isLoading && !isError && reviews.length === 0 && editing === null && <p className="text-[14px] font-medium text-muted">No reviews yet. Add the first one.</p>}
+      {isLoading && <p className="text-[14px] font-medium text-muted">{t('Loading reviews...')}</p>}
+      {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('Reviews could not be loaded.')}</p>}
+      {!isLoading && !isError && reviews.length === 0 && editing === null && <p className="text-[14px] font-medium text-muted">{t('No reviews yet. Add the first one.')}</p>}
 
       <ul className="flex flex-col gap-[8px]">
         {reviews.map((review) => (
@@ -252,7 +256,7 @@ export function CompanyReviewsManager() {
                   type="button"
                   onClick={() => setEditing(review)}
                   aria-label={`Edit ${review.reviewerName}'s review`}
-                  title="Edit"
+                  title={t('Edit')}
                   className={`${roundIconClass} text-primary hover:bg-secondary/40`}
                 >
                   <HugeiconsIcon icon={PencilEdit02Icon} size={16} strokeWidth={1.8} />
@@ -262,7 +266,7 @@ export function CompanyReviewsManager() {
                   disabled={remove.isPending && remove.variables === review.id}
                   onClick={() => confirmRemove(review)}
                   aria-label={`Remove ${review.reviewerName}'s review`}
-                  title="Remove"
+                  title={t('Remove')}
                   className={`${roundIconClass} text-[#d64545] hover:bg-[#fdecec]`}
                 >
                   <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={1.8} />
@@ -288,6 +292,7 @@ const todayInputValue = () => {
 };
 
 function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview | null; onDone: () => void; onCancel: () => void }) {
+  const t = useT();
   const [reviewerName, setReviewerName] = useState(review?.reviewerName ?? '');
   const [photoUrl, setPhotoUrl] = useState(review?.reviewerPhotoUrl ?? '');
   const [rating, setRating] = useState(review?.rating ?? 5);
@@ -300,10 +305,10 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
   const save = useMutation({
     mutationFn: (input: CompanyReviewInput) => (review ? companyReviewsService.update(review.id, input) : companyReviewsService.create(input)),
     onSuccess: () => {
-      toast.success(review ? 'Review updated' : 'Review added');
+      toast.success(review ? t('Review updated') : t('Review added'));
       onDone();
     },
-    onError: (err) => toast.error(errorMessage(err, 'Review could not be saved')),
+    onError: (err) => toast.error(errorMessage(err, translate('Review could not be saved'))),
   });
 
   const pickPhoto = async (file: File) => {
@@ -315,7 +320,7 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
     try {
       setPhotoUrl(await adminService.uploadServicePicture(file));
     } catch (err) {
-      toast.error(errorMessage(err, 'Photo could not be uploaded'));
+      toast.error(errorMessage(err, translate('Photo could not be uploaded')));
     } finally {
       setIsUploading(false);
     }
@@ -336,8 +341,8 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
           type="button"
           disabled={isUploading}
           onClick={() => fileInput.current?.click()}
-          aria-label="Reviewer photo"
-          title="Reviewer photo"
+          aria-label={t('Reviewer photo')}
+          title={t('Reviewer photo')}
           className="group relative size-[56px] shrink-0 cursor-pointer overflow-hidden rounded-full disabled:cursor-wait"
         >
           <SupportAvatar name={reviewerName || '?'} photo={photoUrl || null} sizeClass="size-[56px]" />
@@ -361,20 +366,20 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
           }}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
-          <Field label="Reviewer name">
-            <input value={reviewerName} onChange={(e) => setReviewerName(e.target.value)} maxLength={80} placeholder="Name on the store" className={fieldClass} />
+          <Field label={t('Reviewer name')}>
+            <input value={reviewerName} onChange={(e) => setReviewerName(e.target.value)} maxLength={80} placeholder={t('Name on the store')} className={fieldClass} />
           </Field>
           {photoUrl && (
             <button type="button" onClick={() => setPhotoUrl('')} className="w-fit cursor-pointer text-[12px] font-semibold text-muted hover:text-ink">
-              Remove photo
+              {t('Remove photo')}
             </button>
           )}
         </div>
       </div>
 
       <div className="flex flex-col gap-[6px]">
-        <span className="text-[13px] font-semibold text-muted">Stars</span>
-        <div className="flex items-center gap-[4px]" role="radiogroup" aria-label="Stars">
+        <span className="text-[13px] font-semibold text-muted">{t('Stars')}</span>
+        <div className="flex items-center gap-[4px]" role="radiogroup" aria-label={t('Stars')}>
           {[1, 2, 3, 4, 5].map((value) => (
             <button
               key={value}
@@ -392,28 +397,28 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
       </div>
 
       <div className="flex flex-col gap-[6px]">
-        <span className="text-[13px] font-semibold text-muted">From</span>
-        <ChipRow chips={SOURCE_CHIPS} activeId={source} onSelect={setSource} label="Review from" rowClassName="py-[2px]" />
+        <span className="text-[13px] font-semibold text-muted">{t('From')}</span>
+        <ChipRow chips={SOURCE_CHIPS} activeId={source} onSelect={setSource} label={t('Review from')} rowClassName="py-[2px]" />
       </div>
 
-      <Field label="Review date">
+      <Field label={t('Review date')}>
         <input type="date" value={reviewedAt} max={todayInputValue()} onChange={(e) => setReviewedAt(e.target.value)} className={fieldClass} />
       </Field>
 
-      <Field label="What they wrote">
-        <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={4} placeholder="The review text" className={`${fieldClass} resize-none`} />
+      <Field label={t('What they wrote')}>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={4} placeholder={t('The review text')} className={`${fieldClass} resize-none`} />
       </Field>
 
       <div className="flex items-center justify-end gap-[8px]">
         <button type="button" onClick={onCancel} className={secondaryButtonClass}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="submit"
           disabled={!canSave}
           className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
         >
-          {save.isPending ? 'Saving...' : review ? 'Save review' : 'Add review'}
+          {save.isPending ? t('Saving...') : review ? t('Save review') : t('Add review')}
         </button>
       </div>
     </form>

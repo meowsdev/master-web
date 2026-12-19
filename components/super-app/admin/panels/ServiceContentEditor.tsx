@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, CheckmarkCircle02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
@@ -57,11 +57,12 @@ interface ServiceContentEditorProps {
 
 /* The four client tabs of a service, each edited and saved on its own. */
 export function ServiceContentEditor({ kind, id, initial, faqs }: ServiceContentEditorProps) {
+  const t = useT();
   const [tab, setTab] = useState<TabId>('overview');
   return (
     <div className="flex flex-col gap-[12px]">
       <ChipRow
-        label="content tabs"
+        label={t('content tabs')}
         chips={TABS.map((item) => ({ id: item.id, label: item.id === 'faq' && faqs.length > 0 ? `${item.label} (${faqs.length})` : item.label }))}
         activeId={tab}
         onSelect={setTab}
@@ -79,54 +80,57 @@ export function ServiceContentEditor({ kind, id, initial, faqs }: ServiceContent
 }
 
 export function TabHeading({ title, hint }: { title: string; hint: string }) {
+  const t = useT();
   return (
     <div className="mb-[10px]">
-      <p className="border-l-[3px] border-primary pl-[8px] text-[14px] font-semibold text-ink">{title}</p>
-      <p className="mt-[4px] text-[12px] text-muted">{hint}</p>
+      <p className="border-l-[3px] border-primary pl-[8px] text-[14px] font-semibold text-ink">{t(title)}</p>
+      <p className="mt-[4px] text-[12px] text-muted">{t(hint)}</p>
     </div>
   );
 }
 
-const fallbackHint = (kind: 'main' | 'sub') => (kind === 'sub' ? ' Shows on this package only.' : ' Shows on every package.');
+const fallbackHint = (kind: 'main' | 'sub') => (kind === 'sub' ? translate(' Shows on this package only.') : translate(' Shows on every package.'));
 
 function save(kind: 'main' | 'sub', id: string, body: { included?: string[]; excluded?: string[]; details?: string; howToOrder?: string[] }) {
   return kind === 'main' ? catalogAdminService.updateMainService(id, body) : catalogAdminService.updateSubService(id, body);
 }
 
 export function OverviewTab({ kind, id, included, excluded }: { kind: 'main' | 'sub'; id: string; included: string[]; excluded: string[] }) {
+  const t = useT();
   const [inText, setInText] = useState(included.join('\n'));
   const [outText, setOutText] = useState(excluded.join('\n'));
   const action = useAction(() => save(kind, id, { included: lines(inText), excluded: lines(outText) }), 'Overview saved');
   return (
     <div className="flex flex-col gap-[10px]">
-      <TabHeading title="Overview" hint={`One per line.${fallbackHint(kind)}`} />
+      <TabHeading title={t('Overview')} hint={`${t('One per line.')}${fallbackHint(kind)}`} />
       <label className="flex flex-col gap-[4px]">
         <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> Included
+          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-primary" /> {t('Included')}
         </span>
-        <textarea value={inText} onChange={(event) => setInText(event.target.value)} rows={4} placeholder={'filter cleaning\ngas pressure check'} className={inputClass} />
+        <textarea value={inText} onChange={(event) => setInText(event.target.value)} rows={4} placeholder={t('filter cleaning\ngas pressure check')} className={inputClass} />
       </label>
       <label className="flex flex-col gap-[4px]">
         <span className="flex items-center gap-[6px] text-[13px] font-semibold text-ink">
-          <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> Excluded
+          <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-[#d64545]" /> {t('Excluded')}
         </span>
-        <textarea value={outText} onChange={(event) => setOutText(event.target.value)} rows={3} placeholder={'price of parts'} className={inputClass} />
+        <textarea value={outText} onChange={(event) => setOutText(event.target.value)} rows={3} placeholder={t('price of parts')} className={inputClass} />
       </label>
       <button type="button" onClick={() => action.mutate(undefined)} disabled={action.isPending} className={primaryButton}>
-        {action.isPending ? 'Saving...' : 'Save Overview'}
+        {action.isPending ? t('Saving...') : t('Save Overview')}
       </button>
     </div>
   );
 }
 
 export function HowToOrderTab({ id, steps }: { id: string; steps: string[] }) {
+  const t = useT();
   const [text, setText] = useState(steps.join('\n'));
   const action = useAction(() => save('main', id, { howToOrder: lines(text) }), 'How to order saved');
   const preview = lines(text);
   return (
     <div className="flex flex-col gap-[10px]">
-      <TabHeading title="How to order" hint="One step per line. Empty = default steps." />
-      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} placeholder={'choose the service\ngive address and time\nconfirm the order'} className={inputClass} />
+      <TabHeading title={t('How to order')} hint={t('One step per line. Empty = default steps.')} />
+      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} placeholder={t('choose the service\ngive address and time\nconfirm the order')} className={inputClass} />
       {preview.length > 0 && (
         <ol className="flex flex-col gap-[6px]">
           {preview.map((step, index) => (
@@ -138,35 +142,38 @@ export function HowToOrderTab({ id, steps }: { id: string; steps: string[] }) {
         </ol>
       )}
       <button type="button" onClick={() => action.mutate(undefined)} disabled={action.isPending} className={primaryButton}>
-        {action.isPending ? 'Saving...' : 'Save How to order'}
+        {action.isPending ? t('Saving...') : t('Save How to order')}
       </button>
     </div>
   );
 }
 
 function SubHowToOrderNote() {
+  const t = useT();
   return (
     <div>
-      <TabHeading title="How to order" hint="How to order is one set for the whole main service. To change it, go to the main service's How to order tab." />
+      <TabHeading title={t('How to order')} hint={t("How to order is one set for the whole main service. To change it, go to the main service's How to order tab.")} />
     </div>
   );
 }
 
 export function DetailsTab({ kind, id, details }: { kind: 'main' | 'sub'; id: string; details: string }) {
+  const t = useT();
   const [text, setText] = useState(details);
   const action = useAction(() => save(kind, id, { details: text.trim() }), 'Details saved');
   return (
     <div className="flex flex-col gap-[10px]">
-      <TabHeading title="Details" hint={`${fallbackHint(kind).trim()}`} />
-      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={6} placeholder="What it is, how it is done, how long it takes" className={inputClass} />
+      <TabHeading title={t('Details')} hint={`${fallbackHint(kind).trim()}`} />
+      <textarea value={text} onChange={(event) => setText(event.target.value)} rows={6} placeholder={t('What it is, how it is done, how long it takes')} className={inputClass} />
       <button type="button" onClick={() => action.mutate(undefined)} disabled={action.isPending} className={primaryButton}>
-        {action.isPending ? 'Saving...' : 'Save Details'}
+        {action.isPending ? t('Saving...') : t('Save Details')}
       </button>
     </div>
   );
 }
 
 export function FaqTab({ faqs, owner, kind }: { faqs: Array<Pick<AdminFaq, 'id' | 'question' | 'answer'>>; owner: { categoryId?: string; serviceId?: string }; kind: 'main' | 'sub' }) {
+  const t = useT();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const create = useAction(() => catalogAdminService.createFaq({ ...owner, question: question.trim(), answer: answer.trim() }), 'FAQ added');
@@ -175,7 +182,7 @@ export function FaqTab({ faqs, owner, kind }: { faqs: Array<Pick<AdminFaq, 'id' 
   return (
     <div className="flex flex-col gap-[10px]">
       <TabHeading title="FAQ" hint={kind === 'sub' ? "Questions and answers for this service. They show before the main service's FAQ." : 'Questions and answers. They show on every sub-service of this one.'} />
-      {faqs.length === 0 && <p className="rounded-[8px] bg-surface p-[10px] text-center text-[13px] text-muted">No FAQ yet</p>}
+      {faqs.length === 0 && <p className="rounded-[8px] bg-surface p-[10px] text-center text-[13px] text-muted">{t('No FAQ yet')}</p>}
       <ul className="flex flex-col gap-[6px]">
         {faqs.map((faq) => (
           <li key={faq.id} className="flex items-start gap-[6px] rounded-[8px] bg-surface p-[8px] text-[13px]">
@@ -183,7 +190,7 @@ export function FaqTab({ faqs, owner, kind }: { faqs: Array<Pick<AdminFaq, 'id' 
               <p className="font-semibold text-ink">Q: {faq.question}</p>
               <p className="mt-[2px] text-muted">A: {faq.answer}</p>
             </div>
-            <button type="button" aria-label="Delete FAQ" onClick={() => remove.mutate(faq.id)} className="cursor-pointer rounded-full p-[4px] text-[#d64545] hover:bg-[#fdecec]">
+            <button type="button" aria-label={t('Delete FAQ')} onClick={() => remove.mutate(faq.id)} className="cursor-pointer rounded-full p-[4px] text-[#d64545] hover:bg-[#fdecec]">
               <HugeiconsIcon icon={Delete02Icon} size={15} />
             </button>
           </li>
@@ -202,11 +209,11 @@ export function FaqTab({ faqs, owner, kind }: { faqs: Array<Pick<AdminFaq, 'id' 
             });
         }}
       >
-        <span className="text-[13px] font-semibold text-ink">New FAQ</span>
-        <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={300} placeholder="Question" className={inputClass} />
-        <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} rows={2} maxLength={5000} placeholder="Answer" className={inputClass} />
+        <span className="text-[13px] font-semibold text-ink">{t('New FAQ')}</span>
+        <input value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={300} placeholder={t('Question')} className={inputClass} />
+        <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} rows={2} maxLength={5000} placeholder={t('Answer')} className={inputClass} />
         <button type="submit" disabled={!question.trim() || !answer.trim() || create.isPending} className={primaryButton}>
-          Add FAQ
+          {t('Add FAQ')}
         </button>
       </form>
     </div>

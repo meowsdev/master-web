@@ -27,7 +27,7 @@ export function useAddTeamSpecialist(userId: string, onAdded?: () => void) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'The specialist could not be added.');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('The specialist could not be added.'));
     },
   });
 }
@@ -44,7 +44,7 @@ export function useRemoveTeamSpecialist(userId: string) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'It could not be removed.');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('It could not be removed.'));
     },
   });
 }

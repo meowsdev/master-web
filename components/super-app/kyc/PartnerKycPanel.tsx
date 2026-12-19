@@ -47,7 +47,7 @@ export function PartnerKycPanel({ userId, onClose }: { userId: string; onClose: 
   const { data, isLoading, isError } = useQuery({ queryKey: myKycQueryKey(userId), queryFn: partnerKycService.getMine });
 
   return (
-    <SidePanelShell title="Verification (KYC)" onClose={onClose}>
+    <SidePanelShell title={t('Verification (KYC)')} onClose={onClose}>
       {isLoading && <LoadingState />}
       {isError && <p className="text-[14px] font-medium text-[#d64545]">{t('The details could not be loaded, please try again in a little while.')}</p>}
       {data && (

@@ -2,6 +2,7 @@
 
 import { useOrderReassignments } from '@/hooks/useAssignOrder';
 import { Order, OrderStatus } from '@/types/order.types';
+import { useT } from '@/lib/i18n';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
 
@@ -15,6 +16,7 @@ export const canReassign = (order: Order) =>
  * + menu, with every other action. Nothing to say (on time, no offer): not shown.
  */
 export function OrderReassignBar({ order, adminId }: { order: Order; adminId: string }) {
+  const t = useT();
   const isOpen = canReassign(order);
   const { data: changes = [] } = useOrderReassignments(adminId, order.id, isOpen);
   if (!isOpen) return null;
@@ -22,7 +24,7 @@ export function OrderReassignBar({ order, adminId }: { order: Order; adminId: st
   const waiting = changes.find((change) => change.state === 'OFFERED');
   const isLate = Boolean(order.timing?.isLate);
   if (!waiting && !isLate) return null;
-  const lateText = order.timing?.needsReassign ? 'The partner is very late and has not arrived.' : isLate ? 'The partner is late and has not arrived.' : 'The partner has not arrived yet.';
+  const lateText = order.timing?.needsReassign ? t('The partner is very late and has not arrived.') : isLate ? t('The partner is late and has not arrived.') : t('The partner has not arrived yet.');
 
   return (
     <div className={`flex shrink-0 items-center gap-[12px] border-b border-line px-[16px] py-[8px] ${isLate ? 'bg-[#fdecec]' : 'bg-white'}`}>

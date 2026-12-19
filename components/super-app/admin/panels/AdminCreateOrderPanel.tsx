@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
@@ -44,14 +44,15 @@ export type OrderKind = 'EXISTING' | 'CUSTOM' | 'QUOTATION' | 'HOLD';
 
 /* One line under the number: a known client (details filled in), a new number, or a number that is not a client. */
 export function ClientLookupNote({ lookup }: { lookup: ClientLookup }) {
+  const t = useT();
   if (!lookup.found) {
-    return <p className="mt-[8px] text-[12px] font-medium text-muted">New number · a client account will be created.</p>;
+    return <p className="mt-[8px] text-[12px] font-medium text-muted">{t('New number · a client account will be created.')}</p>;
   }
   if (lookup.role !== 'CLIENT') {
     return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">This is a {lookup.role.toLowerCase()}&apos;s number, not a client&apos;s.</p>;
   }
   if (lookup.status !== 'ACTIVE') {
-    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">This client is blocked.</p>;
+    return <p className="mt-[8px] rounded-[8px] bg-[#fde8e8] px-[10px] py-[6px] text-[12px] font-semibold text-[#d64545]">{t('This client is blocked.')}</p>;
   }
   return (
     <p className="mt-[8px] rounded-[8px] bg-secondary px-[10px] py-[6px] text-[12px] font-semibold text-ink">
@@ -86,6 +87,7 @@ export function AdminCreateOrderPanel({
    */
   isSpecialist?: boolean;
 }) {
+  const t = useT();
   const isPartner = booker === 'partner';
   const queryClient = useQueryClient();
   const selectOrder = useOrderHistoryStore((state) => state.select);
@@ -299,7 +301,7 @@ export function AdminCreateOrderPanel({
   };
 
   return (
-    <SidePanelShell title={isQuotation ? 'Quotation' : isHold ? 'Unassigned' : 'New order'} onClose={onClose}>
+    <SidePanelShell title={isQuotation ? t('Quotation') : isHold ? t('Unassigned') : t('New order')} onClose={onClose}>
       <div className="pb-[24px]">
         {isCustom ? <CustomProblemPicture problem={problem} /> : <ServiceAvatar category={state.category} subService={state.subService} />}
 
@@ -310,12 +312,12 @@ export function AdminCreateOrderPanel({
           {isPartner && (
             <p className="mt-[8px] text-[12px] font-medium text-muted">
               {isSpecialist
-                ? "Created in your partner's name · the work is yours"
-                : 'Comes straight to you · no other partner sees it'}
+                ? t("Created in your partner's name · the work is yours")
+                : t('Comes straight to you · no other partner sees it')}
             </p>
           )}
           <OrderField icon={UserIcon}>
-            <input value={clientName} onChange={(event) => setClientName(event.target.value)} maxLength={100} placeholder="Client name (optional)" className={fieldControlClass} />
+            <input value={clientName} onChange={(event) => setClientName(event.target.value)} maxLength={100} placeholder={t('Client name (optional)')} className={fieldControlClass} />
           </OrderField>
         </div>
 
@@ -325,26 +327,26 @@ export function AdminCreateOrderPanel({
             <CustomProblemSection problem={problem} hideDescription={isDigitalQuote} />
             {/* Below the service: the price, if it is known. Empty = the partner sends it after the visit. */}
             {isPlainCustom && (
-            <FormPart step={2} title="Price" hint="Optional" isDone={customPrice !== null}>
+            <FormPart step={2} title={t('Price')} hint={t('Optional')} isDone={customPrice !== null}>
               <CustomPriceField value={custom.price} onChange={(price) => setCustom({ ...custom, price })} isOptional />
               {custom.price === '' && (
-                <p className="mt-[8px] text-[12px] font-medium text-muted">No price? The partner sends one in the chat after the visit.</p>
+                <p className="mt-[8px] text-[12px] font-medium text-muted">{t('No price? The partner sends one in the chat after the visit.')}</p>
               )}
               {/* Digital work is delivered by a deadline, not by hours on site (owner, 2026-12-12). */}
               {!isDigital && <WorkTimeField value={workHours} onChange={setWorkHours} />}
             </FormPart>
             )}
             {isHold && (
-              <FormPart step={3} title="Status" hint="Unassigned" isDone>
+              <FormPart step={3} title={t('Status')} hint={t('Unassigned')} isDone>
                 <p className="mt-[10px] text-[12px] font-medium leading-relaxed text-muted">
-                  Stays <span className="font-semibold text-ink">Unassigned</span> · no partner, no notification. Later, talk to the client and use &quot;Send to a partner&quot; from the +, or cancel it.
+                  Stays <span className="font-semibold text-ink">{t('Unassigned')}</span> · no partner, no notification. Later, talk to the client and use &quot;Send to a partner&quot; from the +, or cancel it.
                 </p>
                 <textarea
                   value={holdReason}
                   onChange={(event) => setHoldReason(event.target.value)}
                   maxLength={300}
                   rows={2}
-                  placeholder="Reason (optional)"
+                  placeholder={t('Reason (optional)')}
                   className="mt-[10px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
                 />
               </FormPart>
@@ -354,8 +356,8 @@ export function AdminCreateOrderPanel({
           <ProblemSection state={state} />
         )}
         {isDigitalQuote && (
-          <FormPart step={2} title="Quotation" hint="What will be done" isDone={isDigitalTotalOk && isDigitalDaysOk}>
-            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: what will be done</h3>
+          <FormPart step={2} title={t('Quotation')} hint={t('What will be done')} isDone={isDigitalTotalOk && isDigitalDaysOk}>
+            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">{t('Quotation: what will be done')}</h3>
             <p className="mb-[12px] mt-[4px] text-[12px] font-medium text-muted">
               What is included, as points. No separate prices: give the total below.
             </p>
@@ -364,7 +366,7 @@ export function AdminCreateOrderPanel({
               onChange={(event) => problem.setDescription(event.target.value)}
               maxLength={1000}
               rows={10}
-              placeholder={'- e-commerce website\n- login and registration\n- cart and checkout\n- admin panel'}
+              placeholder={t('- e-commerce website\n- login and registration\n- cart and checkout\n- admin panel')}
               className="w-full resize-y rounded-[8px] border border-line p-[10px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
             />
             <div className="mt-[14px]">
@@ -375,8 +377,8 @@ export function AdminCreateOrderPanel({
                 inputMode="numeric"
                 value={digitalDaysText}
                 onChange={(event) => setDigitalDaysText(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 3))}
-                placeholder="In how many days (e.g. 60)"
-                aria-label="How many days"
+                placeholder={t('In how many days (e.g. 60)')}
+                aria-label={t('How many days')}
                 className={fieldControlClass}
               />
             </OrderField>
@@ -384,21 +386,21 @@ export function AdminCreateOrderPanel({
               <p className="mt-[6px] text-[12px] font-medium text-muted">Delivery deadline: {deadlineFromDays(digitalDays)}</p>
             )}
             <div className="mt-[16px] flex justify-between rounded-[12px] border border-line bg-surface p-[14px] text-[15px] font-semibold text-ink">
-              <span>Total</span>
+              <span>{t('Total')}</span>
               <span>{formatTaka(isDigitalTotalOk ? digitalTotal : 0)}</span>
             </div>
           </FormPart>
         )}
         {isQuotation && !isDigitalQuote && (
-          <FormPart step={2} title="Quotation" hint="What is needed" isDone={quoteProblem === null}>
-            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">Quotation: what is needed</h3>
+          <FormPart step={2} title={t('Quotation')} hint={t('What is needed')} isDone={quoteProblem === null}>
+            <h3 className="pt-[15px] text-[15px] font-semibold text-ink">{t('Quotation: what is needed')}</h3>
             <QuoteItemsEditor rows={quoteRows} onChange={setQuoteRows} />
             <textarea
               value={quoteNote}
               onChange={(event) => setQuoteNote(event.target.value)}
               maxLength={500}
               rows={2}
-              placeholder="Note to the client (optional)"
+              placeholder={t('Note to the client (optional)')}
               className="mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] outline-none focus:border-primary"
             />
             <WorkTimeField value={workHours} onChange={setWorkHours} />
@@ -419,7 +421,7 @@ export function AdminCreateOrderPanel({
           : isCustom
           ? customPrice !== null && (
               <div className="mt-[20px] flex justify-between rounded-[12px] border border-line bg-surface p-[14px] text-[15px] font-semibold text-ink">
-                <span>Total</span>
+                <span>{t('Total')}</span>
                 <span>{formatTaka(customPrice)}</span>
               </div>
             )
@@ -433,10 +435,10 @@ export function AdminCreateOrderPanel({
             disabled={!canSubmit}
             className="btn-warm h-[48px] w-full cursor-pointer rounded-[12px] text-[15px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isSubmitting ? 'Creating order...' : isQuotation ? 'Send the quotation' : isHold ? 'Keep it Unassigned' : 'Create order'}
+            {isSubmitting ? t('Creating order...') : isQuotation ? t('Send the quotation') : isHold ? t('Keep it Unassigned') : t('Create order')}
           </button>
         </div>
-        {!canSubmit && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
+        {!canSubmit && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed:')} {missing.map((item) => t(item)).join(', ')}</p>}
         {quoteProblem && <p className="mt-[6px] text-center text-[12px] font-medium text-muted">{quoteProblem}</p>}
       </div>
     </SidePanelShell>

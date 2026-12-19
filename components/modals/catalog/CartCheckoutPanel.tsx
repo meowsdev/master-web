@@ -107,13 +107,13 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   };
 
   return (
-    <SidePanelShell title="Confirm Order" onClose={onClose}>
+    <SidePanelShell title={t('Confirm Order')} onClose={onClose}>
       {lines.length === 0 ? (
         <p className="py-[40px] text-center text-[14px] text-muted">{t('Your cart is empty. Add an option from a service card.')}</p>
       ) : (
         <div className="pb-[24px]">
           {isForClient && <OrderForClientSection client={client} onChange={setClient} place={place.state} />}
-          <FormPart step={1} title="Service" hint={`${lines.length} item${lines.length === 1 ? '' : 's'}`} isDone>
+          <FormPart step={1} title={t('Service')} hint={`${lines.length} item${lines.length === 1 ? '' : 's'}`} isDone>
             <ul className="mt-[8px] flex flex-col divide-y divide-line rounded-[12px] border border-line">
               {lines.map((line) => {
                 const isCountable = line.priceUnit !== 'FIXED';
@@ -176,7 +176,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               disabled={!place.values || !quote || isSubmitting || missing.length > 0}
               className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
             >
-              {t(isSubmitting ? 'Placing order...' : 'Confirm Order')}
+              {isSubmitting ? t('Placing order...') : t('Confirm Order')}
             </button>
           </div>
           )}

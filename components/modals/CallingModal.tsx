@@ -5,6 +5,7 @@ import { Video, Mic, MicOff, PhoneMissed } from 'lucide-react';
 import { Service } from '@/types/service.types';
 import { EntityPicture } from '@/components/common/EntityPicture';
 import { CanvasDialog } from '@/components/super-app/CanvasDialog';
+import { useT } from '@/lib/i18n';
 
 interface CallingModalProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export function CallingModal({
   callType,
   isDarkMode = true,
 }: CallingModalProps) {
+  const t = useT();
   const [callDuration, setCallDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -63,7 +65,7 @@ export function CallingModal({
         <div className="space-y-1">
           <h3 className="text-xl font-bold">{service.name} Counselor</h3>
           <p className="text-xs text-primary font-medium uppercase tracking-wider">
-            {callType === 'video' ? 'Super app Video Call' : 'WhatsApp Voice Call'}
+            {callType === 'video' ? t('Super app Video Call') : t('WhatsApp Voice Call')}
           </p>
           <p className="text-sm text-muted font-mono pt-1">
             {formatDuration(callDuration)}
@@ -76,7 +78,7 @@ export function CallingModal({
             <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white">
               <Video className="w-6 h-6 animate-pulse" />
             </div>
-            <span>Encrypted Video Stream Connected</span>
+            <span>{t('Encrypted Video Stream Connected')}</span>
             <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/60 rounded-md text-[10px] text-white">
               720p HD
             </div>
@@ -90,7 +92,7 @@ export function CallingModal({
             className={`w-12 h-12 rounded-full flex items-center justify-center cursor-pointer transition-all ${
               isMuted ? 'bg-rose-500 text-white' : 'bg-[#202c33] text-muted hover:bg-[#2a3942]'
             }`}
-            title={isMuted ? 'Unmute' : 'Mute'}
+            title={isMuted ? t('Unmute') : t('Mute')}
           >
             {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
           </button>
@@ -99,7 +101,7 @@ export function CallingModal({
           <button
             onClick={handleEndCall}
             className="w-14 h-14 rounded-full bg-rose-500 hover:bg-rose-600 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-rose-500/30 cursor-pointer transition-all"
-            title="End Call"
+            title={t('End Call')}
           >
             <PhoneMissed className="w-6 h-6" />
           </button>

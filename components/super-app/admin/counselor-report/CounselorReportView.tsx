@@ -10,6 +10,7 @@ import { ChipRow } from '../../ChipRow';
 import { StatTile } from '../../partner/earnings/StatTile';
 import { formatLongDate, formatMonthLabel, formatNumber } from '../../partner/earnings/earnings-format';
 import { SidebarError } from '../../SidebarList';
+import { useT } from '@/lib/i18n';
 
 const ALL_TIME = 'ALL';
 
@@ -30,6 +31,7 @@ const STATE_LABEL: Record<CounselorOrderState, { text: string; className: string
  * viewerId keys the cache to the signed-in person; counselorId is set when an admin looks at someone else.
  */
 export function CounselorReportView({ viewerId, counselorId }: { viewerId: string; counselorId?: string }) {
+  const t = useT();
   const [period, setPeriod] = useState<string>(ALL_TIME);
   const month = period === ALL_TIME ? undefined : period;
   const { data, isLoading, isError } = useQuery({
@@ -41,38 +43,39 @@ export function CounselorReportView({ viewerId, counselorId }: { viewerId: strin
   const [months, setMonths] = useState<string[]>([]);
   if (data && months.length === 0 && data.months.length > 0) setMonths(data.months);
 
-  const chips = [{ id: ALL_TIME, label: 'All time' }, ...months.map((key) => ({ id: key, label: formatMonthLabel(key) }))];
+  const chips = [{ id: ALL_TIME, label: t('All time') }, ...months.map((key) => ({ id: key, label: formatMonthLabel(key) }))];
 
   return (
     <div className="pb-[24px]">
-      <ChipRow chips={chips} activeId={period} onSelect={setPeriod} label="Period" rowClassName="pb-[12px]" />
-      {isLoading && <LoadingState label="Loading the figures" />}
-      {isError && <SidebarError>The figures could not be loaded.</SidebarError>}
+      <ChipRow chips={chips} activeId={period} onSelect={setPeriod} label={t('Period')} rowClassName="pb-[12px]" />
+      {isLoading && <LoadingState label={t('Loading the figures')} />}
+      {isError && <SidebarError>{t('The figures could not be loaded.')}</SidebarError>}
       {data && <ReportBody report={data} />}
     </div>
   );
 }
 
 function ReportBody({ report }: { report: CounselorReport }) {
+  const t = useT();
   const { summary, orderStates, actions, reviews } = report;
   return (
     <>
       <div className="rounded-[14px] bg-secondary p-[16px]">
-        <p className="text-[13px] font-semibold text-ink">Total income (the platform commission)</p>
+        <p className="text-[13px] font-semibold text-ink">{t('Total income (the platform commission)')}</p>
         <p className="mt-[2px] text-[28px] font-semibold tracking-[-0.6px] text-ink">{formatTaka(summary.income)}</p>
         <p className="mt-[4px] text-[12px] font-medium text-ink">
-          From {formatNumber(summary.totalOrders)} orders · after the partner&apos;s parts costs · only orders that were paid
+          {t('From')} {formatNumber(summary.totalOrders)} {t('orders · after the partner&apos;s parts costs · only orders that were paid')}
         </p>
       </div>
 
       <div className="mt-[12px] grid grid-cols-2 gap-[8px]">
-        <StatTile label="Expected income" value={formatTaka(summary.expectedIncome)} hint={`${formatNumber(orderStates.RUNNING)} running orders`} />
-        <StatTile label="Total billed" value={formatTaka(summary.billed)} hint="On orders that were paid" />
-        <StatTile label="Partner parts / costs" value={formatTaka(summary.costs)} hint="The commission is taken after this" />
-        <StatTile label="Total orders" value={formatNumber(summary.totalOrders)} />
+        <StatTile label={t('Expected income')} value={formatTaka(summary.expectedIncome)} hint={`${formatNumber(orderStates.RUNNING)} running orders`} />
+        <StatTile label={t('Total billed')} value={formatTaka(summary.billed)} hint={t('On orders that were paid')} />
+        <StatTile label={t('Partner parts / costs')} value={formatTaka(summary.costs)} hint={t('The commission is taken after this')} />
+        <StatTile label={t('Total orders')} value={formatNumber(summary.totalOrders)} />
       </div>
 
-      <Section title="Order status">
+      <Section title={t('Order status')}>
         <div className="grid grid-cols-3 gap-[8px]">
           {(['COMPLETED', 'RUNNING', 'PENDING', 'HOLD', 'UNSERVED', 'CANCELLED'] as const).map((state) => (
             <Count key={state} label={STATE_LABEL[state].text} value={orderStates[state]} className={STATE_LABEL[state].className} />
@@ -80,27 +83,27 @@ function ReportBody({ report }: { report: CounselorReport }) {
         </div>
       </Section>
 
-      <Section title="What you did yourself">
+      <Section title={t('What you did yourself')}>
         <div className="grid grid-cols-3 gap-[8px]">
-          <Count label="Put on hold" value={actions.held} className="text-[#b7791f]" />
-          <Count label="Cancelled" value={actions.cancelled} className="text-[#d64545]" />
-          <Count label="Completed" value={actions.completed} className="text-primary" />
+          <Count label={t('Put on hold')} value={actions.held} className="text-[#b7791f]" />
+          <Count label={t('Cancelled')} value={actions.cancelled} className="text-[#d64545]" />
+          <Count label={t('Completed')} value={actions.completed} className="text-primary" />
         </div>
       </Section>
 
       {/* The reviews are the partner's / service's, shown here for the counselor's orders. */}
-      <Section title="Reviews" hint={reviews.average !== null ? `${formatNumber(reviews.average, 2)}★ on average` : 'No review has been published yet'}>
+      <Section title={t('Reviews')} hint={reviews.average !== null ? `${formatNumber(reviews.average, 2)}★ ${t('on average')}` : t('No review has been published yet')}>
         <div className="grid grid-cols-4 gap-[8px]">
-          <Count label="Positive (4★+)" value={reviews.positive} className="text-primary" />
-          <Count label="Middling (3★)" value={reviews.neutral} className="text-ink" />
-          <Count label="Negative (2★-)" value={reviews.negative} className="text-[#d64545]" />
-          <Count label="No review" value={reviews.none} className="text-muted" />
+          <Count label={t('Positive (4★+)')} value={reviews.positive} className="text-primary" />
+          <Count label={t('Middling (3★)')} value={reviews.neutral} className="text-ink" />
+          <Count label={t('Negative (2★-)')} value={reviews.negative} className="text-[#d64545]" />
+          <Count label={t('No review')} value={reviews.none} className="text-muted" />
         </div>
       </Section>
 
-      <Section title="Order by order">
+      <Section title={t('Order by order')}>
         {report.orders.length === 0 ? (
-          <p className="py-[12px] text-center text-[13px] font-medium text-muted">There is no order in this period.</p>
+          <p className="py-[12px] text-center text-[13px] font-medium text-muted">{t('There is no order in this period.')}</p>
         ) : (
           <ul className="divide-y divide-line rounded-[12px] border border-line bg-white">
             {report.orders.map((order) => (
@@ -114,6 +117,7 @@ function ReportBody({ report }: { report: CounselorReport }) {
 }
 
 function OrderLine({ order }: { order: CounselorReport['orders'][number] }) {
+  const t = useT();
   const state = STATE_LABEL[order.state];
   const base = Math.max(0, order.billed - order.costs);
   return (
@@ -122,22 +126,22 @@ function OrderLine({ order }: { order: CounselorReport['orders'][number] }) {
         <span className="min-w-0 truncate text-[14px] font-semibold text-ink">
           #{order.referenceCode} · {order.serviceName}
         </span>
-        <span className={`shrink-0 text-[12px] font-semibold ${state.className}`}>{state.text}</span>
+        <span className={`shrink-0 text-[12px] font-semibold ${state.className}`}>{t(state.text)}</span>
       </div>
       <div className="flex items-center justify-between gap-[8px] text-[12px] font-medium text-muted">
         <span className="min-w-0 truncate">
-          {order.clientName ?? 'Client'} · {formatLongDate(order.createdAt)}
+          {order.clientName ?? t('Client')} · {formatLongDate(order.createdAt)}
           {order.reviewStars !== null && <> · {formatNumber(order.reviewStars)}★</>}
         </span>
         <span className={`shrink-0 text-[14px] font-semibold ${order.earned > 0 ? 'text-primary' : 'text-muted'}`}>
-          {order.earned > 0 ? formatTaka(order.earned) : order.expected > 0 ? `${formatTaka(order.expected)} expected` : formatTaka(0)}
+          {order.earned > 0 ? formatTaka(order.earned) : order.expected > 0 ? `${formatTaka(order.expected)} ${t('expected')}` : formatTaka(0)}
         </span>
       </div>
       {/* How the amount came: bill − the partner's parts, then the order's commission percent. */}
       {(order.earned > 0 || order.expected > 0) && (
         <p className="text-[12px] font-medium text-muted">
-          Bill {formatTaka(order.billed)}
-          {order.costs > 0 && <> − parts {formatTaka(order.costs)} = {formatTaka(base)}</>} × {formatNumber(order.commissionRate, 2)}% = commission{' '}
+          {t('Bill')} {formatTaka(order.billed)}
+          {order.costs > 0 && <> − {t('parts')} {formatTaka(order.costs)} = {formatTaka(base)}</>} × {formatNumber(order.commissionRate, 2)}% = {t('commission')}{' '}
           {formatTaka(order.earned > 0 ? order.earned : order.expected)}
         </p>
       )}

@@ -20,10 +20,10 @@ export function ProblemSection({ state }: { state: FormState }) {
   const { catalog, category, subService } = state;
 
   return (
-    <FormPart step={1} title="Service details" hint="Which service, what problem" isDone={Boolean(subService)}>
+    <FormPart step={1} title={t('Service details')} hint={t('Which service, what problem')} isDone={Boolean(subService)}>
       <OrderSelect
         icon={Wrench01Icon}
-        placeholder="Select a service"
+        placeholder={t('Select a service')}
         value={state.categoryId}
         options={(catalog?.categories ?? []).map((item) => ({ value: item.id, label: item.name }))}
         onChange={state.selectCategory}
@@ -34,7 +34,7 @@ export function ProblemSection({ state }: { state: FormState }) {
           <div className="min-w-0 flex-1">
             <OrderSelect
               icon={Alert02Icon}
-              placeholder="Select the problem"
+              placeholder={t('Select the problem')}
               value={state.subServiceId}
               options={category.services.map((service) => ({
                 value: service.id,
@@ -45,7 +45,7 @@ export function ProblemSection({ state }: { state: FormState }) {
           </div>
           {subService?.isCountable && (
             <CountStepper
-              label="How many units"
+              label={t('How many units')}
               value={state.quantity}
               max={subService.maxQuantity}
               onChange={state.setQuantity}
@@ -60,7 +60,7 @@ export function ProblemSection({ state }: { state: FormState }) {
             value={state.description}
             onChange={(event) => state.setDescription(event.target.value)}
             maxLength={1000}
-            placeholder="You can describe the problem if you like..."
+            placeholder={t('You can describe the problem if you like...')}
             className={fieldControlClass}
           />
         </OrderField>

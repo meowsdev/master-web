@@ -50,7 +50,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
   // its bill: a custom order cancelled before its price was set has a bill of ৳0.
   const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
   const total = isCancelled ? Number(order.cancelPaidAmount ?? 0) : Number(order.totalPrice);
-  const totalLabel = t(isCancelled ? 'Money the client paid (Cancel)' : 'The order’s total bill');
+  const totalLabel = isCancelled ? t('Money the client paid (Cancel)') : t('The order’s total bill');
   const commission = Number(order.adminCommission);
   // Orders from before per-partner rates have none on the page yet: they were all 10%.
   const percent = Number(order.commissionRate ?? 10);
@@ -70,7 +70,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
       return null;
     }
     if (allCosts > total) {
-      toast.error(t(isCancelled ? 'The costs cannot be more than the money the client paid.' : 'The costs cannot be more than the order’s total bill.'));
+      toast.error(isCancelled ? t('The costs cannot be more than the money the client paid.') : t('The costs cannot be more than the order’s total bill.'));
       return null;
     }
     return items;
@@ -140,7 +140,7 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
           onChange={(event) => setNote(event.target.value)}
           rows={2}
           maxLength={300}
-          placeholder={t(isAdmin ? 'Note for the partner (optional)' : 'Note for the specialist or the admin (optional)')}
+          placeholder={isAdmin ? t('Note for the partner (optional)') : t('Note for the specialist or the admin (optional)')}
           className={`${fieldControlClass} resize-none`}
         />
       </div>
@@ -148,11 +148,11 @@ function ReviewForm({ order, userId, claim, reviewer, onClose }: { order: Order;
       <div className="mt-[24px] flex flex-wrap justify-center gap-[10px]">
         {canSendBack && (
           <button type="button" disabled={isBusy} onClick={sendBack} className="cursor-pointer rounded-[8px] border border-chip bg-white px-[20px] py-[8px] text-[14px] font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
-            {t(isAdmin ? 'Send back to the partner' : 'Send back to the specialist')}
+            {isAdmin ? t('Send back to the partner') : t('Send back to the specialist')}
           </button>
         )}
         <button type="button" disabled={isBusy} onClick={accept} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {t(isAdmin ? (approve.isPending ? 'Approving...' : 'Approve and submit') : partnerAccept.isPending ? 'Sending...' : 'Accept and send to an admin')}
+          {t(isAdmin ? (approve.isPending ? t('Approving...') : t('Approve and submit')) : partnerAccept.isPending ? t('Sending...') : t('Accept and send to an admin'))}
         </button>
       </div>
     </>
@@ -171,7 +171,7 @@ export function ExpenseReviewPanel({ order, userId, reviewer = 'ADMIN', onClose 
   const waiting = claims.find((claim) => claim.status === (reviewer === 'ADMIN' ? 'PENDING' : 'PARTNER_REVIEW'));
 
   return (
-    <SidePanelShell title="Review costs" onClose={onClose}>
+    <SidePanelShell title={t('Review costs')} onClose={onClose}>
       {waiting ? (
         // A key per claim and step: a claim that comes back gets a fresh form with its new amounts.
         <ReviewForm key={`${waiting.id}-${(waiting.history ?? []).length}`} order={order} userId={userId} claim={waiting} reviewer={reviewer} onClose={onClose} />

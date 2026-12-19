@@ -13,6 +13,7 @@ import { SupportChatWindow } from './SupportChatWindow';
 import { SupportAvatar } from './SupportAvatar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { supportIdentity } from '@/lib/support-identity';
+import { useT } from '@/lib/i18n';
 
 /** Wide screens have room for the chat and the drawer side by side; on a phone the drawer would cover the chat. */
 const isWideScreen = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches;
@@ -37,6 +38,7 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
   /** Opens the member's order list on the given chip, for "about my order? yes" in the call question. */
   onOpenOrders?: (chip: string) => void;
 }) {
+  const t = useT();
   const openPanel = useOrderPanelStore((state) => state.open);
   const closePanel = useOrderPanelStore((state) => state.close);
   // A visitor who is not logged in (userId null) has no thread yet; it is made once they log in.
@@ -124,7 +126,7 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
       isViewerSupport={false}
       onBack={onBack}
       onOpenProfile={() => openPanel(null, 'companyProfile')}
-      emptyHint={isGuest ? 'Log in to message us' : 'Send a message to start'}
+      emptyHint={isGuest ? t('Log in to message us') : t('Send a message to start')}
     />
     {runningOrders && onOpenOrders && (
       <SupportCallGateDialog

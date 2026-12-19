@@ -520,7 +520,7 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
               }}
             />
             <button type="button" onClick={() => iconInput.current?.click()} disabled={isUploading || isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              {t(isUploading ? 'Uploading...' : draftIcon ? 'Change the picture' : 'Upload a picture')}
+              {isUploading ? 'Uploading...' : draftIcon ? t('Change the picture') : t('Upload a picture')}
             </button>
             <button type="button" onClick={() => setDraftIcon(null)} disabled={!draftIcon || isUploading} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
               {t('No picture')}
@@ -552,7 +552,7 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
           {t('Cancel')}
         </button>
         <button type="submit" disabled={isSaving || isUploading} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-          {t(isSaving ? 'Saving...' : 'Save')}
+          {isSaving ? t('Saving...') : t('Save')}
         </button>
       </div>
     </form>

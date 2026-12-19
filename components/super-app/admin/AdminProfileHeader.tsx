@@ -4,11 +4,13 @@ import { PlusSignIcon } from '@hugeicons/core-free-icons';
 import { User } from '@/types/auth.types';
 import { ProfileTrigger } from '../ProfileTrigger';
 import { PlusMenuButton, PlusMenuItem } from '../PlusMenuButton';
+import { useT } from '@/lib/i18n';
 
 const ROLE_BADGE: Record<string, string> = { ADMIN: 'Admin', MANAGER: 'Manager', SUPPORT: 'Support', HR: 'HR', COUNSELOR: 'Counselor' };
 
 /* A staff member's header in the sidebar: photo, name and their role badge. No due and no Pay button: staff hold no wallet. */
 export function AdminProfileHeader({ user }: { user: User }) {
+  const t = useT();
   return (
     <ProfileTrigger className="flex min-w-0 items-center gap-[10px]">
       {user.profilePhoto ? (
@@ -20,8 +22,8 @@ export function AdminProfileHeader({ user }: { user: User }) {
         </span>
       )}
       <div className="flex min-w-0 flex-col">
-        <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{user.name || ROLE_BADGE[user.role] || 'Staff'}</span>
-        <span className="w-fit rounded-full bg-ink px-[8px] py-[1px] text-[11px] font-semibold text-white">{ROLE_BADGE[user.role] ?? user.role}</span>
+        <span className="truncate text-[15px] font-semibold tracking-[-0.3px] text-ink">{user.name || t(ROLE_BADGE[user.role] ?? '') || t('Staff')}</span>
+        <span className="w-fit rounded-full bg-ink px-[8px] py-[1px] text-[11px] font-semibold text-white">{t(ROLE_BADGE[user.role] ?? user.role)}</span>
       </div>
     </ProfileTrigger>
   );
@@ -45,6 +47,7 @@ export function StaffSidebarHeader({
     tone?: 'primary' | 'warm';
   };
 }) {
+  const t = useT();
   return (
     <div className="flex items-center justify-between">
       <AdminProfileHeader user={user} />
@@ -54,8 +57,8 @@ export function StaffSidebarHeader({
         <button
           type="button"
           onClick={action.onClick}
-          title={action.label}
-          aria-label={action.label}
+          title={t(action.label)}
+          aria-label={t(action.label)}
           className={`flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-transform hover:scale-105 ${action.tone === 'warm' ? 'btn-warm' : 'btn-raised bg-primary'}`}
         >
           <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2.5} />

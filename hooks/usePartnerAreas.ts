@@ -25,7 +25,7 @@ export function useSavePartnerAreas(userId: string) {
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'Could not save your areas');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? translate('Could not save your areas'));
     },
   });
 }

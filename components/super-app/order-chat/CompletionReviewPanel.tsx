@@ -101,7 +101,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
   const isBusy = approve.isPending || reject.isPending;
 
   return (
-    <SidePanelShell title="Work Complete request" onClose={onClose}>
+    <SidePanelShell title={t('Work Complete request')} onClose={onClose}>
       <p className="text-[13px] font-medium leading-relaxed text-muted">
         {t('Talk to the client and check the bill, the tip and the costs. Change them if they are wrong, then approve. The order completes, and the commission is taken, only once you approve.')}
       </p>
@@ -110,8 +110,8 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
       )}
 
       <div className="mt-[16px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
-        <ReviewRow label="Sent by" value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
-        <ReviewRow label="Warned before" value={warnings > 0 ? `${warnings.toLocaleString('en-GB')} ${t(warnings === 1 ? 'time' : 'times')}` : t('Never')} />
+        <ReviewRow label={t('Sent by')} value={`${who} (${ROLE_LABEL[request.requestedByRole] ?? request.requestedByRole})`} />
+        <ReviewRow label={t('Warned before')} value={warnings > 0 ? `${warnings.toLocaleString('en-GB')} ${t(warnings === 1 ? 'time' : 'times')}` : t('Never')} />
         <p className="mt-[8px] text-ink">{t('What was done')}: &ldquo;{request.reason}&rdquo;</p>
         <p className="mt-[8px]">
           {who} {t('wrote: bill')} {formatTaka(sentBill)}
@@ -156,12 +156,12 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
 
       <div className="mt-[12px] rounded-[12px] border border-line bg-surface p-[14px] text-[13px] font-medium text-muted">
         <p className="font-semibold text-ink">{t('The amounts once you approve')}</p>
-        <ReviewRow label="Bill" value={formatTaka(bill)} />
-        {advancePaid > 0 && <ReviewRow label="Already paid in the app (advance)" value={`− ${formatTaka(advancePaid)}`} />}
-        <ReviewRow label="Taken in cash" value={formatTaka(cash)} />
-        {costsTotal > 0 && <ReviewRow label="Cost of parts" value={`− ${formatTaka(costsTotal)}`} />}
-        <ReviewRow label="Platform commission rate" value={`${percent.toLocaleString('en-GB', { maximumFractionDigits: 2 })}%`} />
-        <ReviewRow label="The platform gets (added to the partner’s due)" value={formatTaka(commission)} isStrong />
+        <ReviewRow label={t('Bill')} value={formatTaka(bill)} />
+        {advancePaid > 0 && <ReviewRow label={t('Already paid in the app (advance)')} value={`− ${formatTaka(advancePaid)}`} />}
+        <ReviewRow label={t('Taken in cash')} value={formatTaka(cash)} />
+        {costsTotal > 0 && <ReviewRow label={t('Cost of parts')} value={`− ${formatTaka(costsTotal)}`} />}
+        <ReviewRow label={t('Platform commission rate')} value={`${percent.toLocaleString('en-GB', { maximumFractionDigits: 2 })}%`} />
+        <ReviewRow label={t('The platform gets (added to the partner’s due)')} value={formatTaka(commission)} isStrong />
       </div>
 
       <label className="mt-[12px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-line p-[10px]">
@@ -223,7 +223,7 @@ export function CompletionReview({ order, request, onClose }: { order: Order; re
               onClick={() => approve.mutate()}
               className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
             >
-              {t(approve.isPending ? 'Approving...' : isEdited ? 'Approve with changes' : 'Approve')}
+              {approve.isPending ? 'Approving...' : isEdited ? t('Approve with changes') : t('Approve')}
             </button>
           </div>
         </>

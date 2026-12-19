@@ -112,7 +112,7 @@ export function PartnerOrderComposer({ order, draft, onDraftChange, onSubmit, ca
   const isPricePending = Boolean(order.isPricePending);
   // A timed order is priced after the visit: "I have arrived" first (the backend refuses a price before it, too).
   const mustArriveFirst = mustArriveBeforePricing(order);
-  const priceLabel = isQuotationOrder(order) ? 'Quotation edit' : 'Set the price';
+  const priceLabel = isQuotationOrder(order) ? t('Quotation edit') : t('Set the price');
   const actions: PlusAction[] = [
     // "Arrived, work started": while the order waits for the partner (greyed until 12 hours before the slot).
     ...(arrival && awaitsArrival(order) ? [{ id: 'arrived' as const, label: 'I have arrived, start the work', icon: Location01Icon, isEnabled: arrival.canMark && !arrival.isPending }] : []),

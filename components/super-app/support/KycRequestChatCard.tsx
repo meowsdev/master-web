@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { PartnerKycSection } from '../admin/member/PartnerKycSection';
+import { useT } from '@/lib/i18n';
 
 /*
  * Staff, in a partner's support chat: their sent verification, in full (pictures, details, family numbers), with
@@ -11,6 +12,7 @@ import { PartnerKycSection } from '../admin/member/PartnerKycSection';
  * Shown while the request waits for an admin; after a decision it stays (with the result) until the chat is left.
  */
 export function KycRequestChatCard({ staffId, memberId, canReview }: { staffId: string; memberId: string; canReview: boolean }) {
+  const t = useT();
   // The same query as the details panel's section, so both always show the same thing.
   const { data } = useQuery({
     queryKey: ['admin-member-kyc', staffId, memberId],
@@ -26,8 +28,8 @@ export function KycRequestChatCard({ staffId, memberId, canReview }: { staffId: 
 
   return (
     <div className="w-full max-w-[520px] self-center rounded-[16px] border border-primary bg-white px-[16px] pt-[12px]">
-      <p className="text-[15px] font-semibold text-ink">Verification request</p>
-      <p className="text-[13px] font-medium text-muted">The partner has submitted their details for verification. You can review them here and approve or send them back.</p>
+      <p className="text-[15px] font-semibold text-ink">{t('Verification request')}</p>
+      <p className="text-[13px] font-medium text-muted">{t('The partner has submitted their details for verification. You can review them here and approve or send them back.')}</p>
       <div className="mt-[8px]">
         <PartnerKycSection adminId={staffId} memberId={memberId} canReview={canReview} />
       </div>

@@ -12,6 +12,7 @@ import { MemberDetails, PartnerSection } from '@/types/admin-member.types';
 import { Service } from '@/types/service.types';
 import { AreaPicker } from './AdminKycFillPanel';
 import { Section } from './MemberParts';
+import { useT } from '@/lib/i18n';
 
 const inputClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white px-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 const saveClass =
@@ -26,19 +27,20 @@ const subTitle = 'mt-[20px] mb-[6px] text-[13px] font-semibold text-ink';
  * Rules: docs/permanent-partners.md.
  */
 export function PartnerSetupControl({ adminId, member }: { adminId: string; member: MemberDetails }) {
+  const t = useT();
   const partner = member.partner as PartnerSection;
   return (
-    <Section title="Partner setup (admin)">
+    <Section title={t('Partner setup (admin)')}>
       <SetupSwitch
         adminId={adminId}
         memberId={member.id}
         kind="company-employee"
         isOn={Boolean(partner.isCompanyEmployee)}
-        title="Permanent partner"
+        title={t('Permanent partner')}
         hint={
           partner.isCompanyEmployee
-            ? 'On · a company employee: 100% commission, tips are theirs, and only orders in their own upazila.'
-            : 'Off · an ordinary partner. It cannot be turned on while they have specialists.'
+            ? t('On · a company employee: 100% commission, tips are theirs, and only orders in their own upazila.')
+            : t('Off · an ordinary partner. It cannot be turned on while they have specialists.')
         }
       />
       <SetupSwitch
@@ -46,8 +48,8 @@ export function PartnerSetupControl({ adminId, member }: { adminId: string; memb
         memberId={member.id}
         kind="auto-verified"
         isOn={Boolean(partner.isAutoVerified)}
-        title="Auto-verified"
-        hint={partner.isAutoVerified ? 'On · counted as verified and gets orders without KYC.' : 'Off · they only get orders once the KYC is verified.'}
+        title={t('Auto-verified')}
+        hint={partner.isAutoVerified ? t('On · counted as verified and gets orders without KYC.') : t('Off · they only get orders once the KYC is verified.')}
       />
       <ProfileEditor adminId={adminId} member={member} companyName={partner.companyName} />
       {/* Each key is named, so an empty list (no areas, no skills) does not give both editors the same empty key. */}
@@ -85,6 +87,7 @@ function SetupSwitch({ adminId, memberId, kind, isOn, title, hint }: { adminId: 
 }
 
 function ProfileEditor({ adminId, member, companyName }: { adminId: string; member: MemberDetails; companyName: string | null }) {
+  const t = useT();
   const save = useSetPartnerProfile(adminId, member.id);
   const [name, setName] = useState(member.name ?? '');
   const [company, setCompany] = useState(companyName ?? '');
@@ -95,13 +98,13 @@ function ProfileEditor({ adminId, member, companyName }: { adminId: string; memb
 
   return (
     <div>
-      <p className={subTitle}>Name, company and address</p>
+      <p className={subTitle}>{t('Name, company and address')}</p>
       <div className="flex flex-col gap-[8px]">
-        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" aria-label="Name" className={inputClass} />
-        <input value={company} onChange={(event) => setCompany(event.target.value)} placeholder="Company name (optional)" aria-label="Company name" className={inputClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} placeholder={t('Name')} aria-label={t('Name')} className={inputClass} />
+        <input value={company} onChange={(event) => setCompany(event.target.value)} placeholder={t('Company name (optional)')} aria-label={t('Company name')} className={inputClass} />
         <OrderSelect
           icon={Location01Icon}
-          placeholder="District"
+          placeholder={t('District')}
           value={districtId ? String(districtId) : ''}
           options={districts.map((item) => ({ value: String(item.id), label: item.name }))}
           onChange={(value) => {
@@ -111,7 +114,7 @@ function ProfileEditor({ adminId, member, companyName }: { adminId: string; memb
         />
         <OrderSelect
           icon={Location01Icon}
-          placeholder="Upazila"
+          placeholder={t('Upazila')}
           value={upazilaId ? String(upazilaId) : ''}
           disabled={!districtId}
           options={upazilas.map((item) => ({ value: String(item.id), label: item.name }))}
@@ -129,7 +132,7 @@ function ProfileEditor({ adminId, member, companyName }: { adminId: string; memb
           }
           className={saveClass}
         >
-          {save.isPending ? 'Saving...' : 'Save the profile'}
+          {save.isPending ? t('Saving...') : t('Save the profile')}
         </button>
       </div>
     </div>
@@ -139,12 +142,13 @@ function ProfileEditor({ adminId, member, companyName }: { adminId: string; memb
 type Area = { districtId: number; upazilaId: number; name?: string | null };
 
 function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: string; saved: Area[] }) {
+  const t = useT();
   const save = useSetPartnerAreas(adminId, memberId);
   const [areas, setAreas] = useState<Area[]>(saved);
 
   return (
     <div>
-      <p className={subTitle}>Upazilas they work in</p>
+      <p className={subTitle}>{t('Upazilas they work in')}</p>
       <AreaPicker areas={areas} onChange={setAreas} />
       <button
         type="button"
@@ -152,7 +156,7 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
         onClick={() => save.mutate(areas.map(({ districtId, upazilaId }) => ({ districtId, upazilaId })))}
         className={saveClass}
       >
-        {save.isPending ? 'Saving...' : 'Save the areas'}
+        {save.isPending ? t('Saving...') : t('Save the areas')}
       </button>
     </div>
   );
@@ -160,6 +164,7 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
 
 /* The same choice as the partner's own "Services I offer": a category, then its main services; a main service on = all its sub-services. */
 function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; memberId: string; savedIds: string[] }) {
+  const t = useT();
   const save = useSetPartnerSkills(adminId, memberId);
   const { data: services = [], isLoading: isLoadingServices } = useQuery<Service[]>({ queryKey: ['partner-skill-services'], queryFn: () => servicesService.getServices(), staleTime: 0 });
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
@@ -188,14 +193,14 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
 
   return (
     <div>
-      <p className={subTitle}>Services (skills)</p>
+      <p className={subTitle}>{t('Services (skills)')}</p>
       <select
         value={groupId ?? ''}
         onChange={(event) => setGroupId(event.target.value || null)}
-        aria-label="Category"
+        aria-label={t('Category')}
         className={`cursor-pointer ${inputClass}`}
       >
-        <option value="">{isLoadingServices ? 'Loading...' : 'Choose a category'}</option>
+        <option value="">{isLoadingServices ? t('Loading...') : t('Choose a category')}</option>
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
             {group.name}
@@ -224,9 +229,9 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
             })}
         </div>
       )}
-      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? 'No service chosen' : `${chosenCount} services chosen`}</p>
+      <p className="mt-[8px] text-[12px] font-medium text-muted">{chosenCount === 0 ? t('No service chosen') : `${chosenCount} ${t('services chosen')}`}</p>
       <button type="button" disabled={save.isPending || isLoadingServices} onClick={() => save.mutate([...selectedIds])} className={saveClass}>
-        {save.isPending ? 'Saving...' : 'Save the services'}
+        {save.isPending ? t('Saving...') : t('Save the services')}
       </button>
     </div>
   );

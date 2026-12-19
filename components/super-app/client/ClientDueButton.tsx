@@ -6,6 +6,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useClientDue } from '@/hooks/useClientDue';
 import { Order, OrderStatus } from '@/types/order.types';
 import { PaymentMethods } from '../payment/PaymentMethods';
+import { useT } from '@/lib/i18n';
 
 /**
  * Online payment is open once a partner has taken the order and until the bill is settled (the backend says the
@@ -24,6 +25,7 @@ const canPayNow = (order: Order) =>
  * (owner, 2026-12-11), or in cash to the partner / specialist when the work is done. Nothing shows while nothing is due.
  */
 export function ClientDueButton({ userId }: { userId: string }) {
+  const t = useT();
   const { dueAmount, orders, isLoaded } = useClientDue(userId);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -36,13 +38,13 @@ export function ClientDueButton({ userId }: { userId: string }) {
         title={`${formatTaka(dueAmount)} due`}
         className="btn-solid-ink shrink-0 cursor-pointer rounded-[10px] bg-ink px-[14px] py-[10px] text-[14px] font-semibold text-white"
       >
-        Pay Now
+        {t('Pay Now')}
       </button>
 
       {isOpen && (
-        <SidePanelShell title="What I owe" onClose={() => setIsOpen(false)}>
+        <SidePanelShell title={t('What I owe')} onClose={() => setIsOpen(false)}>
           <div className="mb-[12px] rounded-[14px] border border-line bg-white p-[16px]">
-            <p className="text-[13px] font-semibold text-muted">Due</p>
+            <p className="text-[13px] font-semibold text-muted">{t('Due')}</p>
             <p className="text-[26px] font-semibold tracking-[-0.5px] text-[#d64545]">{formatTaka(dueAmount)}</p>
             <p className="text-[12px] font-medium leading-relaxed text-muted">
               {orders.length} orders still have money due. You can pay online here, or pay cash to whoever did the work when it is finished.
@@ -61,6 +63,7 @@ export function ClientDueButton({ userId }: { userId: string }) {
 }
 
 function DueOrderCard({ order }: { order: Order }) {
+  const t = useT();
   const due = Number(order.dueAmount);
   const isPayable = canPayNow(order);
 
@@ -79,7 +82,7 @@ function DueOrderCard({ order }: { order: Order }) {
           <PaymentMethods purpose="ORDER_ADVANCE" orderId={order.id} amount={due} submitLabel={`I have sent ${formatTaka(due)}`} />
         </div>
       ) : (
-        <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">You can pay here once a partner has taken the order.</p>
+        <p className="mt-[8px] text-[12px] font-medium text-[#b7791f]">{t('You can pay here once a partner has taken the order.')}</p>
       )}
     </div>
   );

@@ -16,6 +16,7 @@ import { useAdminOrders } from './AdminOrdersSidebar';
 import { AdminSupportCanvas } from '../support/AdminSupportCanvas';
 import { supportRoleForTab } from '../support/support-tabs';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useT } from '@/lib/i18n';
 
 /* Every staff member's main area: the selected order, or the empty landing canvas (always on the Services tab); management panels and the service form slide in on top. */
 export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: { userId: string; activeRailTab: RailTab; onBack: () => void; onSwitchAccount?: () => void }) {
@@ -52,6 +53,7 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
  * Without service rights (counselors): exactly the client's screen, whose cart books for a client by phone.
  */
 function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean; onBack: () => void; onSwitchAccount?: () => void }) {
+  const t = useT();
   const mainServiceId = useAdminCatalogStore((state) => state.mainServiceId);
   return (
     <>
@@ -65,7 +67,7 @@ function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean;
               onClick={onSwitchAccount}
               className="h-[36px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
             >
-              Switch Account
+              {t('Switch Account')}
             </button>
           )}
         </header>
@@ -73,7 +75,7 @@ function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean;
       {mainServiceId ? (
         <ServicesTab key={`services-${mainServiceId}`} mainServiceId={mainServiceId} isAuthenticated onRequireAuth={() => {}} canEdit={canEdit} />
       ) : (
-        <div className="flex flex-1 items-center justify-center bg-white text-[15px] font-medium text-muted">Choose a service on the left</div>
+        <div className="flex flex-1 items-center justify-center bg-white text-[15px] font-medium text-muted">{t('Choose a service on the left')}</div>
       )}
     </>
   );
@@ -86,6 +88,7 @@ const isImageSource = (value: string) => /^(https?:)?\//.test(value);
  * its details on the right, where staff also edit it (name, description, icon, category, publish).
  */
 function MainServiceHeader({ mainServiceId, canEdit, onBack }: { mainServiceId: string; canEdit: boolean; onBack: () => void }) {
+  const t = useT();
   const openMainService = useCatalogPanelStore((state) => state.openMainService);
   const { data } = useMainServiceView(mainServiceId);
   const picture = data?.iconUrl ?? null;
@@ -105,11 +108,11 @@ function MainServiceHeader({ mainServiceId, canEdit, onBack }: { mainServiceId: 
         </span>
       }
       title={data?.name ?? '...'}
-      ratingLabel={average !== null ? average.toFixed(1) : 'New'}
+      ratingLabel={average !== null ? average.toFixed(1) : t('New')}
       backLabel="Back to services"
       onBack={onBack}
       onOpenTitle={openDetails}
-      menuItems={[{ label: canEdit ? 'Service info & edit' : 'Service info', onSelect: openDetails }]}
+      menuItems={[{ label: canEdit ? t('Service info & edit') : t('Service info'), onSelect: openDetails }]}
     />
   );
 }

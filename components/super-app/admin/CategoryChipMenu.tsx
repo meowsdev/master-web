@@ -6,6 +6,7 @@ import { Delete02Icon, PencilEdit01Icon } from '@hugeicons/core-free-icons';
 import { AdminGroup, catalogAdminService } from '@/services/catalog-admin.service';
 import { useAction } from './panels/ServiceContentEditor';
 import { CategoryFormDialog } from './CategoryFormDialog';
+import { useT } from '@/lib/i18n';
 
 /** Where the right-click happened, and on which category. */
 export interface CategoryMenuTarget {
@@ -30,8 +31,9 @@ export function CategoryChipMenu({
   onDeleted: (group: AdminGroup) => void;
   onRenamed: (oldName: string, newName: string) => void;
 }) {
+  const t = useT();
   const [mode, setMode] = useState<'MENU' | 'EDIT' | 'DELETE'>('MENU');
-  const remove = useAction(() => catalogAdminService.deleteGroup(target.group.id), 'Category deleted');
+  const remove = useAction(() => catalogAdminService.deleteGroup(target.group.id), t('Category deleted'));
   const mainCount = target.group.categories.length;
 
   // Escape closes it, like any menu.
@@ -82,7 +84,7 @@ export function CategoryChipMenu({
               <p className="text-[13px] font-medium leading-relaxed text-ink">&ldquo;{target.group.name}&rdquo; — delete this category?</p>
             )}
             <div className="mt-[10px] flex gap-[6px]">
-              <button type="button" onClick={onClose} className="h-[36px] flex-1 cursor-pointer rounded-[8px] border border-chip text-[13px] font-semibold hover:bg-surface">Cancel</button>
+              <button type="button" onClick={onClose} className="h-[36px] flex-1 cursor-pointer rounded-[8px] border border-chip text-[13px] font-semibold hover:bg-surface">{t('Cancel')}</button>
               {mainCount === 0 && (
                 <button
                   type="button"
@@ -90,7 +92,7 @@ export function CategoryChipMenu({
                   onClick={() => remove.mutate(undefined, { onSuccess: () => { onDeleted(target.group); onClose(); } })}
                   className="h-[36px] flex-1 cursor-pointer rounded-[8px] bg-[#d64545] text-[13px] font-semibold text-white disabled:opacity-50"
                 >
-                  {remove.isPending ? 'Deleting...' : 'Delete'}
+                  {remove.isPending ? t('Deleting...') : t('Delete')}
                 </button>
               )}
             </div>

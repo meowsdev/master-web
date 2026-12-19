@@ -29,7 +29,7 @@ export function ContactsStep({ draft, setDraft }: StepProps) {
           <OrderField icon={UserIcon}>
             <input value={contact.name} onChange={(event) => setContact(index, { name: event.target.value })} maxLength={60} placeholder={t('Name')} className={fieldControlClass} />
           </OrderField>
-          <OrderSelect icon={UserIcon} placeholder="Relation" value={contact.relation} options={RELATIONS.map((relation) => ({ value: relation, label: relation }))} onChange={(value) => setContact(index, { relation: value })} />
+          <OrderSelect icon={UserIcon} placeholder={t('Relation')} value={contact.relation} options={RELATIONS.map((relation) => ({ value: relation, label: relation }))} onChange={(value) => setContact(index, { relation: value })} />
           <OrderField icon={Call02Icon}>
             <input value={contact.phone} onChange={(event) => setContact(index, { phone: event.target.value })} inputMode="tel" maxLength={16} placeholder={t('Mobile number (01XXXXXXXXX)')} className={fieldControlClass} />
           </OrderField>

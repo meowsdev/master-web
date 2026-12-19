@@ -90,7 +90,7 @@ export function CustomProblemSection({
   const t = useT();
 
   return (
-    <FormPart step={1} title="Problem" hint="What happened" isDone={isDone}>
+    <FormPart step={1} title={t('Problem')} hint={t('What happened')} isDone={isDone}>
       {/* The kind first, exactly as in the services list: it decides which categories the chips below show. */}
       <div className="pb-[14px]">
         <ServiceKindTabs activeKind={problem.serviceKind} onSelect={problem.selectKind} />
@@ -98,7 +98,7 @@ export function CustomProblemSection({
 
       {/* Categories, like the sidebar filters but with their icons; scroll sideways for more. */}
       <ChipRow
-        label="Categories"
+        label={t('Categories')}
         rowClassName="pt-[4px] pb-[14px]"
         activeId={problem.groupId}
         chips={problem.groups.map((group) => ({
@@ -113,7 +113,7 @@ export function CustomProblemSection({
       {/* The category's main services, picked from a dropdown the same way as the district (no prices). */}
       <OrderSelect
         icon={CheckmarkCircle02Icon}
-        placeholder={problem.mainOptions.length === 0 ? 'No service here yet' : 'Choose a service'}
+        placeholder={problem.mainOptions.length === 0 ? t('No service here yet') : t('Choose a service')}
         value={problem.chosenMainServiceId || null}
         options={problem.mainOptions.map((main) => ({ value: main.id, label: main.name }))}
         onChange={(value) => problem.setChosenMainServiceId(value ? String(value) : '')}
