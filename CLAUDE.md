@@ -35,6 +35,9 @@ Buttons and gradients (all in `app/globals.css`):
 - **Selected or hovered card** (a package, the Custom card, an option in the cart): `gradient-frame` (always) or
   `gradient-frame-hover` (hover / focus), a thin 1px yellow → green → blue frame over the card's `border-line`; never
   `border-primary`. A card with `overflow-hidden` adds `border-transparent [--frame-inset:0px]`.
+- **Tap to Schedule and the calendar it opens** are the one warm family (owner, 2026-12-19): every button that
+  opens `SchedulePickerDialog` and, inside it, the picked day, the picked time window and Confirm are pink → red
+  (`btn-warm`, `gradient-frame-warm`, `chip-soft-warm`). Nowhere else does a picked thing wear the warm tint.
 - **Selected chip / category pill**: `chip-soft` (airy yellow-mint-blue tint, `text-ink`); `filterChipClass` uses it.
 - **Avatar without a photo**: `avatarTone(id or name)` from `lib/avatar-tone.ts` (a brand colour per person).
 - Badges, dots and progress bars stay solid `bg-primary`: the gradient is for actions only.

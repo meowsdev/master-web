@@ -110,7 +110,8 @@ const formatScheduleDay = (iso: string) =>
 
 /*
  * "Tap to Schedule": opens the date / time dialog. Once confirmed, the button shows the chosen day and
- * window, and tapping it again changes them.
+ * window, and tapping it again changes them. Pink → red like every other way into that dialog (owner,
+ * 2026-12-19), so the colour of the tap matches the colour of what opens.
  */
 function ScheduleButton({ state }: { state: FormState }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -125,8 +126,8 @@ function ScheduleButton({ state }: { state: FormState }) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`mt-[16px] flex h-[52px] w-full cursor-pointer items-center justify-center gap-[10px] rounded-[12px] border-2 px-[16px] text-[15px] font-semibold transition-colors ${
-          isScheduled ? 'border-primary bg-secondary text-ink' : 'border-dashed border-primary text-primary hover:bg-secondary'
+        className={`mt-[16px] flex h-[52px] w-full cursor-pointer items-center justify-center gap-[10px] rounded-[12px] border px-[16px] text-[15px] font-semibold transition-colors ${
+          isScheduled ? 'gradient-frame-warm chip-soft-warm border-transparent text-ink [--frame-inset:0px]' : 'border-dashed border-brand-red/50 text-brand-red hover:bg-brand-pink/10'
         }`}
       >
         <HugeiconsIcon icon={isScheduled ? Clock01Icon : Calendar03Icon} size={20} />

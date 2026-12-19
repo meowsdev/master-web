@@ -311,9 +311,10 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
       </button>
 
       <div className="flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px]">
-        <button type="button" onClick={onSchedule} className="flex cursor-pointer items-center gap-[10px] text-ink">
+        {/* Warm, like every other way into the calendar (owner, 2026-12-19). */}
+        <button type="button" onClick={onSchedule} className="flex cursor-pointer items-center gap-[10px] text-brand-red">
           <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
-          <span className="text-[11px] font-medium text-ink">Tap to Schedule</span>
+          <span className="text-[11px] font-medium">Tap to Schedule</span>
           <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
         </button>
         {staff && (

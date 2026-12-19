@@ -119,7 +119,7 @@ export function AdminAssignOrderPanel({ adminId, orderId, onClose, isReassign = 
             <button
               type="button"
               onClick={() => setIsPickingVisit(true)}
-              className={`flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 px-[16px] text-[15px] font-semibold ${visit ? 'border-primary bg-secondary text-ink' : 'border-dashed border-primary text-primary hover:bg-secondary'}`}
+              className={`flex h-[52px] w-full cursor-pointer items-center justify-center rounded-[12px] border px-[16px] text-[15px] font-semibold ${visit ? 'gradient-frame-warm chip-soft-warm border-transparent text-ink [--frame-inset:0px]' : 'border-dashed border-brand-red/50 text-brand-red hover:bg-brand-pink/10'}`}
             >
               {visit && visitSlot ? `${visit.scheduledDate} · ${visitSlot.range} ${visitSlot.period}` : 'Tap to Schedule (visit)'}
             </button>

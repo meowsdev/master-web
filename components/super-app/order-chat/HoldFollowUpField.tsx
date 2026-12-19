@@ -28,9 +28,9 @@ export function HoldFollowUpField({ value, onChange }: { value: HoldFollowUp; on
       <button
         type="button"
         onClick={() => setIsPicking(true)}
-        className="mt-[8px] flex h-[40px] w-full cursor-pointer items-center gap-[8px] rounded-[10px] border border-chip bg-white px-[12px] text-left text-[14px] font-semibold text-ink"
+        className="mt-[8px] flex h-[40px] w-full cursor-pointer items-center gap-[8px] rounded-[10px] border border-brand-red/30 bg-white px-[12px] text-left text-[14px] font-semibold text-ink hover:bg-brand-pink/10"
       >
-        <HugeiconsIcon icon={Calendar03Icon} size={18} className="shrink-0" />
+        <HugeiconsIcon icon={Calendar03Icon} size={18} className="shrink-0 text-brand-red" />
         <span className={`min-w-0 truncate ${value ? '' : 'text-muted'}`}>{value ? `${dayLabel(value.date)} · ${value.slot}` : 'Choose a day and a time'}</span>
       </button>
       {isPicking && (

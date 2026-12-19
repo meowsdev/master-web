@@ -84,6 +84,10 @@ interface SchedulePickerDialogProps {
  * "Tap to Schedule": a centred dialog over the whole screen. The client picks a day from the strip; the
  * time windows for that day then appear; Confirm turns on once a window is picked. Nothing reaches the form
  * until Confirm. The backend checks the date and slot again when the order is placed.
+ *
+ * Pink → red throughout, not the brand green (owner, 2026-12-19): the buttons that open it are already the warm
+ * ones (ScheduleCta, CartBar), so the picked day, the picked window and Confirm wear the same colour as the
+ * thing that was tapped. This dialog and its entry points are the one place the warm tint marks a choice.
  */
 export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, mode = 'slot', onConfirm, onClose }: SchedulePickerDialogProps) {
   const isDeadline = mode === 'deadline';
@@ -152,10 +156,10 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
                     aria-pressed={isSelected}
                     aria-label={`${day.weekday} ${day.day} ${day.month}`}
                     onClick={() => pickDate(day.iso)}
-                    className={`flex h-[80px] w-[62px] shrink-0 snap-start cursor-pointer flex-col items-center justify-center rounded-[10px] border transition-colors ${isSelected ? 'border-primary bg-secondary' : 'border-line bg-white hover:border-primary/50'}`}
+                    className={`flex h-[80px] w-[62px] shrink-0 snap-start cursor-pointer flex-col items-center justify-center rounded-[10px] border transition-colors ${isSelected ? 'gradient-frame-warm chip-soft-warm border-transparent [--frame-inset:0px]' : 'border-line bg-white hover:border-brand-red/50'}`}
                   >
-                    <span className={`text-[26px] font-semibold leading-none ${isSelected ? 'text-primary' : 'text-ink'}`}>{day.day}</span>
-                    <span className={`mt-[6px] text-[11px] font-semibold tracking-[0.4px] ${isSelected ? 'text-primary' : 'text-muted'}`}>{day.isToday ? 'TODAY' : day.weekday}</span>
+                    <span className={`text-[26px] font-semibold leading-none ${isSelected ? 'text-brand-red' : 'text-ink'}`}>{day.day}</span>
+                    <span className={`mt-[6px] text-[11px] font-semibold tracking-[0.4px] ${isSelected ? 'text-brand-red' : 'text-muted'}`}>{day.isToday ? 'TODAY' : day.weekday}</span>
                   </button>
                 );
               })}
@@ -192,9 +196,9 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
                         aria-label={slot}
                         disabled={isPast}
                         onClick={() => setTimeSlot(slot)}
-                        className={`h-[44px] cursor-pointer rounded-[8px] border text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? 'border-primary bg-secondary font-semibold text-primary' : 'border-line bg-white font-medium text-ink hover:border-primary/50'}`}
+                        className={`h-[44px] cursor-pointer rounded-[8px] border text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? 'gradient-frame-warm chip-soft-warm border-transparent font-semibold text-brand-red [--frame-inset:0px]' : 'border-line bg-white font-medium text-ink hover:border-brand-red/50'}`}
                       >
-                        {label.range} <span className={isSelected ? 'text-primary' : 'text-muted'}>{label.period}</span>
+                        {label.range} <span className={isSelected ? 'text-brand-red' : 'text-muted'}>{label.period}</span>
                       </button>
                     );
                   })}
@@ -209,7 +213,7 @@ export function SchedulePickerDialog({ timeSlots, initialDate, initialTimeSlot, 
             type="button"
             disabled={!date || (!isDeadline && !timeSlot)}
             onClick={() => onConfirm(date, isDeadline ? '' : timeSlot)}
-            className="h-[44px] min-w-[180px] cursor-pointer rounded-[10px] bg-primary px-[24px] text-[15px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+            className="btn-warm h-[44px] min-w-[180px] cursor-pointer rounded-[10px] px-[24px] text-[15px] font-semibold"
           >
             Confirm
           </button>

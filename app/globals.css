@@ -15,6 +15,8 @@
   --gradient-warm: linear-gradient(to bottom right, #FF63A0 8%, #FC413D 92%);
   /* The airy category / selected-chip tint (the "Appliances" pill). */
   --gradient-soft: linear-gradient(100deg, rgba(255, 214, 12, 0.28) 0%, rgba(56, 199, 146, 0.24) 50%, rgba(51, 136, 254, 0.28) 100%);
+  /* The same tint, warm: what a picked day or time window wears inside Tap to Schedule (owner, 2026-12-19). */
+  --gradient-soft-warm: linear-gradient(100deg, rgba(255, 99, 160, 0.20) 0%, rgba(252, 65, 61, 0.16) 100%);
   --shadow-primary: drop-shadow(0 6px 12px rgba(51, 136, 254, 0.22));
   --shadow-warm: drop-shadow(0 6px 12px rgba(252, 65, 61, 0.22));
 }
@@ -303,6 +305,19 @@ button:is(.bg-primary, .bg-ink, .bg-black):disabled {
   filter: var(--shadow-warm);
 }
 
+/* Same quiet-but-visible disabled state the primary buttons get, so a warm button can be a form's Confirm. */
+button.btn-warm:disabled {
+  opacity: 0.5;
+  filter: none;
+  cursor: not-allowed;
+}
+button.btn-warm:not(:disabled):hover {
+  filter: brightness(1.05) saturate(1.05) var(--shadow-warm);
+}
+button.btn-warm:not(:disabled):active {
+  filter: brightness(0.96);
+}
+
 @utility btn-outline-gradient {
   border: 2px solid transparent;
   background: linear-gradient(#ffffff, #ffffff) padding-box, var(--gradient-primary) border-box;
@@ -338,11 +353,13 @@ button:is(.bg-primary, .bg-ink, .bg-black):disabled {
  * (overflow-hidden) sets `[--frame-inset:0px]` and a transparent border, so the frame sits just inside.
  */
 .gradient-frame,
-.gradient-frame-hover {
+.gradient-frame-hover,
+.gradient-frame-warm {
   position: relative;
 }
 .gradient-frame::before,
-.gradient-frame-hover::before {
+.gradient-frame-hover::before,
+.gradient-frame-warm::before {
   content: '';
   position: absolute;
   inset: var(--frame-inset, -1px);
@@ -358,14 +375,29 @@ button:is(.bg-primary, .bg-ink, .bg-black):disabled {
   transition: opacity 200ms ease;
 }
 .gradient-frame::before,
+.gradient-frame-warm::before,
 .gradient-frame-hover:hover::before,
 .gradient-frame-hover:focus-visible::before {
   opacity: 1;
+}
+.gradient-frame-warm::before {
+  background: var(--gradient-warm);
 }
 
 @utility chip-soft {
   background-color: #ffffff;
   background-image: var(--gradient-soft);
+  color: #202939;
+}
+
+/*
+ * The warm pair of `chip-soft` and `gradient-frame`: a picked day, a picked time window, anything chosen inside a
+ * screen whose action is the pink → red one (Tap to Schedule and the calendar it opens, owner 2026-12-19). Use
+ * them only there — everywhere else the picked thing stays the brand gradient, or the two would compete.
+ */
+@utility chip-soft-warm {
+  background-color: #ffffff;
+  background-image: var(--gradient-soft-warm);
   color: #202939;
 }
 
