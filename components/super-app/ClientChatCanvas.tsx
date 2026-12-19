@@ -28,7 +28,6 @@ interface ClientChatCanvasProps {
   onOpenDetails: () => void;
   onCompleteOrder: (messageId: string, orderId: string) => Promise<void> | void;
   isAuthenticated: boolean;
-  onOpenOrders?: () => void;
   isDarkMode: boolean;
   userId?: string;
   /** The open order tab; null until the client picks one (the newest is shown meanwhile). */
@@ -50,7 +49,6 @@ export function ClientChatCanvas({
   onOpenDetails,
   onCompleteOrder,
   isAuthenticated,
-  onOpenOrders,
   isDarkMode,
   userId,
   selectedOrderId,
@@ -137,29 +135,9 @@ export function ClientChatCanvas({
         </div>
       )}
 
-      {/* Fallback Banner for Active Revisions if no Order Card is present in chat */}
-      {/* {!activeOrder && activeService && (
-        <div className="bg-amber-100 dark:bg-amber-950/60 border-b border-amber-300 dark:border-amber-700 px-4 py-2 flex items-center justify-between text-xs z-10 shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
-            <span className="font-bold text-amber-900 dark:text-amber-200">
-              ⚠️ Service Revision / Active Order in progress
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              // If there's no order card yet, let user open orders drawer or create/complete
-              if (onOpenOrders) onOpenOrders();
-            }}
-            className="px-3 py-1 bg-primary hover:bg-primary text-white font-bold rounded-full text-xs cursor-pointer shadow-xs"
-          >
-            Manage Orders & Revision
-          </button>
-        </div>
-      )} */}
 
       {selectedOrder && userId ? (
-        <OrderChatPanel key={selectedOrder.id} order={selectedOrder} userId={userId} onOpenOrders={onOpenOrders} />
+        <OrderChatPanel key={selectedOrder.id} order={selectedOrder} userId={userId} />
       ) : (
         <ServicesTab mainServiceId={activeService.categoryId} isAuthenticated={isAuthenticated} onRequireAuth={onRequireAuth} />
       )}

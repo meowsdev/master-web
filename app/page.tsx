@@ -97,7 +97,6 @@ export default function SuperAppPage() {
     setMobileView,
     handleSelectService,
     handleCompleteOrder,
-    handleReopenOrderRevision,
     handleClearChat,
     activeOrder,
     activeOrderMessageId,
@@ -310,7 +309,7 @@ export default function SuperAppPage() {
     <div className={`flex h-dvh w-screen flex-col overflow-hidden font-sans md:flex-row ${bgMain}`}>
       {/* 1. Far-left navigation rail */}
       <NavigationRail
-        activeRailTab={modals.isOrdersDrawerOpen ? 'ORDERS' : modals.isProfileEditorOpen || modals.isAuthModalOpen ? 'ACCOUNT' : activeRailTab}
+        activeRailTab={modals.isProfileEditorOpen || modals.isAuthModalOpen ? 'ACCOUNT' : activeRailTab}
         onSelectTab={(tab) => {
           setActiveRailTab(tab);
           if (tab === 'CHATS') modals.closeSidePanels();
@@ -334,7 +333,7 @@ export default function SuperAppPage() {
         mobileView={mobileView}
         setMobileView={setMobileView}
         isDarkMode={isDarkMode}
-        onOpenOrders={modals.openOrders}
+        onOpenOrders={() => setActiveRailTab('ORDERS')}
         onStartNewOrder={handleStartNewOrder}
         onOpenAuth={modals.handleOpenAuth}
         onBrandClick={handleGoHome}
@@ -404,7 +403,7 @@ export default function SuperAppPage() {
         handleCompleteOrder={handleCompleteOrder}
         isAuthenticated={isAuthenticated}
         handleOpenAuth={modals.handleOpenAuth}
-        openOrders={modals.openOrders}
+        openOrders={() => setActiveRailTab('ORDERS')}
         onStartNewOrder={handleStartNewOrder}
         selectedOrderId={selectedOrderId}
         onSelectOrderTab={selectOrderTab}
@@ -422,7 +421,6 @@ export default function SuperAppPage() {
       <SuperAppModals
         isDarkMode={isDarkMode}
         user={user}
-        isAuthenticated={isAuthenticated}
         isPlaceOrderOpen={modals.isPlaceOrderOpen}
         onClosePlaceOrder={() => modals.setIsPlaceOrderOpen(false)}
         placeOrderServiceId={modals.placeOrderServiceId}
@@ -431,7 +429,6 @@ export default function SuperAppPage() {
         isAuthModalOpen={modals.isAuthModalOpen}
         onCloseAuth={() => { modals.setIsAuthModalOpen(false); cancelContact(); }}
         authInitialMode={modals.authInitialMode}
-        onOpenAuth={modals.handleOpenAuth}
         isCallingModalOpen={modals.isCallingModalOpen}
         onCloseCalling={() => modals.setIsCallingModalOpen(false)}
         callType={modals.callType}
@@ -446,10 +443,6 @@ export default function SuperAppPage() {
         isServiceDetailsOpen={modals.isServiceDetailsOpen}
         onCloseServiceDetails={() => modals.setIsServiceDetailsOpen(false)}
         onOpenBooking={handleOpenBooking}
-        isOrdersDrawerOpen={modals.isOrdersDrawerOpen}
-        onCloseOrdersDrawer={() => modals.setIsOrdersDrawerOpen(false)}
-        onOrderRevisionRequested={handleReopenOrderRevision}
-        onSelectServiceById={(id) => { const target = dbServices.find((s) => s.id === id); if (target) handleSelectServiceWithReadSync(target); }}
       />
 
       {/* Any picture full screen in this tab, with zoom (chat photos, KYC documents). */}

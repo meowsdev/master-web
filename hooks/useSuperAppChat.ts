@@ -294,64 +294,6 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
     toast.success('Chat cleared');
   };
 
-  // Mark an order as reopened for revision in chat
-  const handleReopenOrderRevision = (orderId: string, issue: string) => {
-    const currentTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const shortId = orderId.slice(0, 8).toUpperCase();
-
-    setServiceMessages((prev) => {
-      let targetServiceId: string | null = null;
-      const updated = { ...prev };
-
-      for (const sId of Object.keys(updated)) {
-        const msgs = updated[sId] || [];
-        const found = msgs.some(
-          (m) =>
-            m.orderCard &&
-            (m.orderCard.orderId === shortId ||
-              m.orderCard.orderId.toLowerCase() === orderId.toLowerCase() ||
-              orderId.toLowerCase().startsWith(m.orderCard.orderId.toLowerCase()))
-        );
-        if (found) {
-          targetServiceId = sId;
-          updated[sId] = msgs.map((m) => {
-            if (
-              m.orderCard &&
-              (m.orderCard.orderId === shortId ||
-                m.orderCard.orderId.toLowerCase() === orderId.toLowerCase() ||
-                orderId.toLowerCase().startsWith(m.orderCard.orderId.toLowerCase()))
-            ) {
-              return {
-                ...m,
-                orderCard: {
-                  ...m.orderCard,
-                  status: 'IN_PROGRESS' as const,
-                  hasActiveRevision: true,
-                  revisionIssue: issue,
-                },
-              };
-            }
-            return m;
-          });
-          break;
-        }
-      }
-
-      if (targetServiceId) {
-        const revisionNotice: ChatMessage = {
-          id: 'rev-notice-' + Date.now(),
-          sender: 'them',
-          text: `🔄 7-Day Warranty Revision requested for Order #${shortId}. Re-opened in Running status for rework. Problem: "${issue}"`,
-          time: currentTime,
-          status: 'read',
-        };
-        updated[targetServiceId] = [...(updated[targetServiceId] || []), revisionNotice];
-      }
-
-      return updated;
-    });
-  };
-
   return {
     activeServiceId,
     setActiveServiceId,
@@ -374,7 +316,6 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
     handleSendVoiceNote,
     handleReactToMessage,
     handleCompleteOrder,
-    handleReopenOrderRevision,
     handleClearChat,
     resetChatSession,
   };

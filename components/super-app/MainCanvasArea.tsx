@@ -194,7 +194,7 @@ export function MainCanvasArea({
         </>
       ) : activeRailTab === 'ORDERS' && !isPartner && user ? (
         /* 3a. Client Orders view: one order's full chat history */
-        <ClientOrdersCanvas userId={user.id} onBackMobile={() => setMobileView('LIST')} onOpenOrdersDrawer={openOrders} />
+        <ClientOrdersCanvas userId={user.id} onBackMobile={() => setMobileView('LIST')} />
       ) : !isPartner && activeService && activeServiceId ? (
         /* 3. Client Service Chat Canvas */
         <ClientChatCanvas
@@ -217,7 +217,6 @@ export function MainCanvasArea({
             await handleCompleteOrder(msgId, displayOrderId, realId);
           }}
           isAuthenticated={isAuthenticated}
-          onOpenOrders={openOrders}
           isDarkMode={isDarkMode}
           userId={user?.id}
           selectedOrderId={selectedOrderId}

@@ -16,9 +16,6 @@ export function useSuperAppModals() {
   // Calling
   const [callType, setCallType] = useState<'voice' | 'video'>('voice');
   const [isCallingModalOpen, setIsCallingModalOpen] = useState(false);
-  const [isOrdersDrawerOpen, setIsOrdersDrawerOpen] = useState(() => {
-    return typeof window !== 'undefined' ? window.location.search.includes('view=orders') : false;
-  });
 
   // Profile & Details
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
@@ -36,7 +33,6 @@ export function useSuperAppModals() {
 
   const closePanelsExceptPartner = useCallback(() => {
     setIsAuthModalOpen(false);
-    setIsOrdersDrawerOpen(false);
     setIsProfileEditorOpen(false);
     setIsServiceDetailsOpen(false);
     setIsPlaceOrderOpen(false);
@@ -81,7 +77,6 @@ export function useSuperAppModals() {
   const panelSetters = useMemo(
     () => ({
       setIsAuthModalOpen: exclusive(setIsAuthModalOpen),
-      setIsOrdersDrawerOpen: exclusive(setIsOrdersDrawerOpen),
       setIsProfileEditorOpen: exclusive(setIsProfileEditorOpen),
       setIsServiceDetailsOpen: exclusive(setIsServiceDetailsOpen),
       setIsPlaceOrderOpen: exclusive(setIsPlaceOrderOpen),
@@ -89,7 +84,6 @@ export function useSuperAppModals() {
     [exclusive],
   );
 
-  const openOrders = useCallback(() => panelSetters.setIsOrdersDrawerOpen(true), [panelSetters]);
   const openPlaceOrder = useCallback(
     (serviceId: string | null = null) => {
       setPlaceOrderServiceId(serviceId);
@@ -105,7 +99,6 @@ export function useSuperAppModals() {
 
   const isAnySidePanelOpen =
     isAuthModalOpen ||
-    isOrdersDrawerOpen ||
     isProfileEditorOpen ||
     isServiceDetailsOpen ||
     isPlaceOrderOpen ||
@@ -127,9 +120,6 @@ export function useSuperAppModals() {
     setCallType,
     isCallingModalOpen,
     setIsCallingModalOpen,
-    isOrdersDrawerOpen,
-    setIsOrdersDrawerOpen: panelSetters.setIsOrdersDrawerOpen,
-    openOrders,
     isProfileEditorOpen,
     setIsProfileEditorOpen: panelSetters.setIsProfileEditorOpen,
     isServiceDetailsOpen,

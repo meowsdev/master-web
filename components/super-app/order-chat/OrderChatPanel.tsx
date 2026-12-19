@@ -45,7 +45,6 @@ import { OrderScheduleChangeDialog } from './OrderScheduleChangeDialog';
 interface OrderChatPanelProps {
   order: Order;
   userId: string;
-  onOpenOrders?: () => void;
 }
 
 

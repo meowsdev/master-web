@@ -6,7 +6,6 @@ import { AuthModal } from '@/components/modals/AuthModal';
 import { CallingModal } from '@/components/modals/CallingModal';
 import { ProfileEditorModal } from '@/components/modals/ProfileEditorModal';
 import { ServicePreviewPanel } from '@/components/modals/ServicePreviewPanel';
-import { OrdersDrawer } from '@/components/modals/OrdersDrawer';
 import { Service } from '@/types/service.types';
 import { Order } from '@/types/order.types';
 import { User } from '@/types/auth.types';
@@ -14,7 +13,6 @@ import { User } from '@/types/auth.types';
 interface SuperAppModalsProps {
   isDarkMode: boolean;
   user: User | null;
-  isAuthenticated: boolean;
   activeService: Service | null;
   // Place Order panel
   isPlaceOrderOpen: boolean;
@@ -25,7 +23,6 @@ interface SuperAppModalsProps {
   isAuthModalOpen: boolean;
   onCloseAuth: () => void;
   authInitialMode: 'LOGIN' | 'REGISTER';
-  onOpenAuth: (mode?: 'LOGIN' | 'REGISTER') => void;
   // Calling Modal
   isCallingModalOpen: boolean;
   onCloseCalling: () => void;
@@ -44,18 +41,12 @@ interface SuperAppModalsProps {
   isServiceDetailsOpen: boolean;
   onCloseServiceDetails: () => void;
   onOpenBooking: () => void;
-  // Orders Drawer
-  isOrdersDrawerOpen: boolean;
-  onCloseOrdersDrawer: () => void;
-  onSelectServiceById: (id: string) => void;
-  onOrderRevisionRequested?: (orderId: string, issue: string) => void;
 }
 
 /* The app-wide drawers and modals, shared by every role. */
 export function SuperAppModals({
   isDarkMode,
   user,
-  isAuthenticated,
   activeService,
   isPlaceOrderOpen,
   onClosePlaceOrder,
@@ -64,7 +55,6 @@ export function SuperAppModals({
   isAuthModalOpen,
   onCloseAuth,
   authInitialMode,
-  onOpenAuth,
   isCallingModalOpen,
   onCloseCalling,
   callType,
@@ -78,10 +68,6 @@ export function SuperAppModals({
   isServiceDetailsOpen,
   onCloseServiceDetails,
   onOpenBooking,
-  isOrdersDrawerOpen,
-  onCloseOrdersDrawer,
-  onSelectServiceById,
-  onOrderRevisionRequested,
 }: SuperAppModalsProps) {
   return (
     <>
@@ -131,16 +117,6 @@ export function SuperAppModals({
           onCloseServiceDetails();
           onOpenBooking();
         }}
-      />
-
-      <OrdersDrawer
-        isOpen={isOrdersDrawerOpen}
-        onClose={onCloseOrdersDrawer}
-        onSelectServiceById={onSelectServiceById}
-        onOpenAuth={() => onOpenAuth('LOGIN')}
-        onOrderRevisionRequested={onOrderRevisionRequested}
-        isAuthenticated={isAuthenticated}
-        isDarkMode={isDarkMode}
       />
     </>
   );

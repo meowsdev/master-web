@@ -15,14 +15,13 @@ import { OrderAvatar } from './OrderAvatar';
 interface ClientOrdersCanvasProps {
   userId: string;
   onBackMobile: () => void;
-  onOpenOrdersDrawer: () => void;
 }
 
 /*
  * Right side of the Orders view: the chosen order's chat with its full history.
  * The header names the order, who handles it and the partner's company, like the Figma chat header.
  */
-export function ClientOrdersCanvas({ userId, onBackMobile, onOpenOrdersDrawer }: ClientOrdersCanvasProps) {
+export function ClientOrdersCanvas({ userId, onBackMobile }: ClientOrdersCanvasProps) {
   const { data: orders = [] } = useMyOrders(userId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
   const openPanel = useOrderPanelStore((state) => state.open);
@@ -67,7 +66,7 @@ export function ClientOrdersCanvas({ userId, onBackMobile, onOpenOrdersDrawer }:
         }
       />
       {/* key: a different order starts a fresh timeline and scroll position. */}
-      <OrderChatPanel key={order.id} order={order} userId={userId} onOpenOrders={onOpenOrdersDrawer} />
+      <OrderChatPanel key={order.id} order={order} userId={userId} />
     </>
   );
 }
