@@ -93,7 +93,8 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
       </div>
       </LandingPage>
       {pages.map((page, index) => (
-        <LandingPage key={page.id} scrollRef={scrollRef} index={index + 1}>
+        // The brand page (logo, name, tagline) alone stays plain white (owner, 2026-12-19).
+        <LandingPage key={page.id} scrollRef={scrollRef} index={index + 1} isPlain={page.id === 'brand'}>
           {page.node}
         </LandingPage>
       ))}

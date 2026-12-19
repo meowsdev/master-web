@@ -223,16 +223,22 @@ const PAGE_TINTS = [
 const PEEK_PX = 10;
 const MAX_PEEK_PAGES = 12;
 
-/** One stacked page: the first (the banner) sits flat; the others come up with a light brand tint, a rounded top and the app's border (no shadow). */
+/**
+ * One stacked page: the first (the banner) sits flat; the others come up with a light brand tint, a rounded top and
+ * the app's border (no shadow). `isPlain` leaves the tint off one page: the brand page (logo, name, tagline) stays
+ * plain white so the logo sits on a clean surface (owner, 2026-12-19); every other page keeps its colour.
+ */
 export function LandingPage({
   scrollRef,
   index,
   isFirst = false,
+  isPlain = false,
   children,
 }: {
   scrollRef: RefObject<HTMLElement | null>;
   index: number;
   isFirst?: boolean;
+  isPlain?: boolean;
   children: ReactNode;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -247,7 +253,9 @@ export function LandingPage({
       style={{ top, zIndex: index + 1, minHeight: `calc(100% - ${peek}px)` }}
       className={`sticky flex w-full flex-col ${isFirst ? 'bg-surface' : 'rounded-t-[28px] border-x border-t border-line bg-white'}`}
     >
-      {!isFirst && <span className={`pointer-events-none absolute inset-0 rounded-t-[28px] bg-gradient-to-b ${PAGE_TINTS[(index - 1) % PAGE_TINTS.length]}`} aria-hidden />}
+      {!isFirst && !isPlain && (
+        <span className={`pointer-events-none absolute inset-0 rounded-t-[28px] bg-gradient-to-b ${PAGE_TINTS[(index - 1) % PAGE_TINTS.length]}`} aria-hidden />
+      )}
       <div
         className={`relative flex min-h-full flex-1 flex-col transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${
           isFirst || isRevealed ? 'translate-y-0 opacity-100' : 'translate-y-[48px] opacity-0'

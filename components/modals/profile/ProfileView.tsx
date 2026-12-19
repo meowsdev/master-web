@@ -36,7 +36,11 @@ export function ProfilePhoto({
   isUploading?: boolean;
   /** Read out for the picker; defaults to the profile photo. */
   label?: string;
-  /** Only changes the alt text and the default label; a logo fills the circle the same way a photo does. */
+  /**
+   * A company logo rather than a person's photo: it changes the alt text and the default label, and it drops the
+   * ring and the shadow, so the logo sits straight on the surface instead of in a white disc of its own
+   * (owner, 2026-12-19). A photo keeps its hairline, which is what stops a light picture bleeding into white.
+   */
   isLogo?: boolean;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -65,7 +69,13 @@ export function ProfilePhoto({
   // never a stand-in icon (owner, 2026-12-17).
   if (!onPick) {
     return hasPicture ? (
-      <div className="flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-white shadow-[0_2px_10px_rgba(32,41,57,0.06)]">{picture}</div>
+      <div
+        className={`flex size-[120px] shrink-0 items-center justify-center overflow-hidden rounded-full ${
+          isLogo ? '' : 'border border-line bg-white shadow-[0_2px_10px_rgba(32,41,57,0.06)]'
+        }`}
+      >
+        {picture}
+      </div>
     ) : (
       <Skeleton className="size-[120px] shrink-0 rounded-full" />
     );
