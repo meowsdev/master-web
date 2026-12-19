@@ -285,7 +285,7 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
         aria-pressed={isSelected}
         className={`flex w-full cursor-pointer items-center gap-[12px] p-[12px] text-left ${card.isPublished ? '' : 'opacity-50'}`}
       >
-        <span className="relative size-[64px] shrink-0 overflow-hidden rounded-[2px] bg-gradient-to-b from-secondary to-surface">
+        <span className="relative size-[64px] shrink-0 overflow-hidden rounded-[2px] bg-white">
           {isImageSource(card.imageUrl) ? (
             <Image src={card.imageUrl!} alt="" fill sizes="64px" unoptimized className="object-cover" />
           ) : (
@@ -347,7 +347,7 @@ const CUSTOM_ICON_MAX_BYTES = 5 * 1024 * 1024;
 /** The card's 64px picture: the admin's upload, or the standard pencil on the soft tint, exactly as before. */
 function CustomCardIcon({ iconUrl }: { iconUrl?: string | null }) {
   return (
-    <span className="relative flex size-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-gradient-to-b from-secondary to-surface text-primary transition-transform duration-200 group-hover:scale-105">
+    <span className="relative flex size-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-white text-primary transition-transform duration-200 group-hover:scale-105">
       {isImageSource(iconUrl) ? (
         <Image src={iconUrl!} alt="" fill sizes="64px" unoptimized className="object-cover" />
       ) : (

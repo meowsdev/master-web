@@ -84,9 +84,9 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
       footer={<ScheduleCta mainServiceId={mainServiceId} />}
     >
       {isLoading ? (
-        <div className="grid animate-pulse grid-cols-2 gap-[14px]">
-          <div className="h-[280px] rounded-[14px] bg-surface" />
-          <div className="h-[280px] rounded-[14px] bg-surface" />
+        <div className="grid grid-cols-2 gap-[14px]">
+          <Skeleton className="h-[280px] rounded-[14px]" />
+          <Skeleton className="h-[280px] rounded-[14px]" />
         </div>
       ) : !view ? (
         <div className="py-[40px] text-center">
@@ -269,7 +269,9 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
         inCart ? 'gradient-frame border-transparent [--frame-inset:0px]' : 'border-line'
       }`}
     >
-      <div className={`relative aspect-[4/3] w-full bg-gradient-to-br from-secondary via-secondary to-surface ${isPublished ? '' : 'opacity-50'}`}>
+      {/* White behind the picture, never a tint: a colour here shows through while the image loads and behind the
+          skeleton, and a skeleton is black and white only (owner, 2026-12-19). */}
+      <div className={`relative aspect-[4/3] w-full bg-white ${isPublished ? '' : 'opacity-50'}`}>
         {isImageSource(picture) ? (
           <Image src={picture!} alt="" fill sizes="260px" unoptimized className="object-cover" />
         ) : (

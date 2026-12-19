@@ -25,7 +25,7 @@ function ServiceHero({ service }: { service: Service }) {
     );
   }
   return (
-    <div className="flex aspect-[2/1] w-full items-center justify-center rounded-[12px] bg-gradient-to-b from-secondary to-surface text-[72px]">
+    <div className="flex aspect-[2/1] w-full items-center justify-center rounded-[12px] bg-white text-[72px]">
       {service.category?.iconUrl && !service.category.iconUrl.startsWith('http') ? service.category.iconUrl : <Skeleton className="size-full rounded-[12px]" />}
     </div>
   );
