@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { catalogService } from '@/services/catalog.service';
@@ -102,7 +103,7 @@ export function useServicesFilter({
   const createCustomFilter = (name: string, serviceIds: string[]) => {
     const trimmed = name.trim();
     if (!trimmed) {
-      toast.error('Please enter a list name');
+      toast.error(translate('Please enter a list name'));
       return;
     }
 
@@ -150,10 +151,10 @@ export function useServicesFilter({
 
     if (isAlreadySaved) {
       updated = savedServiceIds.filter((id) => id !== serviceId);
-      toast.info('Removed from Saved services');
+      toast.info(translate('Removed from Saved services'));
     } else {
       updated = [...savedServiceIds, serviceId];
-      toast.success('Saved to your Save list!');
+      toast.success(translate('Saved to your Save list!'));
     }
 
     setSavedServiceIds(updated);

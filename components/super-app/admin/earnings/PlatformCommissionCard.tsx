@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { platformSettingsService } from '@/services/platform-settings.service';
@@ -21,7 +22,7 @@ export function PlatformCommissionCard() {
       queryClient.setQueryData(QUERY_KEY, saved);
       toast.success(`The global commission on platform orders is now ${saved.rate}%`);
     },
-    onError: () => toast.error('It could not be saved, try again.'),
+    onError: () => toast.error(translate('It could not be saved, try again.')),
   });
 
   if (isLoading) return null;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { adminWithdrawalsService, partnerWalletService } from '@/services/partner-wallet.service';
 import { NewWithdrawal, WithdrawalStatus } from '@/types/partner-earnings.types';
@@ -29,7 +30,7 @@ export function useMyWithdrawals(userId: string) {
     mutationFn: (input: NewWithdrawal) => partnerWalletService.requestWithdrawal(input),
     onSuccess: () => {
       refresh();
-      toast.success('The withdrawal request was sent');
+      toast.success(translate('The withdrawal request was sent'));
     },
     onError: (error) => toast.error(errorMessage(error, 'The request could not be sent')),
   });
@@ -38,7 +39,7 @@ export function useMyWithdrawals(userId: string) {
     mutationFn: (id: string) => partnerWalletService.cancelWithdrawal(id),
     onSuccess: () => {
       refresh();
-      toast.success('The request was cancelled and the money is back in the balance');
+      toast.success(translate('The request was cancelled and the money is back in the balance'));
     },
     onError: (error) => toast.error(errorMessage(error, 'It could not be cancelled')),
   });
@@ -57,7 +58,7 @@ export function useAdminWithdrawals(adminId: string, status?: WithdrawalStatus) 
     mutationFn: ({ id, transactionRef, note }: { id: string; transactionRef: string; note?: string }) => adminWithdrawalsService.markPaid(id, transactionRef, note),
     onSuccess: () => {
       refresh();
-      toast.success('Marked as paid');
+      toast.success(translate('Marked as paid'));
     },
     onError: (error) => toast.error(errorMessage(error, 'Could not mark it paid')),
   });
@@ -66,7 +67,7 @@ export function useAdminWithdrawals(adminId: string, status?: WithdrawalStatus) 
     mutationFn: ({ id, reason }: { id: string; reason: string }) => adminWithdrawalsService.reject(id, reason),
     onSuccess: () => {
       refresh();
-      toast.success("Rejected; the money went back to the partner's balance");
+      toast.success(translate("Rejected; the money went back to the partner's balance"));
     },
     onError: (error) => toast.error(errorMessage(error, 'Could not reject it')),
   });

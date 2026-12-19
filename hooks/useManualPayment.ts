@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { ManualPaymentProof, manualPaymentService } from '@/services/manual-payment.service';
 import { adminPendingRequestsKey, adminRequestCountsKey } from './useAdminRequests';
@@ -47,7 +48,7 @@ export function useSubmitManualPayment(orderId?: string, onDone?: () => void) {
   return useMutation({
     mutationFn: (proof: ManualPaymentProof) => manualPaymentService.submit(proof),
     onSuccess: () => {
-      toast.success('The payment details were sent. The office will check and confirm them.');
+      toast.success(translate('The payment details were sent. The office will check and confirm them.'));
       void queryClient.invalidateQueries({ queryKey: myManualPaymentsKey(orderId) });
       void queryClient.invalidateQueries({ queryKey: myManualPaymentsKey(undefined) });
       onDone?.();

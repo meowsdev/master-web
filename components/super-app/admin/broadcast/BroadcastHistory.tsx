@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { BroadcastChannel, broadcastService } from '@/services/broadcast.service';
@@ -28,7 +29,7 @@ export function BroadcastHistory({ adminId, channel }: { adminId: string; channe
   const cancel = useMutation({
     mutationFn: broadcastService.cancel,
     onSuccess: () => {
-      toast.success('It was cancelled.');
+      toast.success(translate('It was cancelled.'));
       void queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => toast.error(apiError(error, 'It could not be cancelled.')),

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { catalogService } from '@/services/catalog.service';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
@@ -29,7 +30,7 @@ export function useOrderQuotes(order: Pick<Order, 'id' | 'isPricePending'>, user
   const accept = useMutation({
     mutationFn: catalogService.acceptQuote,
     onSuccess: () => {
-      toast.success('The price was accepted; the work will start');
+      toast.success(translate('The price was accepted; the work will start'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not accept the price')),
@@ -37,7 +38,7 @@ export function useOrderQuotes(order: Pick<Order, 'id' | 'isPricePending'>, user
   const reject = useMutation({
     mutationFn: catalogService.rejectQuote,
     onSuccess: () => {
-      toast.info('The price was rejected and the order cancelled. There is no charge.');
+      toast.info(translate('The price was rejected and the order cancelled. There is no charge.'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not reject the price')),

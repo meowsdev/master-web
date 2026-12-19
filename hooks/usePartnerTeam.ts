@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { AddSpecialistRequest, partnerTeamService } from '@/services/partner-team.service';
 
@@ -39,7 +40,7 @@ export function useRemoveTeamSpecialist(userId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['partner-team', userId] });
       void queryClient.invalidateQueries({ queryKey: ['order-specialists', userId] });
-      toast.success('The specialist was removed from the team.');
+      toast.success(translate('The specialist was removed from the team.'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

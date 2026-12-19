@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { FinishRevisionRequest, orderCompletionService } from '@/services/order-completion.service';
 import { revisionService } from '@/services/revision.service';
@@ -18,7 +19,7 @@ export function useOrderRevision(orderId: string) {
   const request = useMutation({
     mutationFn: (issueDescription: string) => revisionService.createRevision({ orderId, issueDescription }),
     onSuccess: () => {
-      toast.success('The order was sent for revision. The partner will do the work again.');
+      toast.success(translate('The order was sent for revision. The partner will do the work again.'));
       void refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'The revision could not be sent.')),

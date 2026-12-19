@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { isValidPhoneNumber } from 'react-phone-number-input/mobile';
@@ -85,7 +86,7 @@ export function useAddMember(adminId: string, role: SupportMemberRole, onDone: (
       selectMember({ id: memberId, role, name: name.trim() || phone, roleLabel: LABEL[role], photo: null });
       if (role === 'PARTNER') {
         // A new partner gets no orders until verified: go straight on to filling in and verifying their KYC.
-        toast.success('Partner added. Now fill in their KYC and verify them.');
+        toast.success(translate('Partner added. Now fill in their KYC and verify them.'));
         useOrderPanelStore.getState().open(memberId, 'adminKycFill');
       } else {
         toast.success(`${LABEL[role]} added`);

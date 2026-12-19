@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { adminMembersService } from '@/services/admin-members.service';
 import { MemberDetails, ModerationAction } from '@/types/admin-member.types';
@@ -23,7 +24,7 @@ export function useModerateMember(adminId: string, memberId: string) {
       // The lists show the status badge, so they refresh too.
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
-      toast.success('Done');
+      toast.success(translate('Done'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -39,7 +40,7 @@ export function useSetPartnerDueLimit(adminId: string, memberId: string) {
     mutationFn: (dueLimit: number | null) => adminMembersService.setDueLimit(memberId, dueLimit),
     onSuccess: (details) => {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
-      toast.success('Due limit saved');
+      toast.success(translate('Due limit saved'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -54,7 +55,7 @@ export function useSetPartnerCommission(adminId: string, memberId: string) {
     mutationFn: (commissionRate: number | null) => adminMembersService.setCommission(memberId, commissionRate),
     onSuccess: (details) => {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
-      toast.success('Commission saved');
+      toast.success(translate('Commission saved'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -73,7 +74,7 @@ export function useChangeSpecialistPartner(adminId: string) {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       // A partner's own details list their specialists.
-      toast.success('Partner changed');
+      toast.success(translate('Partner changed'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -89,7 +90,7 @@ export function useSetPartnerOwnOrderCharge(adminId: string, memberId: string) {
     mutationFn: (rate: number | null) => adminMembersService.setOwnOrderCharge(memberId, rate),
     onSuccess: (details) => {
       queryClient.setQueryData(['admin-member', adminId, memberId], details);
-      toast.success('Own-order charge saved');
+      toast.success(translate('Own-order charge saved'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
@@ -182,7 +183,7 @@ export function useRemovePartnerSpecialist(adminId: string, partnerUserId: strin
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
-      toast.success("The specialist was removed from this partner's team");
+      toast.success(translate("The specialist was removed from this partner's team"));
     },
     onError: (error: unknown) => toast.error(apiMessage(error, 'It could not be removed')),
   });

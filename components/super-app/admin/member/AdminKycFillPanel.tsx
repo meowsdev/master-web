@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -116,7 +117,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         termsVersion: String(termsQuery.data?.version ?? ''),
       }),
     onSuccess: () => {
-      toast.success('The KYC is filled in and verified. The partner now gets orders.');
+      toast.success(translate('The KYC is filled in and verified. The partner now gets orders.'));
       void queryClient.invalidateQueries({ queryKey: ['admin-member-kyc', adminId, memberId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-member', adminId, memberId] });
       onDone();
@@ -126,7 +127,7 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
       if ((error as { response?: { status?: number } })?.response?.status === 409) {
         setHasAcceptedTerms(false);
         void termsQuery.refetch();
-        toast.info('The terms have changed. Read the new ones and accept them again.');
+        toast.info(translate('The terms have changed. Read the new ones and accept them again.'));
         return;
       }
       toast.error(apiError(error, 'It could not be saved.'));

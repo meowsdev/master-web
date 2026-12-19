@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { partnerTermsService } from '@/services/partner-terms.service';
@@ -26,7 +27,7 @@ export function PartnerTermsGate({ userId }: { userId: string }) {
     mutationFn: () => partnerTermsService.accept(terms!.version),
     onSuccess: (result) => {
       queryClient.setQueryData(queryKey, result);
-      toast.success('You accepted the new terms. Thank you.');
+      toast.success(translate('You accepted the new terms. Thank you.'));
     },
     onError: (error) => {
       toast.error(apiError(error, 'They could not be accepted, please try again.'));

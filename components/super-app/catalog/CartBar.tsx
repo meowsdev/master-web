@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { ArrowRight01Icon, ShoppingCart01Icon } from '@hugeicons/core-free-icons';
 import { cartLineAmount, useCartStore } from '@/store/useCartStore';
 import { useTapToSchedule } from '@/components/modals/catalog/ScheduleDialogHost';
@@ -18,6 +19,7 @@ interface CartBarProps {
  * badge and a `btn-warm` button with the same shine and arrow.
  */
 export function CartBar({ mainServiceId }: CartBarProps) {
+  const t = useT();
   const lines = useCartStore((state) => state.carts[mainServiceId]);
   // Same as Tap to Schedule: the calendar first, then the order confirmation.
   const tapToSchedule = useTapToSchedule();
@@ -46,7 +48,7 @@ export function CartBar({ mainServiceId }: CartBarProps) {
         className="group relative flex h-[40px] shrink-0 cursor-pointer items-center gap-[8px] overflow-hidden rounded-[10px] btn-warm pl-[18px] pr-[6px] text-[14px] font-semibold text-white shadow-[0_8px_20px_rgba(252,65,61,0.28)] transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_12px_26px_rgba(252,65,61,0.38)] active:translate-y-0 active:scale-[0.99]"
       >
         <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-        <span className="relative">Tap to Schedule</span>
+        <span className="relative">{t('Tap to Schedule')}</span>
         <span className="relative flex size-[28px] items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-200 group-hover:translate-x-[3px]">
           <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.2} />
         </span>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
@@ -26,9 +27,9 @@ export function OnlinePaymentReturn() {
     // The order, its due and every list change with a payment.
     void queryClient.invalidateQueries();
 
-    if (ended === 'paid') toast.success('Your payment went through. Thank you!');
-    else if (ended === 'cancelled') toast.info('The payment was cancelled. Nothing was taken.');
-    else toast.error('The payment did not go through. Nothing was taken.');
+    if (ended === 'paid') toast.success(translate('Your payment went through. Thank you!'));
+    else if (ended === 'cancelled') toast.info(translate('The payment was cancelled. Nothing was taken.'));
+    else toast.error(translate('The payment did not go through. Nothing was taken.'));
   }, [queryClient]);
 
   return null;

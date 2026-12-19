@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -37,6 +38,7 @@ interface CustomOrderPanelProps {
  * placed for that client, as the same main service's custom request; other staff cannot place it at all.
  */
 export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrderPanelProps) {
+  const t = useT();
   const setUser = useAuthStore((state) => state.setUser);
   // Not signed in: the form ends with the mobile number and its OTP instead of Confirm (see GuestOrderVerify).
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -93,7 +95,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
           void queryClient.invalidateQueries({ queryKey: ['admin-orders', staffId] });
           selectOrder(staffId, order.id);
         }
-        toast.success(`Order #${order.referenceCode} created for ${client.name.trim() || client.phone}`);
+        toast.success(`${t('Order')} #${order.referenceCode} ${t('created for')} ${client.name.trim() || client.phone}`);
         onClose();
         return;
       }
@@ -121,7 +123,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
             <CustomPriceField value={priceText} onChange={setPriceText} isOptional />
             {priceText === '' && (
               <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-                With no price the order stays &quot;price pending&quot;: after the visit the partner sends a price in the chat, and the price is whatever the client accepts.
+                {t('With no price the order stays “price pending”: after the visit the partner sends a price in the chat, and the price is whatever the client accepts.')}
               </p>
             )}
             <WorkTimeField value={workHours} onChange={setWorkHours} />
@@ -132,9 +134,9 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         <ScheduleSection state={place.state} withPlace={kind !== 'DIGITAL'} />
 
         {cannotOrder ? (
-          <p className="mt-[28px] text-center text-[13px] font-medium text-muted">Your role cannot create an order. Staff cannot place an order in their own name.</p>
+          <p className="mt-[28px] text-center text-[13px] font-medium text-muted">{t('Your role cannot create an order. Staff cannot place an order in their own name.')}</p>
         ) : !isAuthenticated ? (
-          <GuestOrderVerify isFormReady={Boolean(place.values && isProblemDone) && !isSubmitting} missingHint={missing.join(', ')} onVerified={submit} />
+          <GuestOrderVerify isFormReady={Boolean(place.values && isProblemDone) && !isSubmitting} missingHint={missing.map((field) => t(field)).join(', ')} onVerified={submit} />
         ) : (
         <div className="mt-[28px] flex justify-center">
           <button
@@ -143,11 +145,11 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
             disabled={!place.values || !isProblemDone || isSubmitting || missing.length > 0}
             className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
           >
-            {isSubmitting ? 'Sending...' : 'Confirm Order'}
+            {t(isSubmitting ? 'Sending...' : 'Confirm Order')}
           </button>
         </div>
         )}
-        {isAuthenticated && !cannotOrder && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
+        {isAuthenticated && !cannotOrder && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed')}: {missing.map((field) => t(field)).join(', ')}</p>}
       </div>
     </SidePanelShell>
   );

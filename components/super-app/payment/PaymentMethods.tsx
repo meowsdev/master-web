@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -88,6 +89,7 @@ const METHODS: ReadonlyArray<{
  * is a partner's due (not online yet). The payer then sees the bKash form straight away, as they always did.
  */
 export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submitLabel, onDone }: PaymentMethodsProps) {
+  const t = useT();
   const total = amount + tipAmount;
   const { data: isGatewayOn } = useQuery({
     queryKey: PAYMENT_GATEWAY_ON_KEY,
@@ -106,7 +108,7 @@ export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submit
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error((Array.isArray(message) ? message[0] : message) ?? 'The payment could not be started. Please try again.');
+      toast.error((Array.isArray(message) ? message[0] : message) ?? t('The payment could not be started. Please try again.'));
     },
   });
 
@@ -140,7 +142,7 @@ export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submit
         * and a payment choice with a sentence of explanation each is a list to read down, not a pair of tabs.
         * Each mark sits on plain white, because a tint behind a brand's own colours muddies them.
         */}
-      <div role="radiogroup" aria-label="Way to pay" className="mt-[12px] overflow-hidden rounded-[12px] border border-line">
+      <div role="radiogroup" aria-label={t('Way to pay')} className="mt-[12px] overflow-hidden rounded-[12px] border border-line">
         {METHODS.map((entry, index) => {
           const isActive = entry.id === method;
           return (
@@ -149,7 +151,7 @@ export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submit
               type="button"
               role="radio"
               aria-checked={isActive}
-              aria-label={entry.label}
+              aria-label={t(entry.label)}
               onClick={() => setMethod(entry.id)}
               className={`flex w-full cursor-pointer items-start gap-[12px] px-[14px] py-[14px] text-left transition-colors ${
                 index > 0 ? 'border-t border-line' : ''
@@ -166,9 +168,9 @@ export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submit
               <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
                 <span className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
                   <BrandMark entry={entry} />
-                  {entry.suffix && <span className="text-[14px] font-semibold text-ink">{entry.suffix}</span>}
+                  {entry.suffix && <span className="text-[14px] font-semibold text-ink">{t(entry.suffix)}</span>}
                 </span>
-                <span className="text-[12px] font-normal leading-relaxed text-muted">{entry.note}</span>
+                <span className="text-[12px] font-normal leading-relaxed text-muted">{t(entry.note)}</span>
               </span>
             </button>
           );
@@ -181,7 +183,7 @@ export function PaymentMethods({ purpose, orderId, amount, tipAmount = 0, submit
         onClick={() => (method === 'ONLINE' ? start.mutate() : setIsManualOpen(true))}
         className="btn-solid-ink mt-[14px] h-[40px] w-full cursor-pointer rounded-[10px] bg-ink text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {start.isPending ? 'Opening the payment page...' : 'Proceed'}
+        {t(start.isPending ? 'Opening the payment page...' : 'Proceed')}
       </button>
     </div>
   );

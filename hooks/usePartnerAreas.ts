@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { partnerAreasService, PartnerServiceArea } from '@/services/partner-areas.service';
 
@@ -20,7 +21,7 @@ export function useSavePartnerAreas(userId: string) {
     mutationFn: (areas: PartnerServiceArea[]) => partnerAreasService.saveMyAreas(areas),
     onSuccess: (saved) => {
       queryClient.setQueryData(['partner-areas', userId], saved);
-      toast.success('Your areas are saved');
+      toast.success(translate('Your areas are saved'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

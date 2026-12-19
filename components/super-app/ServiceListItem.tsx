@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { HeartHandshakeIcon, StarIcon } from '@hugeicons/core-free-icons';
 import React from 'react';
 import Image from 'next/image';
@@ -47,6 +48,7 @@ export function ServiceListItem({
   unreadCount = 0,
   isOnline = false,
 }: ServiceListItemProps) {
+  const t = useT();
   // No picture uploaded: a skeleton, never a built-in emoji (owner's rule).
   const categoryIcon = service.category?.iconUrl || null;
   const partnerNames = service.partnerSummary?.partnerNames ?? [];
@@ -55,7 +57,7 @@ export function ServiceListItem({
   const startsFrom = Number(service.basePrice);
   const fallbackText = service.isMainService
     ? startsFrom > 0
-      ? `Starts from ৳${startsFrom.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+      ? `${t('Starts from')} ৳${startsFrom.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
       : service.description
     : null;
   const showOnlineDot = hasActiveRevision || isRunning || isOnline;
@@ -95,14 +97,14 @@ export function ServiceListItem({
             </span>
             {service.isPopular && (
               <span className="shrink-0 rounded-[4px] bg-black px-[6px] py-[2px] text-[10px] font-bold uppercase leading-[15px] text-white">
-                Popular
+                {t('Popular')}
               </span>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-[4px]">
             <HugeiconsIcon icon={StarIcon} size={14} className="shrink-0 fill-[#f5a524] text-[#f5a524]" />
             <span className="text-[14px] font-bold leading-[16px] text-ink">
-              {averageRating !== null ? averageRating.toFixed(1) : 'New'}
+              {averageRating !== null ? averageRating.toFixed(1) : t('New')}
             </span>
           </div>
         </div>
@@ -161,14 +163,15 @@ function PreviewLine({
   fallbackText,
   runningCount = 0,
 }: PreviewLineProps) {
+  const t = useT();
   const baseClass = 'flex min-w-0 items-center gap-[4px] text-[14px] font-medium';
 
   if (hasActiveRevision) {
     const label = revisionIssue
-      ? `Revision: "${revisionIssue}"`
+      ? `${t('Revision')}: "${revisionIssue}"`
       : runningOrderId
-      ? `Order #${runningOrderId} • Revision Running`
-      : '7-Day Warranty Revision in progress';
+      ? `${t('Order')} #${runningOrderId} • ${t('Revision Running')}`
+      : t('7-Day Warranty Revision in progress');
     return (
       <div className={`${baseClass} text-amber-700`}>
         <RotateCcw className="size-[14px] shrink-0 text-amber-500" />
@@ -183,10 +186,10 @@ function PreviewLine({
         <span className="size-[8px] shrink-0 rounded-full bg-amber-500" />
         <span className="truncate">
           {runningCount > 1
-            ? `${runningCount} orders running`
+            ? `${runningCount} ${t('orders running')}`
             : runningOrderId
-            ? `Order #${runningOrderId} in progress`
-            : 'Order in progress • Tech dispatched'}
+            ? `${t('Order')} #${runningOrderId} ${t('in progress')}`
+            : t('Order in progress • Tech dispatched')}
         </span>
       </div>
     );

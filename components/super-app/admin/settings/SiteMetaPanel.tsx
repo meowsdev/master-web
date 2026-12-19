@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -47,7 +48,7 @@ function Editor({ saved, onSaved }: { saved: SiteMeta; onSaved: () => void }) {
   const save = useMutation({
     mutationFn: () => siteMetaService.save({ shareTitle, shareDescription, shareImageUrl, faviconUrl }),
     onSuccess: () => {
-      toast.success('Saved');
+      toast.success(translate('Saved'));
       onSaved();
     },
     onError: (error: unknown) => toast.error(apiErrorMessage(error, 'Could not save')),

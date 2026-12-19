@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { expenseClaimService } from '@/services/expense-claim.service';
 import { ExpenseItem } from '@/types/expense-claim.types';
@@ -45,7 +46,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const resubmit = useMutation({
     mutationFn: ({ claimId, items }: { claimId: string; items: ExpenseItem[] }) => expenseClaimService.resubmit(claimId, items),
     onSuccess: () => {
-      toast.success('The corrected expenses were sent to the partner again.');
+      toast.success(translate('The corrected expenses were sent to the partner again.'));
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'The expenses could not be sent.')),
@@ -54,7 +55,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const partnerAccept = useMutation({
     mutationFn: ({ claimId, items, note }: { claimId: string; items: ExpenseItem[]; note?: string }) => expenseClaimService.partnerAccept(claimId, items, note),
     onSuccess: () => {
-      toast.success('The expenses were accepted and sent to the admin.');
+      toast.success(translate('The expenses were accepted and sent to the admin.'));
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'It could not be sent.')),
@@ -63,7 +64,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const partnerReturn = useMutation({
     mutationFn: ({ claimId, note }: { claimId: string; note?: string }) => expenseClaimService.partnerReturn(claimId, note),
     onSuccess: () => {
-      toast.info('The expense list was sent back to the specialist.');
+      toast.info(translate('The expense list was sent back to the specialist.'));
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'It could not be sent back.')),
@@ -72,7 +73,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const approve = useMutation({
     mutationFn: ({ claimId, items, note }: { claimId: string; items: ExpenseItem[]; note?: string }) => expenseClaimService.approve(claimId, items, note),
     onSuccess: () => {
-      toast.success('Expenses approved. The commission has been worked out again.');
+      toast.success(translate('Expenses approved. The commission has been worked out again.'));
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'It could not be approved.')),
@@ -81,7 +82,7 @@ export function useExpenseClaims(orderId: string, userId: string) {
   const reject = useMutation({
     mutationFn: ({ claimId, note, items }: { claimId: string; note?: string; items?: ExpenseItem[] }) => expenseClaimService.reject(claimId, note, items),
     onSuccess: () => {
-      toast.info('The expense list was sent back to the partner.');
+      toast.info(translate('The expense list was sent back to the partner.'));
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'It could not be sent back.')),

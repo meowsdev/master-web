@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Store01Icon } from '@hugeicons/core-free-icons';
@@ -111,7 +112,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       setMemberId(created.id);
       void queryClient.invalidateQueries({ queryKey: ['support-directory', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
-      toast.success('The account was created. Fill in the remaining steps.');
+      toast.success(translate('The account was created. Fill in the remaining steps.'));
       return true;
     } catch (error) {
       toast.error(apiError(error, 'The account could not be created.'));
@@ -157,7 +158,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
       if ((error as { response?: { status?: number } })?.response?.status === 409) {
         setHasAcceptedTerms(false);
         void termsQuery.refetch();
-        toast.info('The terms have changed. Read the new ones and accept them again.');
+        toast.info(translate('The terms have changed. Read the new ones and accept them again.'));
         return;
       }
       toast.error(apiError(error, 'It could not be saved.'));

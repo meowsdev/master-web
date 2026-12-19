@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from 'react';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/store/useAuthStore';
 import { logoutUser } from '@/lib/logout';
@@ -165,13 +166,13 @@ export default function SuperAppPage() {
     // other tabs; resetChatSession also drops the in-memory chat state.
     resetChatSession();
     void logoutUser();
-    toast.info('Logged out');
+    toast.info(translate('Logged out'));
   }, [resetChatSession]);
 
   const handleStartCall = useCallback(
     (type: 'voice' | 'video') => {
       if (!isAuthenticated) {
-        toast.info('Please log in with your phone number to start a consultation call.');
+        toast.info(translate('Please log in with your phone number to start a consultation call.'));
         modals.handleOpenAuth();
         return;
       }
@@ -202,7 +203,7 @@ export default function SuperAppPage() {
   // Whether an order is allowed (e.g. one active order per service) is the backend's call.
   const handleOpenBooking = () => {
     if (!isAuthenticated) {
-      toast.info('Please log in with your phone number to book services.');
+      toast.info(translate('Please log in with your phone number to book services.'));
       modals.handleOpenAuth();
       return;
     }

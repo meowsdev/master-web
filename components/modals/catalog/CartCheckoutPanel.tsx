@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Delete02Icon, MinusSignIcon, PlusSignIcon } from '@hugeicons/core-free-icons';
@@ -43,6 +44,7 @@ const MAX_QUANTITY = { FIXED: 1, PER_UNIT: 10, PER_SQFT: 10_000 } as const;
  * Staff who may create orders first say whom it is for (phone and name); it is then placed for that client.
  */
 export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartCheckoutPanelProps) {
+  const t = useT();
   const lines = useCartStore((state) => state.carts[mainServiceId]) ?? NO_LINES;
   const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
@@ -107,7 +109,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   return (
     <SidePanelShell title="Confirm Order" onClose={onClose}>
       {lines.length === 0 ? (
-        <p className="py-[40px] text-center text-[14px] text-muted">Your cart is empty. Add an option from a service card.</p>
+        <p className="py-[40px] text-center text-[14px] text-muted">{t('Your cart is empty. Add an option from a service card.')}</p>
       ) : (
         <div className="pb-[24px]">
           {isForClient && <OrderForClientSection client={client} onChange={setClient} place={place.state} />}
@@ -121,18 +123,18 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
                       <p className="truncate text-[14px] font-semibold text-ink">{line.subServiceName}</p>
                       <p className="text-[12px] text-muted">
                         {line.variantName} · {formatTaka(line.unitPrice)}
-                        {isCountable ? ' / per' : ''}
+                        {isCountable ? ` / ${t('per')}` : ''}
                       </p>
                     </div>
                     {isCountable && (
                       <div className="flex items-center gap-[2px] rounded-full border border-line px-[4px] py-[2px]">
-                        <button type="button" aria-label="Fewer" onClick={() => setQuantity(mainServiceId, line.variantId, line.quantity - 1)} className="flex size-[22px] cursor-pointer items-center justify-center rounded-full hover:bg-surface">
+                        <button type="button" aria-label={t('Fewer')} onClick={() => setQuantity(mainServiceId, line.variantId, line.quantity - 1)} className="flex size-[22px] cursor-pointer items-center justify-center rounded-full hover:bg-surface">
                           <HugeiconsIcon icon={MinusSignIcon} size={13} />
                         </button>
                         <span className="min-w-[18px] text-center text-[13px] font-semibold">{line.quantity}</span>
                         <button
                           type="button"
-                          aria-label="More"
+                          aria-label={t('More')}
                           onClick={() => setQuantity(mainServiceId, line.variantId, Math.min(MAX_QUANTITY[line.priceUnit], line.quantity + 1))}
                           className="flex size-[22px] cursor-pointer items-center justify-center rounded-full hover:bg-surface"
                         >
@@ -141,7 +143,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
                       </div>
                     )}
                     <span className="w-[72px] text-right text-[14px] font-semibold text-ink">{formatTaka(cartLineAmount(line))}</span>
-                    <button type="button" aria-label={`Remove ${line.subServiceName}`} onClick={() => remove(mainServiceId, line.variantId)} className="cursor-pointer rounded-full p-[4px] text-[#d64545] hover:bg-[#fdecec]">
+                    <button type="button" aria-label={`${t('Remove')} ${line.subServiceName}`} onClick={() => remove(mainServiceId, line.variantId)} className="cursor-pointer rounded-full p-[4px] text-[#d64545] hover:bg-[#fdecec]">
                       <HugeiconsIcon icon={Delete02Icon} size={16} />
                     </button>
                   </li>
@@ -153,7 +155,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               onChange={(event) => setDescription(event.target.value)}
               maxLength={1000}
               rows={3}
-              placeholder="Anything you want the partner to know (optional)"
+              placeholder={t('Anything you want the partner to know (optional)')}
               className={`${fieldControlClass} mt-[12px] w-full resize-none rounded-[8px] border border-line p-[10px]`}
             />
           </FormPart>
@@ -162,10 +164,10 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
           <ScheduleSection state={place.state} withPlace={kind !== 'DIGITAL'} />
 
           {quote && <OrderQuoteSummary quote={quote} />}
-          {quoteError && <p className="mt-[12px] text-[13px] font-medium text-[#d64545]">{orderErrorMessage(quoteError, 'The price could not be worked out')}</p>}
+          {quoteError && <p className="mt-[12px] text-[13px] font-medium text-[#d64545]">{orderErrorMessage(quoteError, t('The price could not be worked out'))}</p>}
 
           {!isAuthenticated ? (
-            <GuestOrderVerify isFormReady={Boolean(place.values && quote) && !isSubmitting && missing.length === 0} missingHint={missing.join(', ')} onVerified={submit} />
+            <GuestOrderVerify isFormReady={Boolean(place.values && quote) && !isSubmitting && missing.length === 0} missingHint={missing.map((field) => t(field)).join(', ')} onVerified={submit} />
           ) : (
           <div className="mt-[28px] flex justify-center">
             <button
@@ -174,11 +176,11 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               disabled={!place.values || !quote || isSubmitting || missing.length > 0}
               className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
             >
-              {isSubmitting ? 'Placing order...' : 'Confirm Order'}
+              {t(isSubmitting ? 'Placing order...' : 'Confirm Order')}
             </button>
           </div>
           )}
-          {isAuthenticated && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">Still needed: {missing.join(', ')}</p>}
+          {isAuthenticated && missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed')}: {missing.map((field) => t(field)).join(', ')}</p>}
         </div>
       )}
     </SidePanelShell>

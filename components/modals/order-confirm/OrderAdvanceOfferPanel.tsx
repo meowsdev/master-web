@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CheckmarkCircle02Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
@@ -53,6 +54,8 @@ export function OrderAdvanceOfferPanel({
   const max = offer?.maxAmount ?? 0;
   const isAmountValid = amount >= 1 && amount <= max;
 
+  const t = useT();
+
   return (
     // stayOpenForOthers: closing this panel counts as the client answering, so another panel opening must not do it.
     <SidePanelShell title={notice.advanceTitle} onClose={isDismissible ? onDone : undefined} stayOpenForOthers>
@@ -61,9 +64,9 @@ export function OrderAdvanceOfferPanel({
 
         {isError && (
           <>
-            <p className="text-[14px] font-medium leading-relaxed text-ink">Payment could not open. You can pay from the order chat.</p>
+            <p className="text-[14px] font-medium leading-relaxed text-ink">{t('Payment could not open. You can pay from the order chat.')}</p>
             <button type="button" onClick={onDone} className="mt-[20px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-              Continue
+              {t('Continue')}
             </button>
           </>
         )}
@@ -72,7 +75,7 @@ export function OrderAdvanceOfferPanel({
           <>
             <p className="text-[14px] font-medium leading-relaxed text-ink">{offer.reason}</p>
             <button type="button" onClick={onDone} className="mt-[20px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-              Continue
+              {t('Continue')}
             </button>
           </>
         )}
@@ -95,14 +98,14 @@ export function OrderAdvanceOfferPanel({
 
             {/* Section 2: what the order stands at. */}
             <section className={sectionGapClass}>
-              <h4 className={panelHeadingClass}>Your bill</h4>
+              <h4 className={panelHeadingClass}>{t('Your bill')}</h4>
               <div className="rounded-[12px] border border-line bg-surface p-[14px]">
                 {offer.isPricePending ? (
-                  <p className={panelBodyClass}>No price yet. {formatTaka(suggested)} now comes off the bill.</p>
+                  <p className={panelBodyClass}>{t('No price yet.')} {formatTaka(suggested)} {t('now comes off the bill.')}</p>
                 ) : (
                   <>
-                    <div className={`flex justify-between ${panelBodyClass}`}><span>Total</span><span>{formatTaka(offer.totalPrice)}</span></div>
-                    <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink"><span>Still to pay</span><span>{formatTaka(offer.dueAmount)}</span></div>
+                    <div className={`flex justify-between ${panelBodyClass}`}><span>{t('Total')}</span><span>{formatTaka(offer.totalPrice)}</span></div>
+                    <div className="mt-[8px] flex justify-between border-t border-line pt-[8px] text-[15px] font-semibold text-ink"><span>{t('Still to pay')}</span><span>{formatTaka(offer.dueAmount)}</span></div>
                   </>
                 )}
               </div>
@@ -110,21 +113,21 @@ export function OrderAdvanceOfferPanel({
 
             {/* Section 3: the amount and how to send it. */}
             <section className={sectionGapClass}>
-              <h4 className={panelHeadingClass}>How much now?</h4>
+              <h4 className={panelHeadingClass}>{t('How much now?')}</h4>
               <OrderField icon={Wallet01Icon}>
                 <input
                   inputMode="numeric"
                   value={draft === null ? String(suggested) : draft}
                   onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 7))}
-                  aria-label="Advance amount"
+                  aria-label={t('Advance amount')}
                   className={fieldControlClass}
                 />
               </OrderField>
-              {amount > max && <p className="text-[12px] font-medium text-[#d64545]">{formatTaka(max)} is the most you can pay now.</p>}
+              {amount > max && <p className="text-[12px] font-medium text-[#d64545]">{formatTaka(max)} {t('is the most you can pay now.')}</p>}
               {isAmountValid ? (
                 <PaymentMethods purpose="ORDER_ADVANCE" orderId={orderId} amount={amount} submitLabel={`${notice.payLabel} ${formatTaka(amount)}`} onDone={onDone} />
               ) : (
-                <p className={panelBodyClass}>Write an amount to see how to pay.</p>
+                <p className={panelBodyClass}>{t('Write an amount to see how to pay.')}</p>
               )}
             </section>
           </>

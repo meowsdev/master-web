@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -90,7 +91,7 @@ function ImageField({ label, value, onChange, aspectClass = 'aspect-[16/9]' }: {
 
   const pick = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('The photo cannot be more than 20MB');
+      toast.error(translate('The photo cannot be more than 20MB'));
       return;
     }
     setIsUploading(true);
@@ -229,7 +230,7 @@ export function CompanyShowcaseEditor({
     },
     onSuccess: (result) => {
       queryClient.setQueryData(COMPANY_PROFILE_QUERY_KEY, result);
-      toast.success('The sections were saved');
+      toast.success(translate('The sections were saved'));
     },
     onError: (err) => toast.error(errorMessage(err, 'It could not be saved')),
   });

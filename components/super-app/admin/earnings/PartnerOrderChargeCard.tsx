@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { platformSettingsService, PartnerOrderCharge } from '@/services/platform-settings.service';
@@ -20,7 +21,7 @@ export function PartnerOrderChargeCard() {
       queryClient.setQueryData(QUERY_KEY, saved);
       toast.success(saved.enabled ? `Partner-made orders are charged ${saved.rate}%` : 'Partner-made orders are not charged');
     },
-    onError: () => toast.error('It could not be saved, try again.'),
+    onError: () => toast.error(translate('It could not be saved, try again.')),
   });
 
   if (isLoading) return null;

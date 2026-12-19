@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { UserIcon } from '@hugeicons/core-free-icons';
 import { isValidPhoneNumber } from 'react-phone-number-input/mobile';
 import { toast } from 'sonner';
@@ -68,6 +69,8 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
     setHasCodeClock(false);
   };
 
+  const t = useT();
+
   const sendOtp = async () => {
     if (isSending) return;
     setIsSending(true);
@@ -78,7 +81,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
         codeExpiry.startCooldown(res.expiresInSeconds);
         setHasCodeClock(true);
       }
-      toast.success(res.message || 'OTP sent');
+      toast.success(res.message || t('OTP sent'));
       setIsOtpSent(true);
     } catch (error) {
       const parsed = parseOtpError(error);
@@ -95,7 +98,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
   const verifyAndPlace = async () => {
     if (isVerifying) return;
     if (!isFormReady) {
-      toast.error(missingHint ? `Fill in the form first: ${missingHint}` : 'Fill in the form first');
+      toast.error(missingHint ? `${t('Fill in the form first')}: ${missingHint}` : t('Fill in the form first'));
       return;
     }
     setIsVerifying(true);
@@ -112,7 +115,7 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
     setRole(user.role);
     try {
       if (user.role !== UserRole.CLIENT) {
-        toast.error('This number is not a client account. You are logged in; order with a client number.');
+        toast.error(t('This number is not a client account. You are logged in; order with a client number.'));
         return;
       }
       // Their name, only when the account has none yet; the order goes ahead even if this fails.
@@ -130,9 +133,9 @@ export function GuestOrderVerify({ isFormReady, missingHint, onVerified }: Guest
 
   return (
     <FormPart step={3} title="Your number" hint="Verify and the order is placed" isDone={false}>
-      <p className="mt-[14px] text-[14px] font-semibold text-ink">Verify your number to order</p>
+      <p className="mt-[14px] text-[14px] font-semibold text-ink">{t('Verify your number to order')}</p>
       <OrderField icon={UserIcon}>
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} placeholder="Your name (optional)" className={fieldControlClass} />
+        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} placeholder={t('Your name (optional)')} className={fieldControlClass} />
       </OrderField>
       <div className="mt-[20px] flex flex-col gap-[20px]">
         <PhoneNumberField value={phone} onChange={changePhone} />

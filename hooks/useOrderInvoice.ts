@@ -1,6 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
+import { translate } from '@/lib/i18n';
 import { useExtraCharges } from '@/hooks/useExtraCharges';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { invoiceFromOrder, openInvoicePdf } from '@/lib/quotation-pdf';
@@ -20,7 +21,7 @@ export function useOrderInvoice(order: Order, userId: string) {
   // Called straight from the click, so the browser allows the new tab.
   const generate = () => {
     if (!canGenerate) return;
-    if (!openInvoicePdf(invoiceFromOrder(order, quotes, extraCharges))) toast.error('Pop-up blocked. Allow pop-ups for this site to download the invoice.');
+    if (!openInvoicePdf(invoiceFromOrder(order, quotes, extraCharges))) toast.error(translate('Pop-up blocked. Allow pop-ups for this site to download the invoice.'));
   };
 
   return { canGenerate, generate };

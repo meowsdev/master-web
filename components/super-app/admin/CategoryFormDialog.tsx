@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
@@ -61,14 +62,14 @@ export function CategoryFormDialog({
     // Shrunk in the browser before upload (services/admin.service → shrinkImageFile), like the profile photo,
     // so a big picture is stored small and still sharp.
     if (file.size > 20 * 1024 * 1024) {
-      toast.error('The picture cannot be larger than 20MB');
+      toast.error(translate('The picture cannot be larger than 20MB'));
       return;
     }
     setIsUploading(true);
     try {
       setIconUrl(await adminService.uploadServicePicture(file));
     } catch {
-      toast.error('The icon was not uploaded, try again');
+      toast.error(translate('The icon was not uploaded, try again'));
     } finally {
       setIsUploading(false);
     }

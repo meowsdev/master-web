@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
@@ -35,7 +36,7 @@ export function usePayDueCash(userId: string | undefined, onDone?: () => void) {
       queryClient.setQueryData(['partner-due-cash', userId], data);
       void queryClient.invalidateQueries({ queryKey: ['partner-wallet', userId] });
       void queryClient.invalidateQueries({ queryKey: ['partner-due-payments', userId] });
-      toast.success('The cash deposit request went to the counselor. The due drops once they accept it.');
+      toast.success(translate('The cash deposit request went to the counselor. The due drops once they accept it.'));
       onDone?.();
     },
     onError: (error) => toast.error(apiMessage(error, 'The request could not be sent')),
@@ -91,7 +92,7 @@ export function useDueCashRequestSocket(staffId: string | undefined, onOpen: (or
       // It is also a row of the "Requests" list, with its count.
       void queryClient.invalidateQueries({ queryKey: adminRequestCountsKey(staffId) });
       void queryClient.invalidateQueries({ queryKey: adminPendingRequestsKey(staffId) });
-      toast.warning('Cash deposit request', {
+      toast.warning(translate('Cash deposit request'), {
         description: `${alert.partnerName ?? 'Partner'}${alert.referenceCode ? ` · #${alert.referenceCode}` : ''} · ৳${alert.amount.toLocaleString('en-US')}`,
         duration: 15000,
         action: { label: 'View', onClick: () => openRef.current(orderId) },

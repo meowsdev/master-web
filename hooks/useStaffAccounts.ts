@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { adminStaffService, AssignableRole, StaffRole } from '@/services/admin-staff.service';
 import { apiErrorMessage } from '@/lib/api-error';
@@ -43,7 +44,7 @@ export function useStaffAccounts(adminId: string | undefined) {
   const update = useMutation({
     mutationFn: ({ staffId, change }: { staffId: string; change: { role?: AssignableRole; status?: 'ACTIVE' | 'SUSPENDED' } }) => adminStaffService.update(staffId, change),
     onSuccess: () => {
-      toast.success('The changes were saved.');
+      toast.success(translate('The changes were saved.'));
       void queryClient.invalidateQueries({ queryKey: key });
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'The changes could not be saved.')),

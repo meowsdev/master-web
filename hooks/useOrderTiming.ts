@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
 import { orderTimingService } from '@/services/order-timing.service';
@@ -33,7 +34,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const markArrived = useMutation({
     mutationFn: () => orderTimingService.markArrived(order.id),
     onSuccess: () => {
-      toast.success('Arrival marked; the work time has started');
+      toast.success(translate('Arrival marked; the work time has started'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not mark arrival')),
@@ -42,7 +43,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const requestExtension = useMutation({
     mutationFn: (body: { kind: TimeExtensionKind; minutes: number; reason: string }) => orderTimingService.requestExtension(order.id, body),
     onSuccess: () => {
-      toast.success('The request was sent to the client');
+      toast.success(translate('The request was sent to the client'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not send the request')),
@@ -60,7 +61,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const disputeArrival = useMutation({
     mutationFn: () => orderTimingService.disputeArrival(order.id),
     onSuccess: () => {
-      toast.success('Reported; an admin will look into it');
+      toast.success(translate('Reported; an admin will look into it'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not send')),
@@ -69,7 +70,7 @@ export function useOrderTiming(order: Pick<Order, 'id' | 'orderStatus' | 'timing
   const resolveDispute = useMutation({
     mutationFn: (confirmed: boolean) => orderTimingService.resolveArrivalDispute(order.id, confirmed),
     onSuccess: () => {
-      toast.success('The decision was saved');
+      toast.success(translate('The decision was saved'));
       refresh();
     },
     onError: (error) => toast.error(orderErrorMessage(error, 'Could not save')),

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { usePartnerWallet } from '@/hooks/usePartnerWallet';
@@ -60,7 +61,7 @@ export function PartnerPendingActions({ order, userId, onUpdateStatus, isUpdatin
   const decline = useMutation({
     mutationFn: () => ordersService.declineOffer(order.id),
     onSuccess: () => {
-      toast.info('You declined this order. It stays open for other partners.');
+      toast.info(translate('You declined this order. It stays open for other partners.'));
       queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders', userId] });
     },
     onError: (error) => {

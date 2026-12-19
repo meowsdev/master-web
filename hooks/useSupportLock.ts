@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getChatSocket } from '@/lib/socket';
@@ -93,7 +94,7 @@ export function useSupportLock(userId: string, threadId: string | null, enabled:
     supportChatService
       .claimLock(threadId, true)
       .then(apply)
-      .catch(() => toast.error('It could not be taken, please try again'));
+      .catch(() => toast.error(translate('It could not be taken, please try again')));
   }, [threadId, apply]);
 
   /** A message was sent: the server made it ours. */

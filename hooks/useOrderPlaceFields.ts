@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { orderPlacementService } from '@/services/order-placement.service';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
@@ -74,7 +75,7 @@ export function useOrderPlaceFields(
 }
 
 /** The backend's error message for a failed order, or a fallback. */
-export function orderErrorMessage(error: unknown, fallback = 'Could not place the order') {
+export function orderErrorMessage(error: unknown, fallback = translate('Could not place the order')) {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
   return Array.isArray(message) ? message[0] : message || fallback;
 }

@@ -1,5 +1,6 @@
 import type { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
+import { translate } from '@/lib/i18n';
 import { apiClient } from '@/lib/axios';
 import { getChatSocket } from '@/lib/socket';
 import { initialCallState, PeerLinkState, useCallStore } from '@/store/useCallStore';
@@ -507,7 +508,7 @@ class CallEngine {
         set({ localStream: stream, muted: false, cameraOff: false, noCamera: false });
         return;
       } catch {
-        toast.info('The camera could not start; the call is audio only');
+        toast.info(translate('The camera could not start; the call is audio only'));
       }
     }
     try {

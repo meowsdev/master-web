@@ -1,5 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
+import { translate } from '@/lib/i18n';
 import { PhoneCopyButton } from '@/components/ui/CopyButton';
 
 import { useState } from 'react';
@@ -48,7 +49,7 @@ export function UnservedRequestPanel({ staffId, requestId, onClose }: { staffId:
     try {
       await unservedOrderRequestsService.update(request.id, { status, adminNote: noteText });
       await queryClient.invalidateQueries({ queryKey: [UNSERVED_REQUESTS_QUERY_KEY, staffId] });
-      toast.success('Saved');
+      toast.success(translate('Saved'));
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {

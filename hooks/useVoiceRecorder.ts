@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { pickVoiceFormat, VOICE_MAX_SECONDS } from '@/lib/voice-message';
 
@@ -54,14 +55,14 @@ export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
     if (recorderRef.current) return;
     const format = pickVoiceFormat();
     if (!format || !navigator.mediaDevices?.getUserMedia) {
-      toast.error('This browser cannot record voice.');
+      toast.error(translate('This browser cannot record voice.'));
       return;
     }
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      toast.error('Allow microphone access, then try again.');
+      toast.error(translate('Allow microphone access, then try again.'));
       return;
     }
     const recorder = new MediaRecorder(stream, { mimeType: format.mimeType });
@@ -80,7 +81,7 @@ export function useVoiceRecorder(onFinished: (voice: RecordedVoice) => void) {
       // Under a second is a slip of the finger, as in WhatsApp.
       if (!keep) return;
       if (length < 1 || audio.size === 0) {
-        toast.info('The voice message is too short, record it again.');
+        toast.info(translate('The voice message is too short, record it again.'));
         return;
       }
       onFinishedRef.current({ audio, extension: format.extension, seconds: Math.min(length, VOICE_MAX_SECONDS) });

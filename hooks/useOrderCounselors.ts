@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { OrderCounselor, orderCounselorService } from '@/services/order-counselor.service';
 
@@ -26,7 +27,7 @@ export function useSetCounselorPaused(userId?: string | null) {
       void queryClient.invalidateQueries({ queryKey: listKey(userId) });
       toast.success(isPaused ? 'You will not get new orders from now on' : 'You will get new orders again');
     },
-    onError: () => toast.error('Not saved, please try again'),
+    onError: () => toast.error(translate('Not saved, please try again')),
   });
 }
 
@@ -39,7 +40,7 @@ export function useHandoverOrder(userId?: string | null) {
       void queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       void queryClient.invalidateQueries({ queryKey: listKey(userId) });
       void queryClient.invalidateQueries({ queryKey: ['order-counselor-history', orderId] });
-      toast.success('The order was handed over');
+      toast.success(translate('The order was handed over'));
     },
     onError: (error: { response?: { data?: { message?: string } } }) => toast.error(error.response?.data?.message ?? 'The handover failed, please try again'),
   });

@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { ArrowRight01Icon, Calendar03Icon, ShoppingCart01Icon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { cartLineAmount, useCartStore } from '@/store/useCartStore';
@@ -17,6 +18,7 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
   const tapToSchedule = useTapToSchedule();
   // Digital work is delivered by a deadline, not visited on a day (owner, 2026-12-12).
   const isDeadline = useMainServiceKind(mainServiceId) === 'DIGITAL';
+  const t = useT();
   const itemCount = (lines ?? []).reduce((sum, line) => sum + (line.priceUnit === 'FIXED' ? 1 : line.quantity), 0);
   const total = (lines ?? []).reduce((sum, line) => sum + cartLineAmount(line), 0);
 
@@ -24,7 +26,7 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
     return (
       <div className="flex h-[56px] items-center justify-center gap-[8px] rounded-[14px] border border-dashed border-brand-red/30 bg-brand-pink/10 text-[14px] font-medium text-muted">
         <HugeiconsIcon icon={Calendar03Icon} size={18} className="text-brand-red" />
-        Add an option, then {isDeadline ? 'set the deadline' : 'Schedule'} here
+        {t('Add an option, then')} {t(isDeadline ? 'set the deadline' : 'Schedule')} {t('here')}
       </div>
     );
   }
@@ -45,7 +47,7 @@ export function ScheduleCta({ mainServiceId }: { mainServiceId: string }) {
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="text-[17px] font-semibold tracking-[-0.3px]">{isDeadline ? 'Tap to Deadline' : 'Tap to Schedule'}</span>
+        <span className="text-[17px] font-semibold tracking-[-0.3px]">{t(isDeadline ? 'Tap to Deadline' : 'Tap to Schedule')}</span>
         <span className="truncate text-[12px] font-medium text-white/85">{lines.map((line) => line.variantName).join(', ')}</span>
       </span>
 

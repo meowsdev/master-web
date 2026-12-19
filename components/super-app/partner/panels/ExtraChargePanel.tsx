@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { workExamples } from '@/lib/work-examples';
@@ -27,13 +28,13 @@ export function ExtraChargePanel({ order, userId, onClose }: { order: Order; use
   const submit = async () => {
     const items = toAmountItems(rows);
     if (items.some((item) => item.label.length < 2 || !(item.amount > 0))) {
-      toast.error('Give a name and a correct amount for every charge.');
+      toast.error(translate('Give a name and a correct amount for every charge.'));
       return;
     }
     setIsSubmitting(true);
     try {
       await extraChargeService.request(order.id, items);
-      toast.success('The extra charge was sent for the client to approve.');
+      toast.success(translate('The extra charge was sent for the client to approve.'));
       queryClient.invalidateQueries({ queryKey: ['extra-charges', userId, order.id] });
       queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders', userId] });
       onClose();

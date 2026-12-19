@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Camera01Icon, IdentityCardIcon } from '@hugeicons/core-free-icons';
@@ -48,7 +49,7 @@ export function DocumentUpload({ label, fileKey, onUploaded, isPhoto = false, is
           if (!file) return;
           // Shrunk before upload (lib/image-compress), so a camera photo of up to 20MB is fine.
           if (file.size > 20 * 1024 * 1024) {
-            toast.error('The photo has to be under 20MB.');
+            toast.error(translate('The photo has to be under 20MB.'));
             return;
           }
           upload.mutate(file);

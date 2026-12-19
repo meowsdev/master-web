@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Briefcase01Icon, Delete02Icon, File01Icon, Link01Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
@@ -16,7 +17,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
 
   const pickCv = async (file: File) => {
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('The file cannot be more than 5MB');
+      toast.error(translate('The file cannot be more than 5MB'));
       return;
     }
     setIsUploadingCv(true);

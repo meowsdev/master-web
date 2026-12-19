@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -130,7 +131,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
         note: workText.trim().slice(0, 500),
         ...(deadlineValue && deadlineValue !== currentDeadline(order) ? { deadline: deadlineValue } : {}),
       });
-      toast.success('The price was sent to the client.');
+      toast.success(translate('The price was sent to the client.'));
       void queryClient.invalidateQueries({ queryKey: ['order-quotes', userId, order.id] });
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
       void queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] });

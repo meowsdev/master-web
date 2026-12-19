@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -65,7 +66,7 @@ export function WelcomeBannerManager() {
     mutationFn: async ({ file, coverFile }: { file: File; coverFile?: File | null }) =>
       welcomeBannerService.create(kindOf(file) === 'IMAGE' ? await shrunk(file) : file, coverFile ? await shrunk(coverFile) : null),
     onSuccess: () => {
-      toast.success('Added to the banner');
+      toast.success(translate('Added to the banner'));
       setPendingAudio(null);
       setCover(null);
       refresh();
@@ -75,7 +76,7 @@ export function WelcomeBannerManager() {
   const addVideo = useMutation({
     mutationFn: welcomeBannerService.createYouTube,
     onSuccess: () => {
-      toast.success('The video was added');
+      toast.success(translate('The video was added'));
       setYoutubeLink(null);
       refresh();
     },
@@ -84,7 +85,7 @@ export function WelcomeBannerManager() {
   const remove = useMutation({
     mutationFn: welcomeBannerService.remove,
     onSuccess: () => {
-      toast.success('It was deleted');
+      toast.success(translate('It was deleted'));
       refresh();
     },
     onError: (err) => toast.error(errorMessage(err, 'It could not be deleted')),
@@ -93,8 +94,8 @@ export function WelcomeBannerManager() {
   const choose = (file: File | undefined) => {
     if (!file) return;
     const kind = kindOf(file);
-    if (kind === 'VIDEO') return toast.error('A video is not uploaded, give a YouTube link');
-    if (!kind) return toast.error('Only an image or an audio file can be given');
+    if (kind === 'VIDEO') return toast.error(translate('A video is not uploaded, give a YouTube link'));
+    if (!kind) return toast.error(translate('Only an image or an audio file can be given'));
     if (file.size > WELCOME_SLIDE_MAX_MB[kind] * 1024 * 1024) return toast.error(`A ${KIND_LABEL[kind]} can be at most ${WELCOME_SLIDE_MAX_MB[kind]} MB`);
     // Audio waits for an optional cover picture; a picture or video goes up at once.
     if (kind === 'AUDIO') setPendingAudio(file);

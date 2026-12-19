@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, CheckmarkCircle02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
@@ -29,10 +30,10 @@ export function useAction<T>(action: (input: T) => Promise<unknown>, success?: s
   return useMutation({
     mutationFn: action,
     onSuccess: () => {
-      if (success) toast.success(success);
+      if (success) toast.success(translate(success));
       refresh();
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'Could not save')),
+    onError: (error) => toast.error(orderErrorMessage(error, translate('Could not save'))),
   });
 }
 

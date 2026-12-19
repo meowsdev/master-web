@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { translate } from '@/lib/i18n';
 import { orderCompletionService, OnlinePaymentMethod } from '@/services/order-completion.service';
 
 /**
@@ -37,7 +38,7 @@ export function useSettleWithNothingDue(orderId: string) {
   return useMutation({
     mutationFn: () => orderCompletionService.payOnline(orderId, 'BKASH', 0),
     onSuccess: () => {
-      toast.success('The order is complete.');
+      toast.success(translate('The order is complete.'));
       void queryClient.invalidateQueries({ queryKey: ['my-orders'] });
       void queryClient.invalidateQueries({ queryKey: ['my-orders-drawer'] });
       void queryClient.invalidateQueries({ queryKey: ['admin-orders'] });

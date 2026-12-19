@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
 import { orderDeliveryService } from '@/services/order-delivery.service';
@@ -37,7 +38,7 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
   const add = useMutation({
     mutationFn: (body: { link: string; note?: string }) => orderDeliveryService.add(order.id, body),
     onSuccess: () => {
-      toast.success('The work link was sent');
+      toast.success(translate('The work link was sent'));
       void queryClient.invalidateQueries({ queryKey });
       /*
        * Sending the work asks the client to pay (the order starts waiting for an online payment), so the order

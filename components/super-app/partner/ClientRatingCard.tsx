@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { clientRatingService } from '@/services/client-rating.service';
@@ -27,7 +28,7 @@ export function ClientRatingCard({ order, userId }: { order: Order; userId: stri
   const submit = useMutation({
     mutationFn: () => clientRatingService.rate(order.id, rating, comment.trim() || undefined),
     onSuccess: () => {
-      toast.success('The client was rated.');
+      toast.success(translate('The client was rated.'));
       void queryClient.invalidateQueries({ queryKey: key });
       // Rating last may publish both reviews: the client's review then shows on the order.
       void queryClient.invalidateQueries({ queryKey: ['partner-assigned-orders'] });

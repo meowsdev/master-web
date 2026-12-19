@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
 import { EntityPicture } from '@/components/common/EntityPicture';
@@ -86,6 +87,8 @@ export function CustomProblemSection({
   hideDescription?: boolean;
   children?: ReactNode;
 }) {
+  const t = useT();
+
   return (
     <FormPart step={1} title="Problem" hint="What happened" isDone={isDone}>
       {/* The kind first, exactly as in the services list: it decides which categories the chips below show. */}
@@ -121,7 +124,7 @@ export function CustomProblemSection({
           onChange={(event) => problem.setDescription(event.target.value)}
           maxLength={1000}
           rows={4}
-          placeholder="What is the problem? "
+          placeholder={t('What is the problem?')}
           className="mt-[14px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
         />
       )}

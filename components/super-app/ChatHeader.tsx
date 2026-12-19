@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { Service } from '@/types/service.types';
 import { ConversationHeader } from './ConversationHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -26,6 +27,7 @@ const isImageSource = (value: string) => /^(https?:)?\//.test(value);
  * for the callers but are no longer used here.
  */
 export function ChatHeader({ activeService, onBackMobile, onOpenDetails, isDarkMode, trailing }: ChatHeaderProps) {
+  const t = useT();
   const profileSource = activeService.imageUrl || activeService.category?.iconUrl || null;
   const averageRating = activeService.partnerSummary?.averageRating ?? null;
 
@@ -43,7 +45,7 @@ export function ChatHeader({ activeService, onBackMobile, onOpenDetails, isDarkM
         </span>
       }
       title={activeService.name}
-      ratingLabel={averageRating !== null ? averageRating.toFixed(1) : 'New'}
+      ratingLabel={averageRating !== null ? averageRating.toFixed(1) : t('New')}
       backLabel="Back to services"
       onBack={onBackMobile}
       onOpenTitle={onOpenDetails}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { OnlinePaymentMethod } from '@/services/order-completion.service';
 import { partnerWalletService } from '@/services/partner-wallet.service';
@@ -20,7 +21,7 @@ export function usePartnerWallet(userId: string | undefined) {
   const payDue = useMutation({
     mutationFn: (method: OnlinePaymentMethod) => partnerWalletService.payDue(method),
     onSuccess: () => {
-      toast.success('Due paid. Thank you!');
+      toast.success(translate('Due paid. Thank you!'));
       queryClient.invalidateQueries({ queryKey: key });
       queryClient.invalidateQueries({ queryKey: ['partner-due-payments', userId] });
     },

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
@@ -140,7 +141,7 @@ export function usePlaceOrderForm({ initialServiceId, onPlaced, placeOrder = ord
     } catch (error) {
       if (showAreaNotCovered(error)) return;
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      toast.error(Array.isArray(message) ? message[0] : message || 'Could not place the order');
+      toast.error(Array.isArray(message) ? message[0] : message || translate('Could not place the order'));
     } finally {
       setIsSubmitting(false);
     }

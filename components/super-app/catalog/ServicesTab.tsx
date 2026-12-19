@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useT, translate } from '@/lib/i18n';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -97,6 +98,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   const openCustom = useCatalogPanelStore((state) => state.openCustom);
   const selectedId = useCatalogPanelStore((state) => (state.mainServiceId === mainServiceId && state.kind === 'subService' ? state.subServiceId : null));
   const isPanelOpen = useCatalogPanelStore((state) => state.kind !== null && state.mainServiceId === mainServiceId);
+  const t = useT();
   const openAdminPanel = useOrderPanelStore((state) => state.open);
   const cartLines = useCartStore((state) => state.carts[mainServiceId]);
   const addToCart = useCartStore((state) => state.add);
@@ -106,10 +108,10 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   const remove = useMutation({
     mutationFn: (id: string) => adminService.deleteService(id),
     onSuccess: () => {
-      toast.success('Package deleted');
+      toast.success(t('Package deleted'));
       ['catalog-main-service', 'admin-catalog-tree', 'admin-services', 'super-app-services'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
     },
-    onError: () => toast.error('The package was not deleted'),
+    onError: () => toast.error(t('The package was not deleted')),
   });
   const publish = useAction(({ id, isActive }: { id: string; isActive: boolean }) => catalogAdminService.updateSubService(id, { isActive }), 'Saved');
   // The Custom card is one design for every main service, kept in the company profile; only admins change it.
@@ -124,9 +126,9 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(COMPANY_PROFILE_QUERY_KEY, profile);
-      toast.success('The Custom card was saved: it changed on every service');
+      toast.success(t('The Custom card was saved: it changed on every service'));
     },
-    onError: (error) => toast.error(orderErrorMessage(error, 'The Custom card was not saved')),
+    onError: (error) => toast.error(orderErrorMessage(error, t('The Custom card was not saved'))),
   });
 
   const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
@@ -162,7 +164,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       return;
     }
     openSubService(mainServiceId, card.id);
-    toast.info('Choose an option and Add it first, then Tap to Schedule');
+    toast.info(t('Choose an option and Add it first, then Tap to Schedule'));
   };
 
   const renderCard = (card: PackageCard) => (
@@ -178,7 +180,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
           ? {
               onEdit: () => openAdminPanel(card.id, 'adminService'),
               onDelete: () => {
-                if (window.confirm(`Delete "${card.name}"?`)) remove.mutate(card.id);
+                if (window.confirm(`${t('Delete')} "${card.name}"?`)) remove.mutate(card.id);
               },
               onPublish: (isActive) => publish.mutate({ id: card.id, isActive }),
             }
@@ -197,7 +199,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
       className="mx-auto mt-[24px] flex h-[40px] cursor-pointer items-center gap-[6px] rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink transition-colors"
     >
       <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2.5} />
-      Add New Package
+      {t('Add New Package')}
     </button>
   );
   // After the packages, the Custom order card: clients open the Custom request; staff can reword its two lines.
@@ -222,16 +224,16 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
           <ListSkeleton />
         ) : isError ? (
           <div className="py-[60px] text-center">
-            <p className="text-[14px] font-medium text-muted">The services did not load.</p>
+            <p className="text-[14px] font-medium text-muted">{t('The services did not load.')}</p>
             <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer text-[14px] font-semibold text-primary underline">
-              Try again
+              {t('Try again')}
             </button>
           </div>
         ) : (
           <>
             {canEdit && staffMain && !staffMain.isActive && (
               <p className="mb-[16px] rounded-[8px] bg-amber-50 px-[12px] py-[8px] text-[13px] font-medium text-amber-800">
-                This main service is unpublished, so clients see nothing from it.
+                {t('This main service is unpublished, so clients see nothing from it.')}
               </p>
             )}
             {/* Phones: one column. */}
@@ -277,6 +279,8 @@ interface SubServiceCardProps {
 const iconButton = 'flex size-[30px] cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface';
 
 function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, staff }: SubServiceCardProps) {
+  const t = useT();
+
   return (
     <div className={`rounded-[4px] border border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] ${isSelected ? 'gradient-frame' : ''}`}>
       <button
@@ -295,14 +299,14 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
           )}
           {card.discount !== null && (
             <span className="absolute inset-x-0 bottom-0 truncate bg-primary px-[3px] text-[10px] font-bold leading-[14px] text-white">
-              {Math.round(card.discount)} BDT OFF
+              {Math.round(card.discount)} {t('BDT OFF')}
             </span>
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
           <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{card.name}</span>
           <span className="text-[14px] leading-[20px] tracking-[0.1px] text-ink">
-            Starts from <span className="font-bold text-primary">{plainTaka(card.startsFrom)}</span>
+            {t('Starts from')} <span className="font-bold text-primary">{plainTaka(card.startsFrom)}</span>
           </span>
         </span>
         <span aria-hidden className={`flex size-[14px] shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-ink' : 'border-muted'}`}>
@@ -314,16 +318,16 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
         {/* Warm, like every other way into the calendar (owner, 2026-12-19). */}
         <button type="button" onClick={onSchedule} className="flex cursor-pointer items-center gap-[10px] text-brand-red">
           <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
-          <span className="text-[11px] font-medium">Tap to Schedule</span>
+          <span className="text-[11px] font-medium">{t('Tap to Schedule')}</span>
           <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
         </button>
         {staff && (
           <div className="flex items-center gap-[12px]">
             <PublishToggle isPublished={card.isPublished} onChange={staff.onPublish} />
-            <button type="button" aria-label={`Edit ${card.name}`} onClick={staff.onEdit} className={iconButton}>
+            <button type="button" aria-label={`${t('Edit')} ${card.name}`} onClick={staff.onEdit} className={iconButton}>
               <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
             </button>
-            <button type="button" aria-label={`Delete ${card.name}`} onClick={staff.onDelete} className={iconButton}>
+            <button type="button" aria-label={`${t('Delete')} ${card.name}`} onClick={staff.onDelete} className={iconButton}>
               <HugeiconsIcon icon={Delete02Icon} size={22} strokeWidth={1.6} />
             </button>
           </div>
@@ -375,8 +379,8 @@ const isDarkBackground = (color: string | null | undefined) => {
 const CUSTOM_TITLE_MAX = 60;
 const CUSTOM_SUBTITLE_MAX = 100;
 /* What an admin writes in the editor is shown there as a hint only: the card itself never prints it. */
-const CUSTOM_TITLE_HINT = 'Not in the list? Place a Custom order';
-const CUSTOM_SUBTITLE_HINT = 'Visit free \u00b7 no charge if you do not like the price';
+const customTitleHint = () => translate('Not in the list? Place a Custom order');
+const customSubtitleHint = () => translate('Visit free \u00b7 no charge if you do not like the price');
 
 /*
  * After the packages: for a problem the list does not have. Laid out exactly like a package card (two lines beside the
@@ -397,6 +401,7 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
   /** Staff only: saves new wording (blank = standard). */
   onSave?: (wording: CustomCardWording) => Promise<unknown>;
 }) {
+  const t = useT();
   const [isEditing, setIsEditing] = useState(false);
   if (isEditing && onSave) {
     return <CustomCardEditor title={title ?? ''} subtitle={subtitle ?? ''} color={color ?? ''} iconUrl={iconUrl ?? null} onSave={onSave} onClose={() => setIsEditing(false)} />;
@@ -427,11 +432,11 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
       <div className={`flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px] ${textTone}`}>
         <button type="button" onClick={open} className={`flex cursor-pointer items-center gap-[10px] ${textTone}`}>
           <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
-          <span className="text-[11px] font-medium">Tap to Schedule</span>
+          <span className="text-[11px] font-medium">{t('Tap to Schedule')}</span>
           <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
         </button>
         {onSave && (
-          <button type="button" aria-label="Edit Custom card" title="Change the Custom card (on every service)" onClick={() => setIsEditing(true)} className={iconButton}>
+          <button type="button" aria-label={t('Edit Custom card')} title={t('Change the Custom card (on every service)')} onClick={() => setIsEditing(true)} className={iconButton}>
             <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
           </button>
         )}
@@ -446,6 +451,7 @@ function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }
  * through every Save untouched, so an older colour is never lost by editing the wording.
  */
 function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: { title: string; subtitle: string; color: string; iconUrl: string | null; onSave: (wording: CustomCardWording) => Promise<unknown>; onClose: () => void }) {
+  const t = useT();
   const [draftTitle, setDraftTitle] = useState(title);
   const [draftSubtitle, setDraftSubtitle] = useState(subtitle);
   // '' = white (no colour saved). Not editable here any more; kept so Save writes back what is already stored.
@@ -457,11 +463,11 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
   const pickIcon = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      toast.error('Only a picture can be used');
+      toast.error(t('Only a picture can be used'));
       return;
     }
     if (file.size > CUSTOM_ICON_MAX_BYTES) {
-      toast.error('The picture cannot be larger than 5MB');
+      toast.error(translate('The picture cannot be larger than 5MB'));
       return;
     }
     setIsUploading(true);
@@ -496,12 +502,12 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
       style={{ backgroundColor: cardBackground(savedColor) }}
       className="gradient-frame flex w-full flex-col gap-[20px] rounded-[4px] border border-line p-[16px]"
     >
-      <p className="text-[14px] font-semibold text-ink">Custom card (the same on every service)</p>
+      <p className="text-[14px] font-semibold text-ink">{t('Custom card (the same on every service)')}</p>
       {/* The picture beside the two lines, shown as the card will show it. */}
       <div className="group flex items-center gap-[12px]">
         <CustomCardIcon iconUrl={draftIcon} />
         <div className="flex flex-col gap-[6px]">
-          <span className="text-[12px] font-medium text-muted">Icon (a picture; square looks best)</span>
+          <span className="text-[12px] font-medium text-muted">{t('Icon (a picture; square looks best)')}</span>
           <div className="flex flex-wrap gap-[8px]">
             <input
               ref={iconInput}
@@ -514,10 +520,10 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
               }}
             />
             <button type="button" onClick={() => iconInput.current?.click()} disabled={isUploading || isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              {isUploading ? 'Uploading...' : draftIcon ? 'Change the picture' : 'Upload a picture'}
+              {t(isUploading ? 'Uploading...' : draftIcon ? 'Change the picture' : 'Upload a picture')}
             </button>
             <button type="button" onClick={() => setDraftIcon(null)} disabled={!draftIcon || isUploading} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              No picture
+              {t('No picture')}
             </button>
           </div>
         </div>
@@ -526,27 +532,27 @@ function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: 
       <div className="flex flex-col gap-[12px]">
         <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
           <span className="flex justify-between">
-            Header (first line) <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
+            {t('Header (first line)')} <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
           </span>
-          <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={CUSTOM_TITLE_HINT} className={field} />
+          <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={customTitleHint()} className={field} />
         </label>
         <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
           <span className="flex justify-between">
-            Sub-header (second line) <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
+            {t('Sub-header (second line)')} <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
           </span>
-          <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder={CUSTOM_SUBTITLE_HINT} className={field} />
+          <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder={customSubtitleHint()} className={field} />
         </label>
       </div>
       {/* Clear leaves the colour alone: only the three things edited here are emptied. */}
       <div className="flex flex-wrap justify-end gap-[8px]">
         <button type="button" onClick={() => void save({ title: '', subtitle: '', color: savedColor, iconUrl: null })} disabled={isSaving || isUploading || (!title && !subtitle && !iconUrl)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-          Clear
+          {t('Clear')}
         </button>
         <button type="button" onClick={onClose} disabled={isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink">
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="submit" disabled={isSaving || isUploading} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-          {isSaving ? 'Saving...' : 'Save'}
+          {t(isSaving ? 'Saving...' : 'Save')}
         </button>
       </div>
     </form>

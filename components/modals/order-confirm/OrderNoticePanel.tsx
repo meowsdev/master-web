@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import { useT } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { OrderConfirmNotice, orderConfirmFlowService } from '@/services/order-confirm-flow.service';
@@ -14,10 +15,11 @@ import { OrderConfirmNotice, orderConfirmFlowService } from '@/services/order-co
  * order stands, and the order's own details open right after (useOrderDetailsPanel waits for this panel).
  */
 export function OrderNoticePanel({ orderId, notice, onAgreed, onDismiss }: { orderId: string; notice: OrderConfirmNotice; onAgreed: () => void; onDismiss: () => void }) {
+  const t = useT();
   const agree = useMutation({
     mutationFn: () => orderConfirmFlowService.agree(orderId),
     onSuccess: onAgreed,
-    onError: () => toast.error('That could not be saved. Please try again.'),
+    onError: () => toast.error(t('That could not be saved. Please try again.')),
   });
 
   return (
@@ -44,7 +46,7 @@ export function OrderNoticePanel({ orderId, notice, onAgreed, onDismiss }: { ord
             onClick={() => agree.mutate()}
             className="h-[40px] w-fit cursor-pointer rounded-[10px] border border-chip bg-white px-[20px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
           >
-            {agree.isPending ? 'Saving...' : notice.agreeLabel}
+            {agree.isPending ? t('Saving...') : notice.agreeLabel}
           </button>
         </div>
       </div>

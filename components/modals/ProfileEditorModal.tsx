@@ -14,7 +14,7 @@ import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileVi
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSection';
 import { PartnerSkillsSection } from '@/components/modals/profile/PartnerSkillsSection';
-import { useT } from '@/lib/i18n';
+import { useT, translate} from '@/lib/i18n';
 
 interface ProfileEditorModalProps {
   isOpen: boolean;
@@ -75,7 +75,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   const changePhoto = async (file: File) => {
     // Shrunk before upload (lib/image-compress), so a camera photo of up to 20MB is fine.
     if (file.size > 20 * 1024 * 1024) {
-      toast.error('The picture cannot be larger than 20MB');
+      toast.error(translate('The picture cannot be larger than 20MB'));
       return;
     }
     setIsUploadingPhoto(true);
@@ -83,7 +83,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
       const url = await authService.uploadProfilePhoto(file);
       const updatedUser = await authService.completeProfile({ profilePhoto: url });
       onUserUpdated(updatedUser);
-      toast.success('Profile photo updated');
+      toast.success(translate('Profile photo updated'));
     } catch (err: unknown) {
       const apiMessage = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
       const message = Array.isArray(apiMessage) ? apiMessage[0] : apiMessage;
@@ -177,7 +177,7 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
       if (addressText && addressText !== savedAddress) await userAddressService.saveDefault(addressText);
       const updatedUser = await authService.completeProfile(fields);
       onUserUpdated(updatedUser);
-      toast.success('Profile updated successfully! ✨');
+      toast.success(translate('Profile updated successfully! ✨'));
       // Completing a profile stays on the form: the gate itself closes once nothing is missing.
       if (!mustComplete) setMode('view');
     } catch (err: unknown) {

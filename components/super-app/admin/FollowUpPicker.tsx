@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SchedulePickerDialog } from '@/components/modals/place-order/SchedulePickerDialog';
@@ -33,7 +34,7 @@ export function FollowUpPicker({ order, onClose }: { order: Order; onClose: () =
       if (isUnassignedHold(order)) await adminOrdersService.setFollowUp(order.id, date, slot);
       else await ordersService.setHoldFollowUp(order.id, date, slot);
       await Promise.all(KEYS_TO_REFRESH.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
-      toast.success('The follow-up time was changed');
+      toast.success(translate('The follow-up time was changed'));
       onClose();
     } catch (error) {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

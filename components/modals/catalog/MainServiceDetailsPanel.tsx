@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -34,6 +35,7 @@ type EditableId = Exclude<SectionId, 'review'>;
  * Everyone sees the same panel; staff with service rights get a pencil on each part to change it in place.
  */
 export function MainServiceDetailsPanel({ mainServiceId, onClose }: { mainServiceId: string; onClose: () => void }) {
+  const t = useT();
   const { data, isLoading, isError, refetch } = useMainServiceView(mainServiceId);
 
   return (
@@ -46,8 +48,8 @@ export function MainServiceDetailsPanel({ mainServiceId, onClose }: { mainServic
         </div>
       ) : isError || !data ? (
         <div className="py-[40px] text-center">
-          <p className="text-[14px] text-muted">The information did not load.</p>
-          <button type="button" onClick={() => refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">Try again</button>
+          <p className="text-[14px] text-muted">{t('The information did not load.')}</p>
+          <button type="button" onClick={() => refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">{t('Try again')}</button>
         </div>
       ) : (
         <MainServiceInfo key={data.id} data={data} />
@@ -103,6 +105,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
   const { canManageServices: canEdit } = useStaffPermissions();
   // Staff edit the stored values (the public read fills an empty How to order with the standard steps).
   const { mains } = useAdminCatalog({ enabled: canEdit });
+  const t = useT();
   const stored = mains.find((main) => main.id === data.id);
   const publish = useAction((isActive: boolean) => catalogAdminService.updateMainService(data.id, { isActive }), 'Saved');
 
@@ -118,10 +121,10 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         className="flex cursor-pointer items-center gap-[4px] rounded-full px-[10px] py-[4px] text-[13px] font-semibold text-primary transition-colors hover:bg-secondary"
       >
         {editing === id ? (
-          'Done'
+          t('Done')
         ) : (
           <>
-            <HugeiconsIcon icon={PencilEdit01Icon} size={16} strokeWidth={1.8} /> Edit
+            <HugeiconsIcon icon={PencilEdit01Icon} size={16} strokeWidth={1.8} /> {t('Edit')}
           </>
         )}
       </button>
@@ -134,7 +137,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         <div className={`rounded-[16px] border border-line bg-white ${embedded ? 'p-[14px]' : 'p-[16px]'}`}>
           {data.group && (
             <span className="inline-flex items-center rounded-full bg-secondary/60 px-[10px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.6px] text-ink">
-              {embedded ? 'About the service' : data.group.name}
+              {embedded ? t('About the service') : data.group.name}
             </span>
           )}
           <div className={`flex items-center gap-[12px] ${data.group ? 'mt-[12px]' : ''}`}>
@@ -147,9 +150,9 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
                 <button
                   type="button"
                   onClick={() => setIsEditingIdentity((isOpen) => !isOpen)}
-                  aria-label="Edit name, description and icon"
+                  aria-label={t('Edit name, description and icon')}
                   aria-expanded={isEditingIdentity}
-                  title="Edit name, description and icon"
+                  title={t('Edit name, description and icon')}
                   className={`flex size-[32px] cursor-pointer items-center justify-center rounded-full transition-colors ${isEditingIdentity ? 'bg-secondary text-ink' : 'text-primary hover:bg-secondary'}`}
                 >
                   <HugeiconsIcon icon={PencilEdit01Icon} size={18} strokeWidth={1.8} />
@@ -160,13 +163,13 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
           <div className="mt-[12px] flex flex-wrap items-center gap-[8px] text-[13px]">
             <span className="inline-flex items-center gap-[4px] rounded-full bg-surface px-[10px] py-[4px] font-bold text-ink">
               <HugeiconsIcon icon={StarIcon} size={15} className="fill-[#f5a524] text-[#f5a524]" />
-              {data.rating?.average != null ? data.rating.average.toFixed(2) : 'New'}
+              {data.rating?.average != null ? data.rating.average.toFixed(2) : t('New')}
             </span>
             {(data.servedCount ?? 0) > 0 && (
-              <span className="inline-flex items-center rounded-full bg-surface px-[10px] py-[4px] font-semibold text-ink">{data.servedCount}+ served</span>
+              <span className="inline-flex items-center rounded-full bg-surface px-[10px] py-[4px] font-semibold text-ink">{data.servedCount}+ {t('served')}</span>
             )}
             <span className="inline-flex items-center rounded-full bg-surface px-[10px] py-[4px] font-medium text-muted">
-              {data.rating?.count ?? 0} reviews{data.services.length ? ` · ${data.services.length} services` : ''}
+              {data.rating?.count ?? 0} {t('reviews')}{data.services.length ? ` · ${data.services.length} ${t('services')}` : ''}
             </span>
           </div>
         </div>
@@ -183,7 +186,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         <ChipRow label="service information" chips={SECTIONS} activeId={activeSection} onSelect={jumpTo} rowClassName="px-[20px] py-[10px]" />
       </div>
 
-      <Section id="overview" title={`Overview of ${data.name}`} action={editButton('overview')}>
+      <Section id="overview" title={`${t('Overview of')} ${data.name}`} action={editButton('overview')}>
         {editing === 'overview' && stored ? (
           <OverviewTab kind="main" id={data.id} included={stored.included} excluded={stored.excluded} />
         ) : (
@@ -243,7 +246,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         )}
       </Section>
 
-      <Section id="review" title={`Review of ${data.name}`}>
+      <Section id="review" title={`${t('Review of')} ${data.name}`}>
         <Reviews mainServiceId={data.id} />
       </Section>
 
@@ -277,6 +280,7 @@ function ServicePicture({ source }: { source: string | null }) {
 }
 
 function Reviews({ mainServiceId }: { mainServiceId: string }) {
+  const t = useT();
   const { canModerateReviews } = useStaffPermissions();
   const visibility = useReviewVisibility();
   const { data: first, isLoading } = useQuery({
@@ -300,7 +304,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
       const page = await catalogService.getMainServiceReviews(mainServiceId, more.length + 2);
       setMore((previous) => [...previous, page]);
     } catch {
-      toast.error('More reviews did not load');
+      toast.error(t('More reviews did not load'));
     } finally {
       setIsLoadingMore(false);
     }
@@ -352,7 +356,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
                 }}
                 className="mt-[6px] cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:opacity-50"
               >
-                Hide this review
+                {t('Hide this review')}
               </button>
             )}
           </li>
@@ -360,7 +364,7 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
       </ul>
       {hasMore && (
         <button type="button" onClick={loadMore} disabled={isLoadingMore} className="cursor-pointer self-start text-[14px] font-semibold text-primary underline disabled:opacity-50">
-          {isLoadingMore ? 'Loading...' : 'View more reviews'}
+          {t(isLoadingMore ? 'Loading...' : 'View more reviews')}
         </button>
       )}
     </div>
@@ -368,10 +372,12 @@ function Reviews({ mainServiceId }: { mainServiceId: string }) {
 }
 
 function Section({ id, title, action, children }: { id: SectionId; title: string; action?: ReactNode; children: ReactNode }) {
+  const t = useT();
+
   return (
     <section id={`main-service-section-${id}`} className="scroll-mt-[60px] rounded-[12px] border border-line p-[16px]">
       <div className="mb-[12px] flex items-center justify-between gap-[8px]">
-        <h3 className="text-[18px] font-semibold text-ink">{title}</h3>
+        <h3 className="text-[18px] font-semibold text-ink">{t(title)}</h3>
         {action}
       </div>
       {children}
@@ -380,10 +386,11 @@ function Section({ id, title, action, children }: { id: SectionId; title: string
 }
 
 function Checklist({ title, items, isIncluded }: { title: string; items: string[]; isIncluded: boolean }) {
+  const t = useT();
   if (items.length === 0) return null;
   return (
     <div className="mb-[12px]">
-      <p className="mb-[6px] text-[15px] font-semibold text-ink">{title}</p>
+      <p className="mb-[6px] text-[15px] font-semibold text-ink">{t(title)}</p>
       <ul className="flex flex-col gap-[6px]">
         {items.map((item) => (
           <li key={item} className="flex items-start gap-[8px] text-[14px] text-ink">
@@ -396,4 +403,8 @@ function Checklist({ title, items, isIncluded }: { title: string; items: string[
   );
 }
 
-const Empty = ({ text }: { text: string }) => <p className="text-[14px] text-muted">{text}</p>;
+const Empty = ({ text }: { text: string }) => {
+  const t = useT();
+
+  return <p className="text-[14px] text-muted">{t(text)}</p>;
+};

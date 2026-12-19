@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useMemo } from 'react';
+import { translate } from '@/lib/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ChatMessage, OrderCardData } from '@/types/super-app.types';
@@ -57,7 +58,7 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
   // Send message with strict auth check
   const handleSendMessage = (isAuthenticated: boolean, onRequireAuth: () => void) => {
     if (!isAuthenticated) {
-      toast.info('Please log in with your phone number to chat with service counselors.');
+      toast.info(translate('Please log in with your phone number to chat with service counselors.'));
       onRequireAuth();
       return;
     }
@@ -103,7 +104,7 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
   // Send voice note with auth check
   const handleSendVoiceNote = (isAuthenticated: boolean, onRequireAuth: () => void) => {
     if (!isAuthenticated) {
-      toast.info('Please log in with your phone number to send voice notes.');
+      toast.info(translate('Please log in with your phone number to send voice notes.'));
       onRequireAuth();
       return;
     }
@@ -123,7 +124,7 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
       [sId]: [...(prev[sId] || []), voiceMsg],
     }));
     setServiceLastActivity((prev) => ({ ...prev, [sId]: Date.now() }));
-    toast.success('Voice message sent');
+    toast.success(translate('Voice message sent'));
   };
 
   // React to message with emoji
@@ -291,7 +292,7 @@ export function useSuperAppChat({ playSound, userId }: UseSuperAppChatProps) {
 
   const handleClearChat = (serviceId: string) => {
     setServiceMessages((prev) => ({ ...prev, [serviceId]: [] }));
-    toast.success('Chat cleared');
+    toast.success(translate('Chat cleared'));
   };
 
   return {

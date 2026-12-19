@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
@@ -23,6 +24,7 @@ interface ConversationHeaderProps {
 
 /* The Figma chat header: back arrow (phones), picture, title, star rating and the ⋮ menu. Shared by service and order chats. */
 export function ConversationHeader({ picture, title, ratingLabel, backLabel, onBack, onOpenTitle, menuItems, isDarkMode = false, trailing }: ConversationHeaderProps) {
+  const t = useT();
   return (
     <header
       className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-between gap-[12px] border-b px-[16px] ${
@@ -31,7 +33,7 @@ export function ConversationHeader({ picture, title, ratingLabel, backLabel, onB
     >
       {/* Takes the room the right side leaves; the title gives way first (…), so nothing ever runs into the right side. */}
       <div className="flex min-w-0 flex-1 items-center gap-[10px] overflow-hidden">
-        <button type="button" onClick={onBack} aria-label={backLabel} className="cursor-pointer md:hidden">
+        <button type="button" onClick={onBack} aria-label={t(backLabel)} className="cursor-pointer md:hidden">
           <HugeiconsIcon icon={ArrowLeft01Icon} size={22} className="text-ink" />
         </button>
 

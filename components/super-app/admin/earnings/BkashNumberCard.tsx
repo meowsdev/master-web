@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -29,7 +30,7 @@ export function BkashNumberCard() {
       setNumberText(null);
       toast.success(`The bKash number is now ${next}`);
     },
-    onError: () => toast.error('It could not be saved, try again.'),
+    onError: () => toast.error(translate('It could not be saved, try again.')),
   });
 
   return (

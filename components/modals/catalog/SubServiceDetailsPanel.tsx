@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useT, translate } from '@/lib/i18n';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -32,7 +33,7 @@ const MAX_QUANTITY = { FIXED: 1, PER_UNIT: 10, PER_SQFT: 10_000 } as const;
 const isImageSource = (value?: string | null) => Boolean(value && /^(https?:)?\/\/|^\//.test(value));
 /** "৳500": option prices keep plain digits. */
 const plainTaka = (amount: number) => `৳${Number(amount.toFixed(2)).toLocaleString('en-US')}`;
-const unitLabel = (unit: PriceUnit) => (unit === 'PER_SQFT' ? '/ sqft' : unit === 'PER_UNIT' ? '/ per' : '');
+const unitLabel = (unit: PriceUnit) => (unit === 'PER_SQFT' ? `/ ${translate('sqft')}` : unit === 'PER_UNIT' ? `/ ${translate('per')}` : '');
 
 /** What the panel shows of a package: from the client read, or (for staff) the full catalog with unpublished options. */
 interface PackageView {
@@ -74,12 +75,13 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
       }
     : clientRead.data && { ...clientRead.data, name: clientRead.data.name };
   const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
+  const t = useT();
   const optionCount = view?.variants.filter((variant) => variant.id && variant.isActive !== false).length ?? 0;
 
   return (
     <SidePanelShell
       title={view?.name ?? <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />}
-      titleNote={view ? `( ${optionCount} ${optionCount === 1 ? 'Option' : 'Options'} available)` : undefined}
+      titleNote={view ? `( ${optionCount} ${t(optionCount === 1 ? 'Option' : 'Options')} ${t('available')})` : undefined}
       onClose={onClose}
       footer={<ScheduleCta mainServiceId={mainServiceId} />}
     >
@@ -90,9 +92,9 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
         </div>
       ) : !view ? (
         <div className="py-[40px] text-center">
-          <p className="text-[14px] text-muted">This service is not available right now.</p>
+          <p className="text-[14px] text-muted">{t('This service is not available right now.')}</p>
           {!canEdit && (
-            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">Try again</button>
+            <button type="button" onClick={() => clientRead.refetch()} className="mt-[8px] cursor-pointer font-semibold text-primary underline">{t('Try again')}</button>
           )}
         </div>
       ) : (
@@ -112,6 +114,7 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
 }
 
 function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServiceId: string; canEdit: boolean }) {
+  const t = useT();
   const [isAdding, setIsAdding] = useState(false);
   const remove = useAction((id: string) => catalogAdminService.deleteVariant(id), 'Option deleted');
   const publish = useAction(({ id, isActive }: { id: string; isActive: boolean }) => catalogAdminService.updateVariant(id, { isActive }), 'Saved');
@@ -121,8 +124,8 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
   const isLastOption = variants.length <= 1;
 
   return (
-    <section aria-label="Options">
-      <p className="mb-[10px] text-[13px] font-semibold uppercase tracking-[0.6px] text-muted">Choose an option</p>
+    <section aria-label={t('Options')}>
+      <p className="mb-[10px] text-[13px] font-semibold uppercase tracking-[0.6px] text-muted">{t('Choose an option')}</p>
       <div className="grid grid-cols-2 gap-[14px]">
         {variants.map((variant) => (
           <VariantCard
@@ -150,7 +153,7 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              aria-label="Add an option"
+              aria-label={t('Add an option')}
               className="group flex min-h-[240px] cursor-pointer items-center justify-center rounded-[14px] border border-dashed border-chip bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(32,41,57,0.08)]"
             >
               {/* The + alone in a 1px gradient ring over nothing (owner, 2026-12-18); plus-outline draws 2px and a glow. */}
@@ -166,6 +169,7 @@ function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServ
 
 /* The package's own notes or disclaimer, under its options. Staff edit it in place; clients see it only when set. */
 function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }) {
+  const t = useT();
   const [isEditing, setIsEditing] = useState(false);
   const notes = view.packageDetails?.trim();
   if (!canEdit && !notes && !view.description) return null;
@@ -175,7 +179,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
       <div className="mb-[8px] flex items-center justify-between gap-[8px]">
         <p className="flex items-center gap-[8px] text-[15px] font-semibold text-ink">
           <HugeiconsIcon icon={InformationCircleIcon} size={20} className="text-muted" />
-          About this package
+          {t('About this package')}
         </p>
         {canEdit && (
           <button
@@ -184,10 +188,10 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
             className="flex cursor-pointer items-center gap-[4px] rounded-full px-[10px] py-[4px] text-[13px] font-semibold text-primary transition-colors hover:bg-surface"
           >
             {isEditing ? (
-              'Done'
+              t('Done')
             ) : (
               <>
-                <HugeiconsIcon icon={PencilEdit01Icon} size={16} strokeWidth={1.8} /> Edit
+                <HugeiconsIcon icon={PencilEdit01Icon} size={16} strokeWidth={1.8} /> {t('Edit')}
               </>
             )}
           </button>
@@ -201,7 +205,7 @@ function PackageNotes({ view, canEdit }: { view: PackageView; canEdit: boolean }
           {notes ? (
             <p className={`whitespace-pre-line text-[14px] leading-relaxed text-ink ${view.description ? 'mt-[8px] border-t border-line pt-[8px]' : ''}`}>{notes}</p>
           ) : (
-            canEdit && <p className="text-[13px] text-muted">This package has no details or disclaimer of its own yet. Press Edit to write them.</p>
+            canEdit && <p className="text-[13px] text-muted">{t('This package has no details or disclaimer of its own yet. Press Edit to write them.')}</p>
           )}
         </>
       )}
@@ -232,6 +236,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
   const price = Number(variant.price);
   const original = variant.originalPrice != null ? Number(variant.originalPrice) : null;
   const percentOff = original && original > price ? Math.round(((original - price) / original) * 100) : null;
+  const t = useT();
   const unit = unitLabel(variant.priceUnit);
   const picture = variant.imageUrl ?? subService.imageUrl;
   const isPublished = variant.isActive !== false;
@@ -240,7 +245,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
 
   const add = () => {
     if (!variant.id) {
-      toast.error('This option cannot be ordered right now.');
+      toast.error(t('This option cannot be ordered right now.'));
       return;
     }
     addToCart(mainServiceId, {
@@ -279,14 +284,14 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
           <Skeleton className="size-full" />
         )}
         {percentOff !== null && (
-          <span className="absolute left-[8px] top-[8px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">{percentOff}% OFF</span>
+          <span className="absolute left-[8px] top-[8px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">{percentOff}% {t('OFF')}</span>
         )}
         {inCart && (
           <span className="absolute right-[8px] top-[8px] flex items-center gap-[4px] rounded-full bg-primary px-[8px] py-[2px] text-[11px] font-bold text-white">
-            <HugeiconsIcon icon={CheckmarkCircle02Icon} size={12} strokeWidth={2.2} /> In cart
+            <HugeiconsIcon icon={CheckmarkCircle02Icon} size={12} strokeWidth={2.2} /> {t('In cart')}
           </span>
         )}
-        {!isPublished && <span className="absolute right-[8px] top-[8px] rounded-full bg-ink px-[8px] py-[2px] text-[11px] font-bold text-white">Unpublished</span>}
+        {!isPublished && <span className="absolute right-[8px] top-[8px] rounded-full bg-ink px-[8px] py-[2px] text-[11px] font-bold text-white">{t('Unpublished')}</span>}
       </div>
 
       <div className="flex flex-1 flex-col gap-[6px] p-[12px]">
@@ -300,11 +305,11 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
         <div className="mt-auto flex items-center gap-[8px] pt-[6px]">
           {isCountable && (
             <div className="flex h-[34px] items-center rounded-full border border-line px-[2px]">
-              <button type="button" aria-label="Fewer" disabled={shown <= 1} onClick={() => change(shown - 1)} className={stepButton}>
+              <button type="button" aria-label={t('Fewer')} disabled={shown <= 1} onClick={() => change(shown - 1)} className={stepButton}>
                 <HugeiconsIcon icon={MinusSignIcon} size={14} strokeWidth={2} />
               </button>
               <span className="min-w-[20px] text-center text-[14px] font-semibold text-ink">{shown}</span>
-              <button type="button" aria-label="More" disabled={shown >= max} onClick={() => change(shown + 1)} className={stepButton}>
+              <button type="button" aria-label={t('More')} disabled={shown >= max} onClick={() => change(shown + 1)} className={stepButton}>
                 <HugeiconsIcon icon={PlusSignIcon} size={14} strokeWidth={2} />
               </button>
             </div>
@@ -318,7 +323,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
               }}
               className="flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-[4px] rounded-full border border-line text-[13px] font-semibold text-[#d64545] transition-colors hover:bg-[#fdecec]"
             >
-              <HugeiconsIcon icon={Delete02Icon} size={14} /> Remove
+              <HugeiconsIcon icon={Delete02Icon} size={14} /> {t('Remove')}
             </button>
           ) : (
             <button
@@ -327,7 +332,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
               disabled={!isPublished}
               className="btn-warm h-[34px] flex-1 cursor-pointer rounded-full text-[14px] font-semibold text-white transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
             >
-              Add
+              {t('Add')}
             </button>
           )}
         </div>
@@ -337,14 +342,14 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
         <div className="flex items-center justify-between gap-[6px] border-t border-line bg-surface px-[10px] py-[6px]">
           <PublishToggle isPublished={isPublished} onChange={staff.onPublish} />
           <div className="flex items-center gap-[2px]">
-            <button type="button" aria-label={`Edit ${variant.name}`} onClick={() => setIsEditing(true)} className={iconButton}>
+            <button type="button" aria-label={`${t('Edit')} ${variant.name}`} onClick={() => setIsEditing(true)} className={iconButton}>
               <HugeiconsIcon icon={PencilEdit01Icon} size={17} strokeWidth={1.7} />
             </button>
             <button
               type="button"
-              aria-label={`Delete ${variant.name}`}
+              aria-label={`${t('Delete')} ${variant.name}`}
               disabled={!staff.canDelete}
-              title={staff.canDelete ? undefined : 'There must be at least one option. Unpublish it to hide it.'}
+              title={staff.canDelete ? undefined : t('There must be at least one option. Unpublish it to hide it.')}
               onClick={staff.onDelete}
               className={iconButton}
             >
@@ -370,6 +375,7 @@ const UNITS: Array<{ value: PriceUnit; label: string }> = [
  * "Standard" option created with every package does (owner, 2026-12-19).
  */
 function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subServiceId: string; packageImageUrl?: string | null; variant?: CatalogVariant; onDone: () => void }) {
+  const t = useT();
   const [imageUrl, setImageUrl] = useState(variant?.imageUrl ?? '');
   const [name, setName] = useState(variant?.name ?? '');
   const [price, setPrice] = useState(variant ? String(Number(variant.price)) : '');
@@ -391,24 +397,24 @@ function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subSe
         if (isValid) save.mutate(undefined, { onSuccess: onDone });
       }}
     >
-      <p className="text-[14px] font-semibold text-ink">{variant ? 'Edit option' : 'New option'}</p>
+      <p className="text-[14px] font-semibold text-ink">{t(variant ? 'Edit option' : 'New option')}</p>
       <PicturePicker shape="card" value={imageUrl} onChange={setImageUrl} inherited={packageImageUrl} inheritedFrom="package" />
-      <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="Name (for example: 1 - 1.5 Ton)" className={fieldClass} />
-      <input value={price} onChange={(event) => setPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="Price" className={fieldClass} />
-      <input value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="Old price (optional)" className={fieldClass} />
+      <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Name (for example: 1 - 1.5 Ton)')} className={fieldClass} />
+      <input value={price} onChange={(event) => setPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={t('Price')} className={fieldClass} />
+      <input value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={t('Old price (optional)')} className={fieldClass} />
       <select value={priceUnit} onChange={(event) => setPriceUnit(event.target.value as PriceUnit)} className={fieldClass}>
         {UNITS.map((unit) => (
           <option key={unit.value} value={unit.value}>
-            {unit.label}
+            {t(unit.label)}
           </option>
         ))}
       </select>
       <div className="mt-[4px] flex gap-[6px]">
         <button type="submit" disabled={!isValid || save.isPending} className="flex-1 cursor-pointer rounded-[6px] bg-primary py-[6px] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {save.isPending ? 'Saving...' : 'Save'}
+          {t(save.isPending ? 'Saving...' : 'Save')}
         </button>
         <button type="button" onClick={onDone} className="flex-1 cursor-pointer rounded-[6px] border border-chip bg-white py-[6px] text-[13px] font-semibold text-ink">
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </form>

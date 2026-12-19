@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, ReactNode, useRef, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -124,14 +125,14 @@ function CompanyLogoRow({ logoUrl, canChange, sideButtons }: { logoUrl: string |
 
   const changeLogo = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('The photo cannot be more than 20MB');
+      toast.error(translate('The photo cannot be more than 20MB'));
       return;
     }
     setIsUploading(true);
     try {
       const url = await adminService.uploadServicePicture(file);
       await save.mutateAsync({ logoUrl: url });
-      toast.success('Company logo updated');
+      toast.success(translate('Company logo updated'));
     } catch (err) {
       toast.error(errorMessage(err, 'Company logo could not be updated'));
     } finally {
@@ -165,7 +166,7 @@ function CompanyProfileForm({ profile }: { profile: CompanyProfile }) {
     save.mutate(
       { name, tagline },
       {
-        onSuccess: () => toast.success('Company profile saved'),
+        onSuccess: () => toast.success(translate('Company profile saved')),
         onError: (err) => toast.error(errorMessage(err, 'Company profile could not be saved')),
       },
     );
@@ -199,7 +200,7 @@ export function CompanyReviewsManager() {
   const remove = useMutation({
     mutationFn: (id: string) => companyReviewsService.remove(id),
     onSuccess: () => {
-      toast.success('Review removed');
+      toast.success(translate('Review removed'));
       void refresh();
     },
     onError: (err) => toast.error(errorMessage(err, 'Review could not be removed')),
@@ -307,7 +308,7 @@ function CompanyReviewForm({ review, onDone, onCancel }: { review: CompanyReview
 
   const pickPhoto = async (file: File) => {
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('The photo cannot be more than 20MB');
+      toast.error(translate('The photo cannot be more than 20MB'));
       return;
     }
     setIsUploading(true);

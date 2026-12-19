@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { create } from 'zustand';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -95,7 +96,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
     mutationFn: () => partnerKycService.saveDraft(toDraftBody(draft)),
     onSuccess: (result) => {
       queryClient.setQueryData(myKycQueryKey(userId), result);
-      toast.success('Saved. You can carry on later.');
+      toast.success(translate('Saved. You can carry on later.'));
     },
     onError: (error) => toast.error(apiErrorMessage(error, 'It could not be saved, please try again.')),
   });
@@ -156,7 +157,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
     onSuccess: (result) => {
       queryClient.setQueryData(myKycQueryKey(userId), result);
       useKycDraftStore.getState().clear();
-      toast.success('Your verification was submitted. An admin will check it and let you know.');
+      toast.success(translate('Your verification was submitted. An admin will check it and let you know.'));
       onSent();
     },
     onError: (error) => {
@@ -164,7 +165,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
       if ((error as { response?: { status?: number } })?.response?.status === 409) {
         setHasAcceptedTerms(false);
         void termsQuery.refetch();
-        toast.info('The terms have changed. Read the new ones and accept them again.');
+        toast.info(translate('The terms have changed. Read the new ones and accept them again.'));
         return;
       }
       toast.error(apiErrorMessage(error, 'It could not be submitted.'));

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translate } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -47,9 +48,9 @@ function PublicLink({ pageKey }: { pageKey: SitePageKey }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(sitePageUrl(pageKey));
-      toast.success('The link was copied');
+      toast.success(translate('The link was copied'));
     } catch {
-      toast.error('It could not be copied');
+      toast.error(translate('It could not be copied'));
     }
   };
   return (

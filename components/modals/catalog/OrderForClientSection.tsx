@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useT } from '@/lib/i18n';
 import { isValidPhoneNumber } from 'react-phone-number-input/mobile';
 import { UserIcon } from '@hugeicons/core-free-icons';
 import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
@@ -65,21 +66,22 @@ export function OrderForClientSection({ client, onChange, place, isNameOptional 
       .finally(() => setIsLooking(false));
   };
 
+  const t = useT();
   const isDone = clientMissing(client, { isNameOptional }).length === 0;
   return (
     <FormPart step={0} title="Who the order is for" hint="The client's number and name" isDone={isDone}>
       <div className="mt-[14px]">
-        <p className="text-[15px] font-semibold text-ink">Who are you ordering for?</p>
-        <p className="mb-[4px] text-[12px] text-muted">{isNameOptional ? "Give the client's number; the name is optional." : "Give the client's number and name."} A new number creates a new client account.</p>
+        <p className="text-[15px] font-semibold text-ink">{t('Who are you ordering for?')}</p>
+        <p className="mb-[4px] text-[12px] text-muted">{t(isNameOptional ? 'Give the client’s number; the name is optional.' : 'Give the client’s number and name.')} {t('A new number creates a new client account.')}</p>
         <PhoneNumberField value={client.phone} onChange={changePhone} />
-        {isLooking && <p className="mt-[8px] text-[12px] font-medium text-muted">Searching...</p>}
+        {isLooking && <p className="mt-[8px] text-[12px] font-medium text-muted">{t('Searching...')}</p>}
         {client.lookup && <ClientLookupNote lookup={client.lookup} />}
         <OrderField icon={UserIcon}>
           <input
             value={client.name}
             onChange={(event) => onChange({ ...client, name: event.target.value })}
             maxLength={100}
-            placeholder={isNameOptional ? "Client's name (optional)" : "Client's name"}
+            placeholder={t(isNameOptional ? 'Client’s name (optional)' : 'Client’s name')}
             className={fieldControlClass}
           />
         </OrderField>

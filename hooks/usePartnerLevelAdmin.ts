@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { translate } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { partnerLevelingService } from '@/services/partner-leveling.service';
 import type { LevelMetricKey, PartnerLevel } from '@/types/partner-earnings.types';
@@ -31,7 +32,7 @@ export function useSetPartnerLevel(adminId: string, partnerUserId: string) {
       void queryClient.invalidateQueries({ queryKey: ['admin-partners'] });
       void queryClient.invalidateQueries({ queryKey: ['level-stats', adminId] });
       void queryClient.invalidateQueries({ queryKey: ['level-partners', adminId] });
-      toast.success('The level was saved');
+      toast.success(translate('The level was saved'));
     },
     onError: (error) => toast.error(errorMessage(error, 'The level could not be saved')),
   });
@@ -46,7 +47,7 @@ export function useSetLevelTargets(adminId: string) {
     onSuccess: (table) => {
       queryClient.setQueryData(['level-targets', adminId], table);
       void queryClient.invalidateQueries({ queryKey: ['admin-partner-level', adminId] });
-      toast.success('The target was saved. The next review works out levels against the new target.');
+      toast.success(translate('The target was saved. The next review works out levels against the new target.'));
     },
     onError: (error) => toast.error(errorMessage(error, 'The target could not be saved')),
   });

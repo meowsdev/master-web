@@ -1,6 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
+import { useT } from '@/lib/i18n';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
 
 interface PlaceOrderEmptyStateProps {
@@ -12,6 +13,8 @@ interface PlaceOrderEmptyStateProps {
  * faint mint, a white border, the outlined gradient + (`plus-outline`) and a quiet label, with room to breathe.
  */
 export function PlaceOrderEmptyState({ onPlaceOrder }: PlaceOrderEmptyStateProps) {
+  const t = useT();
+
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center bg-surface">
       <button
@@ -22,7 +25,7 @@ export function PlaceOrderEmptyState({ onPlaceOrder }: PlaceOrderEmptyStateProps
         <span className="plus-outline flex size-[56px] items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105">
           <HugeiconsIcon icon={PlusSignIcon} size={24} strokeWidth={2.5} />
         </span>
-        <span className="text-[16px] font-medium tracking-[-0.2px] text-muted transition-colors group-hover:text-ink">Place Order</span>
+        <span className="text-[16px] font-medium tracking-[-0.2px] text-muted transition-colors group-hover:text-ink">{t('Place Order')}</span>
       </button>
     </div>
   );

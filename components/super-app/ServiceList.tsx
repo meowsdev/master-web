@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useRef } from 'react';
+import { useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { Service } from '@/types/service.types';
 import { ChatMessage } from '@/types/super-app.types';
@@ -57,6 +58,7 @@ export function ServiceList({
   onOpenSupport,
   isSupportOpen = false,
 }: ServiceListProps) {
+  const t = useT();
   const lastScrollTopRef = useRef(0);
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
@@ -133,27 +135,27 @@ export function ServiceList({
           </div>
         ) : allDbServicesCount === 0 ? (
           <div className="p-8 text-center space-y-2">
-            <p className={`text-sm ${textPrimary}`}>No services found.</p>
+            <p className={`text-sm ${textPrimary}`}>{t('No services found.')}</p>
           </div>
         ) : services.length === 0 ? (
           <div className="p-8 text-center space-y-3">
             <p className={`text-sm font-medium ${textPrimary}`}>
               {activeFilterChip === 'Unread'
-                ? 'No unread chats'
+                ? t('No unread chats')
                 : activeFilterChip === 'Running'
-                ? 'No running orders right now'
+                ? t('No running orders right now')
                 : searchQuery
-                ? `No services found matching "${searchQuery}"`
-                : 'No services in this list yet'}
+                ? `${t('No services found matching')} "${searchQuery}"`
+                : t('No services in this list yet')}
             </p>
             <p className={`text-xs ${textSecondary}`}>
               {activeFilterChip === 'Unread'
-                ? 'All incoming messages have been read. New unread messages will appear here.'
+                ? t('All incoming messages have been read. New unread messages will appear here.')
                 : activeFilterChip === 'Running'
-                ? 'When you start a service order, it will appear here in running status.'
+                ? t('When you start a service order, it will appear here in running status.')
                 : searchQuery
-                ? 'Try searching with different keywords'
-                : 'Save services or add them when creating custom lists to view them here'}
+                ? t('Try searching with different keywords')
+                : t('Save services or add them when creating custom lists to view them here')}
             </p>
             {searchQuery && (
               <button
@@ -164,7 +166,7 @@ export function ServiceList({
                     : 'bg-secondary text-ink border border-primary/30 hover:bg-primary hover:text-white'
                 }`}
               >
-                Clear search
+                {t('Clear search')}
               </button>
             )}
           </div>
