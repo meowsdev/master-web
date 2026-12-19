@@ -115,6 +115,8 @@ export interface MemberDetails extends MemberPerson {
   isPayVerified?: boolean;
   /** Still in the app. false = logged out, so the tick is faded. Missing on an older backend (treated as in). */
   isLoggedIn?: boolean;
+  /** Connected right now, so a notification reaches them: blue dot. false = grey. Missing on an older backend (no dot). */
+  isOnline?: boolean;
   area: string | null;
   createdAt: string;
   addresses: Array<{ addressText: string; isDefault: boolean }>;

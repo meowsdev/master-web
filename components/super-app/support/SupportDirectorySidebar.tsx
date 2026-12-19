@@ -211,6 +211,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                   isVerified: member.isVerified,
                   isPayVerified: member.isPayVerified,
                   isLoggedIn: member.isLoggedIn,
+                  isOnline: member.isOnline,
                 });
                 // A waiting request: its documents (and Approve / Reject) open on the right.
                 // A partner who owes: their details (wallet, orders) too.
@@ -219,7 +220,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
               }}
               className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left mb-[4px] transition-colors ${isSelected ? 'bg-surface' : 'hover:bg-surface/60'}`}
             >
-              <SupportAvatar name={displayName} photo={member.profilePhoto} />
+              <SupportAvatar name={displayName} photo={member.profilePhoto} isOnline={member.isOnline ?? false} />
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span className="flex items-center justify-between gap-[8px]">
                   <span className="flex min-w-0 items-center gap-[6px]">

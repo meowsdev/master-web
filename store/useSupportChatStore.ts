@@ -14,6 +14,8 @@ export interface SelectedSupportMember {
   isPayVerified?: boolean;
   /** false = they have logged out, so the header's tick is faded. */
   isLoggedIn?: boolean;
+  /** Connected right now: the blue dot on their picture in the chat header. */
+  isOnline?: boolean;
 }
 
 interface SupportChatState {

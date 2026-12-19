@@ -65,7 +65,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
         <div>
           {/* Wrapping row: the due reminder's writing box opens on a line of its own under the name. */}
           <div className="flex flex-wrap items-center gap-[14px] pb-[16px]">
-            <SupportAvatar name={member.name || member.mobileNumber} photo={member.profilePhoto} sizeClass="size-[64px]" />
+            <SupportAvatar name={member.name || member.mobileNumber} photo={member.profilePhoto} sizeClass="size-[64px]" isOnline={member.isOnline ?? false} />
             <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
               <p className="flex min-w-0 items-center gap-[6px] text-[18px] font-semibold tracking-[-0.36px] text-ink">
                 <span className="truncate">{member.name || 'No name yet'}</span>

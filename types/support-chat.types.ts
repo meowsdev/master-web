@@ -29,6 +29,8 @@ export interface SupportDirectoryEntry {
   isPayVerified?: boolean;
   /** Still in the app. false = logged out, so the tick is faded. Missing on an older backend (treated as in). */
   isLoggedIn?: boolean;
+  /** Connected right now, so a notification reaches them: blue dot. false = grey. Missing on an older backend (no dot). */
+  isOnline?: boolean;
   /**
    * Partners list only: their verification. REQUEST = sent and waiting for an admin; NOT_SENT = never sent. A client
    * who sent one to become a partner is in the partners list too, as a REQUEST.

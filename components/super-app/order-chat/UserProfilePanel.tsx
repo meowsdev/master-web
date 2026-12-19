@@ -10,6 +10,7 @@ import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { publicProfileService } from '@/services/public-profile.service';
 import { LevelPill } from '@/components/super-app/partner/earnings/LevelTab';
 import { MemberVerifyTick } from '@/components/super-app/MemberVerifyTick';
+import { PresenceDot } from '@/components/super-app/PresenceDot';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { roleLabel } from '@/lib/role-labels';
@@ -66,6 +67,13 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
               <span className="rounded-full bg-secondary/40 px-[12px] py-[2px] text-[13px] font-semibold text-ink">{roleLabel(data.role) ?? data.role}</span>
             )}
             {place && <span className="text-[13px] font-medium text-muted">{place}</span>}
+            {/* Whether a message reaches them now. Offline means their phone number is the only way in. */}
+            {data.isOnline !== undefined && (
+              <span className="flex items-center gap-[6px] text-[13px] font-medium text-muted">
+                <PresenceDot isOnline={data.isOnline} size={8} />
+                {data.isOnline ? 'Online now' : 'Offline'}
+              </span>
+            )}
           </div>
 
           {data.stats && (
