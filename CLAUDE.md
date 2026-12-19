@@ -153,8 +153,8 @@ worked example.
 - A second exception: the tick beside a person's name, the brand files `public/avatars/otp-verify.svg` (black, the
   number verified by OTP) and `public/avatars/pay-verify.svg` (blue, paid verification on top of it), always through
   `MemberVerifyTick` (`components/super-app/MemberVerifyTick.tsx`), never one of them on its own.
-- A third exception: the two payment brands' own marks on the payment choice, `public/payment/sslcommerz.png` and
-  `public/payment/bkash.png` (`PaymentMethods`). A mark that has not been put there yet falls back to a Hugeicons
+- A third exception: the two payment brands' own marks on the payment choice, `public/payment/sslcommerz-logo.png`
+  and `public/payment/bkash-logo.png` (`PaymentMethods`). A mark that has not been put there yet falls back to a Hugeicons
   sign, so the choice is never broken by a missing file.
 - Left-rail icons use `RailIconButton` / `railIconClass` (`components/super-app/RailIconButton.tsx`):
   selected = `chip-soft` circle (the airy brand tint) with a white border around it; not selected = no background.

@@ -7,6 +7,7 @@ import { CompanyShowcase, SHOWCASE_ICON, ShowcaseStory, videoThumbnail, youtubeI
 import { SupportAvatar } from './SupportAvatar';
 import { AppStoreBadge, GooglePlayBadge } from '../StoreBadges';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { PAGER_DOT_ACTIVE, PAGER_DOT_ACTIVE_STYLE, PAGER_DOT_IDLE } from '../pager-dot';
 
 /*
  * The showcase sections of the company's Support drawer, each shown only once an admin has filled it. CompanyInfoView
@@ -251,7 +252,11 @@ export function ShowcaseStories({ stories }: { stories: CompanyShowcase['stories
       {hasMany && (
         <span className="flex justify-center gap-[6px]" aria-hidden>
           {stories.items.map((_, dot) => (
-            <span key={dot} className={`h-[6px] rounded-full transition-all ${dot === current ? 'w-[18px] bg-primary' : 'w-[6px] bg-line'}`} />
+            <span
+              key={dot}
+              style={dot === current ? PAGER_DOT_ACTIVE_STYLE : undefined}
+              className={`h-[6px] rounded-full transition-all ${dot === current ? `w-[18px] ${PAGER_DOT_ACTIVE}` : `w-[6px] ${PAGER_DOT_IDLE}`}`}
+            />
           ))}
         </span>
       )}

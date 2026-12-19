@@ -16,6 +16,7 @@ import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { CompanyContactCard, CompanyQuickContact, useSitePage } from './support/CompanyPolicies';
 import { CompanyReviewCard, ReviewStars, useCompanyReviews } from './support/CompanyInfoView';
+import { PAGER_DOT_ACTIVE, PAGER_DOT_ACTIVE_STYLE, PAGER_DOT_IDLE_HOVER } from './pager-dot';
 import { SectionHeading, ShowcaseApp, ShowcaseHotline, ShowcaseHowItWorks, ShowcaseStats, ShowcaseStories, ShowcaseWhyUs } from './support/CompanyShowcaseView';
 import { CompanySocialLinks } from './support/CompanySocialLinks';
 
@@ -316,8 +317,8 @@ function LandingReviews() {
 }
 
 /*
- * Which page one is on, and how many there are (owner, 2026-12-08): a column of dots on the right edge, the current one
- * long and green. A dot takes one to its page.
+ * Which page one is on, and how many there are (owner, 2026-12-08): a column of dots on the right edge, the
+ * current one long and in the pink → red gradient (owner, 2026-12-19). A dot takes one to its page.
  */
 export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTMLElement | null>; count: number }) {
   const [current, setCurrent] = useState(0);
@@ -357,7 +358,8 @@ export function LandingProgress({ scrollRef, count }: { scrollRef: RefObject<HTM
           onClick={() => goTo(index)}
           aria-label={`Page ${index + 1} of ${count}`}
           aria-current={index === current ? 'true' : undefined}
-          className={`w-[6px] cursor-pointer rounded-full transition-all duration-300 ${index === current ? 'h-[22px] bg-primary' : 'h-[6px] bg-muted/40 hover:bg-muted'}`}
+          style={index === current ? PAGER_DOT_ACTIVE_STYLE : undefined}
+          className={`w-[6px] cursor-pointer rounded-full transition-all duration-300 ${index === current ? `h-[22px] ${PAGER_DOT_ACTIVE}` : `h-[6px] ${PAGER_DOT_IDLE_HOVER}`}`}
         />
       ))}
     </nav>

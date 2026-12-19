@@ -127,10 +127,6 @@ export function OrderAdvanceOfferPanel({
                 <p className={panelBodyClass}>Write an amount to see how to pay.</p>
               )}
             </section>
-
-            <button type="button" onClick={onDone} className="mt-[16px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">
-              {notice.skipLabel}
-            </button>
           </>
         )}
       </div>

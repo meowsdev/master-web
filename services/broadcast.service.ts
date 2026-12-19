@@ -5,11 +5,17 @@ export type BroadcastAudienceRole = 'CLIENT' | 'PARTNER' | 'SPECIALIST' | 'COUNS
 export type BroadcastChannel = 'MESSAGE' | 'NOTIFICATION';
 export type BroadcastVerification = 'ALL' | 'VERIFIED' | 'UNVERIFIED';
 export type BroadcastPickMode = 'ALL' | 'TOP' | 'SELECTED';
+/**
+ * How reachable someone is right now (owner, 2026-12-19). ONLINE / OFFLINE is this minute's socket: would a
+ * notification arrive now. LOGGED_IN / LOGGED_OUT is whether a session exists at all: logged out means SMS them.
+ */
+export type BroadcastPresence = 'ALL' | 'ONLINE' | 'OFFLINE' | 'LOGGED_IN' | 'LOGGED_OUT';
 
 /** Who gets a broadcast. */
 export interface BroadcastAudience {
   audienceRole: BroadcastAudienceRole;
   verification: BroadcastVerification;
+  presence: BroadcastPresence;
   pickMode: BroadcastPickMode;
   topN?: number;
   includeIds?: string[];
@@ -59,8 +65,8 @@ export interface Broadcast {
 /** Admin only: offers and notices to many clients, partners and specialists. */
 export const broadcastService = {
   list: async () => (await apiClient.get<Broadcast[]>('/broadcasts')).data,
-  candidates: async (role: BroadcastAudienceRole, verification: BroadcastVerification, search: string) =>
-    (await apiClient.get<BroadcastPerson[]>('/broadcasts/candidates', { params: { role, verification, search: search || undefined } })).data,
+  candidates: async (role: BroadcastAudienceRole, verification: BroadcastVerification, presence: BroadcastPresence, search: string) =>
+    (await apiClient.get<BroadcastPerson[]>('/broadcasts/candidates', { params: { role, verification, presence, search: search || undefined } })).data,
   preview: async (audience: BroadcastAudience) => (await apiClient.post<BroadcastPreview>('/broadcasts/preview', audience)).data,
   create: async (body: BroadcastAudience & { channel: BroadcastChannel; title?: string; message: string; viaApp: boolean; viaSms: boolean; scheduledAt?: string }) => (await apiClient.post<Broadcast>('/broadcasts', body)).data,
   cancel: async (id: string) => (await apiClient.post<Broadcast>(`/broadcasts/${id}/cancel`)).data,
