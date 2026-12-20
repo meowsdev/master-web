@@ -17,6 +17,7 @@ import { CompanyLogoAvatar } from '@/components/modals/auth/CompanyLogoAvatar';
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { LoginOtpForm } from '@/components/modals/auth/LoginOtpForm';
 import { AvatarPicker } from '@/components/modals/auth/AvatarPicker';
+import { AuthAvatarRow } from '@/components/modals/auth/AuthAvatarRow';
 import { useT } from '@/lib/i18n';
 
 interface AuthModalProps {
@@ -182,7 +183,11 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
     <AuthDrawerShell
       title={title}
       onClose={isProfileStep ? finishAndRedirect : onClose}
-      avatar={isProfileStep ? <AvatarPicker photoUrl={photoUrl} onChange={setPhotoUrl} /> : <CompanyLogoAvatar />}
+      avatar={
+        <AuthAvatarRow>
+          {isProfileStep ? <AvatarPicker photoUrl={photoUrl} onChange={setPhotoUrl} /> : <CompanyLogoAvatar />}
+        </AuthAvatarRow>
+      }
     >
       {isProfileStep ? (
         <CreateAccountForm
