@@ -31,6 +31,8 @@ interface ClientSidebarTopProps {
   onSelectFilterChip: (chip: FilterChip) => void;
   /** Service categories from the backend, shown as chips after "All" like the Figma design. */
   categoryNames: string[];
+  /** Optional display label per chip key (keeps the filter key stable when switching language). */
+  chipLabels?: Record<string, string>;
   /** Order lists: how many each chip holds, shown as "Active (3)". Chips left out show no number. */
   chipCounts?: Record<string, number>;
   /** False when the options-menu header (staff roles) already renders the brand row. */
@@ -74,6 +76,7 @@ export function ClientSidebarTop({
   activeFilterChip,
   onSelectFilterChip,
   categoryNames,
+  chipLabels,
   chipCounts,
   showBrandRow = true,
   isSearchCollapsed,
@@ -252,7 +255,10 @@ export function ClientSidebarTop({
       {/* Many categories overflow the row: wheel, drag and the arrows all scroll it sideways. */}
       {hideChips ? <div className="h-[2px]" /> : <ChipRow
         label={t('categories')}
-        chips={filterChips.map((chip) => ({ id: chip, label: chipCounts?.[chip] !== undefined ? `${t(chip)} (${chipCounts[chip]})` : chip }))}
+        chips={filterChips.map((chip) => {
+          const text = chipLabels?.[chip] ?? chip;
+          return { id: chip, label: chipCounts?.[chip] !== undefined ? `${t(text)} (${chipCounts[chip]})` : text };
+        })}
         activeId={activeFilterChip}
         onSelect={onSelectFilterChip}
         trailing={chipsTrailing}

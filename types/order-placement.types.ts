@@ -35,6 +35,7 @@ export interface OrderFormQuestion {
 export interface OrderMainService {
   id: string;
   name: string;
+  nameBn?: string | null;
   /** An emoji or an image URL. */
   iconUrl?: string | null;
   /** Which of the two kinds it is; missing on an older backend, where everything is Home & Field. */

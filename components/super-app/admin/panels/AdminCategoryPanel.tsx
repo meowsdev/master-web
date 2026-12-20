@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate, useT } from '@/lib/i18n';
+import { translate, useLocalizedName, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogAdminService } from '@/services/catalog-admin.service';
 import { toast } from 'sonner';
@@ -32,10 +32,12 @@ interface DraftFaq {
  */
 export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
   const t = useT();
+  const l = useLocalizedName();
   const queryClient = useQueryClient();
   const selectMainService = useAdminCatalogStore((state) => state.selectMainService);
   const openMainService = useCatalogPanelStore((state) => state.openMainService);
   const [name, setName] = useState('');
+  const [nameBn, setNameBn] = useState('');
   const [picture, setPicture] = useState('');
   // The top-bar category it sits in; without one clients do not see it.
   const [groupId, setGroupId] = useState('');
@@ -58,7 +60,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
 
   const create = useMutation({
     mutationFn: async () => {
-      const category = await adminService.createCategory({ name: name.trim(), iconUrl: picture.trim() || undefined, groupId: groupId || undefined });
+      const category = await adminService.createCategory({ name: name.trim(), nameBn: nameBn.trim() || null, iconUrl: picture.trim() || undefined, groupId: groupId || undefined });
       const failed: string[] = [];
 
       const content = {
@@ -120,6 +122,9 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
         <OrderField icon={Wrench01Icon}>
           <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Main service name')} className={fieldControlClass} />
         </OrderField>
+        <OrderField icon={Wrench01Icon}>
+          <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={fieldControlClass} />
+        </OrderField>
         <OrderField icon={Layers01Icon}>
           <select value={groupId} onChange={(event) => setGroupId(event.target.value)} className={`${fieldControlClass} cursor-pointer appearance-none`}>
             <option value="">{t('Category (top bar)')}</option>
@@ -129,7 +134,7 @@ export function AdminCategoryPanel({ onClose }: { onClose: () => void }) {
               */}
             {groups.map((group) => (
               <option key={group.id} value={group.id}>
-                {group.name}
+                {l(group.name, group.nameBn)}
                 {group.kind === 'DIGITAL' ? ` · ${t('Digital')}` : ''}
               </option>
             ))}

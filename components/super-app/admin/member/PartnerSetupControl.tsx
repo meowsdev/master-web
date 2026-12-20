@@ -12,7 +12,7 @@ import { MemberDetails, PartnerSection } from '@/types/admin-member.types';
 import { Service } from '@/types/service.types';
 import { AreaPicker } from './AdminKycFillPanel';
 import { Section } from './MemberParts';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 
 const inputClass = 'h-[44px] w-full rounded-[10px] border border-line bg-white px-[12px] text-[14px] font-medium text-ink outline-none focus:border-primary';
 const saveClass =
@@ -165,6 +165,7 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
 /* The same choice as the partner's own "Services I offer": a category, then its main services; a main service on = all its sub-services. */
 function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; memberId: string; savedIds: string[] }) {
   const t = useT();
+  const l = useLocalizedName();
   const save = useSetPartnerSkills(adminId, memberId);
   const { data: services = [], isLoading: isLoadingServices } = useQuery<Service[]>({ queryKey: ['partner-skill-services'], queryFn: () => servicesService.getServices(), staleTime: 0 });
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
@@ -203,7 +204,7 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
         <option value="">{isLoadingServices ? t('Loading...') : t('Choose a category')}</option>
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
-            {group.name}
+            {l(group.name, group.nameBn)}
           </option>
         ))}
       </select>
@@ -223,7 +224,7 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
                   onClick={() => toggleMain(main.id)}
                   className={`h-[34px] cursor-pointer rounded-full border px-[12px] text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isOn ? 'border-secondary bg-secondary text-ink' : 'border-line bg-white text-muted hover:bg-surface'}`}
                 >
-                  {main.name}
+                  {l(main.name, main.nameBn)}
                 </button>
               );
             })}

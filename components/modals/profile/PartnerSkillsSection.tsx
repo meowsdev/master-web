@@ -8,7 +8,7 @@ import { catalogService } from '@/services/catalog.service';
 import { partnerKycService } from '@/services/partner-kyc.service';
 import { ServiceKind } from '@/types/catalog.types';
 import { Service } from '@/types/service.types';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 
 const selectClass =
   'h-[44px] w-full cursor-pointer rounded-[10px] border border-line bg-white px-[12px] text-[15px] font-medium text-ink outline-none focus:border-primary';
@@ -26,6 +26,7 @@ const selectClass =
  */
 export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: ServiceKind }) {
   const t = useT();
+  const l = useLocalizedName();
   const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
   // The kind of the account's own partner side, when the caller does not say which.
   const { data: myKyc } = useQuery({
@@ -122,7 +123,7 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
         <option value="">{isLoading ? t('Loading categories...') : t('Choose a category')}</option>
         {shownGroups.map((group) => (
           <option key={group.id} value={group.id}>
-            {group.name}
+            {l(group.name, group.nameBn)}
             {/* Digital categories sit in the same list: one word says which tab a category belongs to. */}
             {group.kind === 'DIGITAL' ? ' · Digital' : ''}
             {countsByGroup.get(group.id) ? ` · ${countsByGroup.get(group.id)}` : ''}
@@ -152,7 +153,7 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
                   title={hasSubs ? undefined : 'No service added under it yet'}
                   className={`h-[34px] cursor-pointer rounded-full border px-[12px] text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isOn ? 'border-secondary bg-secondary text-ink' : 'border-line bg-white text-muted hover:bg-surface'}`}
                 >
-                  {main.name}
+                  {l(main.name, main.nameBn)}
                 </button>
               );
             })}

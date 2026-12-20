@@ -22,7 +22,7 @@ export interface AdminPartner {
 export interface AdminServiceInput {
   categoryId: string;
   name: string;
-  nameBn?: string;
+  nameBn?: string | null;
   description: string;
   basePrice: number;
   durationMin?: number;
@@ -53,9 +53,9 @@ export const adminService = {
     return (await apiClient.post<{ url: string }>('/uploads/service-pictures', form, { headers: { 'Content-Type': 'multipart/form-data' } })).data.url;
   },
 
-  createCategory: async (dto: { name: string; description?: string; iconUrl?: string; groupId?: string; kind?: ServiceKind }) => (await apiClient.post<{ id: string; name: string }>('/category/create', dto)).data,
+  createCategory: async (dto: { name: string; nameBn?: string | null; description?: string; iconUrl?: string; groupId?: string; kind?: ServiceKind }) => (await apiClient.post<{ id: string; name: string; nameBn?: string | null }>('/category/create', dto)).data,
   /** A main service's name, the line under it, and its picture (an uploaded image link). */
-  updateCategory: async (id: string, dto: { name?: string; description?: string; iconUrl?: string }) => (await apiClient.patch(`/category/${id}`, dto)).data,
+  updateCategory: async (id: string, dto: { name?: string; nameBn?: string | null; description?: string; iconUrl?: string }) => (await apiClient.patch(`/category/${id}`, dto)).data,
 
   createService: async (dto: AdminServiceInput) => (await apiClient.post<{ id: string }>('/service/create', dto)).data,
 

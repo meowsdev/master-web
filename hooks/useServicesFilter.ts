@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { translate } from '@/lib/i18n';
+import { translate, useLocalizedName } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { catalogService } from '@/services/catalog.service';
@@ -34,6 +34,7 @@ export function useServicesFilter({
   serviceLastActivity = {},
 }: UseServicesFilterProps = {}) {
   const { user, isAuthenticated } = useAuthStore();
+  const l = useLocalizedName();
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [activeFilterChip, setActiveFilterChip] = useState<FilterChip>('All');
@@ -178,6 +179,9 @@ export function useServicesFilter({
       list = list.filter(
         (s) =>
           s.name.toLowerCase().includes(query) ||
+          (s.nameBn && s.nameBn.toLowerCase().includes(query)) ||
+          (s.category?.name && s.category.name.toLowerCase().includes(query)) ||
+          (s.category?.nameBn && s.category.nameBn.toLowerCase().includes(query)) ||
           (s.description && s.description.toLowerCase().includes(query))
       );
     }
@@ -267,10 +271,19 @@ export function useServicesFilter({
     () => groups.filter((group) => kindOf(group) === serviceKind).map((group) => group.name),
     [groups, serviceKind],
   );
+  // Display label per chip id (English name stays the filter key so switching language never clears selection).
+  const categoryLabels = useMemo(() => {
+    const labels: Record<string, string> = {};
+    for (const group of groups) {
+      if (kindOf(group) === serviceKind) labels[group.name] = l(group.name, group.nameBn);
+    }
+    return labels;
+  }, [groups, serviceKind, l]);
 
   return {
     dbServices,
     categoryNames,
+    categoryLabels,
     serviceKind,
     setServiceKind,
     isServicesLoading,

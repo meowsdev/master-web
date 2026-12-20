@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services/catalog.service';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
@@ -51,6 +51,7 @@ export interface OfferedService {
  */
 export function OfferedServicesView({ title, services, isLoading, emptyText }: { title: string; services: OfferedService[]; isLoading: boolean; emptyText: string }) {
   const t = useT();
+  const l = useLocalizedName();
   // Same key as the edit section's list, so the category of each main service is usually cached already.
   const { data: catalogMains = [], isLoading: isLoadingMains } = useQuery({
     queryKey: ['partner-skill-main-services'],
@@ -66,12 +67,12 @@ export function OfferedServicesView({ title, services, isLoading, emptyText }: {
       seenMains.add(service.mainServiceId);
       const main = catalogMains.find((entry) => entry.id === service.mainServiceId);
       const groupKey = main?.groupId ?? 'other';
-      const groupTitle = main?.group ? main.group.name : 'Other';
+      const groupTitle = main?.group ? l(main.group.name, main.group.nameBn) : t('Other');
       if (!byGroup.has(groupKey)) byGroup.set(groupKey, { key: groupKey, title: groupTitle, items: [] });
-      byGroup.get(groupKey)!.items.push({ key: service.mainServiceId, label: main?.name ?? service.mainServiceName });
+      byGroup.get(groupKey)!.items.push({ key: service.mainServiceId, label: main ? l(main.name, main.nameBn) : service.mainServiceName });
     });
     return [...byGroup.values()].sort((a, b) => a.title.localeCompare(b.title));
-  }, [services, catalogMains]);
+  }, [services, catalogMains, l, t]);
 
   return (
     <section className="w-full border-t border-line pt-[24px]">

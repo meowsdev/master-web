@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -36,10 +36,11 @@ type EditableId = Exclude<SectionId, 'review'>;
  */
 export function MainServiceDetailsPanel({ mainServiceId, onClose }: { mainServiceId: string; onClose: () => void }) {
   const t = useT();
+  const l = useLocalizedName();
   const { data, isLoading, isError, refetch } = useMainServiceView(mainServiceId);
 
   return (
-    <SidePanelShell title={data?.name ?? <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />} onClose={onClose} footer={<ScheduleCta mainServiceId={mainServiceId} />}>
+    <SidePanelShell title={data ? l(data.name, data.nameBn) : <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />} onClose={onClose} footer={<ScheduleCta mainServiceId={mainServiceId} />}>
       {isLoading ? (
         <div className="animate-pulse space-y-[16px]">
           <div className="h-[24px] w-2/3 rounded bg-surface" />
@@ -76,6 +77,7 @@ export function useMainServiceView(mainServiceId: string) {
       ? {
           id: stored.id,
           name: stored.name,
+          nameBn: stored.nameBn,
           slug: stored.id,
           description: stored.description,
           iconUrl: stored.iconUrl,
@@ -106,6 +108,8 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
   // Staff edit the stored values (the public read fills an empty How to order with the standard steps).
   const { mains } = useAdminCatalog({ enabled: canEdit });
   const t = useT();
+  const l = useLocalizedName();
+  const displayName = l(data.name, data.nameBn);
   const stored = mains.find((main) => main.id === data.id);
   const publish = useAction((isActive: boolean) => catalogAdminService.updateMainService(data.id, { isActive }), 'Saved');
 
@@ -137,12 +141,12 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         <div className={`rounded-[16px] border border-line bg-white ${embedded ? 'p-[14px]' : 'p-[16px]'}`}>
           {data.group && (
             <span className="inline-flex items-center rounded-full bg-secondary/60 px-[10px] py-[3px] text-[11px] font-semibold uppercase tracking-[0.6px] text-ink">
-              {embedded ? t('About the service') : data.group.name}
+              {embedded ? t('About the service') : l(data.group.name, data.group.nameBn)}
             </span>
           )}
           <div className={`flex items-center gap-[12px] ${data.group ? 'mt-[12px]' : ''}`}>
             {!embedded && <ServicePicture source={data.iconUrl ?? null} />}
-            <h2 className={`min-w-0 flex-1 font-semibold leading-[1.25] text-ink ${embedded ? 'text-[18px] tracking-[-0.36px]' : 'text-[22px] tracking-[-0.44px]'}`}>{data.name}</h2>
+            <h2 className={`min-w-0 flex-1 font-semibold leading-[1.25] text-ink ${embedded ? 'text-[18px] tracking-[-0.36px]' : 'text-[22px] tracking-[-0.44px]'}`}>{displayName}</h2>
             {/* Staff: publish / unpublish and the pencil that opens the editor, right beside the name. */}
             {canEdit && stored && !embedded && (
               <div className="flex shrink-0 items-center gap-[6px]">
@@ -186,7 +190,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         <ChipRow label={t('service information')} chips={SECTIONS} activeId={activeSection} onSelect={jumpTo} rowClassName="px-[20px] py-[10px]" />
       </div>
 
-      <Section id="overview" title={`${t('Overview of')} ${data.name}`} action={editButton('overview')}>
+      <Section id="overview" title={`${t('Overview of')} ${displayName}`} action={editButton('overview')}>
         {editing === 'overview' && stored ? (
           <OverviewTab kind="main" id={data.id} included={stored.included} excluded={stored.excluded} />
         ) : (
@@ -246,7 +250,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
         )}
       </Section>
 
-      <Section id="review" title={`${t('Review of')} ${data.name}`}>
+      <Section id="review" title={`${t('Review of')} ${displayName}`}>
         <Reviews mainServiceId={data.id} />
       </Section>
 

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services/catalog.service';
 import { servicesService } from '@/services/services.service';
 import { Service } from '@/types/service.types';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 
 /*
  * Expertise: which services this person works in, chosen the same way as a partner's skills — a category,
@@ -13,6 +13,7 @@ import { useT } from '@/lib/i18n';
  */
 export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { value: string[]; onChange: (serviceIds: string[]) => void; groupId: string | null; onGroupChange: (groupId: string | null) => void }) {
   const t = useT();
+  const l = useLocalizedName();
   const { data: services = [], isLoading } = useQuery<Service[]>({ queryKey: ['partner-skill-services'], queryFn: () => servicesService.getServices(), staleTime: 60_000 });
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [] } = useQuery({ queryKey: ['partner-skill-main-services'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
@@ -48,7 +49,7 @@ export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { v
         <option value="">{isLoading ? t('Loading...') : t('Choose a category')}</option>
         {groups.map((group) => (
           <option key={group.id} value={group.id}>
-            {group.name}
+            {l(group.name, group.nameBn)}
           </option>
         ))}
       </select>
@@ -68,7 +69,7 @@ export function ExpertisePicker({ value, onChange, groupId, onGroupChange }: { v
                   onClick={() => toggleMain(main.id)}
                   className={`h-[34px] cursor-pointer rounded-full border px-[12px] text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isOn ? 'border-secondary bg-secondary text-ink' : 'border-line bg-white text-muted hover:bg-surface'}`}
                 >
-                  {main.name}
+                  {l(main.name, main.nameBn)}
                 </button>
               );
             })}

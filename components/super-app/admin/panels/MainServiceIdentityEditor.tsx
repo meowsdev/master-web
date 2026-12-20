@@ -15,16 +15,17 @@ import { useT } from '@/lib/i18n';
  * way as when it was made) and its name. A description saved before stays as it is. The drawer shows it
  * under the name when its edit icon is pressed; it starts from what is saved and closes on Save or Cancel.
  */
-export function MainServiceIdentityEditor({ main, onClose }: { main: Pick<AdminMainService, 'id' | 'name' | 'description' | 'iconUrl'>; onClose: () => void }) {
+export function MainServiceIdentityEditor({ main, onClose }: { main: Pick<AdminMainService, 'id' | 'name' | 'nameBn' | 'description' | 'iconUrl'>; onClose: () => void }) {
   const t = useT();
   const queryClient = useQueryClient();
   const [name, setName] = useState(main.name);
+  const [nameBn, setNameBn] = useState(main.nameBn ?? '');
   const [icon, setIcon] = useState(main.iconUrl ?? '');
   const save = useAction(
-    () => adminService.updateCategory(main.id, { name: name.trim(), iconUrl: icon.trim() }),
+    () => adminService.updateCategory(main.id, { name: name.trim(), nameBn: nameBn.trim() || null, iconUrl: icon.trim() }),
     'Main service updated',
   );
-  const isChanged = name.trim() !== main.name || icon.trim() !== (main.iconUrl ?? '');
+  const isChanged = name.trim() !== main.name || nameBn.trim() !== (main.nameBn ?? '') || icon.trim() !== (main.iconUrl ?? '');
 
   return (
     <form
@@ -45,6 +46,9 @@ export function MainServiceIdentityEditor({ main, onClose }: { main: Pick<AdminM
       <PicturePicker value={icon} onChange={setIcon} />
       <OrderField icon={Wrench01Icon}>
         <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Main service name')} className={fieldControlClass} />
+      </OrderField>
+      <OrderField icon={Wrench01Icon}>
+        <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={fieldControlClass} />
       </OrderField>
       <div className="mt-[14px] flex gap-[8px]">
         <button type="button" onClick={onClose} className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface">

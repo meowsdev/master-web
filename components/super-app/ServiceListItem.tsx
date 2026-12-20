@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 import { HeartHandshakeIcon, StarIcon } from '@hugeicons/core-free-icons';
 import React from 'react';
 import Image from 'next/image';
@@ -49,6 +49,7 @@ export function ServiceListItem({
   isOnline = false,
 }: ServiceListItemProps) {
   const t = useT();
+  const l = useLocalizedName();
   // No picture uploaded: a skeleton, never a built-in emoji (owner's rule).
   const categoryIcon = service.category?.iconUrl || null;
   const partnerNames = service.partnerSummary?.partnerNames ?? [];
@@ -93,7 +94,7 @@ export function ServiceListItem({
         <div className="flex items-center justify-between gap-[12px]">
           <div className="flex min-w-0 items-center gap-[12px]">
             <span className="truncate text-[16px] font-semibold tracking-[-0.36px] text-ink">
-              {service.name}
+              {l(service.name, service.nameBn)}
             </span>
             {service.isPopular && (
               <span className="shrink-0 rounded-[4px] bg-black px-[6px] py-[2px] text-[10px] font-bold uppercase leading-[15px] text-white">

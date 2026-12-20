@@ -16,6 +16,7 @@ export function mainServiceToEntry(main: CatalogMainService): Service {
     // The tab it belongs to; an older backend does not send it, and everything there is Home & Field.
     kind: main.kind ?? 'HOME',
     name: main.name,
+    nameBn: main.nameBn ?? null,
     description: main.shortDescription || main.description || null,
     imageUrl: main.imageUrl ?? null,
     isFixedPrice: false,
@@ -29,6 +30,7 @@ export function mainServiceToEntry(main: CatalogMainService): Service {
     category: {
       id: main.id,
       name: main.group?.name ?? '',
+      nameBn: main.group?.nameBn ?? null,
       slug: main.slug,
       iconUrl: main.iconUrl ?? null,
       isFixedPrice: false,

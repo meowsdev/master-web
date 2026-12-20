@@ -8,7 +8,7 @@ import { FormPart } from '@/components/modals/place-order/FormPart';
 import { OrderField, OrderSelect, fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { catalogService } from '@/services/catalog.service';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 
 /** Same bounds as the backend (AdminCustomOrderDto). */
 export const MIN_CUSTOM_ORDER_PRICE = 1;
@@ -59,6 +59,7 @@ export function CustomServiceSection({
   withPrice?: boolean;
 }) {
   const t = useT();
+  const l = useLocalizedName();
   const set = (field: keyof CustomServiceForm) => (value: string) => onChange({ ...form, [field]: value });
   const { data: groups = [] } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [] } = useQuery({ queryKey: ['catalog-main-services-all'], queryFn: () => catalogService.getMainServices(), staleTime: 60_000 });
@@ -84,7 +85,7 @@ export function CustomServiceSection({
         icon={Layers01Icon}
         placeholder={t('Category')}
         value={form.categoryId || null}
-        options={groups.map((group) => ({ value: group.id, label: group.name }))}
+        options={groups.map((group) => ({ value: group.id, label: l(group.name, group.nameBn) }))}
         onChange={(value) => onChange({ ...form, categoryId: value, mainServiceId: '', mainServiceName: '' })}
       />
       <OrderSelect
@@ -92,7 +93,7 @@ export function CustomServiceSection({
         placeholder={t('Main service')}
         value={form.mainServiceId || null}
         disabled={!form.categoryId}
-        options={mainOptions.map((main) => ({ value: main.id, label: main.name }))}
+        options={mainOptions.map((main) => ({ value: main.id, label: l(main.name, main.nameBn) }))}
         onChange={(value) => {
           const main = mainServices.find((item) => item.id === value);
           onChange({ ...form, mainServiceId: main?.id ?? '', mainServiceName: (main?.name ?? '').slice(0, 100) });

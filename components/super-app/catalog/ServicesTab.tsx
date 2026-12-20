@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useT, translate } from '@/lib/i18n';
+import { useT, useLocalizedName, translate } from '@/lib/i18n';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -154,7 +154,9 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
         variantId: only.id!,
         subServiceId: card.id,
         subServiceName: card.name,
+        subServiceNameBn: card.nameBn ?? null,
         variantName: only.name,
+        variantNameBn: only.nameBn ?? null,
         unitPrice: Number(only.price),
         priceUnit: only.priceUnit,
         quantity: 1,
@@ -280,6 +282,8 @@ const iconButton = 'flex size-[30px] cursor-pointer items-center justify-center 
 
 function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, staff }: SubServiceCardProps) {
   const t = useT();
+  const l = useLocalizedName();
+  const displayName = l(card.name, card.nameBn);
 
   return (
     <div className={`rounded-[4px] border border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] ${isSelected ? 'gradient-frame' : ''}`}>
@@ -304,7 +308,7 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
           )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
-          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{card.name}</span>
+          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{displayName}</span>
           <span className="text-[14px] leading-[20px] tracking-[0.1px] text-ink">
             {t('Starts from')} <span className="font-bold text-primary">{plainTaka(card.startsFrom)}</span>
           </span>

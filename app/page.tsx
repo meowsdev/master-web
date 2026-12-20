@@ -117,6 +117,7 @@ export default function SuperAppPage() {
     setActiveFilterChip,
     filteredServices,
     categoryNames,
+    categoryLabels,
     serviceKind,
     setServiceKind,
     conversationByServiceId,
@@ -361,6 +362,7 @@ export default function SuperAppPage() {
         runningServiceIds={runningServiceIds}
         filteredServices={filteredServices}
         categoryNames={categoryNames}
+        chipLabels={categoryLabels}
         serviceKind={serviceKind}
         setServiceKind={setServiceKind}
         allDbServicesCount={dbServices.length}

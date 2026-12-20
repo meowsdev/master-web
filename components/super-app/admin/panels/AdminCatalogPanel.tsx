@@ -22,7 +22,8 @@ export function AdminCatalogPanel({ onClose }: { onClose: () => void }) {
   const { data: groups = [], isLoading } = useQuery({ queryKey: ['admin-catalog-tree'], queryFn: catalogAdminService.tree });
   const { data: ungrouped = [] } = useQuery({ queryKey: ['admin-catalog-ungrouped'], queryFn: catalogAdminService.ungrouped });
   const [newGroup, setNewGroup] = useState('');
-  const create = useAction((name: string) => catalogAdminService.createGroup({ name }), 'Category added');
+  const [newGroupBn, setNewGroupBn] = useState('');
+  const create = useAction((body: { name: string; nameBn?: string | null }) => catalogAdminService.createGroup(body), 'Category added');
   const reorder = useAction(({ level, items }: { level: ReorderLevel; items: Array<{ id: string; sortOrder: number }> }) => catalogAdminService.reorder(level, items));
 
   return (
@@ -30,16 +31,23 @@ export function AdminCatalogPanel({ onClose }: { onClose: () => void }) {
       <p className="truncate text-[18px] font-semibold tracking-[-0.36px] text-ink">{t('Category')} </p>
 
       <form
-        className="mt-[16px] flex gap-[8px]"
+        className="mt-[16px] flex flex-col gap-[8px]"
         onSubmit={(event) => {
           event.preventDefault();
-          if (newGroup.trim()) create.mutate(newGroup.trim(), { onSuccess: () => setNewGroup('') });
+          if (newGroup.trim())
+            create.mutate(
+              { name: newGroup.trim(), nameBn: newGroupBn.trim() || null },
+              { onSuccess: () => { setNewGroup(''); setNewGroupBn(''); } },
+            );
         }}
       >
-        <input value={newGroup} onChange={(event) => setNewGroup(event.target.value)} maxLength={100} placeholder={t('New category (for example: Cleaning Solution)')} className={inputClass} />
-        <button type="submit" disabled={!newGroup.trim() || create.isPending} className={`${smallButton} shrink-0 bg-primary text-white`}>
-          {t('Add')}
-        </button>
+        <div className="flex gap-[8px]">
+          <input value={newGroup} onChange={(event) => setNewGroup(event.target.value)} maxLength={100} placeholder={t('New category (for example: Cleaning Solution)')} className={inputClass} />
+          <button type="submit" disabled={!newGroup.trim() || create.isPending} className={`${smallButton} shrink-0 bg-primary text-white`}>
+            {t('Add')}
+          </button>
+        </div>
+        <input value={newGroupBn} onChange={(event) => setNewGroupBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={inputClass} />
       </form>
 
       {isLoading && <LoadingState />}
@@ -78,6 +86,7 @@ function GroupCard({ group, groups, onMove, canMoveUp, canMoveDown }: { group: A
   const t = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState(group.name);
+  const [nameBn, setNameBn] = useState(group.nameBn ?? '');
   const update = useAction((body: Parameters<typeof catalogAdminService.updateGroup>[1]) => catalogAdminService.updateGroup(group.id, body), 'Saved');
   const remove = useAction(() => catalogAdminService.deleteGroup(group.id), 'Category removed');
   const reorder = useAction((items: Array<{ id: string; sortOrder: number }>) => catalogAdminService.reorder('mainService', items));
@@ -101,11 +110,19 @@ function GroupCard({ group, groups, onMove, canMoveUp, canMoveDown }: { group: A
 
       {isOpen && (
         <div className="border-t border-line p-[10px]">
-          <div className="flex gap-[6px]">
-            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} className={inputClass} />
-            <button type="button" disabled={!name.trim() || name === group.name} onClick={() => update.mutate({ name: name.trim() })} className={`${smallButton} shrink-0 bg-primary text-white`}>
-              {t('Rename')}
-            </button>
+          <div className="flex flex-col gap-[6px]">
+            <div className="flex gap-[6px]">
+              <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} className={inputClass} />
+              <button
+                type="button"
+                disabled={!name.trim() || (name.trim() === group.name && nameBn.trim() === (group.nameBn ?? ''))}
+                onClick={() => update.mutate({ name: name.trim(), nameBn: nameBn.trim() || null })}
+                className={`${smallButton} shrink-0 bg-primary text-white`}
+              >
+                {t('Save')}
+              </button>
+            </div>
+            <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={inputClass} />
           </div>
           <div className="mt-[8px] flex gap-[6px]">
             <button type="button" onClick={() => update.mutate({ isActive: !group.isActive })} className={`${smallButton} border border-line text-ink`}>
@@ -215,12 +232,13 @@ const PRICE_UNITS: Array<{ value: PriceUnit; label: string }> = [
 
 export function VariantsEditor({ sub }: { sub: AdminSubService }) {
   const t = useT();
-  const [draft, setDraft] = useState({ name: '', price: '', originalPrice: '', priceUnit: 'FIXED' as PriceUnit });
+  const [draft, setDraft] = useState({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED' as PriceUnit });
   const create = useAction(
     () =>
       catalogAdminService.createVariant({
         serviceId: sub.id,
         name: draft.name.trim(),
+        nameBn: draft.nameBn.trim() || null,
         price: Number(draft.price),
         originalPrice: draft.originalPrice ? Number(draft.originalPrice) : undefined,
         priceUnit: draft.priceUnit,
@@ -239,25 +257,30 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
         ))}
       </ul>
       <form
-        className="mt-[8px] grid grid-cols-2 gap-[6px] sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
+        className="mt-[8px] flex flex-col gap-[6px]"
         onSubmit={(event) => {
           event.preventDefault();
-          if (isValid) create.mutate(undefined, { onSuccess: () => setDraft({ name: '', price: '', originalPrice: '', priceUnit: 'FIXED' }) });
+          if (isValid) create.mutate(undefined, { onSuccess: () => setDraft({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED' }) });
         }}
       >
-        <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder={t('1 - 2.5 Ton')} maxLength={100} className={inputClass} />
-        <input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder={t('Price')} inputMode="decimal" className={inputClass} />
-        <input value={draft.originalPrice} onChange={(event) => setDraft({ ...draft, originalPrice: event.target.value })} placeholder={t('Old price')} inputMode="decimal" className={inputClass} />
-        <select value={draft.priceUnit} onChange={(event) => setDraft({ ...draft, priceUnit: event.target.value as PriceUnit })} className={inputClass}>
-          {PRICE_UNITS.map((unit) => (
-            <option key={unit.value} value={unit.value}>
-              {t(unit.label)}
-            </option>
-          ))}
-        </select>
-        <button type="submit" disabled={!isValid || create.isPending} className={`${smallButton} bg-primary text-white`}>
-          {t('Add')}
-        </button>
+        <div className="grid grid-cols-2 gap-[6px]">
+          <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder={t('1 - 2.5 Ton')} maxLength={100} className={inputClass} />
+          <input value={draft.nameBn} onChange={(event) => setDraft({ ...draft, nameBn: event.target.value })} placeholder={t('Bengali name (optional)')} maxLength={150} className={inputClass} />
+        </div>
+        <div className="grid grid-cols-2 gap-[6px] sm:grid-cols-[1fr_1fr_1fr_auto]">
+          <input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder={t('Price')} inputMode="decimal" className={inputClass} />
+          <input value={draft.originalPrice} onChange={(event) => setDraft({ ...draft, originalPrice: event.target.value })} placeholder={t('Old price')} inputMode="decimal" className={inputClass} />
+          <select value={draft.priceUnit} onChange={(event) => setDraft({ ...draft, priceUnit: event.target.value as PriceUnit })} className={inputClass}>
+            {PRICE_UNITS.map((unit) => (
+              <option key={unit.value} value={unit.value}>
+                {t(unit.label)}
+              </option>
+            ))}
+          </select>
+          <button type="submit" disabled={!isValid || create.isPending} className={`${smallButton} bg-primary text-white`}>
+            {t('Add')}
+          </button>
+        </div>
       </form>
     </div>
   );
@@ -265,26 +288,36 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
 
 function VariantRow({ variant, onDelete }: { variant: AdminSubService['variants'][number]; onDelete: () => void }) {
   const t = useT();
+  const [nameBn, setNameBn] = useState(variant.nameBn ?? '');
   const [price, setPrice] = useState(String(Number(variant.price)));
   const [originalPrice, setOriginalPrice] = useState(variant.originalPrice != null ? String(Number(variant.originalPrice)) : '');
-  const save = useAction(() => catalogAdminService.updateVariant(variant.id, { price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null }), 'Price saved');
-  const isChanged = Number(price) !== Number(variant.price) || (originalPrice || null) !== (variant.originalPrice != null ? String(Number(variant.originalPrice)) : null);
+  const save = useAction(
+    () => catalogAdminService.updateVariant(variant.id, { nameBn: nameBn.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null }),
+    'Price saved',
+  );
+  const isChanged =
+    nameBn.trim() !== (variant.nameBn ?? '') ||
+    Number(price) !== Number(variant.price) ||
+    (originalPrice || null) !== (variant.originalPrice != null ? String(Number(variant.originalPrice)) : null);
 
   return (
-    <li className="flex items-center gap-[6px] text-[13px]">
-      <span className="min-w-0 flex-1 truncate text-ink">
-        {variant.name} <span className="text-[11px] text-muted">{variant.priceUnit !== 'FIXED' ? `(${variant.priceUnit === 'PER_UNIT' ? t('per unit') : t('per sqft')})` : ''}</span>
-      </span>
-      <input aria-label={t('Price')} value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className={`${inputClass} w-[80px]`} />
-      <input aria-label={t('Old price')} value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value)} placeholder={t('Old')} inputMode="decimal" className={`${inputClass} w-[80px]`} />
-      {isChanged && (
-        <button type="button" onClick={() => save.mutate(undefined)} className={`${smallButton} bg-primary text-white`}>
-          {t('Save')}
+    <li className="flex flex-col gap-[4px] rounded-[8px] border border-line/60 p-[6px] text-[13px]">
+      <div className="flex items-center gap-[6px]">
+        <span className="min-w-0 flex-1 truncate text-ink">
+          {variant.name} <span className="text-[11px] text-muted">{variant.priceUnit !== 'FIXED' ? `(${variant.priceUnit === 'PER_UNIT' ? t('per unit') : t('per sqft')})` : ''}</span>
+        </span>
+        <input aria-label={t('Price')} value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className={`${inputClass} w-[80px]`} />
+        <input aria-label={t('Old price')} value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value)} placeholder={t('Old')} inputMode="decimal" className={`${inputClass} w-[80px]`} />
+        {isChanged && (
+          <button type="button" onClick={() => save.mutate(undefined)} className={`${smallButton} bg-primary text-white`}>
+            {t('Save')}
+          </button>
+        )}
+        <button type="button" aria-label={`Delete ${variant.name}`} onClick={onDelete} className="cursor-pointer rounded-full p-[4px] text-[#d64545] hover:bg-[#fdecec]">
+          <HugeiconsIcon icon={Delete02Icon} size={15} />
         </button>
-      )}
-      <button type="button" aria-label={`Delete ${variant.name}`} onClick={onDelete} className="cursor-pointer rounded-full p-[4px] text-[#d64545] hover:bg-[#fdecec]">
-        <HugeiconsIcon icon={Delete02Icon} size={15} />
-      </button>
+      </div>
+      <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={inputClass} />
     </li>
   );
 }

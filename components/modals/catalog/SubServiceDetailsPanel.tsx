@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useT, translate } from '@/lib/i18n';
+import { useT, useLocalizedName, translate } from '@/lib/i18n';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -39,6 +39,7 @@ const unitLabel = (unit: PriceUnit) => (unit === 'PER_SQFT' ? `/ ${translate('sq
 interface PackageView {
   id: string;
   name: string;
+  nameBn?: string | null;
   imageUrl?: string | null;
   description?: string | null;
   /** The package's own notes or disclaimer. */
@@ -68,6 +69,7 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
     ? staffSub && {
         id: staffSub.id,
         name: staffSub.name,
+        nameBn: staffSub.nameBn,
         imageUrl: staffSub.imageUrl,
         description: staffSub.description,
         packageDetails: staffSub.details,
@@ -76,11 +78,12 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }:
     : clientRead.data && { ...clientRead.data, name: clientRead.data.name };
   const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
   const t = useT();
+  const l = useLocalizedName();
   const optionCount = view?.variants.filter((variant) => variant.id && variant.isActive !== false).length ?? 0;
 
   return (
     <SidePanelShell
-      title={view?.name ?? <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />}
+      title={view ? l(view.name, view.nameBn) : <Skeleton className="h-[18px] w-[150px] rounded-[4px]" />}
       titleNote={view ? `( ${optionCount} ${optionCount === 1 ? t('Option') : t('Options')} ${t('available')})` : undefined}
       onClose={onClose}
       footer={<ScheduleCta mainServiceId={mainServiceId} />}
@@ -237,9 +240,12 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
   const original = variant.originalPrice != null ? Number(variant.originalPrice) : null;
   const percentOff = original && original > price ? Math.round(((original - price) / original) * 100) : null;
   const t = useT();
+  const l = useLocalizedName();
   const unit = unitLabel(variant.priceUnit);
   const picture = variant.imageUrl ?? subService.imageUrl;
   const isPublished = variant.isActive !== false;
+  const displayVariantName = l(variant.name, variant.nameBn);
+  const displaySubServiceName = l(subService.name, subService.nameBn);
 
   if (isEditing && variant.id) return <VariantForm subServiceId={subService.id} packageImageUrl={subService.imageUrl} variant={variant} onDone={() => setIsEditing(false)} />;
 
@@ -252,13 +258,15 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
       variantId: variant.id,
       subServiceId: subService.id,
       subServiceName: subService.name,
+      subServiceNameBn: subService.nameBn ?? null,
       variantName: variant.name,
+      variantNameBn: variant.nameBn ?? null,
       unitPrice: price,
       priceUnit: variant.priceUnit,
       quantity: isCountable ? quantity : 1,
       imageUrl: picture ?? null,
     });
-    toast.success(`${subService.name} (${variant.name}) ${t('added to the cart')}`);
+    toast.success(`${displaySubServiceName} (${displayVariantName}) ${t('added to the cart')}`);
   };
   // In the cart the stepper changes the cart itself; before that it only sets how many to add.
   const shown = inCart ? inCart.quantity : quantity;
@@ -295,7 +303,7 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
       </div>
 
       <div className="flex flex-1 flex-col gap-[6px] p-[12px]">
-        <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{variant.name}</p>
+        <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{displayVariantName}</p>
         <p className="flex flex-wrap items-baseline gap-x-[6px]">
           <span className="text-[18px] font-bold text-primary">{plainTaka(price)}</span>
           {original !== null && original > price && <span className="text-[13px] text-muted line-through">{plainTaka(original)}</span>}
@@ -378,11 +386,12 @@ function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subSe
   const t = useT();
   const [imageUrl, setImageUrl] = useState(variant?.imageUrl ?? '');
   const [name, setName] = useState(variant?.name ?? '');
+  const [nameBn, setNameBn] = useState(variant?.nameBn ?? '');
   const [price, setPrice] = useState(variant ? String(Number(variant.price)) : '');
   const [originalPrice, setOriginalPrice] = useState(variant?.originalPrice != null ? String(Number(variant.originalPrice)) : '');
   const [priceUnit, setPriceUnit] = useState<PriceUnit>(variant?.priceUnit ?? 'FIXED');
   // Empty means "no picture of its own": the card then shows the package's (VariantCard's `picture`).
-  const body = { name: name.trim(), imageUrl: imageUrl.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null, priceUnit };
+  const body = { name: name.trim(), nameBn: nameBn.trim() || null, imageUrl: imageUrl.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null, priceUnit };
   const save = useAction(
     () => (variant?.id ? catalogAdminService.updateVariant(variant.id, body) : catalogAdminService.createVariant({ ...body, serviceId: subServiceId })),
     variant ? t('Option saved') : t('Option added'),
@@ -400,6 +409,7 @@ function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subSe
       <p className="text-[14px] font-semibold text-ink">{t(variant ? 'Edit option' : 'New option')}</p>
       <PicturePicker shape="card" value={imageUrl} onChange={setImageUrl} inherited={packageImageUrl} inheritedFrom="package" />
       <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Name (for example: 1 - 1.5 Ton)')} className={fieldClass} />
+      <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={fieldClass} />
       <input value={price} onChange={(event) => setPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={t('Price')} className={fieldClass} />
       <input value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={t('Old price (optional)')} className={fieldClass} />
       <select value={priceUnit} onChange={(event) => setPriceUnit(event.target.value as PriceUnit)} className={fieldClass}>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { translate, useT } from '@/lib/i18n';
+import { translate, useLocalizedName, useT } from '@/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Alert02Icon, CalculatorIcon, Note01Icon, Time02Icon, Wallet01Icon, Wrench01Icon } from '@hugeicons/core-free-icons';
@@ -49,6 +49,7 @@ interface AdminServicePanelProps {
  */
 export function AdminServicePanel({ service, defaultCategoryId, onClose }: AdminServicePanelProps) {
   const t = useT();
+  const l = useLocalizedName();
   const queryClient = useQueryClient();
   const openPanel = useOrderPanelStore((state) => state.open);
   const { data: categories = [] } = useQuery({ queryKey: ['admin-categories'], queryFn: servicesService.getCategories });
@@ -75,7 +76,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
       const input: AdminServiceInput = {
         categoryId,
         name: name.trim(),
-        nameBn: nameBn.trim(),
+        nameBn: nameBn.trim() || null,
         description: description.trim(),
         basePrice: price,
         durationMin: hoursTextToMinutes(durationHours) ?? undefined,
@@ -110,7 +111,7 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
         }}
         className="pb-[24px]"
       >
-          <OrderSelect icon={Wrench01Icon} placeholder={t('Main service (category)')} value={categoryId || null} options={categories.map((category) => ({ value: category.id, label: category.name }))} onChange={setCategoryId} />
+          <OrderSelect icon={Wrench01Icon} placeholder={t('Main service (category)')} value={categoryId || null} options={categories.map((category) => ({ value: category.id, label: l(category.name, category.nameBn) }))} onChange={setCategoryId} />
 
           <OrderField icon={Note01Icon}>
             <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder={t('Service name')} className={fieldControlClass} />

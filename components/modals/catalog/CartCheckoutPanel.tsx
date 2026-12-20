@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Delete02Icon, MinusSignIcon, PlusSignIcon } from '@hugeicons/core-free-icons';
@@ -45,6 +45,7 @@ const MAX_QUANTITY = { FIXED: 1, PER_UNIT: 10, PER_SQFT: 10_000 } as const;
  */
 export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartCheckoutPanelProps) {
   const t = useT();
+  const l = useLocalizedName();
   const lines = useCartStore((state) => state.carts[mainServiceId]) ?? NO_LINES;
   const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
@@ -120,9 +121,9 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
                 return (
                   <li key={line.variantId} className="flex items-center gap-[10px] px-[12px] py-[10px]">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-semibold text-ink">{line.subServiceName}</p>
+                      <p className="truncate text-[14px] font-semibold text-ink">{l(line.subServiceName, line.subServiceNameBn)}</p>
                       <p className="text-[12px] text-muted">
-                        {line.variantName} · {formatTaka(line.unitPrice)}
+                        {l(line.variantName, line.variantNameBn)} · {formatTaka(line.unitPrice)}
                         {isCountable ? ` / ${t('per')}` : ''}
                       </p>
                     </div>

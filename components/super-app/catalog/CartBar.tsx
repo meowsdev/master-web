@@ -1,7 +1,7 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 import { ArrowRight01Icon, ShoppingCart01Icon } from '@hugeicons/core-free-icons';
 import { cartLineAmount, useCartStore } from '@/store/useCartStore';
 import { useTapToSchedule } from '@/components/modals/catalog/ScheduleDialogHost';
@@ -20,6 +20,7 @@ interface CartBarProps {
  */
 export function CartBar({ mainServiceId }: CartBarProps) {
   const t = useT();
+  const l = useLocalizedName();
   const lines = useCartStore((state) => state.carts[mainServiceId]);
   // Same as Tap to Schedule: the calendar first, then the order confirmation.
   const tapToSchedule = useTapToSchedule();
@@ -38,7 +39,7 @@ export function CartBar({ mainServiceId }: CartBarProps) {
           </span>
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[13px] text-muted">{lines.map((line) => line.subServiceName).join(', ')}</p>
+          <p className="truncate text-[13px] text-muted">{lines.map((line) => l(line.subServiceName, line.subServiceNameBn)).join(', ')}</p>
           <p key={total} className="schedule-cta-bump text-[16px] font-semibold text-brand-red">{formatTaka(total)}</p>
         </div>
       </div>

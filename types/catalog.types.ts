@@ -29,6 +29,7 @@ export type ServiceKind = 'HOME' | 'DIGITAL';
 export interface CatalogMainService {
   id: string;
   name: string;
+  nameBn?: string | null;
   /** Which of the two tabs it belongs to. Missing (an older backend): HOME. */
   kind?: ServiceKind;
   slug: string;
@@ -122,7 +123,7 @@ export interface CatalogSubServiceDetail {
   features: string[];
   categoryId: string;
   variants: CatalogVariant[];
-  mainService: { id: string; name: string };
+  mainService: { id: string; name: string; nameBn?: string | null };
   overview: { included: string[]; excluded: string[] };
   faqs: CatalogFaq[];
   howToOrder: string[];
@@ -138,7 +139,9 @@ export interface CartLine {
   variantId: string;
   subServiceId: string;
   subServiceName: string;
+  subServiceNameBn?: string | null;
   variantName: string;
+  variantNameBn?: string | null;
   unitPrice: number;
   priceUnit: PriceUnit;
   quantity: number;

@@ -44,6 +44,7 @@ export interface AdminSubService {
 export interface AdminMainService {
   id: string;
   name: string;
+  nameBn?: string | null;
   /** Which of the two tabs it is in (docs/digital-service.md). Missing (an older backend): HOME. */
   kind?: ServiceKind;
   description?: string | null;
@@ -76,7 +77,7 @@ export type ReorderLevel = 'group' | 'mainService' | 'subService' | 'variant' | 
 export interface VariantInput {
   serviceId?: string;
   name: string;
-  nameBn?: string;
+  nameBn?: string | null;
   /** The option's own picture. null or left out: it keeps showing its package's. */
   imageUrl?: string | null;
   price: number;
@@ -97,11 +98,11 @@ export const catalogAdminService = {
   tree: async () => (await apiClient.get<AdminGroup[]>('/catalog/admin/tree')).data,
   ungrouped: async () => (await apiClient.get<AdminMainService[]>('/catalog/admin/ungrouped')).data,
 
-  createGroup: async (body: { name: string; nameBn?: string; iconUrl?: string; kind?: ServiceKind }) => (await apiClient.post('/catalog/admin/groups', body)).data,
-  updateGroup: async (id: string, body: Partial<{ name: string; nameBn: string; iconUrl: string; isActive: boolean; kind: ServiceKind }>) => (await apiClient.patch(`/catalog/admin/groups/${id}`, body)).data,
+  createGroup: async (body: { name: string; nameBn?: string | null; iconUrl?: string; kind?: ServiceKind }) => (await apiClient.post('/catalog/admin/groups', body)).data,
+  updateGroup: async (id: string, body: Partial<{ name: string; nameBn: string | null; iconUrl: string; isActive: boolean; kind: ServiceKind }>) => (await apiClient.patch(`/catalog/admin/groups/${id}`, body)).data,
   deleteGroup: async (id: string) => (await apiClient.delete(`/catalog/admin/groups/${id}`)).data,
 
-  updateMainService: async (id: string, body: Partial<{ groupId: string; included: string[]; excluded: string[]; howToOrder: string[]; details: string; isActive: boolean }>) =>
+  updateMainService: async (id: string, body: Partial<{ groupId: string; nameBn: string | null; included: string[]; excluded: string[]; howToOrder: string[]; details: string; isActive: boolean }>) =>
     (await apiClient.patch(`/catalog/admin/main-services/${id}`, body)).data,
   updateSubService: async (id: string, body: Partial<{ included: string[]; excluded: string[]; details: string; isActive: boolean }>) =>
     (await apiClient.patch(`/catalog/admin/sub-services/${id}`, body)).data,

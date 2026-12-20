@@ -44,7 +44,7 @@ export function CategoryFormDialog({
     () => {
       const body = {
         name: name.trim(),
-        ...(nameBn.trim() ? { nameBn: nameBn.trim() } : {}),
+        nameBn: nameBn.trim() || null,
         ...(iconUrl ? { iconUrl } : {}),
       };
       return group ? catalogAdminService.updateGroup(group.id, body) : catalogAdminService.createGroup({ ...body, ...(kind ? { kind } : {}) });

@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { ChevronRight } from 'lucide-react';
+import { useLocalizedName } from '@/lib/i18n';
 import { Service } from '@/types/service.types';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { AuthPrimaryButton } from '@/components/modals/auth/AuthDrawerShell';
@@ -37,17 +38,19 @@ function ServiceHero({ service }: { service: Service }) {
  * presents the service record; chatting and booking stay behind login.
  */
 export function ServicePreviewPanel({ service, onClose, primaryActionLabel, onPrimaryAction }: ServicePreviewPanelProps) {
+  const l = useLocalizedName();
   if (!service) return null;
   const features = service.features ?? [];
+  const displayName = l(service.name, service.nameBn);
 
   return (
     // The list beside the panel stays clickable (AGENTS.md §9): picking another service swaps the details.
-    <SidePanelShell title={service.name} onClose={onClose} showStoreBadges>
+    <SidePanelShell title={displayName} onClose={onClose} showStoreBadges>
       <div className="flex flex-col gap-[24px]">
         <ServiceHero service={service} />
 
         <h2 className="border-l-[4px] border-primary pl-[12px] text-[24px] font-semibold leading-tight tracking-[-0.48px] text-ink">
-          {service.name}
+          {displayName}
         </h2>
 
         {service.description && (

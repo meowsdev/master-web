@@ -2,6 +2,7 @@ import type { ServiceKind } from './catalog.types';
 export interface ServiceCategory {
   id: string;
   name: string;
+  nameBn?: string | null;
   slug: string;
   description?: string | null;
   iconUrl?: string | null;

@@ -23,7 +23,7 @@ import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { ServiceKindTabs, kindOf } from '../ServiceKindTabs';
 import type { ServiceKind } from '@/types/catalog.types';
 import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 
 const NO_CATEGORY = 'No category';
 
@@ -35,13 +35,14 @@ function hiddenEntry(main: AdminMainEntry, t: (text: string) => string): Service
     categoryId: main.id,
     kind: main.kind ?? 'HOME',
     name: main.name,
+    nameBn: main.nameBn ?? null,
     description: main.group ? t('Hidden') : t(NO_CATEGORY),
     isFixedPrice: false,
     basePrice: 0,
     isActive: false,
     isMainService: true,
     groupId: main.groupId,
-    category: { id: main.id, name: main.group?.name ?? NO_CATEGORY, slug: main.id, iconUrl: main.iconUrl ?? null, isFixedPrice: false, basePrice: 0, isActive: false, createdAt: now, updatedAt: now },
+    category: { id: main.id, name: main.group?.name ?? NO_CATEGORY, nameBn: main.group?.nameBn ?? null, slug: main.id, iconUrl: main.iconUrl ?? null, isFixedPrice: false, basePrice: 0, isActive: false, createdAt: now, updatedAt: now },
     createdAt: now,
     updatedAt: now,
   };
@@ -72,6 +73,7 @@ function AddCategoryChip({ kind }: { kind: ServiceKind }) {
  */
 export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { user: User; onServiceOpened: () => void; onOpenAuth: () => void }) {
   const t = useT();
+  const l = useLocalizedName();
   const { data: publicEntries = [], isLoading } = useQuery<Service[]>({
     queryKey: ['super-app-services'],
     queryFn: async () => (await catalogService.getMainServices()).map(mainServiceToEntry),
@@ -116,12 +118,28 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
         ),
       ];
 
+  const chipLabels = useMemo(() => {
+    const labels: Record<string, string> = {};
+    if (canEdit) {
+      for (const group of groups) {
+        if (kindOf(group) === serviceKind) labels[group.name] = l(group.name, group.nameBn);
+      }
+    } else {
+      for (const entry of publicEntries) {
+        if (kindOf(entry) === serviceKind && entry.category?.name) {
+          labels[entry.category.name] = l(entry.category.name, entry.category.nameBn);
+        }
+      }
+    }
+    return labels;
+  }, [canEdit, groups, publicEntries, serviceKind, l]);
+
   const visibleEntries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return entries
       .filter((entry) => kindOf(entry) === serviceKind)
       .filter((entry) => activeCategory === 'All' || entry.category?.name === activeCategory)
-      .filter((entry) => !query || `${entry.name} ${entry.category?.name ?? ''}`.toLowerCase().includes(query));
+      .filter((entry) => !query || `${entry.name} ${entry.nameBn ?? ''} ${entry.category?.name ?? ''} ${entry.category?.nameBn ?? ''}`.toLowerCase().includes(query));
   }, [entries, searchQuery, activeCategory, serviceKind]);
 
   const select = (entry: Service) => {
@@ -150,6 +168,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
         activeFilterChip={activeCategory}
         onSelectFilterChip={setActiveCategory}
         categoryNames={categoryNames}
+        chipLabels={chipLabels}
         afterSearch={<ServiceKindTabs activeKind={serviceKind} onSelect={setServiceKind} />}
         chipsTrailing={canEdit ? <AddCategoryChip kind={serviceKind} /> : undefined}
         onFilterChipContextMenu={

@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert02Icon, Note01Icon, ScaleIcon, Wrench01Icon } from '@hugeicons/core-free-icons';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 import { OrderAnswer } from '@/types/order-placement.types';
 import { usePlaceOrderForm } from '@/hooks/usePlaceOrderForm';
 import { CountStepper } from './CountStepper';
@@ -17,6 +17,7 @@ type FormState = ReturnType<typeof usePlaceOrderForm>;
  */
 export function ProblemSection({ state }: { state: FormState }) {
   const t = useT();
+  const l = useLocalizedName();
   const { catalog, category, subService } = state;
 
   return (
@@ -25,7 +26,7 @@ export function ProblemSection({ state }: { state: FormState }) {
         icon={Wrench01Icon}
         placeholder={t('Select a service')}
         value={state.categoryId}
-        options={(catalog?.categories ?? []).map((item) => ({ value: item.id, label: item.name }))}
+        options={(catalog?.categories ?? []).map((item) => ({ value: item.id, label: l(item.name, item.nameBn) }))}
         onChange={state.selectCategory}
       />
 
@@ -38,7 +39,7 @@ export function ProblemSection({ state }: { state: FormState }) {
               value={state.subServiceId}
               options={category.services.map((service) => ({
                 value: service.id,
-                label: `${service.name} (${formatTaka(service.basePrice)})`,
+                label: `${l(service.name, service.nameBn)} (${formatTaka(service.basePrice)})`,
               }))}
               onChange={state.selectSubService}
             />

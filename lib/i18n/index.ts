@@ -42,6 +42,22 @@ export function useT(): (text: string) => string {
 
 const identity = (text: string) => text;
 
+/** Pick the English or Bengali name from database content (falls back to English when Bengali is empty). */
+export function localizedName(name: string, nameBn?: string | null, language?: Language): string {
+  const chosen = language ?? useLanguageStore.getState().language;
+  if (chosen === 'bn') return nameBn?.trim() || name;
+  return name;
+}
+
+/** Reactive database-name picker for components: switches when the user toggles language. */
+export function useLocalizedName(): (name: string, nameBn?: string | null) => string {
+  const language = useLanguageStore((state) => state.language);
+  return language === 'bn' ? pickBengali : pickEnglish;
+}
+
+const pickEnglish = (name: string) => name;
+const pickBengali = (name: string, nameBn?: string | null) => nameBn?.trim() || name;
+
 /** Every English line that has no Bangla yet. Used by the dictionary check, not by the app. */
 export function missingTranslations(texts: string[]): string[] {
   return texts.filter((text) => !DICTIONARIES.bn[text]);

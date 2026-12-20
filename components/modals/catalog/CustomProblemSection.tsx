@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useLocalizedName, useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
 import { CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
 import { EntityPicture } from '@/components/common/EntityPicture';
@@ -88,6 +88,7 @@ export function CustomProblemSection({
   children?: ReactNode;
 }) {
   const t = useT();
+  const l = useLocalizedName();
 
   return (
     <FormPart step={1} title={t('Problem')} hint={t('What happened')} isDone={isDone}>
@@ -103,7 +104,7 @@ export function CustomProblemSection({
         activeId={problem.groupId}
         chips={problem.groups.map((group) => ({
           id: group.id,
-          label: group.name,
+          label: l(group.name, group.nameBn),
           // The category's own icon (uploaded in the admin's category box); a placeholder until one is set.
           icon: <EntityPicture source={group.iconUrl} />,
         }))}
@@ -115,7 +116,7 @@ export function CustomProblemSection({
         icon={CheckmarkCircle02Icon}
         placeholder={problem.mainOptions.length === 0 ? t('No service here yet') : t('Choose a service')}
         value={problem.chosenMainServiceId || null}
-        options={problem.mainOptions.map((main) => ({ value: main.id, label: main.name }))}
+        options={problem.mainOptions.map((main) => ({ value: main.id, label: l(main.name, main.nameBn) }))}
         onChange={(value) => problem.setChosenMainServiceId(value ? String(value) : '')}
       />
       {!hideDescription && (
