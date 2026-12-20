@@ -5,6 +5,7 @@ import { ProfilePhoto } from '@/components/modals/profile/ProfileView';
 import { CompanyProfile } from '@/services/company-profile.service';
 import { showcaseOf } from '@/lib/company-showcase';
 import { useInfoPageStore, CompanyPageKey } from '@/store/useInfoPageStore';
+import { useHomeViewStore } from '@/store/useHomeViewStore';
 import { CompanyInfoView } from './CompanyInfoView';
 import { CompanySocialLinks } from './CompanySocialLinks';
 import { useT } from '@/lib/i18n';
@@ -24,6 +25,11 @@ export function CompanyProfileDrawer({ profile, onClose }: { profile: CompanyPro
     useInfoPageStore.getState().open(key);
     if (!isWideScreen()) onClose();
   };
+  const openHome = () => {
+    useInfoPageStore.getState().close();
+    useHomeViewStore.getState().open();
+    if (!isWideScreen()) onClose();
+  };
 
   return (
     <SidePanelShell title={t('Company Info')} onClose={onClose} showStoreBadges>
@@ -39,7 +45,7 @@ export function CompanyProfileDrawer({ profile, onClose }: { profile: CompanyPro
           </div>
         </div>
         <div className="flex w-full flex-col items-center px-[12px] sm:px-[16px]">
-          <CompanyInfoView profile={profile} onOpenPage={openPage} />
+          <CompanyInfoView profile={profile} onOpenPage={openPage} onOpenHome={openHome} />
         </div>
       </div>
     </SidePanelShell>

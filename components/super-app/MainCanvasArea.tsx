@@ -132,10 +132,13 @@ export function MainCanvasArea({
   const openJobId = useOrderHistoryStore(selectOpenOrderId(user?.id));
   const adminMainServiceId = useAdminCatalogStore((state) => state.mainServiceId);
   useEffect(() => {
+    if (isHomeOpen) setMobileViewRef.current('CHAT');
+  }, [isHomeOpen]);
+  useEffect(() => {
     useHomeViewStore.getState().close();
   }, [activeRailTab, activeServiceId, selectedOrderId, activePartnerOrder?.id, openJobId, adminMainServiceId]);
-  // A visitor already lands on it with nothing open, so this is for a signed-in person.
-  const showHome = isHomeOpen && isAuthenticated && !infoPageKey;
+  // Opens the step-by-step landing showcase from the Company Info logo for both guests and signed-in users.
+  const showHome = isHomeOpen && !infoPageKey;
   return (
     <main
       className={`${
@@ -156,8 +159,16 @@ export function MainCanvasArea({
       {/* Dialogs of the middle area (call, coming soon) open here, so they cover only the middle, never the lists or the panel. */}
       <div id={CANVAS_OVERLAY_ROOT_ID} className={`pointer-events-none absolute inset-y-0 left-0 z-40 ${isPanelBeside ? 'right-0 min-[1400px]:right-[570px]' : 'right-0'}`} />
       {infoPageKey && <InfoPageCanvas pageKey={infoPageKey} onClose={closeInfoPage} onBack={() => setMobileView('LIST')} />}
-      {/* Home: the welcome landing, without Join Now (this person is signed in). */}
-      {showHome && <GuestWelcome />}
+      {/* Home: the welcome landing, without Join Now when signed in. */}
+      {showHome && (
+        <GuestWelcome
+          onOpenAuth={isAuthenticated ? undefined : handleOpenAuth}
+          onBack={() => {
+            useHomeViewStore.getState().close();
+            setMobileView('LIST');
+          }}
+        />
+      )}
       {/* The chat underneath stays mounted (hidden) while a page or home is open: its draft and place are kept, and the
           Support chat leaving would close the Company Info drawer. `contents`: no box of its own when shown. */}
       <div className={infoPageKey || showHome ? 'hidden' : 'contents'}>

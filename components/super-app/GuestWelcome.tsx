@@ -2,6 +2,8 @@
 
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { useRef } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
 import { useFitScale } from '@/hooks/useFitScale';
 import { MobileAppPromoCard } from './MobileAppPromoCard';
 import { QrLoginCard } from './QrLoginCard';
@@ -11,6 +13,8 @@ import { useT } from '@/lib/i18n';
 interface GuestWelcomeProps {
   /** Logged out: the header's one Join Now. A signed-in person is already in, so they get the header without it. */
   onOpenAuth?: (mode?: 'LOGIN' | 'REGISTER') => void;
+  /** Phones: returns from the landing canvas to the list (shown only below md). */
+  onBack?: () => void;
 }
 
 /**
@@ -35,7 +39,7 @@ const MIN_ROW_SCALE = 1;
  * intentionally differ from the WhatsApp chat palette; the typeface comes from
  * the --font-brand stack (app/globals.css).
  */
-export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
+export function GuestWelcome({ onOpenAuth, onBack }: GuestWelcomeProps) {
   const t = useT();
   const contentAreaRef = useRef<HTMLDivElement>(null);
   // Under the banner: every part of the company's info as its own page, each sliding up over the one before.
@@ -56,7 +60,12 @@ export function GuestWelcome({ onOpenAuth }: GuestWelcomeProps) {
       className="flex min-w-0 flex-1 flex-col overflow-hidden"
       style={{ fontFamily: 'var(--font-brand)' }}
     >
-      <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[10px] border-b border-line bg-white px-[16px] lg:px-[48px]`}>
+      <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center ${onBack ? 'justify-between md:justify-end' : 'justify-end'} gap-[10px] border-b border-line bg-white px-[16px] lg:px-[48px]`}>
+        {onBack && (
+          <button type="button" onClick={onBack} aria-label={t('Back')} className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-surface md:hidden">
+            <HugeiconsIcon icon={ArrowLeft01Icon} size={20} />
+          </button>
+        )}
         {/* The one Join Now of the guest screen (it used to sit in the chat list's header): opens the phone + OTP login. */}
         {onOpenAuth && (
           <button

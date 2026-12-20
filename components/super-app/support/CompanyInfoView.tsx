@@ -70,7 +70,7 @@ export function useCompanyReviews() {
  * methods. A section an admin has not filled is left out. The admin's Company Profile shows the very same view as its
  * preview (no onOpenPage: the tabs do not open there).
  */
-export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfile; onOpenPage?: (key: CompanyPageKey) => void }) {
+export function CompanyInfoView({ profile, onOpenPage, onOpenHome }: { profile: CompanyProfile; onOpenPage?: (key: CompanyPageKey) => void; onOpenHome?: () => void }) {
   const { data: reviews = [], isLoading } = useCompanyReviews();
   const average = reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
   const showcase = showcaseOf(profile.showcase);
@@ -123,7 +123,7 @@ export function CompanyInfoView({ profile, onOpenPage }: { profile: CompanyProfi
 
       <ShowcaseApp app={showcase.app} />
       <ShowcaseHotline hotline={showcase.hotline} whatsapp={showcase.social.whatsapp} />
-      <CompanyDrawerFooter />
+      <CompanyDrawerFooter onOpenHome={onOpenHome} />
     </div>
   );
 }

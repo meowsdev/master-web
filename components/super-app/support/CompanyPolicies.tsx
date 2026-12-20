@@ -191,13 +191,20 @@ function ReadMore({ label, onClick }: { label: string; onClick: () => void }) {
  * The drawer's footer, at the very end (owner, 2026-12-08): the website's links (each goes straight to that page's own
  * public address, leaving the app), SSLCommerz's payment banner, and ©.
  */
-export function CompanyDrawerFooter() {
+export function CompanyDrawerFooter({ onOpenHome }: { onOpenHome?: () => void }) {
   const t = useT();
   const { data: company } = useQuery({ queryKey: COMPANY_PROFILE_QUERY_KEY, queryFn: companyProfileService.get, staleTime: 5 * 60_000, retry: 1 });
+  const logo = <Image src="/brand/full-logo.svg" alt={company?.name || 'SupeerApp'} width={121} height={24} className="h-[24px] w-auto self-start" />;
   return (
     <footer className="flex w-full flex-col gap-[16px] border-t border-line pt-[24px]">
       {/* The full logo (mark + name), the same static file as the logged-out header. */}
-      <Image src="/brand/full-logo.svg" alt={company?.name || 'SupeerApp'} width={121} height={24} className="h-[24px] w-auto self-start" />
+      {onOpenHome ? (
+        <button type="button" onClick={onOpenHome} aria-label={company?.name || 'SupeerApp'} className="w-fit cursor-pointer self-start rounded-[6px] transition-opacity hover:opacity-80">
+          {logo}
+        </button>
+      ) : (
+        logo
+      )}
       <nav aria-label={t('Website pages')} className="grid grid-cols-2 gap-x-[16px] gap-y-[8px]">
         {FOOTER_PAGES.map((page) => (
           <a key={page.key} href={SITE_PAGE_PATH[page.key]} className="text-[13px] font-medium text-muted hover:text-primary hover:underline">
