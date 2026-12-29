@@ -18,8 +18,10 @@ export const isDigital = (order: Pick<Order, 'serviceKind'>) => order.serviceKin
  *
  * Nothing has been promised at this point -- not what the work is, not what it costs, not when it lands -- so
  * the order must not read as work in progress and its delivery clock must not run (lib/order-countdown.ts).
- * The partner and the client talk it over in the chat; the partner sends an offer; the moment the client
- * accepts that price the order becomes Active and the countdown to the deadline starts.
+ * The partner and the client talk it over in the chat; the partner sends an offer; the client's button on it
+ * is "Accept & Pay", so accepting and paying are one action (the backend refuses a plain Accept on a digital
+ * order). The moment that money is in, the order is Active and the countdown to the deadline starts -- there
+ * is no state in between.
  *
  * A package is never here: it is paid for and priced before it exists.
  */

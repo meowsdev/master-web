@@ -54,9 +54,13 @@ const formatDeadline = (iso: string) =>
  */
 export function QuoteCard({ order, userId, viewer }: { order: Order; userId: string; viewer: 'CLIENT' | 'PARTNER' | 'ADMIN' }) {
   const t = useT();
-  const { quotes, accept, reject, isAnswering } = useOrderQuotes(order, userId);
+  const { quotes, accept, acceptAndPay, reject, isAnswering } = useOrderQuotes(order, userId);
   const isQuotation = isQuotationOrder(order);
-  // Digital work has no parts or line prices: the price is written out with a total and a deadline.
+  /*
+   * Digital work has no parts or line prices: the price is written out with a total and a deadline. It is also
+   * the order whose price the client accepts by paying it -- Accept & Pay, one action (owner, 2026-12-29):
+   * nothing about the order moves until the money is in, and the backend refuses a plain Accept on one.
+   */
   const isDigital = isDigitalOrder(order);
   if (!order.isPricePending && quotes.length === 0) return null;
   // The client answers once a partner has taken the order (the chat opens then; questions come first).
@@ -156,8 +160,13 @@ export function QuoteCard({ order, userId, viewer }: { order: Order; userId: str
                 <button type="button" disabled={isAnswering} onClick={() => reject.mutate(quote.id)} className="flex-1 cursor-pointer rounded-[8px] border border-[#d64545] py-[8px] text-[14px] font-semibold text-[#d64545] hover:bg-[#fdecec] disabled:opacity-50">
                   {t('Reject')}
                 </button>
-                <button type="button" disabled={isAnswering} onClick={() => accept.mutate(quote.id)} className="flex-1 cursor-pointer rounded-[8px] bg-primary py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-                  {t('Accept')}
+                <button
+                  type="button"
+                  disabled={isAnswering}
+                  onClick={() => (isDigital ? acceptAndPay.mutate(quote.id) : accept.mutate(quote.id))}
+                  className="flex-1 cursor-pointer rounded-[8px] bg-primary py-[8px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled"
+                >
+                  {isDigital ? `${t('Accept & Pay')} ${formatTaka(quote.totalAmount)}` : t('Accept')}
                 </button>
               </div>
             )}

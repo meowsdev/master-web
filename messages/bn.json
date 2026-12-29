@@ -414,6 +414,7 @@
   "Could not send the extra charge": "এক্সট্রা চার্জ পাঠানো গেল না",
   "Could not send the order": "অর্ডার পাঠানো গেল না",
   "Could not send the price": "দাম পাঠানো গেল না",
+  "Could not start the payment": "পেমেন্ট শুরু করা গেল না",
   "Could not send the request": "রিকোয়েস্ট পাঠানো গেল না",
   "Could not update the order": "অর্ডার আপডেট করা গেল না",
   "Counselor": "কাউন্সেলর",

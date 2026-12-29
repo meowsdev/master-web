@@ -55,9 +55,10 @@ export function digitalDeadlineAt(order: Order): number | null {
 /*
  * A digital order counts down from the moment it is placed; it stops when it is finished, cancelled or on hold.
  *
- * A custom request being negotiated has no clock at all (owner, 2026-12-29): no price is agreed yet, so there is
- * nothing to be late for. The countdown starts when the client accepts the partner's offer, which is also when
- * the deadline on that offer becomes the order's.
+ * A custom request being negotiated has no clock at all (owner, 2026-12-29): no price is agreed yet, so there
+ * is nothing to be late for. It starts when the client accepts the partner's offer -- which is also when they
+ * pay for it, since "Accept & Pay" is one action. A package is paid for before it exists, so it counts from
+ * the moment it is placed, exactly as before.
  */
 const isDigitalCounting = (order: Order) =>
   order.orderStatus !== OrderStatus.COMPLETED &&
