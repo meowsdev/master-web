@@ -8,6 +8,7 @@ import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { buildOrderTabLabel, formatMessageTime, formatScheduleLine } from './order-labels';
 import { OrderDetailLine } from './OrderDetailLine';
 import { isUnassignedHold } from '@/lib/follow-up';
+import { isNegotiating } from '@/lib/digital-order';
 import { isAwaitingPayment } from '../order-list-filters';
 
 interface OrderDetailCardProps {
@@ -49,8 +50,9 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
    * Complete means the money is settled: an order whose status says Complete while the client still owes for
    * it reads Active here too (isAwaitingPayment), the same as in every order list.
    */
-  const statusLabel =
-    order.orderStatus === OrderStatus.COMPLETED && !isAwaitingPayment(order)
+  const statusLabel = isNegotiating(order)
+    ? 'Negotiating'
+    : order.orderStatus === OrderStatus.COMPLETED && !isAwaitingPayment(order)
       ? 'Complete'
       : 'Active';
   const waitingTime = useWaitingTime(order.createdAt, isWaiting ? null : order.acceptedAt ?? order.updatedAt);

@@ -12,6 +12,7 @@ import { OrderNoticePanel } from './OrderNoticePanel';
  */
 export function OrderConfirmFlowPanels() {
   const orderId = useOrderConfirmFlowStore((state) => state.orderId);
+  const orderKind = useOrderConfirmFlowStore((state) => state.orderKind);
   const close = useOrderConfirmFlowStore((state) => state.close);
   const { data: notice } = useQuery({
     queryKey: ORDER_CONFIRM_NOTICE_KEY,
@@ -21,5 +22,5 @@ export function OrderConfirmFlowPanels() {
   });
 
   if (!orderId || !notice || !notice.isOn) return null;
-  return <OrderNoticePanel orderId={orderId} notice={notice} onAgreed={close} onDismiss={close} />;
+  return <OrderNoticePanel orderId={orderId} orderKind={orderKind} notice={notice} onAgreed={close} onDismiss={close} />;
 }

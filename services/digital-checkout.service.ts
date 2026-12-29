@@ -1,28 +1,21 @@
 import { apiClient } from '@/lib/axios';
 
 /*
- * Pay first, then the order exists (owner, 2026-12-29). A digital job is done and handed over online, so there
- * is nobody at a door to collect the money afterwards: the client pays, and only when the gateway confirms it
- * does the backend place the order. A payment that fails or is cancelled leaves no order behind at all.
+ * A digital package is paid for first, then the order exists (owner, 2026-12-29). The catalog already knows
+ * what it costs, so the client pays the whole of it and only when the gateway confirms the money does the
+ * backend place the order. A payment that fails or is cancelled leaves no order behind at all.
  *
- * A Home & Field order is untouched: it is placed first and paid for afterwards, exactly as always.
+ * A custom digital request does not come through here: it is placed with no payment and the money is asked for
+ * once a price is agreed in the chat. A Home & Field order is untouched: placed first, paid for afterwards.
  */
 export interface DigitalCartCheckout {
   kind: 'CART';
   cart: Record<string, unknown>;
 }
 
-export interface DigitalCustomCheckout {
-  kind: 'CUSTOM';
-  custom: Record<string, unknown>;
-}
-
-export type DigitalCheckoutBody = DigitalCartCheckout | DigitalCustomCheckout;
+export type DigitalCheckoutBody = DigitalCartCheckout;
 
 export const digitalCheckoutService = {
-  /** What a custom request costs to start, as an admin set it. It comes off the bill, it is not a charge. */
-  bookingFee: async () => (await apiClient.get<{ amount: number }>('/payment-gateway/digital/booking-fee')).data.amount,
-
   /** Starts the payment and gives back the gateway's page to send the client to. */
   start: async (body: DigitalCheckoutBody) =>
     (await apiClient.post<{ tranId: string; gatewayUrl: string; amount: number }>('/payment-gateway/digital/start', body)).data,

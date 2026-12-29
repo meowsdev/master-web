@@ -1,8 +1,11 @@
 import { create } from 'zustand';
+import type { ServiceKind } from '@/types/catalog.types';
 
 interface OrderConfirmFlowState {
   /** The order whose notice is open, null when none is. */
   orderId: string | null;
+  /** That order's kind, so the notice shows the points written for Home & Field or for Digital. */
+  orderKind: ServiceKind;
   /**
    * True while the "would you like to pay now?" reminder is on screen. The Order details panel waits for it, just
    * as it waits for the notice (owner, 2026-12-18): otherwise the details panel opens on top of the reminder, the
@@ -10,7 +13,7 @@ interface OrderConfirmFlowState {
    */
   isAdvanceReminderOpen: boolean;
   /** The order was just confirmed: the notice opens. */
-  start: (orderId: string) => void;
+  start: (orderId: string, orderKind?: ServiceKind) => void;
   close: () => void;
   setAdvanceReminderOpen: (isOpen: boolean) => void;
 }
@@ -22,8 +25,9 @@ interface OrderConfirmFlowState {
  */
 export const useOrderConfirmFlowStore = create<OrderConfirmFlowState>((set) => ({
   orderId: null,
+  orderKind: 'HOME',
   isAdvanceReminderOpen: false,
-  start: (orderId) => set({ orderId }),
+  start: (orderId, orderKind = 'HOME') => set({ orderId, orderKind }),
   close: () => set({ orderId: null }),
   setAdvanceReminderOpen: (isOpen) => set({ isAdvanceReminderOpen: isOpen }),
 }));

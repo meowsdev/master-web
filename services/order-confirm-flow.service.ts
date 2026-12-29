@@ -10,7 +10,10 @@ export interface OrderConfirmNotice {
   skipLabel: string;
   noticeTitle: string;
   noticeLead: string;
+  /** The points a Home & Field client agrees to. */
   points: string[];
+  /** The points a Digital client agrees to (owner, 2026-12-29): each kind has its own list. */
+  digitalPoints: string[];
   agreeLabel: string;
 }
 

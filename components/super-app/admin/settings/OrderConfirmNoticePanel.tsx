@@ -15,7 +15,8 @@ import { PointListEditor } from './PointListEditor';
  * runs. Switched off, a client sees neither.
  *
  * Only the lists are an admin's to write (owner, 2026-12-18): the points of the notice and what the client gets for
- * paying early. Headings, first lines, button labels and the amount asked for are fixed in the code, the same on
+ * paying early, and the notice has a list per kind of service (owner, 2026-12-29): Home & Field and Digital are
+ * written separately and each is shown on its own orders. Headings, first lines, button labels and the amount asked for are fixed in the code, the same on
  * every order, so there is nothing here to retype and nothing to get wrong.
  */
 export function OrderConfirmNoticePanel({ onClose }: { onClose: () => void }) {
@@ -72,8 +73,11 @@ function Editor({ saved, onSaved }: { saved: OrderConfirmSettings; onSaved: () =
       </Row>
 
       <Section title={t('1 · The notice')} hint={t('Opens on confirm. The order stands either way.')}>
-        <Field label={t('The points they agree to')}>
+        <Field label={t('Home & Field orders')}>
           <PointListEditor points={form.notice.points} onChange={(points) => set('points', points)} addLabel={t('Add a point')} />
+        </Field>
+        <Field label={t('Digital orders')}>
+          <PointListEditor points={form.notice.digitalPoints} onChange={(points) => set('digitalPoints', points)} addLabel={t('Add a point')} />
         </Field>
       </Section>
 

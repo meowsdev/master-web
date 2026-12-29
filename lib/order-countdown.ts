@@ -52,9 +52,18 @@ export function digitalDeadlineAt(order: Order): number | null {
   return Number.isNaN(endOfDay) ? null : endOfDay;
 }
 
-/** A digital order counts down from the moment it is placed; it stops when it is finished, cancelled or on hold. */
+/*
+ * A digital order counts down from the moment it is placed; it stops when it is finished, cancelled or on hold.
+ *
+ * A custom request being negotiated has no clock at all (owner, 2026-12-29): no price is agreed yet, so there is
+ * nothing to be late for. The countdown starts when the client accepts the partner's offer, which is also when
+ * the deadline on that offer becomes the order's.
+ */
 const isDigitalCounting = (order: Order) =>
-  order.orderStatus !== OrderStatus.COMPLETED && order.orderStatus !== OrderStatus.CANCELLED && !order.isOnHold;
+  order.orderStatus !== OrderStatus.COMPLETED &&
+  order.orderStatus !== OrderStatus.CANCELLED &&
+  !order.isOnHold &&
+  !order.isPricePending;
 
 const isRunning = (order: Order) => order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
 

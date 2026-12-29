@@ -1,6 +1,8 @@
 import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
 import { hasOpenRevision } from './partner/partner-order-filters';
 import { followUpState, isUnassignedHold, isUnservedHold } from '@/lib/follow-up';
+import { isDeliveredAwaitingAccept, isNegotiating } from '@/lib/digital-order';
+import { ORDER_STATUS_LABEL } from './order-history/order-status';
 
 /*
  * The order list's filter chips: the same for every role (client, partner, specialist, admin and other staff),
@@ -45,6 +47,19 @@ export const heldStatusLabel = (order: Order): { text: string; className: string
       : isHeld(order)
         ? { text: 'Hold', className: 'text-[#b7791f]' }
         : null;
+/**
+ * The one word an order's status reads as, wherever it is shown: the list row, the partner's info card and the
+ * details panel. Held first (Unserved / Unassigned / Hold), then a digital custom request still being
+ * negotiated, then digital work handed over and waiting to be accepted, then the order's own status.
+ */
+export const orderStatusBadge = (order: Order): { text: string; className: string } =>
+  heldStatusLabel(order) ??
+  (isNegotiating(order)
+    ? { text: 'Negotiating', className: 'text-[#b7791f]' }
+    : isDeliveredAwaitingAccept(order)
+      ? { text: 'Delivered', className: 'text-brand-blue' }
+      : ORDER_STATUS_LABEL[effectiveOrderStatus(order)]);
+
 /*
  * Staff see Unassigned first, right after All (owner, 2026-12-10): those orders are the ones waiting for the office
  * to act, and at the end of the row they sat off-screen behind the chip row's arrows.

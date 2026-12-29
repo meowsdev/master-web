@@ -46,7 +46,7 @@ export function useClientOrderTabSelection({ userId, activeService, dbServices, 
     }
     toast.success(`${translate('Order')} #${order.referenceCode} ${translate('placed')}`);
     // The order is saved; now the advance offer and the notice to agree to (owner, 2026-12-17).
-    startConfirmFlow(order.id);
+    startConfirmFlow(order.id, order.serviceKind);
   };
 
   // Opens the chat named in the address once, when the chat list has loaded. Until then the address is left alone.

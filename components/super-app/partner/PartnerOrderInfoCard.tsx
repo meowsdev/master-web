@@ -8,10 +8,8 @@ import { ReactNode } from 'react';
 import { Order } from '@/types/order.types';
 import { formatMessageTime, formatScheduleDate } from '../order-chat/order-labels';
 import { OrderDetailLine } from '../order-chat/OrderDetailLine';
-import { ORDER_STATUS_LABEL } from '../order-history/order-status';
-import { isDeliveredAwaitingAccept } from '@/lib/digital-order';
 import { partnerOrderTitle } from './partner-order-filters';
-import { effectiveOrderStatus, heldStatusLabel } from '../order-list-filters';
+import { orderStatusBadge } from '../order-list-filters';
 import { formatFollowUpAt, isUnassignedHold } from '@/lib/follow-up';
 import { CopyButton, PhoneCopyButton, isWholePhoneNumber } from '@/components/ui/CopyButton';
 
@@ -52,9 +50,7 @@ export function PartnerOrderInfoCard({ order, actions, showParties = false }: Pa
   const detail = order.bookingDetail;
   const client = order.client?.user;
   // A held order (an Unassigned one too) reads Hold, like its row, not the Pending underneath.
-  const status =
-    heldStatusLabel(order) ??
-    (isDeliveredAwaitingAccept(order) ? { text: 'Delivered', className: 'text-brand-blue' } : ORDER_STATUS_LABEL[effectiveOrderStatus(order)]);
+  const status = orderStatusBadge(order);
   // Staff's Unassigned order on hold: no partner and no visit day yet (chosen when it is sent on).
   const isUnassigned = isUnassignedHold(order);
   const [problemLine, ...surchargeLines] = detail?.priceBreakdown ?? [];
