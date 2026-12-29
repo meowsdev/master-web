@@ -6,6 +6,8 @@ import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { useOrderRevision } from '@/hooks/useOrderRevision';
 import { REVISION_WINDOW_DAYS } from '@/lib/revision';
+import { isDigital } from '@/lib/digital-order';
+import { workExamples } from '@/lib/work-examples';
 import { Order } from '@/types/order.types';
 
 /* "Send for revision": what is wrong, in a right-hand panel. Used by the client and by an admin. */
@@ -13,6 +15,12 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
   const t = useT();
   const [issue, setIssue] = useState('');
   const { request } = useOrderRevision(order.id);
+  /*
+   * What the panel says has to fit the work (owner, 2026-12-29). A logo is not under a 7-day service warranty and
+   * it never stopped cooling: digital work goes back to the partner to be redone, free of charge, and its example
+   * comes from the same one place as every other form's (lib/work-examples.ts).
+   */
+  const isDigitalWork = isDigital(order);
   const isReady = issue.trim().length >= 5 && !request.isPending;
 
   return (
@@ -24,7 +32,14 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
         }}
       >
         <p className="text-[13px] font-medium leading-relaxed text-muted">
-          {t('Inside the')} {REVISION_WINDOW_DAYS.toLocaleString('en-GB')}{t('-day service warranty the order goes back to the partner (re-touch / re-work). There is no new charge for it.')}
+          {isDigitalWork ? (
+            t('The work goes back to the partner to be done again. There is no new charge for it.')
+          ) : (
+            <>
+              {t('Inside the')} {REVISION_WINDOW_DAYS.toLocaleString('en-GB')}
+              {t('-day service warranty the order goes back to the partner (re-touch / re-work). There is no new charge for it.')}
+            </>
+          )}
         </p>
 
         <p className="mb-[6px] mt-[16px] text-[14px] font-semibold text-ink">{t('What is the problem?')}</p>
@@ -34,7 +49,7 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
             onChange={(event) => setIssue(event.target.value)}
             rows={5}
             maxLength={1000}
-            placeholder={t('e.g. the AC is not cooling again')}
+            placeholder={t(workExamples(order).revisionIssue)}
             className={`${fieldControlClass} resize-none`}
           />
         </div>

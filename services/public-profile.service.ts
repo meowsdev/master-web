@@ -24,6 +24,8 @@ export interface PublicProfile {
   areas: { districtId: number; upazilaId: number }[];
   /** A partner's level; null (or left out by an older backend) for everyone else. */
   level?: PartnerLevel | null;
+  /** Home & Field or Digital, for a partner: a digital one is shown no service area. Missing on an older backend. */
+  kind?: 'HOME' | 'DIGITAL' | null;
 }
 
 export const publicProfileService = {

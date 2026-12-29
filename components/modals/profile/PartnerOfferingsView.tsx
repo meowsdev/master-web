@@ -6,6 +6,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { catalogService } from '@/services/catalog.service';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { usePartnerAreas } from '@/hooks/usePartnerAreas';
+import { useMyPartnerKind } from '@/hooks/useMyPartnerKind';
 import { usePartnerSkills } from '@/hooks/usePartnerSkills';
 import { locationsService } from '@/services/locations.service';
 
@@ -137,6 +138,8 @@ export function PartnerOfferingsView({ userId }: { userId: string }) {
   const t = useT();
   const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
   const { data: areas, isLoading: isLoadingAreas } = usePartnerAreas(userId);
+  // A digital partner delivers online, so "where I work" is not theirs to answer (owner, 2026-12-29).
+  const isDigital = useMyPartnerKind(userId) === 'DIGITAL';
 
   const offered = useMemo<OfferedService[]>(() => {
     const ids = new Set((mySkills ?? []).map((skill) => skill.serviceId));
@@ -158,12 +161,19 @@ export function PartnerOfferingsView({ userId }: { userId: string }) {
         isLoading={isLoadingSkills}
         emptyText={t('No service chosen yet, so you get no new orders. Tap the edit icon to add.')}
       />
-      <ServiceAreasView
-        title={t('Where I work')}
-        areas={areas ?? []}
-        isLoading={isLoadingAreas}
-        emptyText={t('No area chosen yet, so you get no new orders. Tap the edit icon to add.')}
-      />
+      {isDigital ? (
+        <section className="w-full border-t border-line pt-[24px]">
+          <h4 className="text-[16px] font-semibold text-ink">{t('Where I work')}</h4>
+          <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">{t('A digital partner works online, so no area is needed: orders reach them from anywhere.')}</p>
+        </section>
+      ) : (
+        <ServiceAreasView
+          title={t('Where I work')}
+          areas={areas ?? []}
+          isLoading={isLoadingAreas}
+          emptyText={t('No area chosen yet, so you get no new orders. Tap the edit icon to add.')}
+        />
+      )}
     </>
   );
 }

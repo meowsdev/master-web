@@ -59,8 +59,11 @@ export function PartnerSections({
         <ModeratedReviewList reviews={partner.reviews} />
       </Section>
 
+      {/* A digital partner is not asked where they travel: the orders are delivered online (owner, 2026-12-29). */}
       <Section title={t('Areas served')}>
-        {partner.areas.length === 0 ? (
+        {partner.kind === 'DIGITAL' ? (
+          <p className="text-[14px] font-medium text-muted">{t('A digital partner works online, so no area is needed: orders reach them from anywhere.')}</p>
+        ) : partner.areas.length === 0 ? (
           <p className="text-[14px] font-medium text-[#d64545]">{t('No area chosen: this partner gets no new orders.')}</p>
         ) : (
           <p className="flex flex-wrap gap-[6px]">

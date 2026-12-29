@@ -65,6 +65,7 @@ export function AdminKycFillPanel({ adminId, memberId, onClose }: { adminId: str
           memberId={memberId}
           info={info}
           initialAreas={(member.partner?.areas ?? []).map(({ districtId, upazilaId, name }) => ({ districtId, upazilaId, name }))}
+          isDigital={member.partner?.kind === 'DIGITAL'}
           onDone={onClose}
         />
       )}
@@ -72,7 +73,22 @@ export function AdminKycFillPanel({ adminId, memberId, onClose }: { adminId: str
   );
 }
 
-function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: string; memberId: string; info: MemberKyc; initialAreas: PickedArea[]; onDone: () => void }) {
+function FillForm({
+  adminId,
+  memberId,
+  info,
+  initialAreas,
+  isDigital,
+  onDone,
+}: {
+  adminId: string;
+  memberId: string;
+  info: MemberKyc;
+  initialAreas: PickedArea[];
+  /** A digital partner takes orders from anywhere, so step 3 asks for no area (owner, 2026-12-29). */
+  isDigital: boolean;
+  onDone: () => void;
+}) {
   const t = useT();
   const queryClient = useQueryClient();
   const [draft, setDraftState] = useState<KycDraft>(() => draftFrom(info));
@@ -84,7 +100,8 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
   const termsQuery = useQuery({ queryKey: ['partner-terms-current'], queryFn: partnerTermsService.current, enabled: isReadingTerms, staleTime: 0 });
 
   // The same four steps, with the same per-step checks, as the partner's own form.
-  const missingByStep = kycMissingByStep(draft, areas.length > 0);
+  // Step 3 counts as done for a digital partner with no area at all: the server asks them for none either.
+  const missingByStep = kycMissingByStep(draft, isDigital || areas.length > 0);
   const isLast = draft.step === STEPS.length - 1;
 
   const verify = useMutation({
@@ -158,10 +175,14 @@ function FillForm({ adminId, memberId, info, initialAreas, onDone }: { adminId: 
         missingByStep={missingByStep}
         upload={(file) => partnerKycService.uploadForMember(memberId, file)}
         areasStep={
-          <>
-            <p className="mt-[4px] text-[12px] font-medium text-muted">{t('Choose the upazilas they will travel to for work. Only orders in that area go to them.')}</p>
-            <AdminAreaPicker areas={areas} onChange={setAreas} />
-          </>
+          isDigital ? (
+            <p className="mt-[4px] text-[12px] font-medium leading-relaxed text-muted">{t('A digital partner works online, so no area is needed: orders reach them from anywhere.')}</p>
+          ) : (
+            <>
+              <p className="mt-[4px] text-[12px] font-medium text-muted">{t('Choose the upazilas they will travel to for work. Only orders in that area go to them.')}</p>
+              <AdminAreaPicker areas={areas} onChange={setAreas} />
+            </>
+          )
         }
         onBack={() => setDraft({ step: draft.step - 1 })}
         onNext={() => {

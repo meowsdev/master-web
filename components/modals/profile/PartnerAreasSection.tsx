@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { usePartnerAreas, useSavePartnerAreas } from '@/hooks/usePartnerAreas';
+import { useMyPartnerKind } from '@/hooks/useMyPartnerKind';
 import { PartnerServiceArea } from '@/services/partner-areas.service';
+import { ServiceKind } from '@/types/catalog.types';
 import { useT } from '@/lib/i18n';
 
 const selectClass =
@@ -17,17 +19,24 @@ const selectClass =
  * In the verification form there is no button of its own: the step's Next saves the areas with everything else
  * (owner, 2026-12-29). `onSelectionChange` is what tells that form what is ticked, and `showSaveButton={false}`
  * takes the button away; Edit Profile passes neither and is unchanged.
+ *
+ * A digital partner is never asked this (owner, 2026-12-29): they deliver online, so orders reach them from
+ * anywhere and a list of upazilas would only mislead. `kind` says which they are; without it the account's own
+ * partner kind is looked up.
  */
 export function PartnerAreasSection({
   userId,
+  kind,
   showSaveButton = true,
   onSelectionChange,
 }: {
   userId: string;
+  kind?: ServiceKind;
   showSaveButton?: boolean;
   onSelectionChange?: (areas: PartnerServiceArea[]) => void;
 }) {
   const t = useT();
+  const myKind = useMyPartnerKind(userId, !kind);
   const { data: savedAreas, isLoading } = usePartnerAreas(userId);
   const save = useSavePartnerAreas(userId);
 
@@ -78,7 +87,17 @@ export function PartnerAreasSection({
     onSelectionChange?.([...selected].map(([upazilaId, district]) => ({ districtId: district, upazilaId })));
   }, [hasLoadedSaved, selected, onSelectionChange]);
 
+  const isDigital = (kind ?? myKind) === 'DIGITAL';
+
   const handleSave = () => save.mutate([...selected].map(([upazilaId, district]) => ({ districtId: district, upazilaId })));
+
+  if (isDigital)
+    return (
+      <section className="w-full border-t border-line pt-[24px]">
+        <h4 className="text-[16px] font-semibold text-ink">{t('Where I work')}</h4>
+        <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">{t('A digital partner works online, so no area is needed: orders reach them from anywhere.')}</p>
+      </section>
+    );
 
   return (
     <section className="w-full border-t border-line pt-[24px]">

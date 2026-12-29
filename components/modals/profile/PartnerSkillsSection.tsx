@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePartnerSkills, useSavePartnerSkills } from '@/hooks/usePartnerSkills';
+import { useMyPartnerKind } from '@/hooks/useMyPartnerKind';
 import { kindOf } from '@/components/super-app/ServiceKindTabs';
 import { catalogService } from '@/services/catalog.service';
-import { partnerKycService } from '@/services/partner-kyc.service';
 import { ServiceKind } from '@/types/catalog.types';
 import { Service } from '@/types/service.types';
 import { useLocalizedName, useT } from '@/lib/i18n';
@@ -47,13 +47,8 @@ export function PartnerSkillsSection({
   const l = useLocalizedName();
   const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
   // The kind of the account's own partner side, when the caller does not say which.
-  const { data: myKyc } = useQuery({
-    queryKey: ['partner-kyc', userId],
-    queryFn: () => partnerKycService.getMine().catch(() => null),
-    staleTime: 60_000,
-    enabled: !kind,
-  });
-  const shownKind = kind === 'ALL' ? undefined : (kind ?? myKyc?.kind);
+  const myKind = useMyPartnerKind(userId, !kind);
+  const shownKind = kind === 'ALL' ? undefined : (kind ?? myKind);
   const save = useSavePartnerSkills(userId);
   const { data: groups = [], isLoading: isLoadingGroups } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [], isLoading: isLoadingMains } = useQuery({

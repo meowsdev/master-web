@@ -40,8 +40,9 @@ export function OrderDetailCard({ order, onPayNow, onCancel, isCancelling }: Ord
   const detail = order.bookingDetail;
   const isWaiting = order.orderStatus === OrderStatus.PENDING;
   const isCancelled = order.orderStatus === OrderStatus.CANCELLED;
-  // Payment state is the backend's call (paymentStatus / dueAmount), never guessed on screen.
-  const isPaid = order.paymentStatus === PaymentStatus.PAID || Number(order.dueAmount) <= 0;
+  // What is owed is the amount due, not the payment status: a bill that grows after an order was settled (a
+  // revision priced higher, an approved extra charge) owes again, and has to be payable (owner, 2026-12-29).
+  const isPaid = Number(order.dueAmount) <= 0 || order.paymentStatus === PaymentStatus.REFUNDED;
   // An advance needs a partner on the job and an order that is not settled yet (the backend enforces the same).
   const canPayAdvance = order.orderStatus === OrderStatus.ACCEPTED || order.orderStatus === OrderStatus.IN_PROGRESS;
   /*

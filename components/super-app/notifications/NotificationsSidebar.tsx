@@ -1,8 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { useNotifications } from '@/hooks/useNotifications';
+import { ordersService } from '@/services/orders.service';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { User } from '@/types/auth.types';
@@ -10,7 +12,7 @@ import { AppNotification } from '@/types/notification.types';
 import { ClientSidebarTop } from '../ClientSidebarTop';
 import { SupportAvatar } from '../support/SupportAvatar';
 import { SidebarScroll } from '../SidebarList';
-import { useT } from '@/lib/i18n';
+import { translate, useT } from '@/lib/i18n';
 
 const ALL = 'All';
 const UNREAD = 'Unread';
@@ -49,6 +51,8 @@ export function NotificationsSidebar({
   const openPanel = useOrderPanelStore((state) => state.open);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState(ALL);
+  // The row being checked, so a second tap does not start the same thing twice.
+  const [openingId, setOpeningId] = useState<string | null>(null);
 
   const chipCounts = useMemo(
     () => ({
@@ -70,12 +74,26 @@ export function NotificationsSidebar({
    * A row goes where it is about (owner, 2026-12-29): one with an order opens that order, and a verification
    * request opens the waiting applications, which is what its own words tell staff to do by hand. A line with
    * nowhere to go is still marked read.
+   *
+   * The order is asked for first (owner, 2026-12-29). A notice outlives the order it is about: an offer another
+   * partner accepted is no longer this one's, and opening it left an empty chat with an empty panel beside it --
+   * the "invisible drawer". The server answers who may see an order, so a refusal says plainly that it is gone
+   * instead of opening nothing.
    */
-  const open = (item: AppNotification) => {
+  const open = async (item: AppNotification) => {
     if (!item.readAt) markRead.mutate(item.id);
     if (!item.orderId) {
       if (item.type === 'KYC') onOpenKycRequests?.();
       return;
+    }
+    setOpeningId(item.id);
+    try {
+      await ordersService.getOrderById(item.orderId);
+    } catch {
+      toast.info(translate('This order is not yours any more, so it cannot be opened.'));
+      return;
+    } finally {
+      setOpeningId(null);
     }
     onOpenOrderTab?.();
     selectOrder(user.id, item.orderId);
@@ -128,7 +146,8 @@ export function NotificationsSidebar({
           <button
             key={item.id}
             type="button"
-            onClick={() => open(item)}
+            onClick={() => void open(item)}
+            disabled={openingId === item.id}
             // The same 4px gap as the order rows, so a selected or hovered one is plainly its own row.
             className={`mb-[4px] flex w-full cursor-pointer items-start gap-[12px] rounded-[12px] p-[10px] text-left transition-colors hover:bg-surface ${
               item.orderId && openOrderId === item.orderId ? 'bg-surface' : item.readAt ? '' : 'bg-secondary/25'

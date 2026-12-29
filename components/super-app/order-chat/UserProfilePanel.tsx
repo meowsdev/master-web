@@ -88,7 +88,10 @@ export function UserProfilePanel({ viewerId, userId, onClose }: { viewerId: stri
           )}
 
           {offersWork && <OfferedServicesView title={t('Services')} services={offered} isLoading={false} emptyText={t('No service added yet.')} />}
-          {data.role === 'PARTNER' && <ServiceAreasView title={t('Service areas')} areas={data.areas} isLoading={false} emptyText={t('No service area added yet.')} />}
+          {/* A digital partner delivers online, so they have no area to show (owner, 2026-12-29). */}
+          {data.role === 'PARTNER' && data.kind !== 'DIGITAL' && (
+            <ServiceAreasView title={t('Service areas')} areas={data.areas} isLoading={false} emptyText={t('No service area added yet.')} />
+          )}
 
           {data.stats && (
             <section className="flex w-full flex-col gap-[12px] border-t border-line pt-[24px]">

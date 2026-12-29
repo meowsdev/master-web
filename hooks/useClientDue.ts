@@ -2,15 +2,7 @@
 
 import { useMemo } from 'react';
 import { useMyOrders } from './useMyOrders';
-import { Order, OrderStatus, PaymentStatus } from '@/types/order.types';
-
-/** An order still owes money: it has a price, it was not cancelled, and something of it is unpaid. */
-const isUnpaid = (order: Order) =>
-  !order.isPricePending &&
-  order.orderStatus !== OrderStatus.CANCELLED &&
-  order.paymentStatus !== PaymentStatus.PAID &&
-  order.paymentStatus !== PaymentStatus.REFUNDED &&
-  Number(order.dueAmount) > 0;
+import { hasMoneyDue } from '@/components/super-app/order-list-filters';
 
 /**
  * What the signed-in client owes, the way a partner sees their own due (owner, 2026-12-10): it appears the
@@ -21,7 +13,7 @@ const isUnpaid = (order: Order) =>
 export function useClientDue(userId: string | undefined) {
   const { data: orders, isLoading } = useMyOrders(userId);
   return useMemo(() => {
-    const unpaid = (orders ?? []).filter(isUnpaid);
+    const unpaid = (orders ?? []).filter(hasMoneyDue);
     return {
       orders: unpaid,
       dueAmount: unpaid.reduce((sum, order) => sum + Number(order.dueAmount), 0),

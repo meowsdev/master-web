@@ -107,10 +107,22 @@ const ACTIVE = ACTIVE_STATUSES;
  * different answer. The backend now refuses to complete an order with money due, so this covers the ones already
  * in that state.
  */
-export const isAwaitingPayment = (order: Order) =>
-  order.orderStatus === OrderStatus.COMPLETED &&
+export const isAwaitingPayment = (order: Order) => order.orderStatus === OrderStatus.COMPLETED && hasMoneyDue(order);
+
+/*
+ * Money is still owed on this order. What is owed is `dueAmount`, and nothing else (owner, 2026-12-29).
+ *
+ * It used to ask paymentStatus as well, and a bill that grew after it was settled -- a revision priced at ৳1000
+ * more, an approved extra charge -- left the order saying PAID while owing again. The client was then shown no
+ * due in their header and no Pay Now, with no way to pay what they had just accepted. The server marks such an
+ * order PARTIAL again now, and reading the amount keeps the orders already in that state payable.
+ *
+ * A refunded order owes nothing, and a cancelled one is not collected here (its money is settled by the cancel
+ * rules); an order with no price yet has no bill to owe.
+ */
+export const hasMoneyDue = (order: Order) =>
   !order.isPricePending &&
-  order.paymentStatus !== PaymentStatus.PAID &&
+  order.orderStatus !== OrderStatus.CANCELLED &&
   order.paymentStatus !== PaymentStatus.REFUNDED &&
   Number(order.dueAmount ?? 0) > 0;
 

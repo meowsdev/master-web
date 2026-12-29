@@ -103,6 +103,11 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
     onError: (error) => toast.error(apiErrorMessage(error, translate('It could not be saved, please try again.'))),
   });
 
+  /*
+   * "Submit again" only once one was really sent (owner, 2026-12-29): every step saves a draft, so a first-time
+   * applicant has a kyc row from step 1 onwards. Only `submittedAt` says they have applied before.
+   */
+  const hasAppliedBefore = Boolean(info.kyc?.submittedAt);
   const isDigital = kind === 'DIGITAL';
   const steps = stepsFor(kind);
   const { data: areas } = usePartnerAreas(userId, { enabled: !isDigital });
@@ -260,7 +265,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         onSave={() => saveDraft.mutate()}
         isSaving={saveDraft.isPending}
         isMovingOn={isMovingOn}
-        nextLabel={isLast ? (info.kyc ? t('Submit again') : t('Submit')) : t('Next')}
+        nextLabel={isLast ? (hasAppliedBefore ? t('Submit again') : t('Submit')) : t('Next')}
       />
     </>
   );
