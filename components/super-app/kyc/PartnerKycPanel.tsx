@@ -6,7 +6,9 @@ import { create } from 'zustand';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
-import { usePartnerAreas } from '@/hooks/usePartnerAreas';
+import { usePartnerAreas, useSavePartnerAreas } from '@/hooks/usePartnerAreas';
+import { useSavePartnerSkills } from '@/hooks/usePartnerSkills';
+import { PartnerServiceArea } from '@/services/partner-areas.service';
 import { KycGender, MyKyc, partnerKycService } from '@/services/partner-kyc.service';
 import type { ServiceKind } from '@/types/catalog.types';
 import { partnerTermsService } from '@/services/partner-terms.service';
@@ -107,14 +109,23 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
   const isDigital = kind === 'DIGITAL';
   const steps = stepsFor(kind);
   const { data: areas } = usePartnerAreas(userId, { enabled: !isDigital });
-  const hasServiceAreas = areas ? areas.length > 0 : info.hasServiceAreas;
+  /*
+   * Step 3's two pickers have no Save of their own here (owner, 2026-12-29): what is ticked is held while the step
+   * is open and saved by Next, like everything else on the form. Null = the step has not been opened yet, so what
+   * the server holds is what counts.
+   */
+  const [pickedAreas, setPickedAreas] = useState<PartnerServiceArea[] | null>(null);
+  const [pickedSkills, setPickedSkills] = useState<string[] | null>(null);
+  const saveAreas = useSavePartnerAreas(userId, { quiet: true });
+  const saveSkills = useSavePartnerSkills(userId, { quiet: true });
+  const hasServiceAreas = pickedAreas ? pickedAreas.length > 0 : areas ? areas.length > 0 : info.hasServiceAreas;
   // A digital partner ticks the services they can do, in place of the areas they travel to.
   const { data: savedSkills } = useQuery({
     queryKey: ['partner-my-skills', userId],
     queryFn: serviceAssigneeService.getMySkills,
     enabled: isDigital,
   });
-  const hasSkills = (savedSkills?.length ?? 0) > 0;
+  const hasSkills = pickedSkills ? pickedSkills.length > 0 : (savedSkills?.length ?? 0) > 0;
   const [isReadingTerms, setIsReadingTerms] = useState(false);
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   // The terms in force, fetched when they are about to be read (an admin may have changed them).
@@ -139,6 +150,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         upazilaId: draft.upazilaId!,
         addressDetail: draft.addressDetail.trim(),
         nidNumber: draft.nidNumber.replace(/\s/g, ''),
+        organizationName: draft.organizationName.trim(),
         nidFrontKey: draft.nidFrontKey,
         nidBackKey: draft.nidBackKey,
         selfieKey: draft.selfieKey,
@@ -176,6 +188,34 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
   });
 
   /*
+   * Next: what this step holds is kept before the next one opens, so nothing is lost if the panel is closed there.
+   * On step 3 that includes the work areas and the services ticked on it, which is why those pickers have no Save
+   * of their own (owner, 2026-12-29). A save that fails stays on the step, with the reason already shown.
+   */
+  const [isMovingOn, setIsMovingOn] = useState(false);
+  const goNext = async () => {
+    if (isLast) {
+      // Not sent yet: the terms come first, read and accepted every time.
+      setHasAcceptedTerms(false);
+      setIsReadingTerms(true);
+      return;
+    }
+    setIsMovingOn(true);
+    try {
+      if (draft.step === 2) {
+        if (!isDigital && pickedAreas) await saveAreas.mutateAsync(pickedAreas);
+        if (pickedSkills) await saveSkills.mutateAsync(pickedSkills);
+      }
+      await saveDraft.mutateAsync();
+      setDraft({ step: draft.step + 1 });
+    } catch {
+      // The failed save has already said what went wrong; the step stays open to try again.
+    } finally {
+      setIsMovingOn(false);
+    }
+  };
+
+  /*
    * After step 4: the partner terms, not a numbered step. Only the text, read through, then "I have read and
    * accept" and Submit & Confirm, which is what actually sends the verification.
    */
@@ -201,21 +241,21 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         {t('Step')} {STEP_NUMBERS[draft.step]}: {t(steps[draft.step])}
       </h3>
       {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
-      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} isMine />}
+      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} isMine accountPhoto={info.accountPhoto ?? null} />}
       {draft.step === 2 && (
         <>
           {/* Home & Field or Digital: everything before this step is the same for both (owner, 2026-12-17). */}
           <PartnerKindTabs kind={kind} isChanging={changeKind.isPending} onChange={(next) => changeKind.mutate(next)} />
           {isDigital ? (
-            <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} />
+            <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} onSkillsChange={setPickedSkills} />
           ) : (
             <>
               <div className="mt-[8px]">
-                <PartnerAreasSection userId={userId} />
+                <PartnerAreasSection userId={userId} showSaveButton={false} onSelectionChange={setPickedAreas} />
               </div>
-              {/* And what they can do, Home & Field categories only (owner, 2026-12-12). It saves on its own
-                  button, like the areas above it. */}
-              <PartnerSkillsSection userId={userId} kind="HOME" />
+              {/* And what they can do, Home & Field categories only (owner, 2026-12-12). Neither has a Save of
+                  its own: Next saves both with the rest of the form. */}
+              <PartnerSkillsSection userId={userId} kind="HOME" showSaveButton={false} onSelectionChange={setPickedSkills} />
             </>
           )}
         </>
@@ -238,20 +278,11 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
         </button>
         <button
           type="button"
-          disabled={missing.length > 0}
-          onClick={() => {
-            // Moving on keeps this step too, so nothing is lost if they close the panel on the next one.
-            if (!isLast) {
-              saveDraft.mutate();
-              return setDraft({ step: draft.step + 1 });
-            }
-            // Not sent yet: the terms come first, read and accepted every time.
-            setHasAcceptedTerms(false);
-            setIsReadingTerms(true);
-          }}
+          disabled={missing.length > 0 || isMovingOn}
+          onClick={() => void goNext()}
           className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
         >
-          {isLast ? (info.kyc ? t('Submit again') : t('Submit')) : t('Next')}
+          {isMovingOn ? t('Saving...') : isLast ? (info.kyc ? t('Submit again') : t('Submit')) : t('Next')}
         </button>
       </div>
       {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed:')} {missing.map((item) => t(item)).join(', ')}</p>}

@@ -12,7 +12,18 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { KycDraft, MAX_LINKS } from '../kyc-draft';
 
 /* Step 3, digital partners only: what they are good at and the proof of it, in place of the areas they travel to. */
-export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string; draft: KycDraft; setDraft: (change: Partial<KycDraft>) => void }) {
+export function DigitalSkillsStep({
+  userId,
+  draft,
+  setDraft,
+  onSkillsChange,
+}: {
+  userId: string;
+  draft: KycDraft;
+  setDraft: (change: Partial<KycDraft>) => void;
+  /** What is ticked right now: the form's Next saves it, so the picker has no Save of its own (owner, 2026-12-29). */
+  onSkillsChange?: (serviceIds: string[]) => void;
+}) {
   const t = useT();
   const [isUploadingCv, setIsUploadingCv] = useState(false);
 
@@ -54,7 +65,7 @@ export function DigitalSkillsStep({ userId, draft, setDraft }: { userId: string;
       {/* The same picker as Edit Profile, showing digital categories only (owner, 2026-12-12). It saves on its
           own button, like the work areas of a Home & Field partner. */}
       <div className="mt-[4px]">
-        <PartnerSkillsSection userId={userId} kind="DIGITAL" />
+        <PartnerSkillsSection userId={userId} kind="DIGITAL" showSaveButton={false} onSelectionChange={onSkillsChange} />
       </div>
 
       <OrderField icon={Briefcase01Icon}>

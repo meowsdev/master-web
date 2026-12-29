@@ -8,6 +8,7 @@ import { WelcomeSlide, youTubeIdOf } from '@/services/welcome-banner.service';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AppStoreBadge, GooglePlayBadge } from './StoreBadges';
 import { useT } from '@/lib/i18n';
+import { useExclusiveMedia, useExclusivePlayback } from '@/lib/single-playback';
 
 /** How long a picture stays (and an audio slide nobody played). A video stays until it ends. */
 const IMAGE_MS = 4000;
@@ -195,8 +196,12 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
   // The video slide whose first frame has arrived; until then (no cover picture) its place is a skeleton.
   const [videoReadyId, setVideoReadyId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  // One sound at a time (lib/single-playback). A banner video plays muted, so it takes the sound only once the
+  // visitor turns it on; anything else starting puts it back to muted instead of stopping the banner.
+  const audioExclusive = useExclusiveMedia(audioRef);
   const position = index % slides.length;
   const current = slides[position];
+  useExclusivePlayback(!isMuted && current.kind === 'VIDEO', () => setIsMuted(true));
   const goTo = (to: number) => {
     setIsAudioPlaying(false);
     setIndex(((to % slides.length) + slides.length) % slides.length);
@@ -272,7 +277,23 @@ export function WelcomeSlides({ slides }: { slides: WelcomeSlide[] }) {
               />
             )}
             {slide.kind === 'AUDIO' && isActive && (
-              <audio ref={audioRef} src={uploadedFileSrc(slide.url)} preload="metadata" onPlay={() => setIsAudioPlaying(true)} onPause={() => setIsAudioPlaying(false)} onEnded={next} />
+              <audio
+                ref={audioRef}
+                src={uploadedFileSrc(slide.url)}
+                preload="metadata"
+                onPlay={() => {
+                  audioExclusive.onPlay();
+                  setIsAudioPlaying(true);
+                }}
+                onPause={() => {
+                  audioExclusive.onPause();
+                  setIsAudioPlaying(false);
+                }}
+                onEnded={() => {
+                  audioExclusive.onEnded();
+                  next();
+                }}
+              />
             )}
           </div>
         );

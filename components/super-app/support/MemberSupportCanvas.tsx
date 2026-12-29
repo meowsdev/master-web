@@ -12,7 +12,7 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
 import { SupportChatWindow } from './SupportChatWindow';
 import { SupportAvatar } from './SupportAvatar';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { supportIdentity } from '@/lib/support-identity';
+import { useSupportIdentity } from '@/lib/support-identity';
 import { useT } from '@/lib/i18n';
 
 /** Wide screens have room for the chat and the drawer side by side; on a phone the drawer would cover the chat. */
@@ -103,7 +103,7 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
    * What the Support chat calls itself: only the picture, head and sub-head an admin sets in Settings > Support
    * (owner, 2026-12-18). The company profile is a separate identity and never stands in for it.
    */
-  const support = supportIdentity(company);
+  const support = useSupportIdentity(company);
 
   // The drawer itself is CompanyProfilePanel (app/page.tsx), shared with the guest's logo.
   return (
@@ -123,6 +123,9 @@ export function MemberSupportCanvas({ userId, onBack, onRequireAuth, onOpenOrder
           <Skeleton className="size-[36px] shrink-0 rounded-full" />
         )
       }
+      // Support's voice messages wear the Support picture an admin set; mine wear my own.
+      otherPhoto={support.logoUrl}
+      otherName={support.name}
       isViewerSupport={false}
       onBack={onBack}
       onOpenProfile={() => openPanel(null, 'companyProfile')}

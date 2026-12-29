@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
 import { usePartnerAreas, useSavePartnerAreas } from '@/hooks/usePartnerAreas';
+import { PartnerServiceArea } from '@/services/partner-areas.service';
 import { useT } from '@/lib/i18n';
 
 const selectClass =
@@ -12,8 +13,20 @@ const selectClass =
  * "Where I work": the upazilas where this partner takes orders. A new order is offered to the partners of its
  * upazila first, then of its district, so a partner with no area gets no new orders at all. It lives inside
  * Edit Profile and saves on its own button.
+ *
+ * In the verification form there is no button of its own: the step's Next saves the areas with everything else
+ * (owner, 2026-12-29). `onSelectionChange` is what tells that form what is ticked, and `showSaveButton={false}`
+ * takes the button away; Edit Profile passes neither and is unchanged.
  */
-export function PartnerAreasSection({ userId }: { userId: string }) {
+export function PartnerAreasSection({
+  userId,
+  showSaveButton = true,
+  onSelectionChange,
+}: {
+  userId: string;
+  showSaveButton?: boolean;
+  onSelectionChange?: (areas: PartnerServiceArea[]) => void;
+}) {
   const t = useT();
   const { data: savedAreas, isLoading } = usePartnerAreas(userId);
   const save = useSavePartnerAreas(userId);
@@ -57,6 +70,13 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
       return next;
     });
   };
+
+  // What is ticked right now, for a form that saves it with its own button. Only once the saved areas are in, or
+  // the form would be told "nothing chosen" while they are still loading.
+  useEffect(() => {
+    if (!hasLoadedSaved) return;
+    onSelectionChange?.([...selected].map(([upazilaId, district]) => ({ districtId: district, upazilaId })));
+  }, [hasLoadedSaved, selected, onSelectionChange]);
 
   const handleSave = () => save.mutate([...selected].map(([upazilaId, district]) => ({ districtId: district, upazilaId })));
 
@@ -106,14 +126,16 @@ export function PartnerAreasSection({ userId }: { userId: string }) {
 
       <div className="mt-[16px] flex items-center justify-between gap-[12px]">
         <span className="text-[13px] font-semibold text-ink">{selected.size === 0 ? 'No area chosen yet' : `${selected.size} upazila(s) in ${countsByDistrict.size} district(s)`}</span>
-        <button
-          type="button"
-          disabled={isLoading || save.isPending}
-          onClick={handleSave}
-          className="h-[38px] cursor-pointer rounded-[8px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
-        >
-          {save.isPending ? t('Saving...') : t('Save areas')}
-        </button>
+        {showSaveButton && (
+          <button
+            type="button"
+            disabled={isLoading || save.isPending}
+            onClick={handleSave}
+            className="h-[38px] cursor-pointer rounded-[8px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+          >
+            {save.isPending ? t('Saving...') : t('Save areas')}
+          </button>
+        )}
       </div>
     </section>
   );

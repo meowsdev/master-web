@@ -7,7 +7,7 @@ import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/com
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
-import { supportIdentity } from '@/lib/support-identity';
+import { useSupportIdentity } from '@/lib/support-identity';
 
 interface SupportChatRowProps {
   /** null for a visitor who is not logged in: the row shows, with no messages or unread count. */
@@ -40,7 +40,7 @@ export function SupportChatRow({ userId, isActive, onOpen }: SupportChatRowProps
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
-  const identity = supportIdentity(company);
+  const identity = useSupportIdentity(company);
   const logoUrl = identity.logoUrl;
 
   return (

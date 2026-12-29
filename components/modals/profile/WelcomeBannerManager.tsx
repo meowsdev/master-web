@@ -8,6 +8,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Delete02Icon, MusicNote01Icon, YoutubeIcon } from '@hugeicons/core-free-icons';
 import { compressImage } from '@/lib/image-compress';
 import { uploadedFileSrc } from '@/lib/voice-message';
+import { useExclusiveMedia } from '@/lib/single-playback';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import {
   ADMIN_WELCOME_SLIDES_QUERY_KEY,
@@ -32,6 +33,22 @@ const errorMessage = (err: unknown, fallback: string) => {
 const kindOf = (file: File): WelcomeSlideKind | null => (file.type.startsWith('image/') ? 'IMAGE' : file.type.startsWith('video/') ? 'VIDEO' : file.type.startsWith('audio/') ? 'AUDIO' : null);
 /** YouTube's own still for a video, so an admin sees which video a link is. */
 const youTubeThumb = (id: string) => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+
+/*
+ * A slide's own player in the list. Both join the app's one-sound-at-a-time rule (lib/single-playback), so an admin
+ * checking slide after slide never ends up with two of them talking over each other.
+ */
+function SlidePreviewVideo({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const exclusive = useExclusiveMedia(ref);
+  return <video ref={ref} src={src} muted playsInline preload="metadata" controls {...exclusive} className="size-full object-cover" />;
+}
+
+function SlidePreviewAudio({ src }: { src: string }) {
+  const ref = useRef<HTMLAudioElement>(null);
+  const exclusive = useExclusiveMedia(ref);
+  return <audio ref={ref} src={src} controls preload="none" {...exclusive} className="w-full" />;
+}
 
 /** A picture is shrunk in the browser first (like chat photos); a failed shrink sends the original. */
 async function shrunk(file: File): Promise<File> {
@@ -215,7 +232,7 @@ export function WelcomeBannerManager() {
                     </span>
                   </a>
                 ) : slide.kind === 'VIDEO' ? (
-                  <video src={uploadedFileSrc(slide.url)} muted playsInline preload="metadata" controls className="size-full object-cover" />
+                  <SlidePreviewVideo src={uploadedFileSrc(slide.url)} />
                 ) : picture ? (
                   // eslint-disable-next-line @next/next/no-img-element -- banner files come from the backend's uploads folder
                   <img src={uploadedFileSrc(picture)} alt="" className="size-full object-cover" />
@@ -228,7 +245,7 @@ export function WelcomeBannerManager() {
                   {isShown ? t('Shown') : t('Hidden')}
                 </span>
               </div>
-              {slide.kind === 'AUDIO' && <audio src={uploadedFileSrc(slide.url)} controls preload="none" className="w-full" />}
+              {slide.kind === 'AUDIO' && <SlidePreviewAudio src={uploadedFileSrc(slide.url)} />}
               <div className="flex items-center justify-between px-[10px] py-[6px]">
                 <span className="text-[12px] font-semibold text-muted">
                   {KIND_LABEL[slide.kind]} · {new Date(slide.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}

@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { COUNT_UP_STEP_MS, CountUp } from '@/components/ui/CountUp';
 import { PAGER_DOT_ACTIVE, PAGER_DOT_ACTIVE_STYLE, PAGER_DOT_IDLE } from '../pager-dot';
 import { useT } from '@/lib/i18n';
+import { useExclusivePlayback } from '@/lib/single-playback';
 
 /*
  * The showcase sections of the company's Support drawer, each shown only once an admin has filled it. CompanyInfoView
@@ -137,9 +138,14 @@ const playButton = (
  * A video as a picture with a play button. A YouTube link (copied from the address bar or Share: watch, youtu.be,
  * shorts, with or without &t= / &list=) plays right here in the drawer once pressed; any other link (Facebook,
  * Drive...) opens in a new tab, since those sites do not allow playing inside another app.
+ *
+ * Only one of them plays: pressing play on a second video closes the first, so two voices are never heard at once.
  */
 export function VideoCard({ url, label, className = 'aspect-[16/9]' }: { url: string; label: string; className?: string }) {
   const [isPlaying, setIsPlaying] = useState(false);
+  // One sound at a time (lib/single-playback): starting another video or a voice message puts this one back to its
+  // picture. YouTube's player is inside an iframe we cannot pause from here, so closing it is how it stops.
+  useExclusivePlayback(isPlaying, () => setIsPlaying(false));
   const id = youtubeId(url);
   const thumbnail = videoThumbnail(url);
 

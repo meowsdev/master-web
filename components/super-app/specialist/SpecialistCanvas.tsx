@@ -3,7 +3,6 @@
 import { useSpecialistOrders, useSpecialistStatusUpdate } from '@/hooks/useSpecialistOrders';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { ChatEmptyHeader } from '../ChatEmptyHeader';
-import { SwitchOption } from '../switch-account/useSwitchAccount';
 import { PartnerOrderWorkspace } from '../partner/PartnerOrderWorkspace';
 import { useT } from '@/lib/i18n';
 
@@ -12,8 +11,6 @@ interface SpecialistCanvasProps {
   onBack: () => void;
   onSwitchAccount?: () => void;
   /** Switch Account's dropdown: Switch to Partner / Switch to Client. */
-  switchOptions?: SwitchOption[] | null;
-  onChooseSwitch?: (option: SwitchOption) => void;
   onStartCall: (type: 'voice' | 'video') => void;
 }
 
@@ -22,7 +19,7 @@ interface SpecialistCanvasProps {
  * same screen as a partner's (details, extra charges, payment, chat, finish work); only assigning a worker and
  * rating the client are left out, and the backend refuses a specialist those anyway.
  */
-export function SpecialistCanvas({ userId, onBack, onSwitchAccount, switchOptions, onChooseSwitch, onStartCall }: SpecialistCanvasProps) {
+export function SpecialistCanvas({ userId, onBack, onSwitchAccount, onStartCall }: SpecialistCanvasProps) {
   const t = useT();
   const { data: orders = [] } = useSpecialistOrders(userId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
@@ -33,7 +30,7 @@ export function SpecialistCanvas({ userId, onBack, onSwitchAccount, switchOption
   if (!order) {
     return (
       <>
-        <ChatEmptyHeader onSwitchAccount={onSwitchAccount} switchOptions={switchOptions} onChooseSwitch={onChooseSwitch} menuItems={[]} />
+        <ChatEmptyHeader onSwitchAccount={onSwitchAccount} menuItems={[]} />
         <div className="flex flex-1 items-center justify-center bg-surface text-[14px] font-medium text-muted">{t('Choose a job to see its details.')}</div>
       </>
     );

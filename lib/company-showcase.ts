@@ -56,7 +56,14 @@ export interface CompanyShowcase {
    * The Support chat's own face for a member (owner, 2026-12-12): the picture, the headline and the sub-head a
    * client, partner or specialist sees. Empty = the company profile's logo, name and tagline, as before.
    */
-  support: { name: string; tagline: string; logoUrl: string | null };
+  support: {
+    name: string;
+    tagline: string;
+    /** The same head and sub-head in Bangla (owner, 2026-12-29); empty = the English one is shown in both. */
+    nameBn: string;
+    taglineBn: string;
+    logoUrl: string | null;
+  };
   hotline: { text: string; phone: string | null };
   /** Social media pages: small icons beside the logo; a network without a link is not shown. */
   social: Record<SocialNetwork, string | null>;
@@ -65,7 +72,18 @@ export interface CompanyShowcase {
    * wording), its background (#RRGGBB; null = white) and its picture (an upload; null = the standard icon). An admin
    * edits it from the card itself.
    */
-  customCard: { title: string; subtitle: string; color: string | null; iconUrl: string | null };
+  customCard: {
+    title: string;
+    subtitle: string;
+    /**
+     * The same two lines in Bangla (owner, 2026-12-29). The reader's language decides which pair the card shows;
+     * an empty Bangla line falls back to the English one, so a card written in one language is never blank.
+     */
+    titleBn: string;
+    subtitleBn: string;
+    color: string | null;
+    iconUrl: string | null;
+  };
 }
 
 /** The networks an admin may link, in the order their icons show (the backend keeps the same list). */
@@ -79,16 +97,36 @@ export const SHOWCASE_LIMITS = { stats: 4, whyUs: 6, steps: 5, stories: 10 } as 
 /** How long the Support chat's headline and sub-head may be (the backend cuts to the same lengths). */
 export const SUPPORT_LIMITS = { name: 60, tagline: 120 } as const;
 
+/**
+ * How long each line of the showcase may be. The same numbers as the backend's `SHOWCASE_TEXT_LIMITS`, which cuts
+ * anything longer while saving: the editor shows them as a counter so a typed line is never cut without warning
+ * (owner, 2026-12-29). One Bangla sentence takes two to three times the characters an English one does.
+ */
+export const SHOWCASE_TEXT_LIMITS = {
+  statValue: 20,
+  statLabel: 60,
+  /** The heading of a section (Why us, How it works, What clients say, Download the app). */
+  heading: 120,
+  whyUsItem: 120,
+  stepTitle: 90,
+  stepText: 300,
+  storyQuote: 500,
+  storyName: 60,
+  storyRole: 80,
+  appText: 200,
+  hotlineText: 160,
+} as const;
+
 export const EMPTY_SHOWCASE: CompanyShowcase = {
   stats: [],
   whyUs: { title: '', items: [], imageUrl: null },
   howItWorks: { title: '', steps: [], videoUrl: null },
   stories: { title: '', items: [] },
   app: { title: '', text: '', playStoreUrl: null, appStoreUrl: null },
-  support: { name: '', tagline: '', logoUrl: null },
+  support: { name: '', tagline: '', nameBn: '', taglineBn: '', logoUrl: null },
   hotline: { text: '', phone: null },
   social: EMPTY_SOCIAL,
-  customCard: { title: '', subtitle: '', color: null, iconUrl: null },
+  customCard: { title: '', subtitle: '', titleBn: '', subtitleBn: '', color: null, iconUrl: null },
 };
 
 /** A saved showcase, or the empty one (older backend, nothing saved yet), always with every section present. */

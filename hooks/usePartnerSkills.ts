@@ -17,7 +17,9 @@ export function usePartnerSkills(userId: string) {
   return { services: services.data ?? [], mySkills: mySkills.data, isLoading: services.isLoading || mySkills.isLoading };
 }
 
-export function useSavePartnerSkills(userId: string) {
+/** `quiet`: the caller says it was saved (the verification form's Next saves several things at once). A service
+ *  that could not be saved is still reported, quiet or not. */
+export function useSavePartnerSkills(userId: string, { quiet = false }: { quiet?: boolean } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (serviceIds: string[]) => serviceAssigneeService.syncMySkills(serviceIds),
@@ -32,7 +34,7 @@ export function useSavePartnerSkills(userId: string) {
         toast.warning(`${translate('Saved')} ${saved.length} ${translate('service(s).')} ${skipped} ${translate('could not be saved because they were removed or turned off. Please check your list again.')}`);
         return;
       }
-      toast.success(`${translate('Saved: you will get new orders for')} ${saved.length} ${translate('service(s)')}`);
+      if (!quiet) toast.success(`${translate('Saved: you will get new orders for')} ${saved.length} ${translate('service(s)')}`);
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

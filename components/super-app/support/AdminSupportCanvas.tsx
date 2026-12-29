@@ -77,6 +77,9 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
       titleMark={<MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} isLoggedIn={member.isLoggedIn} />}
       subtitle={member.roleLabel}
       avatar={<SupportAvatar name={member.name} photo={member.photo} sizeClass="size-[36px]" isOnline={member.isOnline ?? false} />}
+      // Their voice messages wear their own picture; mine wear mine.
+      otherPhoto={member.photo}
+      otherName={member.name}
       isViewerSupport
       // Admin and manager may take a thread from the staff member handling it.
       canTakeOver={viewerRole === 'ADMIN' || viewerRole === 'MANAGER'}

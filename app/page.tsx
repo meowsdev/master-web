@@ -50,7 +50,6 @@ import { UserProfilePanel } from '@/components/super-app/order-chat/UserProfileP
 import { CompanyProfilePanel } from '@/components/super-app/support/CompanyProfilePanel';
 import { PartnerKycPanel } from '@/components/super-app/kyc/PartnerKycPanel';
 import { PartnerTermsGate } from '@/components/super-app/kyc/PartnerTermsGate';
-import { SwitchAccountDialog } from '@/components/super-app/switch-account/SwitchAccountDialog';
 import { AreaNotCoveredDialog } from '@/components/super-app/AreaNotCoveredDialog';
 import { useSwitchAccount } from '@/components/super-app/switch-account/useSwitchAccount';
 import { isStaffRole } from '@/lib/roles';
@@ -276,8 +275,8 @@ export default function SuperAppPage() {
     setCompanyInfoRequest((count) => count + 1);
   };
 
-  // Switch Account: client ⇄ partner on the same number, or "become a partner?" → KYC. After a switch the
-  // whole app is on the other side, so it starts again from home.
+  // Switch Account: one press, no question. The server says which sides this number has (useSwitchAccount); with
+  // no partner side yet the press opens the KYC. After a switch the whole app is on the other side: home again.
   const switchAccount = useSwitchAccount({
     user,
     onSwitched: (me) => {
@@ -414,8 +413,6 @@ export default function SuperAppPage() {
         selectedOrderId={selectedOrderId}
         onSelectOrderTab={selectOrderTab}
         onSwitchAccount={switchAccount.start}
-        switchOptions={switchAccount.options}
-        onChooseSwitch={(option) => void switchAccount.choose(option)}
         handleLogout={handleLogout}
         isDarkMode={isDarkMode}
         user={user}
@@ -479,18 +476,6 @@ export default function SuperAppPage() {
       {isMessageSeenOpen && <MessageSeenPanel onClose={() => useOrderPanelStore.getState().close()} />}
       {/* A verified partner accepts newly published partner terms once, before carrying on. */}
       {user && activeRole === 'PARTNER' && <PartnerTermsGate userId={user.id} />}
-      {switchAccount.prompt && (
-        <SwitchAccountDialog
-          prompt={switchAccount.prompt}
-          isBusy={switchAccount.isBusy}
-          onConfirm={switchAccount.confirm}
-          onCancel={switchAccount.cancel}
-          options={switchAccount.options ?? []}
-          onChoose={(option) => void switchAccount.choose(option)}
-          isSpecialist={Boolean(user && (user.role === UserRole.SPECIALIST || user.availableRoles?.includes(UserRole.SPECIALIST)))}
-        />
-      )}
-
       {/* An order no partner could take: the area is not covered yet, the request was kept. */}
       <AreaNotCoveredDialog />
 

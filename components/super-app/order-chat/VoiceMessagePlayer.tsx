@@ -6,9 +6,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Mic01Icon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons';
 import { avatarTone } from '@/lib/avatar-tone';
 import { formatVoiceTime, readVoiceUrl } from '@/lib/voice-message';
-
-/** Only one voice message plays at a time, as in WhatsApp: starting one pauses the one before. */
-let playing: HTMLAudioElement | null = null;
+import { useExclusiveMedia } from '@/lib/single-playback';
 
 const BAR_COUNT = 38;
 
@@ -59,13 +57,12 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
   // The sender's count; else what the browser reads once it loads (not for Chrome's webm, which says Infinity).
   const [loadedLength, setLoadedLength] = useState(0);
   const bars = useMemo(() => barsFor(src), [src]);
+  // One sound at a time in the whole app: starting this stops the voice message, video or banner that was playing.
+  const exclusive = useExclusiveMedia(audioRef);
 
   useEffect(() => {
     const audio = audioRef.current;
-    return () => {
-      if (audio && playing === audio) playing = null;
-      audio?.pause();
-    };
+    return () => audio?.pause();
   }, []);
 
   const length = seconds || loadedLength;
@@ -78,8 +75,6 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
       audio.pause();
       return;
     }
-    if (playing && playing !== audio) playing.pause();
-    playing = audio;
     setWasPlayed(true);
     audio.play().catch(() => setHasFailed(true));
   };
@@ -106,9 +101,16 @@ export function VoiceMessagePlayer({ fileUrl, senderPhoto, senderName, senderId,
         ref={audioRef}
         src={src}
         preload="none"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => {
+          exclusive.onPlay();
+          setIsPlaying(true);
+        }}
+        onPause={() => {
+          exclusive.onPause();
+          setIsPlaying(false);
+        }}
         onEnded={() => {
+          exclusive.onEnded();
           setIsPlaying(false);
           setPosition(0);
         }}

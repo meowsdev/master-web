@@ -27,6 +27,8 @@ export interface PartnerKyc {
   addressDetail: string | null;
   nidNumber: string | null;
   tradeLicenseNo: string | null;
+  /** The company or organisation the partner owns or runs. Null on a verification sent before it was asked for. */
+  organizationName: string | null;
   nidFrontUrl: string | null;
   nidBackUrl: string | null;
   selfieUrl: string | null;
@@ -50,6 +52,7 @@ export interface KycDraftBody {
   addressDetail?: string;
   nidNumber?: string;
   tradeLicenseNo?: string;
+  organizationName?: string;
   nidFrontKey?: string;
   nidBackKey?: string;
   selfieKey?: string;
@@ -83,6 +86,15 @@ export interface MyKyc {
   accountName: string | null;
   /** The login number, to start the form's phone field with. */
   accountPhone: string | null;
+  /**
+   * What the account already holds, so a client applying to be a partner does not fill in what they have given
+   * once (owner, 2026-12-29). The form uses each of these only where it is still empty. Missing on an older
+   * backend, and then the form simply starts empty, as before.
+   */
+  accountDistrictId?: number | null;
+  accountUpazilaId?: number | null;
+  accountAddress?: string | null;
+  accountPhoto?: string | null;
 }
 
 export interface MemberKyc extends Omit<MyKyc, 'hasServiceAreas' | 'accountPhone'> {
@@ -99,6 +111,8 @@ export interface SubmitKycRequest {
   upazilaId: number;
   addressDetail: string;
   nidNumber: string;
+  /** The company or organisation they own or run: the server refuses a send without one. */
+  organizationName: string;
   nidFrontKey: string;
   nidBackKey: string;
   selfieKey: string;
@@ -152,6 +166,9 @@ export const partnerKycService = {
     body.append('file', await shrinkImageFile(file, 'document'));
     return (await apiClient.post<{ key: string }>('/partner-kyc/me/documents', body, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
   },
+
+  /** "Your photo" taken from the picture already on the account: the server copies it and returns its key. */
+  photoFromProfilePicture: async () => (await apiClient.post<{ key: string }>('/partner-kyc/me/documents/from-profile-photo')).data,
 
   submit: async (request: SubmitKycRequest) => (await apiClient.put<MyKyc>('/partner-kyc/me', request)).data,
 

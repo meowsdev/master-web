@@ -15,13 +15,14 @@ export function usePartnerAreas(userId: string, { enabled = true }: { enabled?: 
   });
 }
 
-export function useSavePartnerAreas(userId: string) {
+/** `quiet`: the caller says it was saved (the verification form's Next saves several things at once). */
+export function useSavePartnerAreas(userId: string, { quiet = false }: { quiet?: boolean } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (areas: PartnerServiceArea[]) => partnerAreasService.saveMyAreas(areas),
     onSuccess: (saved) => {
       queryClient.setQueryData(['partner-areas', userId], saved);
-      toast.success(translate('Your areas are saved'));
+      if (!quiet) toast.success(translate('Your areas are saved'));
     },
     onError: (error: unknown) => {
       const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

@@ -13,7 +13,7 @@ import { getPostAuthRedirectPath } from '@/lib/safe-redirect';
 import { AuthDrawerShell, AuthPrimaryButton, authLinkClass } from '@/components/modals/auth/AuthDrawerShell';
 import { AuthField } from '@/components/modals/auth/AuthField';
 import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
-import { CompanyLogoAvatar } from '@/components/modals/auth/CompanyLogoAvatar';
+import { LoginPanelIcon } from '@/components/modals/auth/LoginPanelIcon';
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { LoginOtpForm } from '@/components/modals/auth/LoginOtpForm';
 import { AvatarPicker } from '@/components/modals/auth/AvatarPicker';
@@ -185,7 +185,7 @@ function AuthDrawer({ onClose }: { onClose: () => void }) {
       onClose={isProfileStep ? finishAndRedirect : onClose}
       avatar={
         <AuthAvatarRow>
-          {isProfileStep ? <AvatarPicker photoUrl={photoUrl} onChange={setPhotoUrl} /> : <CompanyLogoAvatar />}
+          {isProfileStep ? <AvatarPicker photoUrl={photoUrl} onChange={setPhotoUrl} /> : <LoginPanelIcon />}
         </AuthAvatarRow>
       }
     >

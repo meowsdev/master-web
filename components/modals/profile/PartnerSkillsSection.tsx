@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePartnerSkills, useSavePartnerSkills } from '@/hooks/usePartnerSkills';
 import { kindOf } from '@/components/super-app/ServiceKindTabs';
@@ -23,8 +23,22 @@ const selectClass =
  * Only the categories of the partner's own kind are offered (owner, 2026-12-12): a digital partner sees digital
  * categories, a Home & Field partner sees Home & Field ones. Without a kind (a partner from before the two kinds)
  * the list is the whole catalog, as it always was.
+ *
+ * In the verification form there is no button of its own: the step's Next saves the ticks with everything else
+ * (owner, 2026-12-29). `onSelectionChange` tells that form what is ticked and `showSaveButton={false}` takes the
+ * button away; Edit Profile passes neither and is unchanged.
  */
-export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: ServiceKind }) {
+export function PartnerSkillsSection({
+  userId,
+  kind,
+  showSaveButton = true,
+  onSelectionChange,
+}: {
+  userId: string;
+  kind?: ServiceKind;
+  showSaveButton?: boolean;
+  onSelectionChange?: (serviceIds: string[]) => void;
+}) {
   const t = useT();
   const l = useLocalizedName();
   const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
@@ -104,6 +118,13 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
   };
   const chosenMainCount = mainServices.filter((main) => isMainOn(main.id)).length;
 
+  // What is ticked right now, for a form that saves it with its own button. Only once the saved skills are in, or
+  // the form would be told "nothing ticked" while they are still loading.
+  useEffect(() => {
+    if (!hasLoadedSaved) return;
+    onSelectionChange?.([...selectedIds]);
+  }, [hasLoadedSaved, selectedIds, onSelectionChange]);
+
   const toggleAllShown = () =>
     setSelectedIds((previous) => {
       const next = new Set(previous);
@@ -165,14 +186,16 @@ export function PartnerSkillsSection({ userId, kind }: { userId: string; kind?: 
         <span className="text-[13px] font-semibold text-ink">
           {chosenMainCount === 0 ? 'Nothing chosen yet' : `${chosenMainCount} service(s) in ${countsByGroup.size} category(ies)`}
         </span>
-        <button
-          type="button"
-          disabled={save.isPending || isLoading}
-          onClick={() => save.mutate([...selectedIds])}
-          className="h-[38px] cursor-pointer rounded-[8px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
-        >
-          {save.isPending ? t('Saving...') : t('Save services')}
-        </button>
+        {showSaveButton && (
+          <button
+            type="button"
+            disabled={save.isPending || isLoading}
+            onClick={() => save.mutate([...selectedIds])}
+            className="h-[38px] cursor-pointer rounded-[8px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+          >
+            {save.isPending ? t('Saving...') : t('Save services')}
+          </button>
+        )}
       </div>
     </section>
   );

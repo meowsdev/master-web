@@ -84,13 +84,16 @@ export function ClientNavigationRail({
         <RailIconButton icon={BubbleChatIcon} label={t('Chats & Services')} isActive={isChatsSelected} onClick={() => onSelectTab('CHATS')} badge={<RailUnreadBadge count={unreadCount} />} />
 
         {showOrdersTab && (
-        // Disabled for guests is a UI hint only; the orders API itself rejects unauthenticated requests.
+        /*
+         * A guest's Orders icon stays live and opens the login drawer (owner, 2026-12-29): only what the app does
+         * not have yet is faded, never something a login would open. The orders API still rejects an
+         * unauthenticated request on its own.
+         */
         <RailIconButton
           icon={ShoppingBag02Icon}
           label={isAuthenticated ? t('My Orders & History') : t('Log in to view your orders')}
           isActive={selection === 'ORDERS'}
-          onClick={() => onSelectTab('ORDERS')}
-          disabled={!isAuthenticated}
+          onClick={() => (isAuthenticated ? onSelectTab('ORDERS') : onOpenAccount())}
           badge={isAuthenticated && runningCount > 0 ? <span className="absolute right-0 top-0 size-[10px] rounded-full bg-primary ring-2 ring-white" /> : undefined}
         />
         )}

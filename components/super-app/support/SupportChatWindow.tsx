@@ -24,6 +24,7 @@ import { SupportMessageTicks } from './SupportMessageTicks';
 import { LoadingState } from '@/components/ui/BrandLoader';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogBubble } from '@/components/call/CallLogBubble';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useT } from '@/lib/i18n';
 interface SupportChatWindowProps {
   userId: string;
@@ -56,6 +57,12 @@ interface SupportChatWindowProps {
   canTakeOver?: boolean;
   /** Staff actions in the message box's + (e.g. a partner's due reminder). Left out: the + says "coming soon". */
   plusMenu?: ComposerPlusItem[];
+  /**
+   * The other side's picture and name, for the round mark on a voice message: Support's own picture to a member,
+   * the member's photo to staff (owner, 2026-12-29). My own voice messages wear my profile photo.
+   */
+  otherPhoto?: string | null;
+  otherName?: string | null;
 }
 
 const formatTime = (isoDate: string) =>
@@ -70,7 +77,16 @@ const errorText = (error: unknown, fallback: string) => {
 const isUploadPath = (path: string | null | undefined, folder: string): path is string =>
   Boolean(path && path.startsWith(`/uploads/${folder}/`));
 
-function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { message: SupportMessage; isMine: boolean; threadId: string | null; onCall?: () => void; otherReadAt: string | null }) {
+function SupportBubble({ message, isMine, threadId, onCall, otherReadAt, voicePhoto, voiceName }: {
+  message: SupportMessage;
+  isMine: boolean;
+  threadId: string | null;
+  onCall?: () => void;
+  otherReadAt: string | null;
+  /** Whose picture and name the voice message's round mark shows: mine on my side, the other side's on theirs. */
+  voicePhoto: string | null;
+  voiceName: string | null;
+}) {
   const t = useT();
   const { type = 'TEXT', fileUrl } = message;
   // A call's history line (saved by the server when the call ended). 1-to-1: my side made it when it is on my side;
@@ -81,7 +97,7 @@ function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { mes
   }
   return (
     <div className={`w-fit max-w-[75%] shrink-0 rounded-[12px] px-[12px] py-[8px] text-ink ${isMine ? 'ml-auto bg-secondary' : 'bg-white'}`}>
-      {type === 'AUDIO' && isUploadPath(fileUrl, 'voice-messages') && <VoiceMessagePlayer fileUrl={fileUrl} />}
+      {type === 'AUDIO' && isUploadPath(fileUrl, 'voice-messages') && <VoiceMessagePlayer fileUrl={fileUrl} senderPhoto={voicePhoto} senderName={voiceName} isMine={isMine} />}
       {/* A photo: up to 260px wide; tap it to see it full screen here, with zoom (ImageViewer). */}
       {type === 'IMAGE' && isUploadPath(fileUrl, 'chat-images') && (
         <button type="button" onClick={() => useImageViewerStore.getState().open(uploadedFileSrc(fileUrl))} title={t('View it larger')} className={`block cursor-zoom-in ${message.text ? 'mb-[4px]' : ''}`}>
@@ -113,8 +129,10 @@ function SupportBubble({ message, isMine, threadId, onCall, otherReadAt }: { mes
 }
 
 /* One support conversation: header, messages and the message box. Used by staff and by partners/clients alike. */
-export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false, plusMenu }: SupportChatWindowProps) {
+export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle, avatar, isViewerSupport, onBack, onOpenProfile, emptyHint, footerCard, onRequireAuth, onCallSupport, canTakeOver = false, plusMenu, otherPhoto, otherName }: SupportChatWindowProps) {
   const t = useT();
+  // My own picture and name, for the round mark on the voice messages I sent.
+  const me = useAuthStore((state) => state.user);
   // Staff: one person handles a thread at a time; the others read only (support lock). Members are never locked.
   const support = useSupportLock(userId, threadId, isViewerSupport);
   const isReadOnly = support.isLockedByOther || support.isWaiting;
@@ -240,7 +258,16 @@ export function SupportChatWindow({ userId, threadId, title, titleMark, subtitle
           messages,
           (message) => message.createdAt,
           (message) => (
-            <SupportBubble key={message.id} message={message} isMine={message.fromSupport === isViewerSupport} threadId={threadId} onCall={callSupport} otherReadAt={otherReadAt} />
+            <SupportBubble
+              key={message.id}
+              message={message}
+              isMine={message.fromSupport === isViewerSupport}
+              threadId={threadId}
+              onCall={callSupport}
+              otherReadAt={otherReadAt}
+              voicePhoto={message.fromSupport === isViewerSupport ? me?.profilePhoto ?? null : otherPhoto ?? null}
+              voiceName={message.fromSupport === isViewerSupport ? me?.name ?? null : otherName ?? null}
+            />
           ),
         )}
         {footerCard}

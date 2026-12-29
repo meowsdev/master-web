@@ -8,7 +8,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, ArrowDown01Icon, ArrowUp01Icon, Delete02Icon, ImageAdd01Icon } from '@hugeicons/core-free-icons';
 import { adminService } from '@/services/admin.service';
 import { COMPANY_PROFILE_QUERY_KEY, CompanyProfile, companyProfileService } from '@/services/company-profile.service';
-import { CompanyShowcase, SHOWCASE_ICON, SHOWCASE_ICONS, SHOWCASE_LIMITS, SOCIAL_NETWORKS, SUPPORT_LIMITS, ShowcaseIcon, showcaseOf } from '@/lib/company-showcase';
+import { CompanyShowcase, SHOWCASE_ICON, SHOWCASE_ICONS, SHOWCASE_LIMITS, SHOWCASE_TEXT_LIMITS, SOCIAL_NETWORKS, SUPPORT_LIMITS, ShowcaseIcon, showcaseOf } from '@/lib/company-showcase';
 import { SOCIAL_ICON, SOCIAL_LABEL } from '@/components/super-app/support/CompanySocialLinks';
 
 // Before the shrink (lib/image-compress): a camera photo of up to 20MB is made small before upload.
@@ -27,13 +27,34 @@ const smallButtonClass =
   'flex h-[36px] cursor-pointer items-center justify-center gap-[6px] rounded-[10px] border border-chip bg-white px-[12px] text-[13px] font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50';
 const iconButtonClass = 'flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30';
 
-function Label({ text, hint, children }: { text: string; hint?: string; children: ReactNode }) {
+/*
+ * The "92 / 120" under a field. The backend cuts a longer line while saving, so a field that fills up silently used
+ * to lose the end of a sentence (owner, 2026-12-29: a Why-us line was saved cut mid-word). It stays out of the way
+ * until the field is nearly full, then says how much is left, and turns red on the last character.
+ */
+function CharCount({ value, limit }: { value: string; limit: number }) {
+  const used = value.length;
+  if (used < limit * 0.7) return null;
+  return <span className={`text-[11px] font-medium ${used >= limit ? 'text-danger' : 'text-muted'}`}>{used} / {limit}</span>;
+}
+
+/**
+ * One field of the editor: its name above, the field, and under it the hint and (for a typed line, when `limit` and
+ * `value` are given) how many characters are left.
+ */
+function Label({ text, hint, value, limit, children }: { text: string; hint?: string; value?: string; limit?: number; children: ReactNode }) {
   const t = useT();
+  const count = limit !== undefined && value !== undefined ? <CharCount value={value} limit={limit} /> : null;
   return (
     <label className="flex w-full flex-col gap-[4px]">
       <span className="text-[12px] font-semibold text-muted">{t(text)}</span>
       {children}
-      {hint && <span className="text-[11px] font-medium text-muted/80">{t(hint)}</span>}
+      {(hint || count) && (
+        <span className="flex items-start justify-between gap-[8px]">
+          <span className="text-[11px] font-medium text-muted/80">{hint ? t(hint) : ''}</span>
+          {count}
+        </span>
+      )}
     </label>
   );
 }
@@ -253,11 +274,11 @@ export function CompanyShowcaseEditor({
         {draft.stats.map((stat, index) => (
           <RowFrame key={index} index={index} count={draft.stats.length} onMove={(to) => edit((next) => void (next.stats = move(next.stats, index, to)))} onRemove={() => edit((next) => void next.stats.splice(index, 1))}>
             <div className="flex gap-[8px]">
-              <Label text="Number">
-                <input value={stat.value} maxLength={20} placeholder="15,000+" onChange={(e) => edit((next) => void (next.stats[index].value = e.target.value))} className={inputClass} />
+              <Label text="Number" value={stat.value} limit={SHOWCASE_TEXT_LIMITS.statValue}>
+                <input value={stat.value} maxLength={SHOWCASE_TEXT_LIMITS.statValue} placeholder="15,000+" onChange={(e) => edit((next) => void (next.stats[index].value = e.target.value))} className={inputClass} />
               </Label>
-              <Label text="Of what">
-                <input value={stat.label} maxLength={40} placeholder={t('Service partners')} onChange={(e) => edit((next) => void (next.stats[index].label = e.target.value))} className={inputClass} />
+              <Label text="Of what" value={stat.label} limit={SHOWCASE_TEXT_LIMITS.statLabel}>
+                <input value={stat.label} maxLength={SHOWCASE_TEXT_LIMITS.statLabel} placeholder={t('Service partners')} onChange={(e) => edit((next) => void (next.stats[index].label = e.target.value))} className={inputClass} />
               </Label>
             </div>
           </RowFrame>
@@ -268,8 +289,8 @@ export function CompanyShowcaseEditor({
 
       {has('whyUs') && (
       <EditorSection number={numberOf('whyUs')} title={t('Why us')} hint={t('Points with icons, and one photo')}>
-        <Label text="Heading">
-          <input value={draft.whyUs.title} maxLength={80} placeholder={t('Your safety comes first with us')} onChange={(e) => edit((next) => void (next.whyUs.title = e.target.value))} className={inputClass} />
+        <Label text="Heading" value={draft.whyUs.title} limit={SHOWCASE_TEXT_LIMITS.heading}>
+          <input value={draft.whyUs.title} maxLength={SHOWCASE_TEXT_LIMITS.heading} placeholder={t('Your safety comes first with us')} onChange={(e) => edit((next) => void (next.whyUs.title = e.target.value))} className={inputClass} />
         </Label>
         {draft.whyUs.items.map((item, index) => (
           <RowFrame
@@ -279,8 +300,8 @@ export function CompanyShowcaseEditor({
             onMove={(to) => edit((next) => void (next.whyUs.items = move(next.whyUs.items, index, to)))}
             onRemove={() => edit((next) => void next.whyUs.items.splice(index, 1))}
           >
-            <Label text="Text">
-              <input value={item.label} maxLength={40} placeholder={t('Work with a mask on')} onChange={(e) => edit((next) => void (next.whyUs.items[index].label = e.target.value))} className={inputClass} />
+            <Label text="Text" value={item.label} limit={SHOWCASE_TEXT_LIMITS.whyUsItem}>
+              <input value={item.label} maxLength={SHOWCASE_TEXT_LIMITS.whyUsItem} placeholder={t('Work with a mask on')} onChange={(e) => edit((next) => void (next.whyUs.items[index].label = e.target.value))} className={inputClass} />
             </Label>
             <IconPicker value={item.icon} onChange={(icon) => edit((next) => void (next.whyUs.items[index].icon = icon))} />
           </RowFrame>
@@ -292,8 +313,8 @@ export function CompanyShowcaseEditor({
 
       {has('howItWorks') && (
       <EditorSection number={numberOf('howItWorks')} title={t('How it works')} hint={t('The steps, and a video if you want one')}>
-        <Label text="Heading">
-          <input value={draft.howItWorks.title} maxLength={80} placeholder={t('The easy way to get a service')} onChange={(e) => edit((next) => void (next.howItWorks.title = e.target.value))} className={inputClass} />
+        <Label text="Heading" value={draft.howItWorks.title} limit={SHOWCASE_TEXT_LIMITS.heading}>
+          <input value={draft.howItWorks.title} maxLength={SHOWCASE_TEXT_LIMITS.heading} placeholder={t('The easy way to get a service')} onChange={(e) => edit((next) => void (next.howItWorks.title = e.target.value))} className={inputClass} />
         </Label>
         {draft.howItWorks.steps.map((step, index) => (
           <RowFrame
@@ -303,11 +324,11 @@ export function CompanyShowcaseEditor({
             onMove={(to) => edit((next) => void (next.howItWorks.steps = move(next.howItWorks.steps, index, to)))}
             onRemove={() => edit((next) => void next.howItWorks.steps.splice(index, 1))}
           >
-            <Label text="Step name">
-              <input value={step.title} maxLength={60} placeholder={t('Choose a service')} onChange={(e) => edit((next) => void (next.howItWorks.steps[index].title = e.target.value))} className={inputClass} />
+            <Label text="Step name" value={step.title} limit={SHOWCASE_TEXT_LIMITS.stepTitle}>
+              <input value={step.title} maxLength={SHOWCASE_TEXT_LIMITS.stepTitle} placeholder={t('Choose a service')} onChange={(e) => edit((next) => void (next.howItWorks.steps[index].title = e.target.value))} className={inputClass} />
             </Label>
-            <Label text="Details">
-              <textarea value={step.text} rows={2} maxLength={240} placeholder={t('Explain it in a line or two')} onChange={(e) => edit((next) => void (next.howItWorks.steps[index].text = e.target.value))} className={textareaClass} />
+            <Label text="Details" value={step.text} limit={SHOWCASE_TEXT_LIMITS.stepText}>
+              <textarea value={step.text} rows={2} maxLength={SHOWCASE_TEXT_LIMITS.stepText} placeholder={t('Explain it in a line or two')} onChange={(e) => edit((next) => void (next.howItWorks.steps[index].text = e.target.value))} className={textareaClass} />
             </Label>
           </RowFrame>
         ))}
@@ -320,8 +341,8 @@ export function CompanyShowcaseEditor({
 
       {has('stories') && (
       <EditorSection number={numberOf('stories')} title={t('What clients say')} hint={t('Client quotes, with a name and a photo or video')}>
-        <Label text="Heading">
-          <input value={draft.stories.title} maxLength={80} placeholder={t('Real clients, real stories')} onChange={(e) => edit((next) => void (next.stories.title = e.target.value))} className={inputClass} />
+        <Label text="Heading" value={draft.stories.title} limit={SHOWCASE_TEXT_LIMITS.heading}>
+          <input value={draft.stories.title} maxLength={SHOWCASE_TEXT_LIMITS.heading} placeholder={t('Real clients, real stories')} onChange={(e) => edit((next) => void (next.stories.title = e.target.value))} className={inputClass} />
         </Label>
         {draft.stories.items.map((story, index) => (
           <RowFrame
@@ -331,15 +352,15 @@ export function CompanyShowcaseEditor({
             onMove={(to) => edit((next) => void (next.stories.items = move(next.stories.items, index, to)))}
             onRemove={() => edit((next) => void next.stories.items.splice(index, 1))}
           >
-            <Label text="Quote">
-              <textarea value={story.quote} rows={3} maxLength={400} placeholder={t('What the client said')} onChange={(e) => edit((next) => void (next.stories.items[index].quote = e.target.value))} className={textareaClass} />
+            <Label text="Quote" value={story.quote} limit={SHOWCASE_TEXT_LIMITS.storyQuote}>
+              <textarea value={story.quote} rows={3} maxLength={SHOWCASE_TEXT_LIMITS.storyQuote} placeholder={t('What the client said')} onChange={(e) => edit((next) => void (next.stories.items[index].quote = e.target.value))} className={textareaClass} />
             </Label>
             <div className="flex gap-[8px]">
-              <Label text="Name">
-                <input value={story.name} maxLength={60} placeholder={t("The client's name")} onChange={(e) => edit((next) => void (next.stories.items[index].name = e.target.value))} className={inputClass} />
+              <Label text="Name" value={story.name} limit={SHOWCASE_TEXT_LIMITS.storyName}>
+                <input value={story.name} maxLength={SHOWCASE_TEXT_LIMITS.storyName} placeholder={t("The client's name")} onChange={(e) => edit((next) => void (next.stories.items[index].name = e.target.value))} className={inputClass} />
               </Label>
-              <Label text="Who they are">
-                <input value={story.role} maxLength={80} placeholder={t('Job, area')} onChange={(e) => edit((next) => void (next.stories.items[index].role = e.target.value))} className={inputClass} />
+              <Label text="Who they are" value={story.role} limit={SHOWCASE_TEXT_LIMITS.storyRole}>
+                <input value={story.role} maxLength={SHOWCASE_TEXT_LIMITS.storyRole} placeholder={t('Job, area')} onChange={(e) => edit((next) => void (next.stories.items[index].role = e.target.value))} className={inputClass} />
               </Label>
             </div>
             <ImageField label={t('Photo (optional)')} aspectClass="aspect-square !w-[64px] rounded-full" value={story.photoUrl} onChange={(url) => edit((next) => void (next.stories.items[index].photoUrl = url))} />
@@ -369,7 +390,8 @@ export function CompanyShowcaseEditor({
           onChange={(url) => edit((next) => void (next.support.logoUrl = url))}
           aspectClass="aspect-square"
         />
-        <Label text="Name">
+        {/* Each line twice: the reader's language decides which one Support shows (owner, 2026-12-29). */}
+        <Label text="Name (English)" value={draft.support.name} limit={SUPPORT_LIMITS.name}>
           <input
             value={draft.support.name}
             maxLength={SUPPORT_LIMITS.name}
@@ -378,7 +400,16 @@ export function CompanyShowcaseEditor({
             className={inputClass}
           />
         </Label>
-        <Label text="Tagline">
+        <Label text="Name (Bangla)" hint="Empty: the English line is shown" value={draft.support.nameBn} limit={SUPPORT_LIMITS.name}>
+          <input
+            value={draft.support.nameBn}
+            maxLength={SUPPORT_LIMITS.name}
+            placeholder={t('Support')}
+            onChange={(e) => edit((next) => void (next.support.nameBn = e.target.value))}
+            className={inputClass}
+          />
+        </Label>
+        <Label text="Tagline (English)" value={draft.support.tagline} limit={SUPPORT_LIMITS.tagline}>
           <input
             value={draft.support.tagline}
             maxLength={SUPPORT_LIMITS.tagline}
@@ -387,16 +418,25 @@ export function CompanyShowcaseEditor({
             className={inputClass}
           />
         </Label>
+        <Label text="Tagline (Bangla)" hint="Empty: the English line is shown" value={draft.support.taglineBn} limit={SUPPORT_LIMITS.tagline}>
+          <input
+            value={draft.support.taglineBn}
+            maxLength={SUPPORT_LIMITS.tagline}
+            placeholder={t('Our team is always beside you')}
+            onChange={(e) => edit((next) => void (next.support.taglineBn = e.target.value))}
+            className={inputClass}
+          />
+        </Label>
       </EditorSection>
       )}
 
       {has('app') && (
       <EditorSection number={numberOf('app')} title={t('App download')} hint={t('The Google Play and App Store links')}>
-        <Label text="Heading">
-          <input value={draft.app.title} maxLength={80} placeholder={t('Any service, any time, anywhere')} onChange={(e) => edit((next) => void (next.app.title = e.target.value))} className={inputClass} />
+        <Label text="Heading" value={draft.app.title} limit={SHOWCASE_TEXT_LIMITS.heading}>
+          <input value={draft.app.title} maxLength={SHOWCASE_TEXT_LIMITS.heading} placeholder={t('Any service, any time, anywhere')} onChange={(e) => edit((next) => void (next.app.title = e.target.value))} className={inputClass} />
         </Label>
-        <Label text="One line">
-          <input value={draft.app.text} maxLength={160} placeholder={t('Ordering is easier in the app')} onChange={(e) => edit((next) => void (next.app.text = e.target.value))} className={inputClass} />
+        <Label text="One line" value={draft.app.text} limit={SHOWCASE_TEXT_LIMITS.appText}>
+          <input value={draft.app.text} maxLength={SHOWCASE_TEXT_LIMITS.appText} placeholder={t('Ordering is easier in the app')} onChange={(e) => edit((next) => void (next.app.text = e.target.value))} className={inputClass} />
         </Label>
         <Label text="Google Play link">
           <input value={draft.app.playStoreUrl ?? ''} maxLength={500} placeholder={t('https://play.google.com/store/apps/details?id=...')} onChange={(e) => edit((next) => void (next.app.playStoreUrl = e.target.value || null))} className={inputClass} />
@@ -409,8 +449,8 @@ export function CompanyShowcaseEditor({
 
       {has('hotline') && (
       <EditorSection number={numberOf('hotline')} title={t('Call and WhatsApp')} hint={t('The call and WhatsApp buttons in Support')}>
-        <Label text="Text">
-          <input value={draft.hotline.text} maxLength={120} placeholder={t('Cannot find the service you want? Call us 24/7')} onChange={(e) => edit((next) => void (next.hotline.text = e.target.value))} className={inputClass} />
+        <Label text="Text" value={draft.hotline.text} limit={SHOWCASE_TEXT_LIMITS.hotlineText}>
+          <input value={draft.hotline.text} maxLength={SHOWCASE_TEXT_LIMITS.hotlineText} placeholder={t('Cannot find the service you want? Call us 24/7')} onChange={(e) => edit((next) => void (next.hotline.text = e.target.value))} className={inputClass} />
         </Label>
         <Label text="Number" hint={t('Digits only')}>
           <input value={draft.hotline.phone ?? ''} maxLength={40} inputMode="tel" placeholder={t('16xxx')} onChange={(e) => edit((next) => void (next.hotline.phone = e.target.value || null))} className={inputClass} />

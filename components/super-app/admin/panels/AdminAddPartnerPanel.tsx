@@ -135,6 +135,7 @@ export function AdminAddPartnerPanel({ adminId, onClose, existing, title = 'Add 
         upazilaId: draft.upazilaId!,
         addressDetail: draft.addressDetail.trim(),
         nidNumber: draft.nidNumber.replace(/\s/g, ''),
+        organizationName: draft.organizationName.trim(),
         nidFrontKey: draft.nidFrontKey,
         nidBackKey: draft.nidBackKey,
         selfieKey: draft.selfieKey,

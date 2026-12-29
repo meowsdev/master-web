@@ -1,9 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useT, useLocalizedName, translate } from '@/lib/i18n';
+import { useT, useLocalizedName } from '@/lib/i18n';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
-import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -23,6 +22,7 @@ import { showcaseOf } from '@/lib/company-showcase';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
 import { CatalogSubServiceCard, CatalogVariant } from '@/types/catalog.types';
 import { CartBar } from './CartBar';
+import { CustomCardWording, CustomServiceCard } from './CustomServiceCard';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 interface ServicesTabProps {
@@ -210,10 +210,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   const customDesign = showcaseOf(company?.showcase).customCard;
   const customCard = (!canEdit || isAdmin) && (!company ? <div className="h-[134px] w-full animate-pulse rounded-[4px] bg-line" /> : (
     <CustomServiceCard
-      title={customDesign.title}
-      subtitle={customDesign.subtitle}
-      color={customDesign.color}
-      iconUrl={customDesign.iconUrl}
+      design={customDesign}
       onSelect={() => openCustom(mainServiceId)}
       onSave={canEdit && isAdmin ? (wording) => saveCustomCard.mutateAsync(wording) : undefined}
     />
@@ -338,228 +335,6 @@ function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, 
         )}
       </div>
     </div>
-  );
-}
-
-/** The Custom card's two lines as an admin saves them; blank = the standard wording. */
-interface CustomCardWording {
-  title: string;
-  subtitle: string;
-  /** #RRGGBB; null = white. */
-  color: string | null;
-  /** An uploaded picture; null = the standard pencil icon. */
-  iconUrl: string | null;
-}
-
-const CUSTOM_ICON_MAX_BYTES = 5 * 1024 * 1024;
-
-/** The card's 64px picture: the admin's upload, or the standard pencil on the soft tint, exactly as before. */
-function CustomCardIcon({ iconUrl }: { iconUrl?: string | null }) {
-  return (
-    <span className="relative flex size-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-white text-primary transition-transform duration-200 group-hover:scale-105">
-      {isImageSource(iconUrl) ? (
-        <Image src={iconUrl!} alt="" fill sizes="64px" unoptimized className="object-cover" />
-      ) : (
-        // Nothing uploaded yet: a skeleton, never a built-in icon (owner's rule).
-        <Skeleton className="size-full rounded-[2px]" />
-      )}
-    </span>
-  );
-}
-
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-/** The card's background: the admin's colour when it is a valid #RRGGBB, else white. */
-const cardBackground = (color: string | null | undefined) => (color && HEX_COLOR.test(color) ? color : '#FFFFFF');
-/** True for a dark background (relative luminance below the midpoint), where the card's text turns white to stay readable. */
-const isDarkBackground = (color: string | null | undefined) => {
-  if (!color || !HEX_COLOR.test(color)) return false;
-  const [r, g, b] = [1, 3, 5].map((at) => {
-    const channel = parseInt(color.slice(at, at + 2), 16) / 255;
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4;
-};
-
-const CUSTOM_TITLE_MAX = 60;
-const CUSTOM_SUBTITLE_MAX = 100;
-/* What an admin writes in the editor is shown there as a hint only: the card itself never prints it. */
-const customTitleHint = () => translate('Not in the list? Place a Custom order');
-const customSubtitleHint = () => translate('Visit free \u00b7 no charge if you do not like the price');
-
-/*
- * After the packages: for a problem the list does not have. Laid out exactly like a package card (two lines beside the
- * 64px picture, then the 44px Tap to Schedule bar), so the two sit level in the list. Clients: the whole card opens
- * the Custom request. Staff with service rights: a pencil writes its picture and two lines for every main service.
- * Nothing written yet = a skeleton in that line's place (owner's rule): the card never shows built-in wording or a
- * built-in icon of its own. What an admin writes has to stay true: the visit is free, the partner sends a price after
- * it, and rejecting that price cancels the order with nothing to pay.
- */
-function CustomServiceCard({ title, subtitle, color, iconUrl, onSelect, onSave }: {
-  title?: string | null;
-  subtitle?: string | null;
-  /** Its background, #RRGGBB; none = white. */
-  color?: string | null;
-  /** Its picture; none = the standard icon. */
-  iconUrl?: string | null;
-  onSelect: () => void;
-  /** Staff only: saves new wording (blank = standard). */
-  onSave?: (wording: CustomCardWording) => Promise<unknown>;
-}) {
-  const t = useT();
-  const [isEditing, setIsEditing] = useState(false);
-  if (isEditing && onSave) {
-    return <CustomCardEditor title={title ?? ''} subtitle={subtitle ?? ''} color={color ?? ''} iconUrl={iconUrl ?? null} onSave={onSave} onClose={() => setIsEditing(false)} />;
-  }
-  // Staff open the editor from the card; clients open the Custom request.
-  const open = onSave ? () => setIsEditing(true) : onSelect;
-  // Any colour an admin picks stays readable: dark backgrounds get white text.
-  const textTone = isDarkBackground(color) ? 'text-white' : 'text-ink';
-  return (
-    <div style={{ backgroundColor: cardBackground(color) }} className="group w-full rounded-[4px] border border-line shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 gradient-frame-hover hover:shadow-md">
-      <button type="button" onClick={open} className="flex w-full cursor-pointer items-center gap-[12px] p-[12px] text-left focus-visible:outline-none">
-        <CustomCardIcon iconUrl={iconUrl} />
-        <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
-          {/* Each line waits for what an admin saved: a skeleton of its size until then, never standard wording. */}
-          {title?.trim() ? (
-            <span className={`truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] ${textTone}`}>{title.trim()}</span>
-          ) : (
-            <Skeleton className="h-[20px] w-[70%] rounded-[4px]" />
-          )}
-          {subtitle?.trim() ? (
-            <span className={`truncate text-[13px] leading-[20px] ${textTone}`}>{subtitle.trim()}</span>
-          ) : (
-            <Skeleton className="h-[20px] w-[90%] rounded-[4px]" />
-          )}
-        </span>
-      </button>
-
-      <div className={`flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px] ${textTone}`}>
-        <button type="button" onClick={open} className={`flex cursor-pointer items-center gap-[10px] ${textTone}`}>
-          <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
-          <span className="text-[11px] font-medium">{t('Tap to Schedule')}</span>
-          <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
-        </button>
-        {onSave && (
-          <button type="button" aria-label={t('Edit Custom card')} title={t('Change the Custom card (on every service)')} onClick={() => setIsEditing(true)} className={iconButton}>
-            <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/*
- * Admin: the Custom card for every main service. Three things are edited here and nothing else (owner, 2026-12-18):
- * the picture, the first line and the second line. The background colour stays as it was saved and is carried
- * through every Save untouched, so an older colour is never lost by editing the wording.
- */
-function CustomCardEditor({ title, subtitle, color, iconUrl, onSave, onClose }: { title: string; subtitle: string; color: string; iconUrl: string | null; onSave: (wording: CustomCardWording) => Promise<unknown>; onClose: () => void }) {
-  const t = useT();
-  const [draftTitle, setDraftTitle] = useState(title);
-  const [draftSubtitle, setDraftSubtitle] = useState(subtitle);
-  // '' = white (no colour saved). Not editable here any more; kept so Save writes back what is already stored.
-  const savedColor = color || null;
-  // The picture: uploaded as soon as it is picked (like a profile photo), saved with the rest on Save.
-  const [draftIcon, setDraftIcon] = useState(iconUrl);
-  const [isUploading, setIsUploading] = useState(false);
-  const iconInput = useRef<HTMLInputElement>(null);
-  const pickIcon = async (file: File | undefined) => {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error(t('Only a picture can be used'));
-      return;
-    }
-    if (file.size > CUSTOM_ICON_MAX_BYTES) {
-      toast.error(translate('The picture cannot be larger than 5MB'));
-      return;
-    }
-    setIsUploading(true);
-    try {
-      setDraftIcon(await adminService.uploadServicePicture(file));
-    } catch (error) {
-      toast.error(orderErrorMessage(error, translate('The picture was not uploaded')));
-    } finally {
-      setIsUploading(false);
-    }
-  };
-  const [isSaving, setIsSaving] = useState(false);
-  const save = async (wording: CustomCardWording) => {
-    setIsSaving(true);
-    try {
-      await onSave(wording);
-      onClose();
-    } catch {
-      // useAction already showed the error; the form stays open to try again.
-    } finally {
-      setIsSaving(false);
-    }
-  };
-  const field = 'w-full rounded-[8px] border border-line bg-white px-[10px] py-[8px] text-[14px] text-ink outline-none focus:border-primary';
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (isUploading) return;
-        void save({ title: draftTitle.trim(), subtitle: draftSubtitle.trim(), color: savedColor, iconUrl: draftIcon });
-      }}
-      style={{ backgroundColor: cardBackground(savedColor) }}
-      className="gradient-frame flex w-full flex-col gap-[20px] rounded-[4px] border border-line p-[16px]"
-    >
-      <p className="text-[14px] font-semibold text-ink">{t('Custom card (the same on every service)')}</p>
-      {/* The picture beside the two lines, shown as the card will show it. */}
-      <div className="group flex items-center gap-[12px]">
-        <CustomCardIcon iconUrl={draftIcon} />
-        <div className="flex flex-col gap-[6px]">
-          <span className="text-[12px] font-medium text-muted">{t('Icon (a picture; square looks best)')}</span>
-          <div className="flex flex-wrap gap-[8px]">
-            <input
-              ref={iconInput}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              onChange={(event) => {
-                void pickIcon(event.target.files?.[0]);
-                event.target.value = '';
-              }}
-            />
-            <button type="button" onClick={() => iconInput.current?.click()} disabled={isUploading || isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              {isUploading ? 'Uploading...' : draftIcon ? t('Change the picture') : t('Upload a picture')}
-            </button>
-            <button type="button" onClick={() => setDraftIcon(null)} disabled={!draftIcon || isUploading} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-              {t('No picture')}
-            </button>
-          </div>
-        </div>
-      </div>
-      {/* The two lines are one group: the card's wording. */}
-      <div className="flex flex-col gap-[12px]">
-        <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
-          <span className="flex justify-between">
-            {t('Header (first line)')} <span>{draftTitle.length}/{CUSTOM_TITLE_MAX}</span>
-          </span>
-          <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} maxLength={CUSTOM_TITLE_MAX} placeholder={customTitleHint()} className={field} />
-        </label>
-        <label className="flex flex-col gap-[4px] text-[12px] font-medium text-muted">
-          <span className="flex justify-between">
-            {t('Sub-header (second line)')} <span>{draftSubtitle.length}/{CUSTOM_SUBTITLE_MAX}</span>
-          </span>
-          <input value={draftSubtitle} onChange={(event) => setDraftSubtitle(event.target.value)} maxLength={CUSTOM_SUBTITLE_MAX} placeholder={customSubtitleHint()} className={field} />
-        </label>
-      </div>
-      {/* Clear leaves the colour alone: only the three things edited here are emptied. */}
-      <div className="flex flex-wrap justify-end gap-[8px]">
-        <button type="button" onClick={() => void save({ title: '', subtitle: '', color: savedColor, iconUrl: null })} disabled={isSaving || isUploading || (!title && !subtitle && !iconUrl)} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50">
-          {t('Clear')}
-        </button>
-        <button type="button" onClick={onClose} disabled={isSaving} className="h-[40px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink">
-          {t('Cancel')}
-        </button>
-        <button type="submit" disabled={isSaving || isUploading} className="h-[40px] cursor-pointer rounded-[10px] bg-primary px-[16px] text-[14px] font-semibold text-white hover:bg-primary/90 disabled:bg-primary-disabled">
-          {isSaving ? t('Saving...') : t('Save')}
-        </button>
-      </div>
-    </form>
   );
 }
 
