@@ -110,6 +110,8 @@ export function PartnerKycSection({ adminId, memberId, canReview }: { adminId: s
             )}
             <Fact label="NID">{kyc.nidNumber ?? '—'}</Fact>
             {kyc.tradeLicenseNo && <Fact label={t('Trade license')}>{kyc.tradeLicenseNo}</Fact>}
+            {/* Empty on a verification sent before the organisation was asked for (owner, 2026-12-29). */}
+            {kyc.organizationName && <Fact label={t('Organisation')}>{kyc.organizationName}</Fact>}
             <Fact label={t('NID address')}>{[kyc.addressDetail, homeArea, kyc.postCode].filter(Boolean).join(', ') || '—'}</Fact>
             {kyc.submittedAt && <Fact label={t('Sent')}>{formatDate(kyc.submittedAt)}</Fact>}
             <Fact label={t('Partner terms')}>{kyc.termsAcceptedAt ? `Accepted ${formatDate(kyc.termsAcceptedAt)} (v${kyc.termsVersion ?? '?'})` : 'Not accepted'}</Fact>

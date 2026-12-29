@@ -10,7 +10,7 @@ import { catalogService } from '@/services/catalog.service';
 import { servicesService } from '@/services/services.service';
 import { MemberDetails, PartnerSection } from '@/types/admin-member.types';
 import { Service } from '@/types/service.types';
-import { AreaPicker } from './AdminKycFillPanel';
+import { AdminAreaPicker } from '../../kyc/AdminAreaPicker';
 import { Section } from './MemberParts';
 import { useLocalizedName, useT } from '@/lib/i18n';
 
@@ -149,7 +149,7 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
   return (
     <div>
       <p className={subTitle}>{t('Upazilas they work in')}</p>
-      <AreaPicker areas={areas} onChange={setAreas} />
+      <AdminAreaPicker areas={areas} onChange={setAreas} />
       <button
         type="button"
         disabled={areas.length === 0 || save.isPending}

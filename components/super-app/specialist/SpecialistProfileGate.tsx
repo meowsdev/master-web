@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { ProfileEditorModal } from '@/components/modals/ProfileEditorModal';
 import { authService } from '@/services/auth.service';
 import { serviceAssigneeService } from '@/services/service-assignee.service';
@@ -22,12 +24,16 @@ export function specialistProfileMissing(user: User, hasSkills: boolean): string
 }
 
 /*
- * A specialist who logs in with an unfinished profile can do nothing else until it is filled in (owner,
- * 2026-12-17): the profile form opens over everything, cannot be closed, and clicks outside it do nothing. Only
- * Log out is left. Saving the last missing piece closes it by itself — nothing has to be pressed to go on.
+ * A specialist who logs in with an unfinished profile is taken straight to it (owner, 2026-12-17): the profile
+ * form opens over everything, with what is still missing listed at the top, plus the work they can do. Saving the
+ * last missing piece closes it by itself — nothing has to be pressed to go on.
  *
- * It is the same form as Edit Profile (ProfileEditorModal), opened in its "must complete" mode, plus the work they
- * can do; nothing here is a screen of its own.
+ * It can be closed, like any other panel (owner, 2026-12-29). Being held in a panel with no cross and no reason
+ * given is what made it feel broken; closing it now says what is still missing, and the form is one tap away on
+ * the rail. It opens again on the next sign-in while anything is missing.
+ *
+ * It is the same form as Edit Profile (ProfileEditorModal), opened in its "must complete" mode; nothing here is a
+ * screen of its own.
  */
 export function SpecialistProfileGate({ user, onUserUpdated, onLogout }: { user: User; onUserUpdated: (user: User) => void; onLogout: () => void }) {
   // The work they can do is saved apart from the account, so it is asked for here as well.
@@ -48,10 +54,13 @@ export function SpecialistProfileGate({ user, onUserUpdated, onLogout }: { user:
   });
   const checked = hasAddressList ? user : (fresh ?? user);
 
+  // Closed by hand: it stays closed until the next sign-in, so nobody is held in a panel they cannot leave.
+  const [isClosed, setIsClosed] = useState(false);
+
   // Nothing is shown while this is unknown: a half-read profile must never lock a specialist out by mistake.
   if (isLoading || (!hasAddressList && isLoadingMe)) return null;
   const missing = specialistProfileMissing(checked, (skills?.length ?? 0) > 0);
-  if (missing.length === 0) return null;
+  if (missing.length === 0 || isClosed) return null;
 
   return (
     <ProfileEditorModal
@@ -60,7 +69,11 @@ export function SpecialistProfileGate({ user, onUserUpdated, onLogout }: { user:
       missing={missing}
       user={checked}
       onUserUpdated={onUserUpdated}
-      onClose={() => undefined}
+      onClose={() => {
+        setIsClosed(true);
+        // What is left, said once on the way out; the profile panel on the rail reopens the same form.
+        toast.warning(`${translate('Still needed:')} ${missing.join(', ')}`);
+      }}
       isDarkMode={false}
       onLogout={onLogout}
     />

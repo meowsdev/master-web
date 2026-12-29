@@ -24,6 +24,10 @@ const selectClass =
  * categories, a Home & Field partner sees Home & Field ones. Without a kind (a partner from before the two kinds)
  * the list is the whole catalog, as it always was.
  *
+ * `kind="ALL"` says "every category, do not look one up": that is what a specialist gets (owner, 2026-12-29). A
+ * specialist is not a partner, so a partner kind must not decide what work they can tick — and the lookup read the
+ * same cache the verification form fills, which is how a specialist with a partner side lost the digital ones.
+ *
  * In the verification form there is no button of its own: the step's Next saves the ticks with everything else
  * (owner, 2026-12-29). `onSelectionChange` tells that form what is ticked and `showSaveButton={false}` takes the
  * button away; Edit Profile passes neither and is unchanged.
@@ -35,7 +39,7 @@ export function PartnerSkillsSection({
   onSelectionChange,
 }: {
   userId: string;
-  kind?: ServiceKind;
+  kind?: ServiceKind | 'ALL';
   showSaveButton?: boolean;
   onSelectionChange?: (serviceIds: string[]) => void;
 }) {
@@ -49,7 +53,7 @@ export function PartnerSkillsSection({
     staleTime: 60_000,
     enabled: !kind,
   });
-  const shownKind = kind ?? myKyc?.kind;
+  const shownKind = kind === 'ALL' ? undefined : (kind ?? myKyc?.kind);
   const save = useSavePartnerSkills(userId);
   const { data: groups = [], isLoading: isLoadingGroups } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [], isLoading: isLoadingMains } = useQuery({

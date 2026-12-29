@@ -31,10 +31,11 @@ interface ProfileEditorModalProps {
   onSwitchAccount?: () => void;
   /**
    * A specialist whose profile is not filled in yet (owner, 2026-12-17): the panel opens straight on the form,
-   * cannot be closed and catches clicks outside, so nothing else can be done until it is saved. Only Log out.
+   * with what is still missing listed at the top. It closes like any other panel (owner, 2026-12-29: being held
+   * in it with nothing said is what made it feel broken); the gate behind it says what is left when it goes.
    */
   mustComplete?: boolean;
-  /** What is still missing, in the applicant's own words, shown above the form in that mode. */
+  /** What is still missing, in the applicant's own words, listed above the form in that mode. */
   missing?: string[];
 }
 
@@ -198,15 +199,24 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
   return (
     <AuthDrawerShell
       title={mustComplete ? t('Complete your profile') : t('Edit Profile')}
-      onClose={mustComplete ? undefined : onClose}
-      blockOutside={mustComplete}
+      onClose={onClose}
       avatar={avatarRow}
       headerAction={logoutLink}
     >
       {mustComplete && (
         <div className="w-full rounded-[12px] border border-line bg-surface p-[14px]">
-          <p className="text-[14px] font-semibold text-ink">{t('Fill in your profile to start working')}</p>
-        
+          <p className="text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{t('Fill in your profile to start working')}</p>
+          {/* What is left, in the person's own words: the panel never says only "something is missing". */}
+          {missing.length > 0 && (
+            <ul className="mt-[8px] flex flex-col gap-[4px]">
+              {missing.map((item) => (
+                <li key={item} className="flex items-start gap-[8px] text-[13px] font-normal leading-relaxed text-muted">
+                  <span className="mt-[7px] size-[4px] shrink-0 rounded-full bg-muted" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       <CreateAccountForm
@@ -230,8 +240,9 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
           <PartnerAreasSection userId={user.id} />
         </>
       )}
-      {/* A specialist completing their profile says what work they can do (owner, 2026-12-17). */}
-      {mustComplete && user.role === UserRole.SPECIALIST && <PartnerSkillsSection userId={user.id} />}
+      {/* A specialist completing their profile says what work they can do (owner, 2026-12-17). Every category,
+          Home & Field and Digital alike: a specialist has no partner kind to narrow it by (owner, 2026-12-29). */}
+      {mustComplete && user.role === UserRole.SPECIALIST && <PartnerSkillsSection userId={user.id} kind="ALL" />}
     </AuthDrawerShell>
   );
 }

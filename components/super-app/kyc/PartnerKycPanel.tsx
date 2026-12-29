@@ -13,13 +13,10 @@ import { KycGender, MyKyc, partnerKycService } from '@/services/partner-kyc.serv
 import type { ServiceKind } from '@/types/catalog.types';
 import { partnerTermsService } from '@/services/partner-terms.service';
 import { apiErrorMessage } from '@/lib/api-error';
-import { KycDraft, kycMissingByStep, localPhone, myKycQueryKey, startingDraft, STEP_NUMBERS, stepsFor, toDraftBody } from './kyc-draft';
+import { KycDraft, kycMissingByStep, localPhone, myKycQueryKey, startingDraft, stepsFor, toDraftBody } from './kyc-draft';
 import { PartnerTermsView } from './PartnerTermsView';
-import { StepBar } from './StepBar';
-import { ContactsStep } from './steps/ContactsStep';
+import { KycStepsForm } from './KycStepsForm';
 import { DigitalSkillsStep } from './steps/DigitalSkillsStep';
-import { DocumentsStep } from './steps/DocumentsStep';
-import { PersonalStep } from './steps/PersonalStep';
 import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSection';
 import { PartnerSkillsSection } from '@/components/modals/profile/PartnerSkillsSection';
 import { serviceAssigneeService } from '@/services/service-assignee.service';
@@ -133,10 +130,7 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
 
   // What each step still needs; a step's Next opens only once its list is empty.
   const missingByStep = kycMissingByStep(draft, hasServiceAreas, kind, hasSkills);
-  const missing = missingByStep[draft.step];
   const isLast = draft.step === steps.length - 1;
-  // A step can be reopened from the bar once every step before it is complete.
-  const canOpenStep = (index: number) => missingByStep.slice(0, index).every((items) => items.length === 0);
 
   const submit = useMutation({
     mutationFn: () =>
@@ -235,57 +229,39 @@ function KycWizard({ userId, info, onSent }: { userId: string; info: MyKyc; onSe
 
   return (
     <>
-      <StepBar steps={steps} current={draft.step} isDone={(index) => missingByStep[index].length === 0 && index < draft.step} canOpen={canOpenStep} onOpen={(step) => setDraft({ step })} />
-
-      <h3 className="mt-[24px] text-[15px] font-semibold text-ink">
-        {t('Step')} {STEP_NUMBERS[draft.step]}: {t(steps[draft.step])}
-      </h3>
-      {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
-      {draft.step === 1 && <DocumentsStep draft={draft} setDraft={setDraft} isMine accountPhoto={info.accountPhoto ?? null} />}
-      {draft.step === 2 && (
-        <>
-          {/* Home & Field or Digital: everything before this step is the same for both (owner, 2026-12-17). */}
-          <PartnerKindTabs kind={kind} isChanging={changeKind.isPending} onChange={(next) => changeKind.mutate(next)} />
-          {isDigital ? (
-            <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} onSkillsChange={setPickedSkills} />
-          ) : (
-            <>
-              <div className="mt-[8px]">
-                <PartnerAreasSection userId={userId} showSaveButton={false} onSelectionChange={setPickedAreas} />
-              </div>
-              {/* And what they can do, Home & Field categories only (owner, 2026-12-12). Neither has a Save of
-                  its own: Next saves both with the rest of the form. */}
-              <PartnerSkillsSection userId={userId} kind="HOME" showSaveButton={false} onSelectionChange={setPickedSkills} />
-            </>
-          )}
-        </>
-      )}
-      {draft.step === 3 && <ContactsStep draft={draft} setDraft={setDraft} />}
-
-      <div className="mt-[28px] flex items-center gap-[10px]">
-        {draft.step > 0 && (
-          <button type="button" onClick={() => setDraft({ step: draft.step - 1 })} className="h-[40px] w-[104px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink">
-            {t('Back')}
-          </button>
-        )}
-        <button
-          type="button"
-          disabled={saveDraft.isPending}
-          onClick={() => saveDraft.mutate()}
-          className="h-[40px] w-[104px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
-        >
-          {saveDraft.isPending ? t('Saving...') : t('Save')}
-        </button>
-        <button
-          type="button"
-          disabled={missing.length > 0 || isMovingOn}
-          onClick={() => void goNext()}
-          className="h-[40px] flex-1 cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:text-faint"
-        >
-          {isMovingOn ? t('Saving...') : isLast ? (info.kyc ? t('Submit again') : t('Submit')) : t('Next')}
-        </button>
-      </div>
-      {missing.length > 0 && <p className="mt-[10px] text-center text-[12px] font-medium text-muted">{t('Still needed:')} {missing.map((item) => t(item)).join(', ')}</p>}
+      <KycStepsForm
+        draft={draft}
+        setDraft={setDraft}
+        steps={steps}
+        missingByStep={missingByStep}
+        upload={partnerKycService.uploadDocument}
+        isMine
+        accountPhoto={info.accountPhoto ?? null}
+        areasStep={
+          <>
+            {/* Home & Field or Digital: everything before this step is the same for both (owner, 2026-12-17). */}
+            <PartnerKindTabs kind={kind} isChanging={changeKind.isPending} onChange={(next) => changeKind.mutate(next)} />
+            {isDigital ? (
+              <DigitalSkillsStep userId={userId} draft={draft} setDraft={setDraft} onSkillsChange={setPickedSkills} />
+            ) : (
+              <>
+                <div className="mt-[8px]">
+                  <PartnerAreasSection userId={userId} showSaveButton={false} onSelectionChange={setPickedAreas} />
+                </div>
+                {/* And what they can do, Home & Field categories only (owner, 2026-12-12). Neither has a Save of
+                    its own: Next saves both with the rest of the form. */}
+                <PartnerSkillsSection userId={userId} kind="HOME" showSaveButton={false} onSelectionChange={setPickedSkills} />
+              </>
+            )}
+          </>
+        }
+        onBack={() => setDraft({ step: draft.step - 1 })}
+        onNext={() => void goNext()}
+        onSave={() => saveDraft.mutate()}
+        isSaving={saveDraft.isPending}
+        isMovingOn={isMovingOn}
+        nextLabel={isLast ? (info.kyc ? t('Submit again') : t('Submit')) : t('Next')}
+      />
     </>
   );
 }
