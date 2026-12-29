@@ -57,6 +57,8 @@ export interface CatalogVariant {
   originalPrice?: string | number | null;
   priceUnit: PriceUnit;
   durationMin?: number | null;
+  /** Digital options: the free revisions this option includes. Null = the platform default (3). */
+  freeRevisions?: number | null;
 }
 
 export interface CatalogSubServiceCard {

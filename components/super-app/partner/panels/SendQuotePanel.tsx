@@ -10,6 +10,7 @@ import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { catalogService } from '@/services/catalog.service';
 import { Order } from '@/types/order.types';
 import { isDigitalOrder } from '@/hooks/useOrderDelivery';
+import { DEFAULT_DIGITAL_REVISIONS } from '@/lib/revision';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { EMPTY_QUOTE_ROW, QuoteItemRow, QuoteItemsEditor, quoteRowsProblem, toQuoteItems, toQuoteRows } from '../../order-chat/QuoteItemsEditor';
 
@@ -116,9 +117,15 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
   const [work, setWork] = useState<string | null>(null);
   const [totalText, setTotalText] = useState<string | null>(null);
   const [deadline, setDeadline] = useState<string | null>(null);
+  /*
+   * The rounds the offer includes (owner, 2026-12-29), the way Fiverr's "Create an offer" names them: the client
+   * accepts a price, a deadline and a number of revisions in one go. It starts from what the order already has.
+   */
+  const [revisions, setRevisions] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const workText = work ?? latest?.note ?? (order.bookingDetail?.description ?? '');
+  const revisionsValue = revisions ?? String(order.revisionsAllowed ?? DEFAULT_DIGITAL_REVISIONS);
   const totalValue = totalText ?? (latest ? String(Math.round(Number(latest.totalAmount))) : '');
   const deadlineValue = deadline ?? currentDeadline(order);
   const total = Number(totalValue);
@@ -132,6 +139,7 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
         items: [{ label: 'Digital work', amount: total }],
         note: workText.trim().slice(0, 500),
         ...(deadlineValue && deadlineValue !== currentDeadline(order) ? { deadline: deadlineValue } : {}),
+        ...(revisionsValue === '' ? {} : { freeRevisions: Number(revisionsValue) }),
       });
       toast.success(translate('The price was sent to the client.'));
       void queryClient.invalidateQueries({ queryKey: ['order-quotes', userId, order.id] });
@@ -169,6 +177,18 @@ function DigitalPricePanel({ order, userId, onClose }: { order: Order; userId: s
         aria-label={t('Total price')}
         className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
       />
+
+      <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('Number of revisions')}</p>
+      <input
+        inputMode="numeric"
+        value={revisionsValue}
+        onChange={(event) => setRevisions(event.target.value.replace(/\D/g, '').slice(0, 2))}
+        aria-label={t('Number of revisions')}
+        className="mt-[10px] w-full rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none focus:border-primary"
+      />
+      <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
+        {t('How many times the client may send the work back, free of charge.')}
+      </p>
 
       <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('Delivery deadline')}</p>
       <input

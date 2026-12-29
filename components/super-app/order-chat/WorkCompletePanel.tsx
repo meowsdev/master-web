@@ -9,7 +9,7 @@ import { CompletionPaymentMode, orderCompletionService } from '@/services/order-
 import { Order } from '@/types/order.types';
 import { useOrderRevision } from '@/hooks/useOrderRevision';
 import { openRevision } from '@/lib/revision';
-import { CostsAnswer, CostsQuestion, EMPTY_COSTS, costRowsFromQuote, costsPayload, isCostsReady } from '@/components/super-app/order-chat/CloseQuestions';
+import { CostsAnswer, CostsQuestion, EMPTY_COSTS, YesNo, costRowsFromQuote, costsPayload, isCostsReady } from '@/components/super-app/order-chat/CloseQuestions';
 import { useOrderQuotes } from '@/hooks/useOrderQuotes';
 import { isDigitalOrder } from '@/hooks/useOrderDelivery';
 import { workExamples } from '@/lib/work-examples';
@@ -18,12 +18,22 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { useT } from '@/lib/i18n';
 
 const OPTIONS: Array<{ mode: CompletionPaymentMode; title: string; hint: string }> = [
-  { mode: 'ONLINE', title: 'Online payment', hint: 'A payment card goes to the client. The order completes when they press "Accept & Pay".' },
-  { mode: 'CASH', title: 'Cash / offline', hint: 'Cash taken. Completes once an admin approves the figures.' },
+  { mode: 'ONLINE', title: 'Online payment', hint: 'The client pays in the app.' },
+  { mode: 'CASH', title: 'Cash', hint: 'Cash taken; an admin approves it.' },
 ];
 
 /** Staff approve the figures themselves, so their cash completion closes the order on the spot. */
-const STAFF_CASH_HINT = 'The cash has been taken. The order completes at once; nobody else has to approve it.';
+const STAFF_CASH_HINT = 'Cash taken; completes at once.';
+
+/*
+ * One type scale for the whole form (CLAUDE.md, "Reading order and grouping"): a quiet section heading, the one
+ * line that carries each question, and everything else small and grey. The form was a single stack of 15px
+ * headings and long grey paragraphs, where nothing read as the main thing (owner, 2026-12-29).
+ */
+const sectionTitle = 'text-[13px] font-semibold uppercase tracking-[0.5px] text-muted';
+const questionText = 'text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink';
+const hintText = 'text-[13px] font-normal leading-relaxed text-muted';
+const fieldClass = 'w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary';
 
 
 /** The backend says no when the client never verified their number by OTP: they cannot pay in the app. */
@@ -58,8 +68,8 @@ function PaymentModePicker({ order, value, onChange, isStaff = false }: { order:
         })}
       </div>
       {!isOnlineAllowed && (
-        <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] p-[10px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-          {t('The client has not verified their number with an OTP yet, so online payment is off. Take cash.')}
+        <p className="mt-[8px] rounded-[10px] bg-warning-soft p-[10px] text-[13px] font-medium leading-relaxed text-warning">
+          {t('Their number is not OTP-verified, so take cash.')}
         </p>
       )}
     </>
@@ -233,7 +243,13 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
   // The bill cannot go below what the client already paid in the app.
   const isBillReady = !isCash || (billText !== '' && bill >= advancePaid);
   const costsLimit = isCash ? bill : orderBill;
-  const isNoteReady = note.trim().length >= 3;
+  /*
+   * One description box on a digital order (owner, 2026-12-29): the delivery note and the "work done" note were
+   * two fields asking the same question. The delivery box is the one that stays -- it is what the client reads on
+   * the delivery card -- and its text is sent as both.
+   */
+  const workText = isDigital ? deliveryNote : note;
+  const isNoteReady = workText.trim().length >= 3;
   const isCostsOver = !isDigital && costs.hasCosts === true && sumAmountRows(costs.rows) > costsLimit;
   // A digital order cannot be finished without its link; the backend refuses it too.
   const isLinkReady = !isDigital || /^https?:\/\/\S+$/i.test(deliveryLink.trim());
@@ -255,12 +271,15 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
         paymentMode,
         reportedTip || undefined,
         isDigital ? undefined : costsPayload(costs),
-        note.trim(),
+        workText.trim(),
         isCash ? bill : undefined,
-        isDigital ? { link: deliveryLink.trim(), ...(deliveryNote.trim() ? { note: deliveryNote.trim() } : {}) } : undefined,
+        isDigital ? { link: deliveryLink.trim(), note: deliveryNote.trim() } : undefined,
       );
       toast.success(
-        !isCash
+        // Digital work with nothing left to pay now waits for the client to accept it, not to pay (owner, 2026-12-29).
+        isDigital && Number(order.dueAmount) <= 0
+          ? t('The work was sent. The client accepts it from the chat.')
+          : !isCash
           ? t('A payment request was sent to the client.')
           : isStaff
             ? t('The order is complete.')
@@ -284,126 +303,125 @@ function PaymentCompletePanel({ order, userId, onClose, isStaff = false }: { ord
 
   return (
     <SidePanelShell title={t('Finish the work')} onClose={onClose}>
-      <p className="text-[13px] font-medium text-muted">{t('Total bill')}: {formatTaka(order.totalPrice)} • {t('due')}: {formatTaka(order.dueAmount)}</p>
+      {/* The two figures the whole form is about, in one panel cut by a hairline: no card each (CLAUDE.md). */}
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line">
+        <Figure label={t('Bill')} value={formatTaka(order.totalPrice)} />
+        <Figure label={t('Due')} value={formatTaka(order.dueAmount)} />
+      </div>
 
       {isDigital ? (
-        <>
-          <p className="mt-[20px] text-[15px] font-semibold text-ink">{t('Work file / drive link')}</p>
+        <section className="mt-[24px] flex flex-col gap-[10px]">
+          <h4 className={sectionTitle}>{t('Delivery')}</h4>
           <input
             value={deliveryLink}
             onChange={(event) => setDeliveryLink(event.target.value.slice(0, 500))}
             placeholder={t('https://drive.google.com/...')}
             aria-label={t('Work link')}
-            className="mt-[10px] w-full rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
+            className={fieldClass}
           />
-          <p className="mt-[16px] text-[15px] font-semibold text-ink">{t('What you did')}</p>
           <textarea
             value={deliveryNote}
             onChange={(event) => setDeliveryNote(event.target.value.slice(0, 500))}
-            rows={5}
-            placeholder={t('Write it as points\n- login page\n- admin panel')}
+            rows={4}
+            placeholder={t('What you did\n- login page\n- admin panel')}
             aria-label={t('Work description')}
-            className="mt-[10px] w-full resize-y rounded-[10px] border border-line p-[12px] text-[14px] font-medium leading-relaxed text-ink outline-none placeholder:text-muted focus:border-primary"
+            className={`resize-y leading-relaxed ${fieldClass}`}
           />
-          <p className="mt-[8px] text-[12px] font-medium leading-relaxed text-muted">
-            {t('The client can read this description and see that the link has arrived; they just cannot open it until the payment is complete.')}
-          </p>
-          <p className="mt-[16px] rounded-[10px] bg-secondary/60 px-[12px] py-[10px] text-[12px] font-medium leading-relaxed text-ink">
-            {t('Digital services are paid fully online. The order completes and the link opens when the client presses “Accept & Pay”.')}
-          </p>
-        </>
+        </section>
       ) : (
-        <>
-          <p className="mt-[20px] text-[15px] font-semibold text-ink">{t('How will the client pay?')}</p>
+        <section className="mt-[24px] flex flex-col gap-[10px]">
+          <h4 className={sectionTitle}>{t('Payment')}</h4>
           <PaymentModePicker order={order} value={paymentMode} onChange={setPaymentMode} isStaff={isStaff} />
-        </>
+        </section>
       )}
 
       {isCash && (
-        <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
-          <p className="text-[14px] font-semibold text-ink">{t('What did the work finish at?')}</p>
-          <input
-            inputMode="numeric"
-            value={billText}
-            onChange={(event) => setBillText(event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 7))}
-            aria-label={t('Bill amount')}
-            className="mt-[10px] w-full border-b border-ink/60 bg-transparent pb-[8px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
-          />
-          <p className={`mt-[6px] text-[12px] font-medium ${isBillReady ? 'text-muted' : 'text-[#d64545]'}`}>
-            {isBillReady
-              ? `${t('The order bill is')} ${formatTaka(orderBill)}. ${t('Change it if it was more or less; an admin will check it with the client.')}`
-              : `${t('Write the bill (the client already paid')} ${formatTaka(advancePaid)} ${t('in the app, so it cannot be less).')}`}
-            {isBillReady && advancePaid > 0 ? ` ${t('To take in cash')}: ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}
-          </p>
-        </div>
-      )}
+        <section className="mt-[24px] flex flex-col gap-[10px]">
+          <h4 className={sectionTitle}>{t('Bill and tip')}</h4>
 
-      {isCash && (
-        <div className="mt-[16px] rounded-[12px] border border-line p-[14px]">
-          <p className="text-[14px] font-semibold text-ink">{t('Did the client give a tip?')}</p>
-          <div className="mt-[10px] flex gap-[10px]">
-            {[{ label: 'Yes', value: true }, { label: 'No', value: false }].map((choice) => (
-              <button
-                key={choice.label}
-                type="button"
-                aria-pressed={hasCashTip === choice.value}
-                onClick={() => setHasCashTip(choice.value)}
-                className={`h-[40px] flex-1 cursor-pointer rounded-[10px] text-[14px] font-semibold ${hasCashTip === choice.value ? 'bg-primary text-white' : 'bg-surface text-ink'}`}
-              >
-                {t(choice.label)}
-              </button>
-            ))}
-          </div>
-          {hasCashTip && (
+          <label className="flex flex-col gap-[8px]">
+            <span className={questionText}>{t('What did the work finish at?')}</span>
             <input
               inputMode="numeric"
-              value={cashTip}
-              onChange={(event) => setCashTip(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4))}
-              placeholder={t('How much was the tip? (৳)')}
-              className="mt-[12px] w-full border-b border-ink/60 bg-transparent pb-[8px] text-[14px] font-medium text-ink outline-none placeholder:text-muted"
+              value={billText}
+              onChange={(event) => setBillText(event.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 7))}
+              aria-label={t('Bill amount')}
+              className={fieldClass}
             />
-          )}
-        </div>
-      )}
+          </label>
+          <p className={isBillReady ? hintText : 'text-[13px] font-medium leading-relaxed text-danger'}>
+            {isBillReady
+              ? `${t('Quoted')} ${formatTaka(orderBill)}${advancePaid > 0 ? ` · ${t('to take in cash')} ${formatTaka(Math.max(0, bill - advancePaid))}` : ''}`
+              : `${t('Cannot be less than the')} ${formatTaka(advancePaid)} ${t('already paid')}`}
+          </p>
 
-      <p className="mt-[20px] text-[15px] font-semibold text-ink">{t('What work was done?')}</p>
-      <textarea
-        value={note}
-        onChange={(event) => setNote(event.target.value.slice(0, MAX_NOTE_LENGTH))}
-        rows={3}
-        placeholder={t(workExamples(order).workNote)}
-        className="mt-[10px] w-full resize-none rounded-[10px] border border-line p-[12px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
-      />
-      {problem && (
-        <p className="mt-[6px] text-[12px] font-medium leading-relaxed text-muted">
-          {t('This was filled in from what the client wrote. Correct it so it matches what was actually done.')}
-        </p>
+          <div className="mt-[6px] flex flex-col gap-[2px]">
+            <p className={questionText}>{t('Did the client give a tip?')}</p>
+            <YesNo value={hasCashTip} onChange={setHasCashTip} />
+            {hasCashTip && (
+              <input
+                inputMode="numeric"
+                value={cashTip}
+                onChange={(event) => setCashTip(event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4))}
+                placeholder={t('How much? (৳)')}
+                aria-label={t('Tip amount')}
+                className={`mt-[10px] ${fieldClass}`}
+              />
+            )}
+          </div>
+        </section>
       )}
 
       {!isDigital && (
-        <>
-          <div className="mt-[16px]">
-            <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
-          </div>
-          <p className="mt-[8px] text-[12px] font-medium text-muted">{t('Costs can only be written now. To add anything later, contact an admin.')}</p>
-        </>
+        <section className="mt-[24px] flex flex-col gap-[10px]">
+          <h4 className={sectionTitle}>{t('Work done')}</h4>
+          <textarea
+            value={note}
+            onChange={(event) => setNote(event.target.value.slice(0, MAX_NOTE_LENGTH))}
+            rows={3}
+            placeholder={t(workExamples(order).workNote)}
+            aria-label={t('What work was done?')}
+            className={`resize-none ${fieldClass}`}
+          />
+          {problem && <p className={hintText}>{t('Filled in from the client’s words. Correct it.')}</p>}
+        </section>
       )}
+
+      {!isDigital && (
+        <section className="mt-[24px] flex flex-col gap-[8px]">
+          <CostsQuestion value={costs} onChange={setCosts} maxTotal={costsLimit} isPurchasePrice={hasQuotedRows} />
+          <p className={hintText}>{t('Costs can only be written now.')}</p>
+        </section>
+      )}
+
       {isCash && (
-        <p className="mt-[8px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-          {t('Give correct information. An admin talks to the client and checks the bill, the tip and the costs; wrong information brings a warning.')}
+        <p className="mt-[16px] rounded-[10px] bg-warning-soft px-[12px] py-[10px] text-[13px] font-medium leading-relaxed text-warning">
+          {t('An admin checks these with the client; wrong figures bring a warning.')}
         </p>
       )}
 
-      <div className="mt-[28px] flex justify-center">
-        <button type="button" onClick={submit} disabled={isSubmitting || !isReady} className="cursor-pointer rounded-[8px] bg-primary px-[20px] py-[8px] text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled">
-          {isSubmitting ? 'One moment...' : isCash ? t('Send for approval') : t('Confirm the work is done')}
-        </button>
-      </div>
-      {!isReady && (
-        <p className="mt-[10px] text-center text-[12px] font-medium text-muted">
-          {t('Still needed')}: {[!isBillReady && t('bill'), !isLinkReady && t('work link'), !isNoteReady && t('what work was done'), !isCostsAnswered && t('extra costs')].filter(Boolean).join(', ') || t('the costs are more than the bill')}
-        </p>
-      )}
+      <button
+        type="button"
+        onClick={submit}
+        disabled={isSubmitting || !isReady}
+        className="mt-[24px] h-[40px] w-full cursor-pointer rounded-[10px] bg-primary text-[14px] font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-primary-disabled"
+      >
+        {isSubmitting ? t('One moment...') : isCash ? t('Send for approval') : t('Confirm the work is done')}
+      </button>
+      <p className="mb-[24px] mt-[8px] min-h-[18px] text-center text-[12px] font-medium text-muted">
+        {!isReady &&
+          `${t('Still needed')}: ${[!isBillReady && t('bill'), !isLinkReady && t('work link'), !isNoteReady && t(isDigital ? 'work description' : 'what work was done'), !isCostsAnswered && t('extra costs')].filter(Boolean).join(', ') || t('the costs are more than the bill')}`}
+      </p>
     </SidePanelShell>
+  );
+}
+
+/** One figure of the summary panel: the quiet label over the amount. */
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-[2px] bg-white px-[14px] py-[10px]">
+      <span className="text-[12px] font-medium text-muted">{label}</span>
+      <span className="text-[15px] font-semibold tracking-[-0.2px] text-ink">{value}</span>
+    </div>
   );
 }

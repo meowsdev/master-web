@@ -4,7 +4,7 @@ import { OngoingCallBar } from '@/components/call/OngoingCallBar';
 import { useOrderReadState } from '@/hooks/useOrderReadState';
 import { useCall } from '@/hooks/useCall';
 import { useState } from 'react';
-import { Calendar03Icon, Invoice02Icon, Invoice03Icon, Link01Icon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, Invoice02Icon, Invoice03Icon, Link01Icon, RepeatIcon, SentIcon, UserArrowLeftRightIcon, UserSwitchIcon } from '@hugeicons/core-free-icons';
 import { isRunningHold, isUnassignedHold } from '@/lib/follow-up';
 import { OrderDeliveryCard } from '../order-chat/OrderDeliveryCard';
 import { FollowUpCountdown } from '../order-chat/FollowUpCountdown';
@@ -40,6 +40,7 @@ import { OrderChatComposer } from '../order-chat/OrderChatComposer';
 import { ClientRatingNote } from '../order-chat/ClientRatingNote';
 import { RevisionCard } from '../order-chat/RevisionCard';
 import { RevisionRequestPanel } from '../order-chat/RevisionRequestPanel';
+import { RevisionAllowancePanel } from '../order-chat/RevisionAllowancePanel';
 import { ExpenseClaimsCard } from '../order-chat/ExpenseClaimsCard';
 import { ExpenseReviewPanel } from '../order-chat/ExpenseReviewPanel';
 import { ReceivedReviewCard } from '../order-chat/ReceivedReviewCard';
@@ -231,6 +232,8 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
           ...(canAssignOrders && isWaitingForPartner ? [{ id: 'assign', label: 'Send to a partner', icon: SentIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'adminAssign') }] : []),
           // A digital order's delivery link: staff send it too, and the + keeps it reachable (owner, 2026-12-12).
           ...(delivery.isDigital && delivery.canAdd && isDeliverable(order) ? [{ id: 'delivery', label: 'Send the work link', icon: Link01Icon, isEnabled: true, onSelect: () => openPanel(order.id, 'delivery') }] : []),
+          // More free revisions on this one order, to settle a disagreement (owner, 2026-12-29). Digital only.
+          ...(canSendToRevision && isDigitalOrder(order) ? [{ id: 'revision-allowance', label: 'Add free revisions', icon: RepeatIcon, isEnabled: true, onSelect: () => openPanel(order.id, 'revisionAllowance') }] : []),
           ...(canMoveFollowUp ? [{ id: 'follow-up', label: 'Change the follow-up time', icon: Calendar03Icon, isEnabled: true, onSelect: () => setIsMovingFollowUp(true) }] : []),
           // Staff change the visit day / hour straight away, and answer either side's request (owner, 2026-12-10).
           ...(canChangeSchedule(order) ? [{ id: 'schedule', label: scheduleChangeLabel(order), icon: Calendar03Icon, isEnabled: !schedule.pending, onSelect: () => setIsChangingSchedule(true) }] : []),
@@ -246,6 +249,7 @@ export function AdminOrderWorkspace({ order, userId, onBack }: { order: Order; u
         <OrderScheduleChangeDialog order={order} userId={userId} onClose={() => setIsChangingSchedule(false)} />
       )}
       {panelKind === 'revision' && panelOrderId === order.id && <RevisionRequestPanel order={order} onClose={closePanel} />}
+      {panelKind === 'revisionAllowance' && panelOrderId === order.id && <RevisionAllowancePanel order={order} onClose={closePanel} />}
       {panelKind === 'expenseReview' && panelOrderId === order.id && <ExpenseReviewPanel order={order} userId={userId} onClose={closePanel} />}
       {panelKind === 'statusRequestReview' && panelOrderId === order.id && <StatusRequestReviewPanel order={order} onClose={closePanel} />}
       {panelKind === 'statusChange' && panelOrderId === order.id && <StatusChangePanel order={order} onClose={closePanel} />}

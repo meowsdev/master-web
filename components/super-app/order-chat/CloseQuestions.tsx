@@ -59,7 +59,8 @@ export function autoApproveText(from: string) {
   return `${translate('With no answer by')} ${at.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' })} ${translate('it is approved automatically (auto-approval is on).')}`;
 }
 
-function YesNo({ value, onChange, yes = 'Yes', no = 'No' }: { value: boolean | null; onChange: (value: boolean) => void; yes?: string; no?: string }) {
+/** The one pair of Yes / No buttons these forms use: the chosen one wears the gradient border, the other is plain. */
+export function YesNo({ value, onChange, yes = 'Yes', no = 'No' }: { value: boolean | null; onChange: (value: boolean) => void; yes?: string; no?: string }) {
   const t = useT();
 
   return (

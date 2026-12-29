@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { fieldControlClass } from '@/components/modals/place-order/OrderField';
 import { useOrderRevision } from '@/hooks/useOrderRevision';
-import { REVISION_WINDOW_DAYS } from '@/lib/revision';
+import { freeRevisionsLeft, REVISION_WINDOW_DAYS } from '@/lib/revision';
 import { isDigital } from '@/lib/digital-order';
 import { workExamples } from '@/lib/work-examples';
 import { Order } from '@/types/order.types';
@@ -21,7 +21,8 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
    * comes from the same one place as every other form's (lib/work-examples.ts).
    */
   const isDigitalWork = isDigital(order);
-  const isReady = issue.trim().length >= 5 && !request.isPending;
+  const left = freeRevisionsLeft(order);
+  const isReady = issue.trim().length >= 5 && !request.isPending && left !== 0;
 
   return (
     <SidePanelShell title={t('Send for revision')} onClose={onClose}>
@@ -41,6 +42,18 @@ export function RevisionRequestPanel({ order, onClose }: { order: Order; onClose
             </>
           )}
         </p>
+
+        {/* How many of the rounds the client bought are left (owner, 2026-12-29). Both sides see the same number. */}
+        {left !== null && (
+          <p className="mt-[10px] text-[13px] font-semibold text-ink">
+            {`${t('Free revisions left')}: ${left.toLocaleString('en-GB')} / ${(order.revisionsAllowed ?? left).toLocaleString('en-GB')}`}
+          </p>
+        )}
+        {left === 0 && (
+          <p className="mt-[4px] text-[13px] font-normal leading-relaxed text-muted">
+            {t('All the free revisions are used. Ask support for more and they can add them to this order.')}
+          </p>
+        )}
 
         <p className="mb-[6px] mt-[16px] text-[14px] font-semibold text-ink">{t('What is the problem?')}</p>
         <div className="rounded-[10px] border border-line bg-white px-[12px] py-[8px]">

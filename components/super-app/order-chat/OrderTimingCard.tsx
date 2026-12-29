@@ -252,10 +252,13 @@ export function OrderTimingCard({ order, userId, viewer, canResolveDispute = fal
             </div>
           </form>
         ) : (
+          /* Quiet beside the card's one real action ("I have arrived"): two framed buttons of the same size read
+             as two equal choices, and asking for more time is the smaller one (owner, 2026-12-29). Underlined
+             text, like "The partner did not come?" just below it. */
           <button
             type="button"
             onClick={() => setIsAsking(true)}
-            className="mt-[10px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink hover:bg-surface"
+            className="mt-[10px] w-full cursor-pointer text-center text-[13px] font-semibold text-muted underline hover:text-ink"
           >
             {kind === 'ARRIVAL' ? t('Running late? Ask for more time') : t('Need more time on the work? Ask for it')}
           </button>

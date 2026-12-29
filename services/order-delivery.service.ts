@@ -14,6 +14,12 @@ export interface OrderDeliveryList {
   isLocked: boolean;
   dueAmount: number;
   canAdd: boolean;
+  /** The work is delivered and paid for, and waits for the client to say it is good. Missing on an older backend. */
+  isAwaitingAcceptance?: boolean;
+  /** Only the client of such an order: nobody accepts their own work. */
+  canAccept?: boolean;
+  /** When no answer starts counting as yes (three days after the handover). Null when nothing is waiting. */
+  autoAcceptAt?: string | null;
   items: OrderDeliveryItem[];
 }
 
@@ -29,6 +35,12 @@ export const orderDeliveryService = {
 
   add: async (orderId: string, body: { link: string; note?: string }) => {
     const response = await apiClient.post(`/orders/${orderId}/deliveries`, body);
+    return response.data;
+  },
+
+  /** The client says the delivered work is good, which completes the order (nothing left to pay). */
+  accept: async (orderId: string) => {
+    const response = await apiClient.post(`/orders/${orderId}/deliveries/accept`);
     return response.data;
   },
 };

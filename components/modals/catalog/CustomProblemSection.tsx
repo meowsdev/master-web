@@ -39,7 +39,9 @@ export function useCustomProblem(initialMainServiceId: string | null = null) {
   const headerPicture = (chosenMain && (chosenMain.iconUrl || chosenMain.imageUrl)) || groups.find((group) => group.id === groupId)?.iconUrl || null;
 
   const isDone = Boolean(chosenMainServiceId && description.trim().length >= 5);
-  const missing = [!chosenMainServiceId && 'Service', description.trim().length < 5 && 'Problem'].filter((field): field is string => Boolean(field));
+  // A digital job has no "problem": the box is where the work itself is described (owner, 2026-12-29).
+  const describeLabel = serviceKind === 'DIGITAL' ? 'Project description' : 'Problem';
+  const missing = [!chosenMainServiceId && 'Service', description.trim().length < 5 && describeLabel].filter((field): field is string => Boolean(field));
 
   const selectGroup = (id: string) => {
     if (id === groupId) return;
@@ -125,7 +127,8 @@ export function CustomProblemSection({
           onChange={(event) => problem.setDescription(event.target.value)}
           maxLength={1000}
           rows={4}
-          placeholder={t('What is the problem?')}
+          // Home & Field asks what went wrong; a digital job is described, not repaired (owner, 2026-12-29).
+          placeholder={problem.serviceKind === 'DIGITAL' ? t('Write the project description...') : t('What is the problem?')}
           className="mt-[14px] w-full resize-none rounded-[8px] border border-line p-[10px] text-[14px] font-medium text-ink outline-none placeholder:text-muted focus:border-primary"
         />
       )}

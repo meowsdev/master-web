@@ -353,6 +353,12 @@ export interface Order {
   clientPhoneForWorker?: string | null;
   /** Last moment a revision may be requested (7-day warranty from completion); null if never completed. */
   revisionDeadline?: string | null;
+  /**
+   * Digital orders only (owner, 2026-12-29): the free revisions this order was sold with, and how many of them
+   * the client has used. Both sides see them. The 7-day warranty is not counted here.
+   */
+  revisionsAllowed?: number;
+  revisionsUsed?: number;
 }
 
 

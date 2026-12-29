@@ -34,5 +34,16 @@ export function useOrderRevision(orderId: string) {
     onError: (error) => toast.error(apiErrorMessage(error, translate('The revision could not be finished.'))),
   });
 
-  return { request, finish };
+  /* Staff agreeing on more rounds for this one order (owner, 2026-12-29). The package option is untouched. */
+  const setAllowance = useMutation({
+    mutationFn: ({ allowance, reason }: { allowance: number; reason: string }) =>
+      revisionService.setAllowance(orderId, allowance, reason),
+    onSuccess: () => {
+      toast.success(translate('The order now includes more free revisions.'));
+      void refresh();
+    },
+    onError: (error) => toast.error(apiErrorMessage(error, translate('The free revisions could not be changed.'))),
+  });
+
+  return { request, finish, setAllowance };
 }

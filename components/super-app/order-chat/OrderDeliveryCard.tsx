@@ -6,11 +6,17 @@ import { Link01Icon, LockIcon } from '@hugeicons/core-free-icons';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { useOrderDelivery } from '@/hooks/useOrderDelivery';
 import { Order, OrderStatus } from '@/types/order.types';
-import { chatActionClass } from './chat-action';
+import { chatActionClass, chatActionPlainClass } from './chat-action';
+import { canAskRevisionBeforeAccepting, freeRevisionsLeft } from '@/lib/revision';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useT } from '@/lib/i18n';
 
 const formatTime = (isoDate: string) =>
   new Date(isoDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+
+/** "15 December, 4.00 pm": when silence starts counting as "the work is good". */
+const formatMoment = (isoDate: string) =>
+  new Date(isoDate).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
 
 /*
  * The work can be handed over once the job is really running, and again after it closed (a corrected file).
@@ -86,14 +92,29 @@ function SendLinkForm({ onSend, isSending }: { onSend: (body: { link: string; no
  */
 export function OrderDeliveryCard({ order, userId }: { order: Order; userId: string }) {
   const t = useT();
-  const { isDigital, items, isLocked, dueAmount, canAdd, add } = useOrderDelivery(order, userId);
+  const { isDigital, items, isLocked, dueAmount, canAdd, isAwaitingAcceptance, canAccept, autoAcceptAt, add, accept } =
+    useOrderDelivery(order, userId);
+  const openPanel = useOrderPanelStore((state) => state.open);
   if (!isDigital) return null;
   const canSend = canAdd && isDeliverable(order);
+  const left = freeRevisionsLeft(order);
+  // The client may send the work back instead of accepting it, while free rounds are left.
+  const canAskRevision = (canAccept || isLocked) && canAskRevisionBeforeAccepting(order, items.length > 0);
   if (items.length === 0 && !canSend) return null;
 
   return (
     <article className="w-full max-w-[460px] rounded-[16px] bg-white p-[16px] text-ink shadow-sm">
       <h3 className="text-[14px] font-semibold">{t('Work delivery')}</h3>
+      {/*
+       * The rounds this order was sold with (owner, 2026-12-29). It sits on the delivery card because that is
+       * where both sides are looking when the question comes up: the client before sending it back, the partner
+       * before redoing it.
+       */}
+      {left !== null && (
+        <p className="mt-[4px] text-[13px] font-normal text-muted">
+          {`${t('Free revisions left')}: ${left.toLocaleString('en-GB')} / ${(order.revisionsAllowed ?? left).toLocaleString('en-GB')}`}
+        </p>
+      )}
 
       {items.length === 0 ? (
         <p className="mt-[8px] text-[13px] font-medium leading-relaxed text-muted">
@@ -130,11 +151,49 @@ export function OrderDeliveryCard({ order, userId }: { order: Order; userId: str
       )}
 
       {isLocked && items.length > 0 && (
-        <>
-          <p className="mt-[12px] rounded-[10px] bg-[#fff4e5] px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-[#b7791f]">
-            {t('Pay the remaining')} {formatTaka(dueAmount)} {t('and the link opens and the order completes.')}
-          </p>
-        </>
+        <p className="mt-[12px] rounded-[10px] bg-warning-soft px-[12px] py-[8px] text-[12px] font-medium leading-relaxed text-warning">
+          {t('Pay the remaining')} {formatTaka(dueAmount)} {t('and the link opens and the order completes.')}
+        </p>
+      )}
+
+      {/*
+       * The client's word closes a digital order (owner, 2026-12-29). The work is theirs to look at first --
+       * the link is open, the bill is settled -- so nothing completes until they say it is good, or until the
+       * three days run out. Sending it back for a revision is the other answer, right beside it.
+       */}
+      {canAccept && (
+        <div className="mt-[12px] flex flex-col gap-[8px]">
+          <div className="flex gap-[8px]">
+            <button type="button" disabled={accept.isPending} onClick={() => accept.mutate()} className={`flex-1 ${chatActionClass}`}>
+              {accept.isPending ? t('One moment...') : t('I have the work')}
+            </button>
+            {canAskRevision && (
+              <button type="button" onClick={() => openPanel(order.id, 'revision')} className={`flex-1 ${chatActionPlainClass}`}>
+                {t('Ask for a revision')}
+              </button>
+            )}
+          </div>
+          {autoAcceptAt && (
+            <p className="text-[12px] font-medium leading-relaxed text-muted">
+              {t('No answer by')} {formatMoment(autoAcceptAt)} {t('counts as accepted.')}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* The worker's side of the same wait. */}
+      {isAwaitingAcceptance && !canAccept && (
+        <p className="mt-[12px] text-[12px] font-medium leading-relaxed text-muted">
+          {t('Waiting for the client to accept the work.')}
+          {autoAcceptAt ? ` ${t('By itself on')} ${formatMoment(autoAcceptAt)}.` : ''}
+        </p>
+      )}
+
+      {/* Money still due: paying is the acceptance, so only the revision answer is offered here. */}
+      {isLocked && canAskRevision && (
+        <button type="button" onClick={() => openPanel(order.id, 'revision')} className={`mt-[10px] w-full ${chatActionPlainClass}`}>
+          {t('Ask for a revision')}
+        </button>
       )}
 
       {canSend && <SendLinkForm onSend={(body) => add.mutate(body)} isSending={add.isPending} />}

@@ -58,10 +58,14 @@ export function ClientProfileHeader({ user, onStartNewOrder }: ClientProfileHead
             <MyRatingButton userId={user.id} role="CLIENT" storedRating={storedRating} />
           </div>
           <span className="flex items-center gap-[6px] text-[12px] font-medium text-muted">
-            <span className="flex items-center gap-[4px]">
-              <VerifiedMark size={18} />
-              {completedCount}+ Completed
-            </span>
+            {/* One thing at a time under the name (owner, 2026-12-29): while money is owed the due is what
+                matters, so the completed count steps aside and comes back once nothing is due. */}
+            {isDueLoaded && !hasDue && (
+              <span className="flex items-center gap-[4px]">
+                <VerifiedMark size={18} />
+                {completedCount}+ Completed
+              </span>
+            )}
             {/* The same white pill a partner has: what the platform is still owed for their orders. */}
             {isDueLoaded && hasDue && (
               <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] bg-white px-[8px] py-[1px] text-[14px] font-semibold leading-[20px] text-ink" title={t('What is still due on your orders')}>

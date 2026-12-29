@@ -73,7 +73,7 @@ export const catalogService = {
   getQuotes: async (orderId: string) => (await apiClient.get<OrderQuote[]>(`/orders/${orderId}/quotes`)).data,
 
   /** `deadline` (YYYY-MM-DD) is digital orders only: the new delivery deadline sent with the price. */
-  sendQuote: async (orderId: string, body: { items: OrderQuoteItem[]; note?: string; deadline?: string }) =>
+  sendQuote: async (orderId: string, body: { items: OrderQuoteItem[]; note?: string; deadline?: string; freeRevisions?: number }) =>
     (await apiClient.post<OrderQuote>(`/orders/${orderId}/quotes`, body)).data,
 
   acceptQuote: async (quoteId: string) => (await apiClient.patch<OrderQuote>(`/orders/quotes/${quoteId}/accept`)).data,

@@ -170,12 +170,16 @@ export function useServicesFilter({
 
   // Filtered services based on search query, standard chips, and custom filter lists
   const filteredServices = useMemo(() => {
-    // The tab comes first: everything below narrows the chosen kind's list only.
-    let list = dbServices.filter((service) => kindOf(service) === serviceKind);
+    const query = searchQuery.trim().toLowerCase();
+    /*
+     * The tab chooses what the list shows while nothing is searched for. A search looks through every service,
+     * both kinds at once (owner, 2026-12-29): someone typing a name wants to find it, and should not have to
+     * know first whether it is a Home & Field or a Digital service, nor which tab they are standing in.
+     */
+    let list = query ? dbServices : dbServices.filter((service) => kindOf(service) === serviceKind);
 
     // Search query filter (Name, Description)
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
+    if (query) {
       list = list.filter(
         (s) =>
           s.name.toLowerCase().includes(query) ||

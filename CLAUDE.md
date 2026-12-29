@@ -175,8 +175,9 @@ worked example.
 - Every UI icon comes from Hugeicons (https://hugeicons.com/icons), through `@hugeicons/core-free-icons` and
   `<HugeiconsIcon>` from `@hugeicons/react`. Do not add icon files to `public/` or use another icon set.
 - `public/` keeps only pictures that are not icons: the brand logo, store badges, the QR code, illustrations.
-- One exception: the completed / verified mark is the brand file `public/chat-list/verify-icon.svg`, always through
-  `VerifiedMark` (`components/super-app/VerifiedMark.tsx`).
+- One exception: the completed mark is the brand file `public/welcome/checkmark-circle-complite.svg` (owner,
+  2026-12-29; it replaced the filled badge `public/chat-list/verify-icon.svg`), always through `VerifiedMark`
+  (`components/super-app/VerifiedMark.tsx`).
 - A second exception: the tick beside a person's name, the brand files `public/avatars/otp-verify.svg` (black, the
   number verified by OTP) and `public/avatars/pay-verify.svg` (blue, paid verification on top of it), always through
   `MemberVerifyTick` (`components/super-app/MemberVerifyTick.tsx`), never one of them on its own.

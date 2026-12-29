@@ -21,7 +21,22 @@ export const canAskRevisionBeforeAccepting = (order: Order, hasDelivery: boolean
   hasDelivery &&
   order.orderStatus === OrderStatus.IN_PROGRESS &&
   !order.completedAt &&
-  !openRevision(order);
+  !openRevision(order) &&
+  freeRevisionsLeft(order) !== 0;
+
+/** The free revisions a digital order comes with when the server says nothing (an older backend). */
+export const DEFAULT_DIGITAL_REVISIONS = 3;
+
+/**
+ * The free revisions a digital order has left (owner, 2026-12-29): the number the option was sold with, less the
+ * rounds already used. Null on a Home & Field order, which counts none: its 7-day warranty is the guarantee.
+ * The server decides in the end (service-revision); this only chooses what the screens say.
+ */
+export function freeRevisionsLeft(order: Order): number | null {
+  if (order.serviceKind !== 'DIGITAL' || order.revisionsUsed === undefined) return null;
+  const allowed = order.revisionsAllowed ?? DEFAULT_DIGITAL_REVISIONS;
+  return Math.max(0, allowed - order.revisionsUsed);
+}
 
 /** Whole days left to ask for a revision (rounded up), or null when the window is closed or never opened. */
 export function revisionDaysLeft(order: Order, now = Date.now()): number | null {

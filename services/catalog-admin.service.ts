@@ -22,6 +22,8 @@ export interface AdminVariant {
   priceUnit: PriceUnit;
   sortOrder: number;
   isActive: boolean;
+  /** Digital options: the free revisions it includes (Basic 3, Premium 6). Null = the platform default. */
+  freeRevisions?: number | null;
 }
 
 export interface AdminSubService {
@@ -83,6 +85,8 @@ export interface VariantInput {
   price: number;
   originalPrice?: number | null;
   priceUnit?: PriceUnit;
+  /** Digital options only: the free revisions this option includes. */
+  freeRevisions?: number | null;
   isActive?: boolean;
 }
 

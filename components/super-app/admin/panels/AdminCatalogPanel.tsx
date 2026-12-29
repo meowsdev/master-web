@@ -177,7 +177,7 @@ function MainServiceEditor({ main, groups, onMove, canMoveUp, canMoveDown }: { m
           />
           <p className="pt-[4px] text-[13px] font-semibold text-ink">{t('Sub services')}</p>
           {main.services.map((sub) => (
-            <SubServiceEditor key={sub.id} sub={sub} />
+            <SubServiceEditor key={sub.id} sub={sub} isDigital={main.kind === 'DIGITAL'} />
           ))}
         </div>
       )}
@@ -203,7 +203,7 @@ export function MoveToGroup({ main, groups }: { main: Pick<AdminMainService, 'id
   );
 }
 
-function SubServiceEditor({ sub }: { sub: AdminSubService }) {
+function SubServiceEditor({ sub, isDigital }: { sub: AdminSubService; isDigital: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const prices = sub.variants.map((variant) => Number(variant.price));
   return (
@@ -216,7 +216,7 @@ function SubServiceEditor({ sub }: { sub: AdminSubService }) {
       </button>
       {isOpen && (
         <div className="flex flex-col gap-[10px] border-t border-line p-[8px]">
-          <VariantsEditor sub={sub} />
+          <VariantsEditor sub={sub} isDigital={isDigital} />
           <ServiceContentEditor kind="sub" id={sub.id} initial={{ included: sub.included, excluded: sub.excluded, details: sub.details ?? '' }} faqs={sub.faqs} />
         </div>
       )}
@@ -230,9 +230,13 @@ const PRICE_UNITS: Array<{ value: PriceUnit; label: string }> = [
   { value: 'PER_SQFT', label: 'Per sqft' },
 ];
 
-export function VariantsEditor({ sub }: { sub: AdminSubService }) {
+/*
+ * The options of one package (Basic / Standard / Premium). A digital package also says how many free revisions
+ * each option includes (owner, 2026-12-29); Home & Field counts no revisions, so its rows never ask.
+ */
+export function VariantsEditor({ sub, isDigital = false }: { sub: AdminSubService; isDigital?: boolean }) {
   const t = useT();
-  const [draft, setDraft] = useState({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED' as PriceUnit });
+  const [draft, setDraft] = useState({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED' as PriceUnit, freeRevisions: '' });
   const create = useAction(
     () =>
       catalogAdminService.createVariant({
@@ -242,6 +246,7 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
         price: Number(draft.price),
         originalPrice: draft.originalPrice ? Number(draft.originalPrice) : undefined,
         priceUnit: draft.priceUnit,
+        ...(isDigital && draft.freeRevisions ? { freeRevisions: Number(draft.freeRevisions) } : {}),
       }),
     'Option added',
   );
@@ -253,14 +258,14 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
       <p className="mb-[6px] text-[13px] font-semibold text-ink">{t('Options (prices)')}</p>
       <ul className="flex flex-col gap-[4px]">
         {sub.variants.map((variant) => (
-          <VariantRow key={variant.id} variant={variant} onDelete={() => remove.mutate(variant.id)} />
+          <VariantRow key={variant.id} variant={variant} isDigital={isDigital} onDelete={() => remove.mutate(variant.id)} />
         ))}
       </ul>
       <form
         className="mt-[8px] flex flex-col gap-[6px]"
         onSubmit={(event) => {
           event.preventDefault();
-          if (isValid) create.mutate(undefined, { onSuccess: () => setDraft({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED' }) });
+          if (isValid) create.mutate(undefined, { onSuccess: () => setDraft({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED', freeRevisions: '' }) });
         }}
       >
         <div className="grid grid-cols-2 gap-[6px]">
@@ -277,6 +282,16 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
               </option>
             ))}
           </select>
+          {isDigital && (
+            <input
+              value={draft.freeRevisions}
+              onChange={(event) => setDraft({ ...draft, freeRevisions: event.target.value.replace(/\D/g, '').slice(0, 2) })}
+              placeholder={t('Revisions')}
+              aria-label={t('Free revisions')}
+              inputMode="numeric"
+              className={inputClass}
+            />
+          )}
           <button type="submit" disabled={!isValid || create.isPending} className={`${smallButton} bg-primary text-white`}>
             {t('Add')}
           </button>
@@ -286,18 +301,27 @@ export function VariantsEditor({ sub }: { sub: AdminSubService }) {
   );
 }
 
-function VariantRow({ variant, onDelete }: { variant: AdminSubService['variants'][number]; onDelete: () => void }) {
+function VariantRow({ variant, isDigital, onDelete }: { variant: AdminSubService['variants'][number]; isDigital: boolean; onDelete: () => void }) {
   const t = useT();
   const [nameBn, setNameBn] = useState(variant.nameBn ?? '');
   const [price, setPrice] = useState(String(Number(variant.price)));
   const [originalPrice, setOriginalPrice] = useState(variant.originalPrice != null ? String(Number(variant.originalPrice)) : '');
+  const savedRevisions = variant.freeRevisions != null ? String(variant.freeRevisions) : '';
+  const [freeRevisions, setFreeRevisions] = useState(savedRevisions);
   const save = useAction(
-    () => catalogAdminService.updateVariant(variant.id, { nameBn: nameBn.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null }),
+    () =>
+      catalogAdminService.updateVariant(variant.id, {
+        nameBn: nameBn.trim() || null,
+        price: Number(price),
+        originalPrice: originalPrice ? Number(originalPrice) : null,
+        ...(isDigital ? { freeRevisions: freeRevisions ? Number(freeRevisions) : null } : {}),
+      }),
     'Price saved',
   );
   const isChanged =
     nameBn.trim() !== (variant.nameBn ?? '') ||
     Number(price) !== Number(variant.price) ||
+    (isDigital && freeRevisions !== savedRevisions) ||
     (originalPrice || null) !== (variant.originalPrice != null ? String(Number(variant.originalPrice)) : null);
 
   return (
@@ -308,6 +332,17 @@ function VariantRow({ variant, onDelete }: { variant: AdminSubService['variants'
         </span>
         <input aria-label={t('Price')} value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className={`${inputClass} w-[80px]`} />
         <input aria-label={t('Old price')} value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value)} placeholder={t('Old')} inputMode="decimal" className={`${inputClass} w-[80px]`} />
+        {/* Digital only: how many free revisions this option is sold with. Empty = the platform default. */}
+        {isDigital && (
+          <input
+            aria-label={t('Free revisions')}
+            value={freeRevisions}
+            onChange={(event) => setFreeRevisions(event.target.value.replace(/\D/g, '').slice(0, 2))}
+            placeholder={t('Rev.')}
+            inputMode="numeric"
+            className={`${inputClass} w-[60px]`}
+          />
+        )}
         {isChanged && (
           <button type="button" onClick={() => save.mutate(undefined)} className={`${smallButton} bg-primary text-white`}>
             {t('Save')}

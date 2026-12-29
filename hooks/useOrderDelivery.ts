@@ -50,6 +50,18 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
     onError: (error) => toast.error(orderErrorMessage(error, translate('The link could not be sent'))),
   });
 
+  /* The client's "I have the work": it completes the order, so every list that shows its status follows. */
+  const accept = useMutation({
+    mutationFn: () => orderDeliveryService.accept(order.id),
+    onSuccess: () => {
+      toast.success(translate('The work is accepted and the order is complete'));
+      void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: ['order', order.id] });
+      ORDER_LIST_KEYS.forEach((key) => void queryClient.invalidateQueries({ queryKey: [key] }));
+    },
+    onError: (error) => toast.error(orderErrorMessage(error, translate('The work could not be accepted'))),
+  });
+
   const items = data?.items ?? [];
   return {
     isDigital: isDigitalOrder(order),
@@ -63,6 +75,11 @@ export function useOrderDelivery(order: Pick<Order, 'id' | 'serviceKind'>, userI
     isLocked: data?.isLocked ?? false,
     dueAmount: data?.dueAmount ?? 0,
     canAdd: data?.canAdd ?? false,
+    /** Waiting for the client to accept the delivered work (nothing left to pay). */
+    isAwaitingAcceptance: data?.isAwaitingAcceptance ?? false,
+    canAccept: data?.canAccept ?? false,
+    autoAcceptAt: data?.autoAcceptAt ?? null,
     add,
+    accept,
   };
 }
