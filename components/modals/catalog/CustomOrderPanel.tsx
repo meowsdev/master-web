@@ -2,13 +2,15 @@
 
 import { useState } from 'react';
 import { useT } from '@/lib/i18n';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { ScheduleSection } from '@/components/modals/place-order/ScheduleSection';
 import { orderErrorMessage, useOrderPlaceFields } from '@/hooks/useOrderPlaceFields';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { catalogService } from '@/services/catalog.service';
+import { digitalCheckoutService, payForDigitalOrder } from '@/services/digital-checkout.service';
+import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { authService } from '@/services/auth.service';
 import { orderPlacementService } from '@/services/order-placement.service';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
@@ -69,6 +71,17 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
   const kind = problem.serviceKind;
   const place = useOrderPlaceFields(undefined, { forSomeoneElse: isForClient, scheduleMode: kind === 'DIGITAL' ? 'deadline' : 'slot' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  /*
+   * A digital request has no price yet, so it starts with the booking fee an admin set, paid before the order
+   * exists (owner, 2026-12-29). It is an advance: it comes off the bill the partner later agrees.
+   */
+  const isPayFirst = kind === 'DIGITAL' && !isForClient;
+  const { data: bookingFee } = useQuery({
+    queryKey: ['digital-booking-fee'],
+    queryFn: digitalCheckoutService.bookingFee,
+    enabled: isPayFirst,
+    staleTime: 5 * 60_000,
+  });
   const isProblemDone = problem.isDone;
   const missing = [...staffMissing, ...problem.missing, ...place.missingFields];
 
@@ -99,7 +112,16 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         onClose();
         return;
       }
-      const { order } = await catalogService.placeCustom({ ...place.values, categoryId: problem.chosenMainServiceId, description: problem.description.trim() });
+      const custom = { ...place.values, categoryId: problem.chosenMainServiceId, description: problem.description.trim() };
+      /*
+        * A digital request has no price yet, so it starts with the booking fee an admin set, paid before the
+        * order exists (owner, 2026-12-29). It is an advance: it comes off the bill the partner later agrees.
+        */
+      if (isPayFirst) {
+        await payForDigitalOrder({ kind: 'CUSTOM', custom });
+        return;
+      }
+      const { order } = await catalogService.placeCustom(custom);
       authService.getMe().then(setUser).catch(() => undefined);
       onPlaced(order);
     } catch (error) {
@@ -145,7 +167,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
             disabled={!place.values || !isProblemDone || isSubmitting || missing.length > 0}
             className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
           >
-            {isSubmitting ? t('Sending...') : t('Confirm Order')}
+            {isSubmitting ? t(isPayFirst ? 'Opening the payment page...' : 'Sending...') : isPayFirst ? `${t('Confirm & Pay')} ${formatTaka(bookingFee ?? 0)}` : t('Confirm Order')}
           </button>
         </div>
         )}

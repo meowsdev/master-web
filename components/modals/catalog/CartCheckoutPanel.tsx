@@ -16,6 +16,7 @@ import { orderErrorMessage, useOrderPlaceFields } from '@/hooks/useOrderPlaceFie
 import { useMainServiceKind } from '@/hooks/useMainServiceKind';
 import { showAreaNotCovered } from '@/lib/area-not-covered';
 import { catalogService } from '@/services/catalog.service';
+import { payForDigitalOrder } from '@/services/digital-checkout.service';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { cartLineAmount, useCartStore } from '@/store/useCartStore';
@@ -68,6 +69,8 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   const missing = [...(isForClient ? clientMissing(client) : []), ...place.missingFields];
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  /* Digital work is paid for before the order exists, so the last button is the payment (owner, 2026-12-29). */
+  const isPayFirst = kind === 'DIGITAL' && !isForClient;
 
   const items = useMemo(() => lines.map((line) => ({ variantId: line.variantId, quantity: line.priceUnit === 'FIXED' ? 1 : line.quantity })), [lines]);
   const { data: quote, error: quoteError } = useQuery({
@@ -93,6 +96,14 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
         }
         toast.success(`${t('Order')} #${order.referenceCode} ${t('created for')} ${client.name.trim()}`);
         onClose();
+        return;
+      }
+      /*
+        * A digital order is paid for before it exists (owner, 2026-12-29): the browser leaves for the gateway
+        * here and comes back to the order's chat once the money is in. Nothing is placed if they do not pay.
+        */
+      if (isPayFirst) {
+        await payForDigitalOrder({ kind: 'CART', cart });
         return;
       }
       const { order } = await catalogService.placeCart(cart);
@@ -177,7 +188,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
               disabled={!place.values || !quote || isSubmitting || missing.length > 0}
               className="cursor-pointer rounded-[8px] bg-ink px-[24px] py-[12px] text-[14px] font-semibold text-white transition-colors disabled:cursor-not-allowed"
             >
-              {isSubmitting ? t('Placing order...') : t('Confirm Order')}
+              {isSubmitting ? t(isPayFirst ? 'Opening the payment page...' : 'Placing order...') : isPayFirst ? `${t('Confirm & Pay')} ${formatTaka(quote?.total ?? 0)}` : t('Confirm Order')}
             </button>
           </div>
           )}
