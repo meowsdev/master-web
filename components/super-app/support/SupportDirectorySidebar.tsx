@@ -15,18 +15,20 @@ import { SupportMemberRole, SupportMessageType } from '@/types/support-chat.type
 import { ClientSidebarTop } from '../ClientSidebarTop';
 import { StaffSidebarHeader } from '../admin/AdminProfileHeader';
 import { MemberVerifyTick } from '../MemberVerifyTick';
+import { MemberKindMark, MemberKindMarks } from '../MemberKindMark';
 import { PermanentTag } from '../PermanentTag';
 import { SupportAvatar } from './SupportAvatar';
 import { formatNumber } from '../partner/earnings/earnings-format';
 import { partnerBalanceLabel } from '../admin/dues/partner-balance';
-import { DUE_FILTER, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PARTNER_STATUS_FILTERS, PRESENCE_FILTERS } from './member-status';
+import { DUE_FILTER, KindFilterValue, KYC_REQUEST_FILTER, LEVEL_FILTERS, ORDER_BLOCKED_FILTER, matchesKind, matchesMemberFilter, MEMBER_STATUS_FILTERS, memberStatusLabel, PARTNER_STATUS_FILTERS, PRESENCE_FILTERS } from './member-status';
 import { supportMessagePreview } from '@/lib/support-message';
 import { parseCallLog } from '@/lib/call/call-log';
 import { CallLogPreview } from '@/components/call/CallLogPreview';
 import { phoneSearchTerm, usePhoneTabJump } from './usePhoneTabJump';
-import { EMPTY_LOCATION_FILTER, isLocationFilterSet, matchesLocation, SupportLocationFilter, useDistricts } from './SupportLocationFilter';
+import { EMPTY_LOCATION_FILTER, isLocationFilterSet, matchesLocation, SupportLocationFilter } from './SupportLocationFilter';
 import { roleLabelsFor } from '@/lib/role-labels';
 import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
+import { useRequestedListChip } from '@/store/useListChipRequest';
 
 const LEVEL_KEYS = Object.keys(LEVEL_FILTERS) as Array<keyof typeof LEVEL_FILTERS>;
 
@@ -65,12 +67,19 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   const searchQuery = sharedSearch ?? ownSearch;
   const setSearchQuery = onSearchChange ?? setOwnSearch;
   const [activeFilterChip, setActiveFilterChip] = useState('All');
+  // The bell's "New verification request" line opens this list straight on the Verification request chip.
+  useRequestedListChip('MEMBERS', setActiveFilterChip);
   /*
    * Place filter (owner, 2026-12-07): division → district → upazila beside the search icon. Partners by their work areas,
    * clients and specialists by where they live. Works together with the chips and the search.
    */
   const [location, setLocation] = useState(EMPTY_LOCATION_FILTER);
-  const districts = useDistricts();
+  /*
+   * Home & Field or Digital (owner, 2026-12-29): a dropdown in the same row, where Division used to be, because it
+   * asks the same kind of question as the place does -- which of these people am I looking for. Partners by their
+   * own kind, specialists by the work they ticked; clients have no kind, so their list does not ask.
+   */
+  const [kind, setKind] = useState<KindFilterValue>('ALL');
   // A phone number is searched as its digits, so spaces, dashes or +88 still find the saved number.
   const { data: serverMembers = [], isLoading } = useSupportDirectory(user.id, role, phoneSearchTerm(searchQuery) ?? searchQuery);
   // Only this list's own people: partners (and clients who asked to become one) in the partners list, and so on.
@@ -118,7 +127,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
   });
   // Everyone this list holds once the place filter has had its say: what the chips then cut down, and what their
   // own counts are taken from, so a chip's number is the number of rows tapping it leaves.
-  const inPlace = members.filter((member) => matchesLocation(member, location, districts));
+  const inPlace = members.filter((member) => matchesLocation(member, location) && matchesKind(member, kind));
   const visibleMembers = inPlace
     .filter((member) =>
       isDueView
@@ -141,17 +150,19 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
    * Who is reachable and who proved their number, on every list (owner, 2026-12-19). They come after the account
    * states, because staff look for trouble first and for a way to reach someone second.
    */
+  const hasKinds = role === 'PARTNER' || role === 'SPECIALIST';
   const filterNames =
     role === 'PARTNER'
       ? [...PARTNER_STATUS_FILTERS, ...PRESENCE_FILTERS, ...(hasLevelChips ? LEVEL_KEYS.map((level) => LEVEL_FILTERS[level]) : []), ...(hasDueChip ? [ORDER_BLOCKED_FILTER, DUE_FILTER] : [])]
       : [...MEMBER_STATUS_FILTERS, ...PRESENCE_FILTERS];
   const presenceCounts: Record<string, number> = {};
-  for (const chip of PRESENCE_FILTERS) presenceCounts[chip] = inPlace.filter((member) => matchesMemberFilter(member, chip)).length;
+  for (const chip of PRESENCE_FILTERS)
+    presenceCounts[chip] = inPlace.filter((member) => matchesMemberFilter(member, chip)).length;
   // How many partners each level chip holds (once the levels have loaded).
   const levelCounts: Record<string, number> = {};
   if (hasLevelChips && levelRows) for (const level of LEVEL_KEYS) levelCounts[LEVEL_FILTERS[level]] = levelRows.filter((row) => row.level === level).length;
   const requestCount = role === 'PARTNER' ? serverRequestCount ?? members.filter((member) => member.kycStatus === 'REQUEST').length : 0;
-  const isFiltered = searchQuery.trim() !== '' || activeFilterChip !== 'All' || isLocationFilterSet(location);
+  const isFiltered = searchQuery.trim() !== '' || activeFilterChip !== 'All' || isLocationFilterSet(location) || kind !== 'ALL';
 
   return (
     <>
@@ -169,7 +180,7 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
         chipCounts={{ ...presenceCounts, ...(role === 'PARTNER' ? { [KYC_REQUEST_FILTER]: requestCount, ...levelCounts, ...(hasDueChip && dues ? { [ORDER_BLOCKED_FILTER]: blockedCount, [DUE_FILTER]: dues.count } : {}) } : {}) }}
         isSearchCollapsed={false}
         searchPlaceholder={labels.placeholder}
-        searchToolbar={<SupportLocationFilter value={location} onChange={setLocation} />}
+        searchToolbar={<SupportLocationFilter value={location} onChange={setLocation} kind={hasKinds ? kind : undefined} onKindChange={hasKinds ? setKind : undefined} />}
         topSlot={topSlot}
         profileSlot={
           // Adds one person of this kind. Only an admin may add a specialist.
@@ -221,9 +232,12 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                   isLoggedIn: member.isLoggedIn,
                   isOnline: member.isOnline,
                 });
-                // A waiting request: its documents (and Approve / Reject) open on the right.
-                // A partner who owes: their details (wallet, orders) too.
-                if ((isRequestsView || due) && canViewMemberDetails) openPanel(member.id, 'adminMember');
+                /*
+                 * Their details open on the right with the chat (owner, 2026-12-29): staff asked for one tap, not
+                 * two, and the panel used to keep showing whoever was opened last. A waiting request shows its
+                 * documents (Approve / Reject) in the same panel, a partner who owes their wallet and orders.
+                 */
+                if (canViewMemberDetails) openPanel(member.id, 'adminMember');
                 onMemberOpened();
               }}
               className={`flex w-full cursor-pointer items-center gap-[12px] rounded-[12px] p-[10px] text-left mb-[4px] transition-colors ${isSelected ? 'bg-surface' : 'hover:bg-surface/60'}`}
@@ -235,6 +249,9 @@ export function SupportDirectorySidebar({ user, role, onMemberOpened, onOpenAuth
                     <span className={`truncate text-[15px] tracking-[-0.3px] text-ink ${member.unreadCount > 0 ? 'font-bold' : 'font-semibold'}`}>{displayName}</span>
                     {/* Right of the name: black tick = number verified by OTP, blue = paid verification too. */}
                     <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} isLoggedIn={member.isLoggedIn} />
+                    {/* And right of the tick: a laptop for Digital, a hammer for Home & Field. */}
+                    <MemberKindMark kind={member.kind} />
+                    <MemberKindMarks kinds={member.kinds} />
                     {member.isCompanyEmployee && <PermanentTag small />}
                   </span>
                   {/* Same place and style as an order's status (Complete, Pending...). */}

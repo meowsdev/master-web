@@ -41,7 +41,7 @@ import { OnlinePaymentReturn } from '@/components/super-app/payment/OnlinePaymen
 import { OpenProfileProvider } from '@/components/super-app/ProfileTrigger';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
-import { useOrderListChipRequest } from '@/store/useOrderListChipRequest';
+import { useListChipRequest } from '@/store/useListChipRequest';
 import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
@@ -229,7 +229,7 @@ export default function SuperAppPage() {
   const handleOpenSupportOrders = (chip: string) => {
     if (!user) return;
     modals.closeSidePanels();
-    useOrderListChipRequest.getState().request(chip);
+    useListChipRequest.getState().request('ORDERS', chip);
     // Clients keep their orders under the Orders icon; partners and specialists on the main list.
     if (activeRole === UserRole.SPECIALIST || isPartner) leaveSupportChat();
     else setActiveRailTab('ORDERS');
@@ -275,8 +275,8 @@ export default function SuperAppPage() {
     setCompanyInfoRequest((count) => count + 1);
   };
 
-  // Switch Account: one press, no question. The server says which sides this number has (useSwitchAccount); with
-  // no partner side yet the press opens the KYC. After a switch the whole app is on the other side: home again.
+  // Switch Account: the server says which sides this number has, and the menu lists them all (useSwitchAccount),
+  // including the partner verification when there is no partner side yet. After a switch: home again. After a switch the whole app is on the other side: home again.
   const switchAccount = useSwitchAccount({
     user,
     onSwitched: (me) => {
@@ -412,7 +412,7 @@ export default function SuperAppPage() {
         onStartNewOrder={handleStartNewOrder}
         selectedOrderId={selectedOrderId}
         onSelectOrderTab={selectOrderTab}
-        onSwitchAccount={switchAccount.start}
+        switchAccount={switchAccount}
         handleLogout={handleLogout}
         isDarkMode={isDarkMode}
         user={user}
@@ -439,7 +439,7 @@ export default function SuperAppPage() {
         onToggleSound={toggleSound}
         onLogout={handleLogout}
         // Phones have no empty canvas header to switch from, so the profile offers it. Staff do not switch.
-        onSwitchAccount={isStaffRole(activeRole) ? undefined : switchAccount.start}
+        switchAccount={isStaffRole(activeRole) ? undefined : switchAccount}
         isProfileEditorOpen={modals.isProfileEditorOpen}
         onCloseProfileEditor={() => modals.setIsProfileEditorOpen(false)}
         onUserUpdated={setUser}

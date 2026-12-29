@@ -30,6 +30,7 @@ export function NotificationsSidebar({
   onOpened,
   onOpenAuth,
   onOpenOrderTab,
+  onOpenKycRequests,
   profileSlot,
 }: {
   user: User;
@@ -37,6 +38,8 @@ export function NotificationsSidebar({
   onOpenAuth: () => void;
   /** Clients keep their orders in their own tab: the row switches to it before opening the order. */
   onOpenOrderTab?: () => void;
+  /** Staff only: a verification request line opens the partners list on its "Verification request" chip. */
+  onOpenKycRequests?: () => void;
   profileSlot?: React.ReactNode;
 }) {
   const t = useT();
@@ -63,9 +66,17 @@ export function NotificationsSidebar({
       .filter((item) => !query || `${item.title} ${item.body ?? ''} ${item.order?.referenceCode ?? ''}`.toLowerCase().includes(query));
   }, [items, filter, searchQuery]);
 
+  /*
+   * A row goes where it is about (owner, 2026-12-29): one with an order opens that order, and a verification
+   * request opens the waiting applications, which is what its own words tell staff to do by hand. A line with
+   * nowhere to go is still marked read.
+   */
   const open = (item: AppNotification) => {
     if (!item.readAt) markRead.mutate(item.id);
-    if (!item.orderId) return;
+    if (!item.orderId) {
+      if (item.type === 'KYC') onOpenKycRequests?.();
+      return;
+    }
     onOpenOrderTab?.();
     selectOrder(user.id, item.orderId);
     // The whole order beside the chat, the same panel every other list opens.

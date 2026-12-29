@@ -10,6 +10,7 @@ import { authService } from '@/services/auth.service';
 import { userAddressService } from '@/services/user-address.service';
 import { User as UserType, UserRole } from '@/types/auth.types';
 import { AuthDrawerShell } from '@/components/modals/auth/AuthDrawerShell';
+import { SwitchAccountButton, SwitchAccountState } from '@/components/super-app/switch-account/SwitchAccountButton';
 import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileView';
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSection';
@@ -28,7 +29,7 @@ interface ProfileEditorModalProps {
   soundEnabled?: boolean;
   onToggleSound?: () => void;
   /** Members: phones show a Switch Account button here (wider screens have it in the chat area's header). */
-  onSwitchAccount?: () => void;
+  switchAccount?: SwitchAccountState;
   /**
    * A specialist whose profile is not filled in yet (owner, 2026-12-17): the panel opens straight on the form,
    * with what is still missing listed at the top. It closes like any other panel (owner, 2026-12-29: being held
@@ -45,10 +46,10 @@ interface ProfileEditorModalProps {
  * (see AuthModal), pre-filled with the signed-in user's details.
  * The content is its own component so every open starts from fresh values.
  */
-export function ProfileEditorModal({ isOpen, onClose, user, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount, mustComplete, missing }: ProfileEditorModalProps) {
+export function ProfileEditorModal({ isOpen, onClose, user, onUserUpdated, onLogout, soundEnabled, onToggleSound, switchAccount, mustComplete, missing }: ProfileEditorModalProps) {
   if (!isOpen || !user) return null;
   return (
-    <ProfileEditorContent key={user.id} user={user} onClose={onClose} onUserUpdated={onUserUpdated} onLogout={onLogout} soundEnabled={soundEnabled} onToggleSound={onToggleSound} onSwitchAccount={onSwitchAccount} mustComplete={mustComplete} missing={missing} />
+    <ProfileEditorContent key={user.id} user={user} onClose={onClose} onUserUpdated={onUserUpdated} onLogout={onLogout} soundEnabled={soundEnabled} onToggleSound={onToggleSound} switchAccount={switchAccount} mustComplete={mustComplete} missing={missing} />
   );
 }
 
@@ -59,12 +60,12 @@ interface ProfileEditorContentProps {
   onLogout?: () => void;
   soundEnabled?: boolean;
   onToggleSound?: () => void;
-  onSwitchAccount?: () => void;
+  switchAccount?: SwitchAccountState;
   mustComplete?: boolean;
   missing?: string[];
 }
 
-function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEnabled, onToggleSound, onSwitchAccount, mustComplete, missing = [] }: ProfileEditorContentProps) {
+function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEnabled, onToggleSound, switchAccount, mustComplete, missing = [] }: ProfileEditorContentProps) {
   // The panel opens on the read-only profile; Edit Profile switches to the form, and saving comes back here.
   // A profile that has to be completed first opens on the form and never leaves it.
   const t = useT();
@@ -155,17 +156,14 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
     return (
       <AuthDrawerShell title={t('My Profile')} onClose={onClose} avatar={avatarRow} headerAction={logoutLink}>
         {/* Phones only: the chat area's header (where wider screens switch) is not on screen there. */}
-        {onSwitchAccount && (
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onSwitchAccount();
-            }}
-            className="mb-[16px] h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink md:hidden"
-          >
-            {t('Switch Account')}
-          </button>
+        {switchAccount && (
+          <div className="mb-[16px] md:hidden">
+            <SwitchAccountButton
+              state={switchAccount}
+              isFullWidth
+              className="h-[40px] w-full cursor-pointer rounded-[10px] border border-chip bg-white text-[14px] font-semibold text-ink"
+            />
+          </div>
         )}
         <ProfileView user={user} />
       </AuthDrawerShell>

@@ -1,3 +1,5 @@
+import { ServiceKind } from './catalog.types';
+
 /** What the admin sees about a partner, specialist or client (GET /admin/members/:id). */
 export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'BANNED';
 export type ModerationAction = 'RESTRICT' | 'UNRESTRICT' | 'BLOCK' | 'UNBLOCK' | 'BAN' | 'UNBAN';
@@ -26,6 +28,8 @@ export interface PartnerSection {
   /** The partner profile id: what a due reminder is sent against. */
   id: string;
   companyName: string | null;
+  /** Home & Field or Digital (docs/digital-service.md). Missing on an older backend. */
+  kind?: ServiceKind;
   bio: string | null;
   rating: number;
   level: string;
@@ -73,6 +77,8 @@ export interface PartnerSection {
 export interface SpecialistSection {
   /** What "change partner" is sent against. */
   profileId: string;
+  /** The kinds of work they have ticked: Home & Field, Digital or both. Missing on an older backend. */
+  kinds?: ServiceKind[];
   lastLoginAt: string | null;
   orderCount: number;
   partner: { profileId: string | null; name: string | null; mobileNumber: string } | null;

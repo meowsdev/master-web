@@ -7,6 +7,7 @@ import { AdminAddPartnerPanel } from '../panels/AdminAddPartnerPanel';
 import { useAdminMember, useModerateMember } from '@/hooks/useAdminMember';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { MemberVerifyTick } from '../../MemberVerifyTick';
+import { MemberKindMark, MemberKindMarks } from '../../MemberKindMark';
 import { PermanentTag } from '../../PermanentTag';
 import { SupportAvatar } from '../../support/SupportAvatar';
 import { ClientSections } from './ClientSections';
@@ -73,6 +74,9 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
                 <span className="truncate">{member.name || t('No name yet')}</span>
                 {/* Beside the name: black tick = number verified by OTP, blue = paid verification too. */}
                 <MemberVerifyTick isVerified={member.isVerified} isPayVerified={member.isPayVerified} isLoggedIn={member.isLoggedIn} size={18} />
+                {/* And right of it, which kind of work they do: a laptop for Digital, a hammer for Home & Field. */}
+                <MemberKindMark kind={member.partner?.kind} size={17} />
+                <MemberKindMarks kinds={member.specialist?.kinds} size={17} />
               </p>
               {member.username && <p className="truncate text-[13px] font-medium text-muted">@{member.username}</p>}
               <StatusBadges status={member.status} isRestricted={member.isRestricted} />

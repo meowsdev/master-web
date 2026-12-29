@@ -4,6 +4,7 @@ import React from 'react';
 import { useT } from '@/lib/i18n';
 import Image from 'next/image';
 import { Package } from 'lucide-react';
+import { SwitchAccountState } from './switch-account/SwitchAccountButton';
 import { GuestWelcome } from './GuestWelcome';
 import { PlaceOrderEmptyState } from './PlaceOrderEmptyState';
 import { ChatEmptyHeader } from './ChatEmptyHeader';
@@ -15,6 +16,7 @@ interface WelcomeScreenProps {
   activeRole: string | null;
   onOpenAuth: (mode?: 'LOGIN' | 'REGISTER') => void;
   onOpenSettings: () => void;
+  switchAccount?: SwitchAccountState;
   onOpenOrders?: () => void;
   onLogout: () => void;
   /** Clients get a clean canvas whose only action is placing an order. */
@@ -61,6 +63,7 @@ export function WelcomeScreen({
   activeRole,
   onOpenAuth,
   onOpenSettings,
+  switchAccount,
   onOpenOrders,
   onLogout,
   onStartNewOrder,
@@ -72,7 +75,7 @@ export function WelcomeScreen({
     return (
       <div className="flex min-w-0 flex-1 flex-col">
         <ChatEmptyHeader
-          onSwitchAccount={onOpenSettings}
+          switchAccount={switchAccount}
           menuItems={[
             { label: 'My Orders', onSelect: () => onOpenOrders?.() },
             { label: 'Settings', onSelect: onOpenSettings },

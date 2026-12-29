@@ -6,6 +6,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { SupportMemberRole } from '@/types/support-chat.types';
 import { ChatEmptyHeader } from '../ChatEmptyHeader';
+import { SwitchAccountState } from '../switch-account/SwitchAccountButton';
 import { MemberVerifyTick } from '../MemberVerifyTick';
 import { SupportAvatar } from './SupportAvatar';
 import { SupportChatWindow } from './SupportChatWindow';
@@ -20,11 +21,11 @@ interface AdminSupportCanvasProps {
   userId: string;
   role: SupportMemberRole;
   onBack: () => void;
-  onSwitchAccount?: () => void;
+  switchAccount?: SwitchAccountState;
 }
 
 /* Staff's main area on the Partners / Clients chat tabs: the chosen person's thread, or an empty canvas. */
-export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: AdminSupportCanvasProps) {
+export function AdminSupportCanvas({ userId, role, onBack, switchAccount }: AdminSupportCanvasProps) {
   const selected = useSupportChatStore((state) => state.selected);
   const openPanel = useOrderPanelStore((state) => state.open);
   const { canViewMemberDetails, canViewKyc, canReviewKyc, canManageDues } = useStaffPermissions();
@@ -59,7 +60,7 @@ export function AdminSupportCanvas({ userId, role, onBack, onSwitchAccount }: Ad
   if (!member) {
     return (
       <>
-        <ChatEmptyHeader onSwitchAccount={onSwitchAccount} menuItems={[]} />
+        <ChatEmptyHeader switchAccount={switchAccount} menuItems={[]} />
         <div className="flex flex-1 items-center justify-center bg-surface text-[14px] font-medium text-muted">
           Choose a {role.toLowerCase()} to start chatting.
         </div>

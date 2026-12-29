@@ -153,8 +153,29 @@ export const useSetPartnerProfile = (adminId: string, memberId: string) =>
 export const useSetPartnerAreas = (adminId: string, memberId: string) =>
   usePartnerSetupMutation(adminId, memberId, (areas: Array<{ districtId: number; upazilaId: number }>) => adminMembersService.setPartnerAreas(memberId, areas), () => 'Work areas saved');
 
-export const useSetPartnerSkills = (adminId: string, memberId: string) =>
-  usePartnerSetupMutation(adminId, memberId, (serviceIds: string[]) => adminMembersService.setPartnerSkills(memberId, serviceIds), () => 'Services saved');
+/*
+ * Admin: replaces the services a partner works in. It says how many were actually saved, not just "saved"
+ * (owner, 2026-12-29: it reported success and the list came back empty). The server keeps only services that are
+ * still live, so a service that was removed or turned off is dropped — and that is now said out loud, the same
+ * way the partner's own picker says it.
+ */
+export function useSetPartnerSkills(adminId: string, memberId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (serviceIds: string[]) => adminMembersService.setPartnerSkills(memberId, serviceIds),
+    onSuccess: (details, sentIds) => {
+      queryClient.setQueryData(['admin-member', adminId, memberId], details);
+      const saved = details.partner?.skillIds?.length ?? 0;
+      const skipped = new Set(sentIds).size - saved;
+      if (skipped > 0) {
+        toast.warning(`${translate('Saved')} ${saved} ${translate('service(s).')} ${skipped} ${translate('could not be saved because they were removed or turned off. Please check your list again.')}`);
+        return;
+      }
+      toast.success(`${translate('Saved')} ${saved} ${translate('service(s)')}`);
+    },
+    onError: (error: unknown) => toast.error(apiMessage(error, translate('Could not save'))),
+  });
+}
 
 const apiMessage = (error: unknown, fallback: string) => {
   const message = (error as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;

@@ -9,6 +9,8 @@ import { useSetAutoVerified, useSetCompanyEmployee, useSetPartnerAreas, useSetPa
 import { catalogService } from '@/services/catalog.service';
 import { servicesService } from '@/services/services.service';
 import { MemberDetails, PartnerSection } from '@/types/admin-member.types';
+import { ServiceKind } from '@/types/catalog.types';
+import { kindOf } from '../../ServiceKindTabs';
 import { Service } from '@/types/service.types';
 import { AdminAreaPicker } from '../../kyc/AdminAreaPicker';
 import { Section } from './MemberParts';
@@ -29,6 +31,7 @@ const subTitle = 'mt-[20px] mb-[6px] text-[13px] font-semibold text-ink';
 export function PartnerSetupControl({ adminId, member }: { adminId: string; member: MemberDetails }) {
   const t = useT();
   const partner = member.partner as PartnerSection;
+  const isDigital = partner.kind === 'DIGITAL';
   return (
     <Section title={t('Partner setup (admin)')}>
       <SetupSwitch
@@ -52,9 +55,17 @@ export function PartnerSetupControl({ adminId, member }: { adminId: string; memb
         hint={partner.isAutoVerified ? t('On · counted as verified and gets orders without KYC.') : t('Off · they only get orders once the KYC is verified.')}
       />
       <ProfileEditor adminId={adminId} member={member} companyName={partner.companyName} />
-      {/* Each key is named, so an empty list (no areas, no skills) does not give both editors the same empty key. */}
-      <AreasEditor key={`areas:${partner.areas.map((area) => area.upazilaId).join(',')}`} adminId={adminId} memberId={member.id} saved={partner.areas} />
-      <SkillsEditor key={`skills:${(partner.skillIds ?? []).join(',')}`} adminId={adminId} memberId={member.id} savedIds={partner.skillIds ?? []} />
+      {/*
+        * Work areas are a Home & Field thing: a digital partner delivers online and takes orders from anywhere
+        * (docs/digital-service.md; owner, 2026-12-29), so they are not asked where they travel.
+        * Each key is named, so an empty list (no areas, no skills) does not give both editors the same empty key.
+        */}
+      {isDigital ? (
+        <p className="mt-[20px] text-[12px] font-medium leading-relaxed text-muted">{t('A digital partner works online, so no area is needed: orders reach them from anywhere.')}</p>
+      ) : (
+        <AreasEditor key={`areas:${partner.areas.map((area) => area.upazilaId).join(',')}`} adminId={adminId} memberId={member.id} saved={partner.areas} />
+      )}
+      <SkillsEditor key={`skills:${(partner.skillIds ?? []).join(',')}`} adminId={adminId} memberId={member.id} savedIds={partner.skillIds ?? []} kind={partner.kind} />
     </Section>
   );
 }
@@ -162,8 +173,15 @@ function AreasEditor({ adminId, memberId, saved }: { adminId: string; memberId: 
   );
 }
 
-/* The same choice as the partner's own "Services I offer": a category, then its main services; a main service on = all its sub-services. */
-function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; memberId: string; savedIds: string[] }) {
+/*
+ * The same choice as the partner's own "Services I offer": a category, then its main services; a main service on =
+ * all its sub-services.
+ *
+ * Only the categories of this partner's kind are offered (owner, 2026-12-29): a digital partner's picker had every
+ * Home & Field category in it, and theirs nowhere in sight. It opens on the category of what they already do, so
+ * saved services are in front of the admin instead of behind an empty dropdown.
+ */
+function SkillsEditor({ adminId, memberId, savedIds, kind }: { adminId: string; memberId: string; savedIds: string[]; kind?: ServiceKind }) {
   const t = useT();
   const l = useLocalizedName();
   const save = useSetPartnerSkills(adminId, memberId);
@@ -172,12 +190,23 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
   const { data: mainServices = [] } = useQuery({ queryKey: ['partner-skill-main-services'], queryFn: () => catalogService.getMainServices(), staleTime: 0 });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(savedIds));
   const [groupId, setGroupId] = useState<string | null>(null);
+  const [hasOpenedTheirCategory, setHasOpenedTheirCategory] = useState(false);
 
   const subsByMain = useMemo(() => {
     const byMain = new Map<string, Service[]>();
     services.forEach((service) => byMain.set(service.categoryId, [...(byMain.get(service.categoryId) ?? []), service]));
     return byMain;
   }, [services]);
+  // Only this partner's kind; without one (an older backend) the whole catalog, as before.
+  const shownGroups = kind ? groups.filter((group) => kindOf(group) === kind) : groups;
+  // Open on the category of the first service they already do (state derived during render, no effect), so what is
+  // saved is visible at once. After that the admin's own choice of category wins.
+  if (!hasOpenedTheirCategory && services.length > 0 && mainServices.length > 0) {
+    setHasOpenedTheirCategory(true);
+    const first = services.find((service) => savedIds.includes(service.id));
+    const theirGroup = first ? mainServices.find((main) => main.id === first.categoryId)?.groupId : null;
+    if (theirGroup) setGroupId(theirGroup);
+  }
   const isMainOn = (mainId: string) => {
     const subs = subsByMain.get(mainId) ?? [];
     return subs.length > 0 && subs.every((service) => selectedIds.has(service.id));
@@ -202,7 +231,7 @@ function SkillsEditor({ adminId, memberId, savedIds }: { adminId: string; member
         className={`cursor-pointer ${inputClass}`}
       >
         <option value="">{isLoadingServices ? t('Loading...') : t('Choose a category')}</option>
-        {groups.map((group) => (
+        {shownGroups.map((group) => (
           <option key={group.id} value={group.id}>
             {l(group.name, group.nameBn)}
           </option>

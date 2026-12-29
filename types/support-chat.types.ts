@@ -1,3 +1,5 @@
+import { ServiceKind } from './catalog.types';
+
 /** TEXT, or a voice message / photo / PDF (fileUrl). Older messages have no type: TEXT. */
 export type SupportMessageType = 'TEXT' | 'AUDIO' | 'IMAGE' | 'FILE' | 'CALL';
 
@@ -39,6 +41,13 @@ export interface SupportDirectoryEntry {
   kycSubmittedAt?: string | null;
   /** Partners list only: a company employee ("Permanent" tag). */
   isCompanyEmployee?: boolean;
+  /**
+   * Partners list only: Home & Field or Digital (docs/digital-service.md), for the mark beside the name and the
+   * kind chips. Missing on an older backend, and then no mark is drawn.
+   */
+  kind?: ServiceKind | null;
+  /** Specialists list only: the kinds of work they have ticked. A specialist who does both carries both. */
+  kinds?: ServiceKind[];
   /** Partners list only, staff only: their wallet. Below zero is what they owe the platform. Missing on an older backend. */
   walletBalance?: number;
   /** Clients and specialists: where they live (may be empty). */

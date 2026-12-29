@@ -4,6 +4,7 @@ import React from 'react';
 import { PlaceOrderPanel } from '@/components/modals/place-order/PlaceOrderPanel';
 import { AuthModal } from '@/components/modals/AuthModal';
 import { CallingModal } from '@/components/modals/CallingModal';
+import { SwitchAccountState } from './switch-account/SwitchAccountButton';
 import { ProfileEditorModal } from '@/components/modals/ProfileEditorModal';
 import { ServicePreviewPanel } from '@/components/modals/ServicePreviewPanel';
 import { Service } from '@/types/service.types';
@@ -32,7 +33,7 @@ interface SuperAppModalsProps {
   onToggleSound: () => void;
   onLogout: () => void;
   /** Members only: a Switch Account button in the profile on phones. */
-  onSwitchAccount?: () => void;
+  switchAccount?: SwitchAccountState;
   // Profile Editor
   isProfileEditorOpen: boolean;
   onCloseProfileEditor: () => void;
@@ -60,7 +61,7 @@ export function SuperAppModals({
   callType,
   soundEnabled,
   onToggleSound,
-  onSwitchAccount,
+  switchAccount,
   onLogout,
   isProfileEditorOpen,
   onCloseProfileEditor,
@@ -103,7 +104,7 @@ export function SuperAppModals({
         onUserUpdated={onUserUpdated}
         isDarkMode={isDarkMode}
         onLogout={onLogout}
-        onSwitchAccount={onSwitchAccount}
+        switchAccount={switchAccount}
         soundEnabled={soundEnabled}
         onToggleSound={onToggleSound}
       />

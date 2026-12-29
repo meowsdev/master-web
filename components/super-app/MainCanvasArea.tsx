@@ -22,6 +22,7 @@ import { GuestWelcome } from './GuestWelcome';
 import { SpecialistCanvas } from './specialist/SpecialistCanvas';
 import { ClientOrdersCanvas } from './order-history/ClientOrdersCanvas';
 import { ClientChatCanvas } from './ClientChatCanvas';
+import { SwitchAccountState } from './switch-account/SwitchAccountButton';
 import { WelcomeScreen } from './WelcomeScreen';
 import { isStaffRole } from '@/lib/roles';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
@@ -57,7 +58,7 @@ interface MainCanvasAreaProps {
   selectedOrderId: string | null;
   onSelectOrderTab: (orderId: string | null) => void;
   /** Switch Account: client ⇄ partner, or "become a partner?" (clients and partners only). */
-  onSwitchAccount: () => void;
+  switchAccount: SwitchAccountState;
   /** A specialist's Switch Account dropdown (null for everyone else). */
   handleLogout: () => void;
   isDarkMode: boolean;
@@ -92,7 +93,7 @@ export function MainCanvasArea({
   onStartNewOrder,
   selectedOrderId,
   onSelectOrderTab,
-  onSwitchAccount,
+  switchAccount,
   handleLogout,
   isDarkMode,
   user,
@@ -178,7 +179,7 @@ export function MainCanvasArea({
         />
       ) : activeRole === 'SPECIALIST' && user ? (
         /* 1c. Specialist: the job they opened and nothing else */
-        <SpecialistCanvas userId={user.id} onBack={() => setMobileView('LIST')} onStartCall={handleStartCall} onSwitchAccount={onSwitchAccount} />
+        <SpecialistCanvas userId={user.id} onBack={() => setMobileView('LIST')} onStartCall={handleStartCall} switchAccount={switchAccount} />
       ) : isStaffRole(activeRole) && user ? (
         /* 1b. Staff: one order's full picture and chat, or the empty landing canvas; tabs by permission */
         <AdminCanvas userId={user.id} activeRailTab={activeRailTab} onBack={() => setMobileView('LIST')} />
@@ -195,7 +196,7 @@ export function MainCanvasArea({
       ) : isPartner ? (
         /* 2a. Partner landing: nothing open yet, just the header with Switch Account */
         <>
-          <ChatEmptyHeader onSwitchAccount={onSwitchAccount} menuItems={[]} />
+          <ChatEmptyHeader switchAccount={switchAccount} menuItems={[]} />
           <div className="flex-1 bg-surface" />
         </>
       ) : activeRailTab === 'ORDERS' && !isPartner && user ? (
@@ -236,7 +237,8 @@ export function MainCanvasArea({
           user={user}
           activeRole={activeRole}
           onOpenAuth={handleOpenAuth}
-          onOpenSettings={onSwitchAccount}
+          onOpenSettings={() => switchAccount.start()}
+          switchAccount={switchAccount}
           onOpenOrders={openOrders}
           onStartNewOrder={onStartNewOrder}
           onLogout={handleLogout}

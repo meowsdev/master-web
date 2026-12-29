@@ -3,6 +3,8 @@
 import React, { useCallback, useState } from 'react';
 import { SupportDirectorySidebar } from './support/SupportDirectorySidebar';
 import { supportRoleForTab, supportTabForRole } from './support/support-tabs';
+import { KYC_REQUEST_FILTER } from './support/member-status';
+import { useListChipRequest } from '@/store/useListChipRequest';
 import { SupportHubTop } from './support/SupportHubTop';
 import { SpecialistOrdersSidebar } from './specialist/SpecialistOrdersSidebar';
 import { JobsSidebar } from './order-history/JobsSidebar';
@@ -146,6 +148,14 @@ export function SuperAppSidebar({
           onOpened={() => setMobileView('CHAT')}
           onOpenAuth={openAuth}
           onOpenOrderTab={isStaff || isPartner || isSpecialist ? undefined : () => onSelectRailTab?.('ORDERS')}
+          onOpenKycRequests={
+            isStaff
+              ? () => {
+                  useListChipRequest.getState().request('MEMBERS', KYC_REQUEST_FILTER);
+                  onSelectRailTab?.(supportTabForRole('PARTNER'));
+                }
+              : undefined
+          }
           /* The same header as every other tab of this role (owner, 2026-12-10): only the list under it changes. */
           profileSlot={<RoleSidebarHeader user={user} role={activeRole} onStartNewOrder={onStartNewOrder} />}
         />

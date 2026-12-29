@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Order } from '@/types/order.types';
-import { useRequestedOrderChip } from '@/store/useOrderListChipRequest';
+import { useRequestedListChip } from '@/store/useListChipRequest';
 import { useOrderActivityStore } from '@/store/useOrderActivityStore';
 import { compareOrdersForChip, countOrdersByChip, matchesOrderListFilter } from '@/components/super-app/order-list-filters';
 
@@ -18,7 +18,7 @@ export function useOrderListFiltering({ orders, searchTextOf }: { orders: Order[
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterChip, setActiveFilterChip] = useState('All');
   // Support's call question ("about my order? yes") opens this list on the running orders.
-  useRequestedOrderChip(setActiveFilterChip);
+  useRequestedListChip('ORDERS', setActiveFilterChip);
   const chipCounts = useMemo(() => countOrdersByChip(orders), [orders]);
 
   // A message sent or received here moves its order to the top at once (the list's refetch brings the rest).

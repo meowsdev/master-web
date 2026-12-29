@@ -3,6 +3,8 @@
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { RailTab } from '@/types/super-app.types';
+import { SwitchAccountButton, SwitchAccountState } from '../switch-account/SwitchAccountButton';
+import { SWITCH_BUTTON_CLASS } from '../ChatEmptyHeader';
 import { ChatEmptyHeader } from '../ChatEmptyHeader';
 import { AdminOrderWorkspace } from './AdminOrderWorkspace';
 import { AdminPanels } from './AdminPanels';
@@ -19,7 +21,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useT } from '@/lib/i18n';
 
 /* Every staff member's main area: the selected order, or the empty landing canvas (always on the Services tab); management panels and the service form slide in on top. */
-export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: { userId: string; activeRailTab: RailTab; onBack: () => void; onSwitchAccount?: () => void }) {
+export function AdminCanvas({ userId, activeRailTab, onBack, switchAccount }: { userId: string; activeRailTab: RailTab; onBack: () => void; switchAccount?: SwitchAccountState }) {
   const { data: orders = [] } = useAdminOrders(userId);
   const openOrderId = useOrderHistoryStore(selectOpenOrderId(userId));
   const order = orders.find((item) => item.id === openOrderId);
@@ -32,14 +34,14 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
   return (
     <>
       {supportRole ? (
-        <AdminSupportCanvas userId={userId} role={supportRole} onBack={onBack} onSwitchAccount={onSwitchAccount} />
+        <AdminSupportCanvas userId={userId} role={supportRole} onBack={onBack} switchAccount={switchAccount} />
       ) : isCatalogTab ? (
-        <CatalogCanvas canEdit={canManageServices} onBack={onBack} onSwitchAccount={onSwitchAccount} />
+        <CatalogCanvas canEdit={canManageServices} onBack={onBack} switchAccount={switchAccount} />
       ) : !isServicesTab && order ? (
         <AdminOrderWorkspace key={order.id} order={order} userId={userId} onBack={onBack} />
       ) : (
         <>
-          <ChatEmptyHeader onSwitchAccount={onSwitchAccount} menuItems={[]} />
+          <ChatEmptyHeader switchAccount={switchAccount} menuItems={[]} />
           <div className="flex-1 bg-surface" />
         </>
       )}
@@ -52,7 +54,7 @@ export function AdminCanvas({ userId, activeRailTab, onBack, onSwitchAccount }: 
  * Services tab: the client's Services screen for the main service picked on the left, with the staff edit controls on.
  * Without service rights (counselors): exactly the client's screen, whose cart books for a client by phone.
  */
-function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean; onBack: () => void; onSwitchAccount?: () => void }) {
+function CatalogCanvas({ canEdit, onBack, switchAccount }: { canEdit: boolean; onBack: () => void; switchAccount?: SwitchAccountState }) {
   const t = useT();
   const mainServiceId = useAdminCatalogStore((state) => state.mainServiceId);
   return (
@@ -61,15 +63,7 @@ function CatalogCanvas({ canEdit, onBack, onSwitchAccount }: { canEdit: boolean;
         <MainServiceHeader key={`header-${mainServiceId}`} mainServiceId={mainServiceId} canEdit={canEdit} onBack={onBack} />
       ) : (
         <header className={`flex ${HEADER_BAR_HEIGHT_CLASS} shrink-0 items-center justify-end gap-[12px] border-b border-line bg-white px-[16px]`}>
-          {onSwitchAccount && (
-            <button
-              type="button"
-              onClick={onSwitchAccount}
-              className="h-[36px] cursor-pointer rounded-[10px] border border-chip bg-white px-[14px] text-[14px] font-semibold text-ink transition-colors hover:bg-surface"
-            >
-              {t('Switch Account')}
-            </button>
-          )}
+          {switchAccount && <SwitchAccountButton state={switchAccount} className={SWITCH_BUTTON_CLASS} />}
         </header>
       )}
       {mainServiceId ? (

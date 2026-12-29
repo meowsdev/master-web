@@ -1,79 +1,74 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
-import { locationsService } from '@/services/locations.service';
-import { DistrictOption } from '@/types/location.types';
 import { SupportDirectoryEntry } from '@/types/support-chat.types';
 import { useT } from '@/lib/i18n';
+import { KindFilterValue } from './member-status';
 
-/** The Support page's place filter: division → district → upazila, each narrower one optional. */
+/** The Support page's place filter: district → upazila, the narrower one optional. */
 export interface LocationFilterValue {
-  divisionId: number | null;
   districtId: number | null;
   upazilaId: number | null;
 }
 
-export const EMPTY_LOCATION_FILTER: LocationFilterValue = { divisionId: null, districtId: null, upazilaId: null };
+export const EMPTY_LOCATION_FILTER: LocationFilterValue = { districtId: null, upazilaId: null };
 
-export const isLocationFilterSet = (value: LocationFilterValue) => value.divisionId !== null || value.districtId !== null || value.upazilaId !== null;
+export const isLocationFilterSet = (value: LocationFilterValue) => value.districtId !== null || value.upazilaId !== null;
 
 /**
  * Whether a member is in the chosen place (owner, 2026-12-07). A partner counts when any of their work areas is in it;
  * a client or specialist by where they live. Someone with no place saved is left out while a place is chosen.
  */
-export function matchesLocation(member: SupportDirectoryEntry, value: LocationFilterValue, districts: DistrictOption[]): boolean {
+export function matchesLocation(member: SupportDirectoryEntry, value: LocationFilterValue): boolean {
   if (!isLocationFilterSet(value)) return true;
   const places: { districtId: number; upazilaId: number | null }[] = member.serviceAreas ?? (member.districtId ? [{ districtId: member.districtId, upazilaId: member.upazilaId ?? null }] : []);
-  const divisionOf = (districtId: number) => districts.find((district) => district.id === districtId)?.divisionId;
-  return places.some((place) =>
-    value.upazilaId !== null
-      ? place.upazilaId === value.upazilaId
-      : value.districtId !== null
-        ? place.districtId === value.districtId
-        : divisionOf(place.districtId) === value.divisionId,
-  );
-}
-
-/** The district list (shared cache with the sign-up form), for matching a division. */
-export function useDistricts() {
-  return useLocationOptions(null).districts;
+  return places.some((place) => (value.upazilaId !== null ? place.upazilaId === value.upazilaId : place.districtId === value.districtId));
 }
 
 const selectClass =
   'h-[40px] w-full min-w-0 cursor-pointer appearance-none truncate rounded-[20px] pl-[12px] pr-[26px] text-[13px] font-medium outline-none disabled:cursor-default';
 
-/* Three small dropdowns in the row beside the search icon. Picking a wider place clears the narrower ones. */
-export function SupportLocationFilter({ value, onChange }: { value: LocationFilterValue; onChange: (value: LocationFilterValue) => void }) {
+/*
+ * The small dropdowns in the row beside the search icon (owner, 2026-12-29): the kind of partner first, where
+ * Division used to be, then district and upazila. Picking a district clears the upazila under it. The clients'
+ * list has no kind, so it shows two.
+ */
+export function SupportLocationFilter({ value, onChange, kind, onKindChange }: {
+  value: LocationFilterValue;
+  onChange: (value: LocationFilterValue) => void;
+  /** Partners and specialists only; left out, no kind dropdown is drawn. */
+  kind?: KindFilterValue;
+  onKindChange?: (kind: KindFilterValue) => void;
+}) {
   const t = useT();
-  const { data: divisions = [] } = useQuery({ queryKey: ['locations', 'divisions'], queryFn: locationsService.getDivisions, staleTime: Infinity });
   const { districts, upazilas } = useLocationOptions(value.districtId);
-  const districtChoices = value.divisionId === null ? districts : districts.filter((district) => district.divisionId === value.divisionId);
   const toId = (raw: string) => (raw ? Number(raw) : null);
+  const hasKind = kind !== undefined && onKindChange !== undefined;
 
   return (
-    <div className="grid min-w-0 flex-1 grid-cols-3 gap-[6px]">
-      <LocationSelect
-        label={t('Division')}
-        value={value.divisionId}
-        options={divisions}
-        onChange={(raw) => onChange({ divisionId: toId(raw), districtId: null, upazilaId: null })}
-      />
-      <LocationSelect
+    <div className={`grid min-w-0 flex-1 gap-[6px] ${hasKind ? 'grid-cols-3' : 'grid-cols-2'}`}>
+      {hasKind && (
+        <FilterSelect
+          label={t('All kinds')}
+          value={kind === 'ALL' ? '' : kind}
+          isSet={kind !== 'ALL'}
+          options={[{ id: 'HOME', name: t('Home & Field') }, { id: 'DIGITAL', name: t('Digital') }]}
+          onChange={(raw) => onKindChange((raw || 'ALL') as KindFilterValue)}
+        />
+      )}
+      <FilterSelect
         label={t('District')}
-        value={value.districtId}
-        options={districtChoices}
-        onChange={(raw) => {
-          const districtId = toId(raw);
-          const divisionId = districts.find((district) => district.id === districtId)?.divisionId ?? value.divisionId;
-          onChange({ divisionId: districtId === null ? value.divisionId : divisionId, districtId, upazilaId: null });
-        }}
+        value={value.districtId ?? ''}
+        isSet={value.districtId !== null}
+        options={districts}
+        onChange={(raw) => onChange({ districtId: toId(raw), upazilaId: null })}
       />
-      <LocationSelect
+      <FilterSelect
         label={t('Upazila')}
-        value={value.upazilaId}
+        value={value.upazilaId ?? ''}
+        isSet={value.upazilaId !== null}
         options={upazilas}
         disabled={value.districtId === null}
         onChange={(raw) => onChange({ ...value, upazilaId: toId(raw) })}
@@ -82,16 +77,18 @@ export function SupportLocationFilter({ value, onChange }: { value: LocationFilt
   );
 }
 
-function LocationSelect({
+function FilterSelect({
   label,
   value,
+  isSet,
   options,
   disabled = false,
   onChange,
 }: {
   label: string;
-  value: number | null;
-  options: { id: number; name: string }[];
+  value: string | number;
+  isSet: boolean;
+  options: { id: string | number; name: string }[];
   disabled?: boolean;
   onChange: (raw: string) => void;
 }) {
@@ -100,12 +97,12 @@ function LocationSelect({
       <select
         aria-label={label}
         title={label}
-        value={value ?? ''}
+        value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className={`${selectClass} ${value === null ? 'bg-surface text-muted' : 'btn-outline-gradient text-ink'}`}
+        className={`${selectClass} ${isSet ? 'btn-outline-gradient text-ink' : 'bg-surface text-muted'}`}
         // The gradient border, thin (1px, owner 2026-12-07) instead of the button's 2px.
-        style={value === null ? undefined : { borderWidth: 1 }}
+        style={isSet ? { borderWidth: 1 } : undefined}
       >
         <option value="">{label}</option>
         {options.map((option) => (

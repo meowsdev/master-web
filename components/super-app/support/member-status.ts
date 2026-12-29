@@ -2,7 +2,7 @@ import { SupportDirectoryEntry } from '@/types/support-chat.types';
 
 type StatusFields = Pick<
   SupportDirectoryEntry,
-  'status' | 'isRestricted' | 'kycStatus' | 'isVerified' | 'isLoggedIn' | 'isOnline'
+  'status' | 'isRestricted' | 'kycStatus' | 'isVerified' | 'isLoggedIn' | 'isOnline' | 'kind' | 'kinds'
 >;
 
 /** The filter chips under the search box, in the order staff look for trouble. "All" is added by the shared list top. */
@@ -32,6 +32,17 @@ export const PARTNER_STATUS_FILTERS = [KYC_REQUEST_FILTER, UNVERIFIED_FILTER, ..
 export const OTP_VERIFIED_FILTER = 'OTP verified';
 export const OTP_MISSING_FILTER = 'OTP not verified';
 export const PRESENCE_FILTERS = [OTP_VERIFIED_FILTER, OTP_MISSING_FILTER, 'Online', 'Offline', 'Logged out'] as const;
+
+/*
+ * Home & Field or Digital (owner, 2026-12-29), the partners' and specialists' own dropdown beside the search.
+ * On the partners list it is the partner's own kind; on the specialists list it is the kind of work they have
+ * ticked, so a specialist who does both is in either. Somebody whose kind is not known (an older backend, or
+ * nothing ticked yet) is in neither, never guessed.
+ */
+export type KindFilterValue = 'ALL' | 'HOME' | 'DIGITAL';
+
+export const matchesKind = (member: StatusFields, kind: KindFilterValue) =>
+  kind === 'ALL' || member.kind === kind || (member.kinds?.includes(kind) ?? false);
 
 /**
  * The one status word shown beside a name, in the same style as an order's status (Complete, Pending...).
