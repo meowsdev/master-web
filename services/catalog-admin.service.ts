@@ -20,6 +20,8 @@ export interface AdminVariant {
   price: string | number;
   originalPrice?: string | number | null;
   priceUnit: PriceUnit;
+  /** How long this option takes, in minutes; null when nobody has set it. */
+  durationMin?: number | null;
   sortOrder: number;
   isActive: boolean;
   /** Digital options: the free revisions it includes (Basic 3, Premium 6). Null = the platform default. */
@@ -34,6 +36,10 @@ export interface AdminSubService {
   imageUrl?: string | null;
   description?: string | null;
   basePrice: string | number;
+  /** How the package's price is counted; every option of it follows (set in the package editor). */
+  priceUnit?: PriceUnit;
+  /** The admin's "Most Popular" mark, shown as a pill on the package card. */
+  isPopular?: boolean;
   isActive: boolean;
   sortOrder: number;
   included: string[];

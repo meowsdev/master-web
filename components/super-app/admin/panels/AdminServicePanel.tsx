@@ -17,11 +17,15 @@ import { hoursTextToMinutes, minutesToHoursText, sanitizeHoursInput } from '@/li
 import { PriceUnit, Service } from '@/types/service.types';
 import { apiErrorMessage } from '@/lib/api-error';
 
-/** Countable services let the client pick how many (2 ACs = 2 x base price) when ordering. */
+/*
+ * How this package's price is counted. It is the package's own setting and every option of it follows: saving writes
+ * it down to each option, which is what the card, the cart and the work clock read (owner, 2026-12-30). Sizes like
+ * "1 - 3 Ton" are not units: they are separate options, each with its own price.
+ */
 const PRICE_UNIT_OPTIONS: Array<{ value: PriceUnit; label: string }> = [
-  { value: 'FIXED', label: 'Not countable (one fixed job)' },
-  { value: 'PER_UNIT', label: 'Countable: per unit' },
-  { value: 'PER_SQFT', label: 'Countable: per sq ft' },
+  { value: 'FIXED', label: 'Fixed price (one job, one price)' },
+  { value: 'PER_UNIT', label: 'Per unit (price x how many)' },
+  { value: 'PER_SQFT', label: 'Per sq ft (price x area)' },
 ];
 
 
@@ -63,7 +67,6 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
   const [durationHours, setDurationHours] = useState(minutesToHoursText(service?.durationMin));
   const [imageUrl, setImageUrl] = useState(service?.imageUrl ?? '');
   const [featuresText, setFeaturesText] = useState((service?.features ?? []).join('\n'));
-  const [isFixedPrice, setIsFixedPrice] = useState(service?.isFixedPrice ?? false);
   const [priceUnit, setPriceUnit] = useState<PriceUnit>(service?.priceUnit ?? 'FIXED');
   const [isPopular, setIsPopular] = useState(service?.isPopular ?? false);
   const [isFeatured, setIsFeatured] = useState(service?.isFeatured ?? false);
@@ -83,7 +86,8 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
         // An empty picture is left out when there was none, and cleared (null) when it was removed.
         imageUrl: imageUrl.trim() || (service?.imageUrl ? null : undefined),
         features: featuresText.split('\n').map((line) => line.trim()).filter(Boolean),
-        isFixedPrice,
+        // The same answer as the dropdown: the old checkbox asked it twice and nothing read it.
+        isFixedPrice: priceUnit === 'FIXED',
         priceUnit,
         isPopular,
         isFeatured,
@@ -136,7 +140,8 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
             </div>
           </div>
 
-          <OrderSelect icon={CalculatorIcon} placeholder={t('Countable?')} value={priceUnit} options={PRICE_UNIT_OPTIONS} onChange={(value) => value && setPriceUnit(value as PriceUnit)} />
+          <OrderSelect icon={CalculatorIcon} placeholder={t('How is the price counted?')} value={priceUnit} options={PRICE_UNIT_OPTIONS} onChange={(value) => value && setPriceUnit(value as PriceUnit)} />
+          <p className="-mt-[6px] mb-[10px] text-[13px] leading-relaxed text-muted">{t('Every option of this package follows this, and the work time too.')}</p>
 
           <PicturePicker value={imageUrl} onChange={setImageUrl} />
           <OrderField icon={Note01Icon}>
@@ -144,7 +149,6 @@ export function AdminServicePanel({ service, defaultCategoryId, onClose }: Admin
           </OrderField>
 
           <div className="mt-[20px] flex flex-wrap gap-x-[24px] gap-y-[10px]">
-            <Toggle label={t('Fixed price')} isOn={isFixedPrice} onChange={setIsFixedPrice} />
             <Toggle label={t('Popular')} isOn={isPopular} onChange={setIsPopular} />
             <Toggle label={t('Featured')} isOn={isFeatured} onChange={setIsFeatured} />
           </div>

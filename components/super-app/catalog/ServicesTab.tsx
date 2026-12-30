@@ -1,14 +1,12 @@
 'use client';
 
-import Image from 'next/image';
-import { useT, useLocalizedName } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Calendar03Icon, Delete02Icon, PencilEdit01Icon, PlusSignIcon } from '@hugeicons/core-free-icons';
+import { PlusSignIcon } from '@hugeicons/core-free-icons';
 import { useTapToSchedule } from '@/components/modals/catalog/ScheduleDialogHost';
-import { PublishToggle } from '@/components/super-app/admin/panels/PublishToggle';
 import { useAction } from '@/components/super-app/admin/panels/ServiceContentEditor';
 import { useAdminCatalog } from '@/components/super-app/admin/useAdminCatalog';
 import { catalogService } from '@/services/catalog.service';
@@ -22,8 +20,8 @@ import { showcaseOf } from '@/lib/company-showcase';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
 import { CatalogSubServiceCard, CatalogVariant } from '@/types/catalog.types';
 import { CartBar } from './CartBar';
+import { durationOf, PackageCard, PackageCardData } from './PackageCard';
 import { CustomCardWording, CustomServiceCard } from './CustomServiceCard';
-import { Skeleton } from '@/components/ui/Skeleton';
 
 interface ServicesTabProps {
   mainServiceId: string;
@@ -33,35 +31,21 @@ interface ServicesTabProps {
   canEdit?: boolean;
 }
 
-/** One package card, whether it came from the client read or the staff catalog. */
-interface PackageCard {
-  id: string;
-  name: string;
-  nameBn?: string | null;
-  imageUrl?: string | null;
-  startsFrom: number;
-  discount: number | null;
-  isPublished: boolean;
-  /** Published options only: what a client can add. */
-  variants: CatalogVariant[];
-}
-
-const isImageSource = (value?: string | null) => Boolean(value && /^(https?:)?\/\/|^\//.test(value));
-/** "৳299.63": the cards show plain digits, as in the design. */
-export const plainTaka = (amount: number) => `৳${Number(amount.toFixed(2))}`;
-
-const fromClientCard = (service: CatalogSubServiceCard): PackageCard => ({
+const fromClientCard = (service: CatalogSubServiceCard): PackageCardData => ({
   id: service.id,
   name: service.name,
   nameBn: service.nameBn,
+  description: service.description,
   imageUrl: service.imageUrl,
   startsFrom: service.startsFrom,
   discount: service.discount,
   isPublished: true,
+  isPopular: service.isPopular,
+  durationMin: durationOf(service.variants),
   variants: service.variants,
 });
 
-function fromStaffCatalog(sub: AdminSubService): PackageCard {
+function fromStaffCatalog(sub: AdminSubService): PackageCardData {
   const live = sub.variants.filter((variant) => variant.isActive);
   const cheapest = live.reduce<(typeof live)[number] | null>((low, variant) => (!low || Number(variant.price) < Number(low.price) ? variant : low), null);
   const price = cheapest ? Number(cheapest.price) : Number(sub.basePrice);
@@ -70,10 +54,13 @@ function fromStaffCatalog(sub: AdminSubService): PackageCard {
     id: sub.id,
     name: sub.name,
     nameBn: sub.nameBn,
+    description: sub.description,
     imageUrl: sub.imageUrl,
     startsFrom: price,
     discount: original !== null && original > price ? original - price : null,
     isPublished: sub.isActive,
+    isPopular: sub.isPopular ?? false,
+    durationMin: durationOf(live),
     variants: live.map((variant) => ({ ...variant, priceUnit: variant.priceUnit })),
   };
 }
@@ -134,49 +121,48 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   const isLoading = canEdit ? staffRead.isLoading : clientRead.isLoading;
   const isError = canEdit ? !staffRead.isLoading && !staffMain : clientRead.isError || (!clientRead.isLoading && !clientRead.data);
   const fallbackIcon = canEdit ? staffMain?.iconUrl : clientRead.data?.iconUrl;
-  const packages: PackageCard[] = canEdit ? (staffMain?.services ?? []).map(fromStaffCatalog) : (clientRead.data?.services ?? []).map(fromClientCard);
+  const packages: PackageCardData[] = canEdit ? (staffMain?.services ?? []).map(fromStaffCatalog) : (clientRead.data?.services ?? []).map(fromClientCard);
   // Two columns, filled left, right, left...; one column on small screens.
   const columns = [packages.filter((_, index) => index % 2 === 0), packages.filter((_, index) => index % 2 === 1)];
 
   /*
-   * Tap to Schedule on a card: the calendar opens once this package is in the cart. A package with a single option
-   * goes in by itself; with several, its options open on the right so one can be picked first.
+   * Tap to Schedule on a card: the option picked on the card goes in the cart, then the calendar opens. A package
+   * already in the cart just opens the calendar; one with no real option yet (an older package) opens on the right.
    */
-  const scheduleFrom = (card: PackageCard) => {
-    if (cartLines?.some((line) => line.subServiceId === card.id)) {
+  const scheduleFrom = (card: PackageCardData, picked: CatalogVariant | null) => {
+    const alreadyInCart = cartLines?.some((line) => line.subServiceId === card.id && (!picked || line.variantId === picked.id));
+    if (alreadyInCart) {
       tapToSchedule(mainServiceId);
       return;
     }
-    const options = card.variants.filter((variant) => variant.id);
-    if (options.length === 1) {
-      const [only] = options;
-      addToCart(mainServiceId, {
-        variantId: only.id!,
-        subServiceId: card.id,
-        subServiceName: card.name,
-        subServiceNameBn: card.nameBn ?? null,
-        variantName: only.name,
-        variantNameBn: only.nameBn ?? null,
-        unitPrice: Number(only.price),
-        priceUnit: only.priceUnit,
-        quantity: 1,
-        imageUrl: only.imageUrl ?? card.imageUrl ?? null,
-      });
-      tapToSchedule(mainServiceId);
+    if (!picked?.id) {
+      openSubService(mainServiceId, card.id);
+      toast.info(t('Choose an option and Add it first, then Tap to Schedule'));
       return;
     }
-    openSubService(mainServiceId, card.id);
-    toast.info(t('Choose an option and Add it first, then Tap to Schedule'));
+    addToCart(mainServiceId, {
+      variantId: picked.id,
+      subServiceId: card.id,
+      subServiceName: card.name,
+      subServiceNameBn: card.nameBn ?? null,
+      variantName: picked.name,
+      variantNameBn: picked.nameBn ?? null,
+      unitPrice: Number(picked.price),
+      priceUnit: picked.priceUnit,
+      quantity: 1,
+      imageUrl: picked.imageUrl ?? card.imageUrl ?? null,
+    });
+    tapToSchedule(mainServiceId);
   };
 
-  const renderCard = (card: PackageCard) => (
-    <SubServiceCard
+  const renderCard = (card: PackageCardData) => (
+    <PackageCard
       key={card.id}
       card={card}
       fallbackIcon={fallbackIcon}
       isSelected={card.id === selectedId}
       onSelect={() => openSubService(mainServiceId, card.id)}
-      onSchedule={() => scheduleFrom(card)}
+      onSchedule={(picked) => scheduleFrom(card, picked)}
       staff={
         canEdit
           ? {
@@ -208,7 +194,7 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   // Clients open the Custom request from it; admins (staff view) edit it for every main service at once.
   // Until the company profile (the card's design) has loaded, a skeleton, never the built-in look first.
   const customDesign = showcaseOf(company?.showcase).customCard;
-  const customCard = (!canEdit || isAdmin) && (!company ? <div className="h-[134px] w-full animate-pulse rounded-[4px] bg-line" /> : (
+  const customCard = (!canEdit || isAdmin) && (!company ? <div className="h-[166px] w-full animate-pulse rounded-[14px] bg-line" /> : (
     <CustomServiceCard
       design={customDesign}
       onSelect={() => openCustom(mainServiceId)}
@@ -266,83 +252,11 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   );
 }
 
-interface SubServiceCardProps {
-  card: PackageCard;
-  fallbackIcon?: string | null;
-  isSelected: boolean;
-  onSelect: () => void;
-  onSchedule: () => void;
-  staff?: { onEdit: () => void; onDelete: () => void; onPublish: (isActive: boolean) => void };
-}
-
-const iconButton = 'flex size-[30px] cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface';
-
-function SubServiceCard({ card, fallbackIcon, isSelected, onSelect, onSchedule, staff }: SubServiceCardProps) {
-  const t = useT();
-  const l = useLocalizedName();
-  const displayName = l(card.name, card.nameBn);
-
-  return (
-    <div className={`rounded-[4px] border border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06)] ${isSelected ? 'gradient-frame' : ''}`}>
-      <button
-        type="button"
-        onClick={onSelect}
-        aria-pressed={isSelected}
-        className={`flex w-full cursor-pointer items-center gap-[12px] p-[12px] text-left ${card.isPublished ? '' : 'opacity-50'}`}
-      >
-        <span className="relative size-[64px] shrink-0 overflow-hidden rounded-[2px] bg-white">
-          {isImageSource(card.imageUrl) ? (
-            <Image src={card.imageUrl!} alt="" fill sizes="64px" unoptimized className="object-cover" />
-          ) : (
-            <span className="flex size-full items-center justify-center text-[28px]" aria-hidden>
-              {fallbackIcon && !isImageSource(fallbackIcon) ? fallbackIcon : <Skeleton className="size-full" />}
-            </span>
-          )}
-          {card.discount !== null && (
-            <span className="absolute inset-x-0 bottom-0 truncate bg-primary px-[3px] text-[10px] font-bold leading-[14px] text-white">
-              {Math.round(card.discount)} {t('BDT OFF')}
-            </span>
-          )}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
-          <span className="truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] text-ink">{displayName}</span>
-          <span className="text-[14px] leading-[20px] tracking-[0.1px] text-ink">
-            {t('Starts from')} <span className="font-bold text-primary">{plainTaka(card.startsFrom)}</span>
-          </span>
-        </span>
-        <span aria-hidden className={`flex size-[14px] shrink-0 items-center justify-center rounded-full border ${isSelected ? 'border-ink' : 'border-muted'}`}>
-          {isSelected && <span className="size-[8px] rounded-full bg-ink" />}
-        </span>
-      </button>
-
-      <div className="flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px]">
-        {/* Warm, like every other way into the calendar (owner, 2026-12-19). */}
-        <button type="button" onClick={onSchedule} className="flex cursor-pointer items-center gap-[10px] text-brand-red">
-          <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
-          <span className="text-[11px] font-medium">{t('Tap to Schedule')}</span>
-          <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
-        </button>
-        {staff && (
-          <div className="flex items-center gap-[12px]">
-            <PublishToggle isPublished={card.isPublished} onChange={staff.onPublish} />
-            <button type="button" aria-label={`${t('Edit')} ${card.name}`} onClick={staff.onEdit} className={iconButton}>
-              <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
-            </button>
-            <button type="button" aria-label={`${t('Delete')} ${card.name}`} onClick={staff.onDelete} className={iconButton}>
-              <HugeiconsIcon icon={Delete02Icon} size={22} strokeWidth={1.6} />
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function ListSkeleton() {
   return (
     <div className="grid animate-pulse gap-[22px] lg:grid-cols-2 lg:gap-[34px]">
       {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className="h-[134px] rounded-[4px] bg-panel" />
+        <div key={index} className="h-[166px] rounded-[14px] bg-panel" />
       ))}
     </div>
   );

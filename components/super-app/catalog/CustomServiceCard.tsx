@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Calendar03Icon, PencilEdit01Icon } from '@hugeicons/core-free-icons';
+import { Calendar03Icon, HandshakeIcon, PencilEdit01Icon } from '@hugeicons/core-free-icons';
 import { translate, useLocalizedName, useT } from '@/lib/i18n';
 import { adminService } from '@/services/admin.service';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
@@ -35,15 +35,15 @@ const CUSTOM_SUBTITLE_MAX = 100;
 /** True when the value is a usable picture source (an absolute URL or a path), not a leftover emoji or name. */
 const isImageSource = (value?: string | null) => Boolean(value && /^(https?:)?\/\/|^\//.test(value));
 
-/** The card's 64px picture: the admin's upload, or a skeleton while nothing is uploaded. */
-function CustomCardIcon({ iconUrl }: { iconUrl?: string | null }) {
+/** The card's picture, the same size as a package card's: the admin's upload, or a skeleton while nothing is uploaded. */
+function CustomCardIcon({ iconUrl, size = 92 }: { iconUrl?: string | null; size?: number }) {
   return (
-    <span className="relative flex size-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-white text-primary transition-transform duration-200 group-hover:scale-105">
+    <span style={{ width: size, height: size }} className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white text-primary">
       {isImageSource(iconUrl) ? (
-        <Image src={iconUrl!} alt="" fill sizes="64px" unoptimized className="object-cover" />
+        <Image src={iconUrl!} alt="" fill sizes={`${size}px`} unoptimized className="object-cover" />
       ) : (
         // Nothing uploaded yet: a skeleton, never a built-in icon (owner's rule).
-        <Skeleton className="size-full rounded-[2px]" />
+        <Skeleton className="size-full rounded-[10px]" />
       )}
     </span>
   );
@@ -94,41 +94,58 @@ export function CustomServiceCard({ design, onSelect, onSave }: {
   // Any colour an admin picks stays readable: dark backgrounds get white text.
   const textTone = isDarkBackground(design.color) ? 'text-white' : 'text-ink';
   return (
-    <div style={{ backgroundColor: cardBackground(design.color) }} className="group w-full rounded-[4px] border border-line shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 gradient-frame-hover hover:shadow-md">
-      <button type="button" onClick={open} className="flex w-full cursor-pointer items-center gap-[12px] p-[12px] text-left focus-visible:outline-none">
+    <div
+      style={{ backgroundColor: cardBackground(design.color) }}
+      className="group w-full rounded-[14px] border border-line p-[12px] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all duration-200 gradient-frame-hover hover:shadow-md"
+    >
+      <button type="button" onClick={open} className="flex w-full cursor-pointer gap-[12px] text-left focus-visible:outline-none">
         <CustomCardIcon iconUrl={design.iconUrl} />
         <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
           {/* Each line waits for what an admin saved: a skeleton of its size until then, never standard wording. */}
-          {title ? (
-            <span className={`truncate text-[14px] font-semibold leading-[20px] tracking-[0.1px] ${textTone}`}>{title}</span>
-          ) : (
-            <Skeleton className="h-[20px] w-[70%] rounded-[4px]" />
-          )}
+          <span className="flex items-start justify-between gap-[8px]">
+            {title ? (
+              <span className={`line-clamp-2 min-w-0 flex-1 text-[15px] font-semibold leading-snug tracking-[-0.2px] ${textTone}`}>{title}</span>
+            ) : (
+              <Skeleton className="h-[20px] w-[70%] rounded-[4px]" />
+            )}
+            {/* No number to show: the price is agreed after the free visit. */}
+            <span className="shrink-0 text-[15px] font-bold leading-snug text-brand-red">{t('Custom')}</span>
+          </span>
           {subtitle ? (
-            <span className={`truncate text-[13px] leading-[20px] ${textTone}`}>{subtitle}</span>
+            <span className={`line-clamp-2 text-[13px] font-normal leading-relaxed ${isDarkBackground(design.color) ? 'text-white' : 'text-muted'}`}>{subtitle}</span>
           ) : (
             <Skeleton className="h-[20px] w-[90%] rounded-[4px]" />
           )}
         </span>
       </button>
 
-      <div className={`flex h-[44px] items-center justify-between gap-[8px] border-t border-line px-[14px] ${textTone}`}>
-        <button type="button" onClick={open} className={`flex cursor-pointer items-center gap-[10px] ${textTone}`}>
-          <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} />
-          <span className="text-[11px] font-medium">{t('Tap to Schedule')}</span>
-          <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={1.8} />
-        </button>
-        {onSave && (
+      <div className="mt-[12px] flex items-center justify-between gap-[8px]">
+        <span className={`flex min-w-0 items-center gap-[6px] text-[12px] font-medium ${isDarkBackground(design.color) ? 'text-white' : 'text-muted'}`}>
+          <HugeiconsIcon icon={HandshakeIcon} size={16} strokeWidth={1.6} className="shrink-0" />
+          <span className="truncate">{t('Negotiable')}</span>
+        </span>
+        <div className="flex shrink-0 items-center gap-[8px]">
+          {/* The same quiet outline as a package card's (owner, 2026-12-30). */}
           <button
             type="button"
-            aria-label={t('Edit Custom card')}
-            title={t('Change the Custom card (on every service)')}
-            onClick={() => setIsEditing(true)}
-            className="flex size-[30px] cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface"
+            onClick={open}
+            className="flex h-[34px] cursor-pointer items-center gap-[6px] rounded-[10px] border border-line bg-white px-[12px] text-[12px] font-semibold text-ink transition-colors hover:bg-surface"
           >
-            <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
+            <HugeiconsIcon icon={Calendar03Icon} size={16} strokeWidth={1.6} />
+            {t('Tap to Schedule')}
           </button>
-        )}
+          {onSave && (
+            <button
+              type="button"
+              aria-label={t('Edit Custom card')}
+              title={t('Change the Custom card (on every service)')}
+              onClick={() => setIsEditing(true)}
+              className={`flex size-[30px] cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-surface ${textTone}`}
+            >
+              <HugeiconsIcon icon={PencilEdit01Icon} size={22} strokeWidth={1.6} />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -240,7 +257,7 @@ function CustomCardEditor({ design, onSave, onClose }: {
       <p className="text-[14px] font-semibold text-ink">{t('Custom card (the same on every service)')}</p>
       {/* The picture beside the two lines, shown as the card will show it. */}
       <div className="group flex items-center gap-[12px]">
-        <CustomCardIcon iconUrl={draftIcon} />
+        <CustomCardIcon iconUrl={draftIcon} size={64} />
         <div className="flex flex-col gap-[6px]">
           <span className="text-[12px] font-medium text-muted">{t('Icon (a picture; square looks best)')}</span>
           <div className="flex flex-wrap gap-[8px]">

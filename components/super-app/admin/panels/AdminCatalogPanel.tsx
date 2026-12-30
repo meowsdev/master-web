@@ -7,7 +7,6 @@ import { ArrowDown01Icon, ArrowUp01Icon, Delete02Icon } from '@hugeicons/core-fr
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
 import { formatTaka } from '@/components/modals/place-order/format-taka';
 import { AdminGroup, AdminMainService, AdminSubService, catalogAdminService, ReorderLevel } from '@/services/catalog-admin.service';
-import { PriceUnit } from '@/types/service.types';
 import { inputClass, ServiceContentEditor, smallButton, useAction } from './ServiceContentEditor';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
@@ -224,19 +223,13 @@ function SubServiceEditor({ sub, isDigital }: { sub: AdminSubService; isDigital:
   );
 }
 
-const PRICE_UNITS: Array<{ value: PriceUnit; label: string }> = [
-  { value: 'FIXED', label: 'Fixed' },
-  { value: 'PER_UNIT', label: 'Per unit' },
-  { value: 'PER_SQFT', label: 'Per sqft' },
-];
-
 /*
  * The options of one package (Basic / Standard / Premium). A digital package also says how many free revisions
  * each option includes (owner, 2026-12-29); Home & Field counts no revisions, so its rows never ask.
  */
 export function VariantsEditor({ sub, isDigital = false }: { sub: AdminSubService; isDigital?: boolean }) {
   const t = useT();
-  const [draft, setDraft] = useState({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED' as PriceUnit, freeRevisions: '' });
+  const [draft, setDraft] = useState({ name: '', nameBn: '', price: '', originalPrice: '', freeRevisions: '' });
   const create = useAction(
     () =>
       catalogAdminService.createVariant({
@@ -245,7 +238,8 @@ export function VariantsEditor({ sub, isDigital = false }: { sub: AdminSubServic
         nameBn: draft.nameBn.trim() || null,
         price: Number(draft.price),
         originalPrice: draft.originalPrice ? Number(draft.originalPrice) : undefined,
-        priceUnit: draft.priceUnit,
+        // How the price is counted belongs to the package, not to one option (owner, 2026-12-30).
+        priceUnit: sub.priceUnit ?? 'FIXED',
         ...(isDigital && draft.freeRevisions ? { freeRevisions: Number(draft.freeRevisions) } : {}),
       }),
     'Option added',
@@ -265,23 +259,16 @@ export function VariantsEditor({ sub, isDigital = false }: { sub: AdminSubServic
         className="mt-[8px] flex flex-col gap-[6px]"
         onSubmit={(event) => {
           event.preventDefault();
-          if (isValid) create.mutate(undefined, { onSuccess: () => setDraft({ name: '', nameBn: '', price: '', originalPrice: '', priceUnit: 'FIXED', freeRevisions: '' }) });
+          if (isValid) create.mutate(undefined, { onSuccess: () => setDraft({ name: '', nameBn: '', price: '', originalPrice: '', freeRevisions: '' }) });
         }}
       >
         <div className="grid grid-cols-2 gap-[6px]">
           <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder={t('1 - 2.5 Ton')} maxLength={100} className={inputClass} />
           <input value={draft.nameBn} onChange={(event) => setDraft({ ...draft, nameBn: event.target.value })} placeholder={t('Bengali name (optional)')} maxLength={150} className={inputClass} />
         </div>
-        <div className="grid grid-cols-2 gap-[6px] sm:grid-cols-[1fr_1fr_1fr_auto]">
+        <div className="grid grid-cols-2 gap-[6px] sm:grid-cols-[1fr_1fr_auto]">
           <input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder={t('Price')} inputMode="decimal" className={inputClass} />
           <input value={draft.originalPrice} onChange={(event) => setDraft({ ...draft, originalPrice: event.target.value })} placeholder={t('Old price')} inputMode="decimal" className={inputClass} />
-          <select value={draft.priceUnit} onChange={(event) => setDraft({ ...draft, priceUnit: event.target.value as PriceUnit })} className={inputClass}>
-            {PRICE_UNITS.map((unit) => (
-              <option key={unit.value} value={unit.value}>
-                {t(unit.label)}
-              </option>
-            ))}
-          </select>
           {isDigital && (
             <input
               value={draft.freeRevisions}

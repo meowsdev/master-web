@@ -371,11 +371,6 @@ function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardP
 }
 
 const fieldClass = 'w-full rounded-[6px] border border-line px-[8px] py-[6px] text-[14px] text-ink outline-none focus:border-primary';
-const UNITS: Array<{ value: PriceUnit; label: string }> = [
-  { value: 'FIXED', label: 'Fixed' },
-  { value: 'PER_UNIT', label: '/ per' },
-  { value: 'PER_SQFT', label: '/ sqft' },
-];
 
 /*
  * Staff only: one option's picture, name, price, old price and unit, in the card's place. Without a variant it adds
@@ -389,9 +384,9 @@ function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subSe
   const [nameBn, setNameBn] = useState(variant?.nameBn ?? '');
   const [price, setPrice] = useState(variant ? String(Number(variant.price)) : '');
   const [originalPrice, setOriginalPrice] = useState(variant?.originalPrice != null ? String(Number(variant.originalPrice)) : '');
-  const [priceUnit, setPriceUnit] = useState<PriceUnit>(variant?.priceUnit ?? 'FIXED');
-  // Empty means "no picture of its own": the card then shows the package's (VariantCard's `picture`).
-  const body = { name: name.trim(), nameBn: nameBn.trim() || null, imageUrl: imageUrl.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null, priceUnit };
+  // How the price is counted is the package's setting, not this option's (owner, 2026-12-30): it is not asked here.
+  // Empty picture means "no picture of its own": the card then shows the package's (VariantCard's `picture`).
+  const body = { name: name.trim(), nameBn: nameBn.trim() || null, imageUrl: imageUrl.trim() || null, price: Number(price), originalPrice: originalPrice ? Number(originalPrice) : null };
   const save = useAction(
     () => (variant?.id ? catalogAdminService.updateVariant(variant.id, body) : catalogAdminService.createVariant({ ...body, serviceId: subServiceId })),
     variant ? t('Option saved') : t('Option added'),
@@ -412,13 +407,6 @@ function VariantForm({ subServiceId, packageImageUrl, variant, onDone }: { subSe
       <input value={nameBn} onChange={(event) => setNameBn(event.target.value)} maxLength={150} placeholder={t('Bengali name (optional)')} className={fieldClass} />
       <input value={price} onChange={(event) => setPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={t('Price')} className={fieldClass} />
       <input value={originalPrice} onChange={(event) => setOriginalPrice(event.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder={t('Old price (optional)')} className={fieldClass} />
-      <select value={priceUnit} onChange={(event) => setPriceUnit(event.target.value as PriceUnit)} className={fieldClass}>
-        {UNITS.map((unit) => (
-          <option key={unit.value} value={unit.value}>
-            {t(unit.label)}
-          </option>
-        ))}
-      </select>
       <div className="mt-[4px] flex gap-[6px]">
         <button type="submit" disabled={!isValid || save.isPending} className="flex-1 cursor-pointer rounded-[6px] bg-primary py-[6px] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-primary-disabled">
           {save.isPending ? t('Saving...') : t('Save')}
