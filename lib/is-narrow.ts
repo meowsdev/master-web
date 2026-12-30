@@ -1,5 +1,6 @@
 /**
- * True on a phone-sized screen (below Tailwind's `md`, 768px), where the app shows one area at a time (list, chat or
- * a full-screen panel). Used to skip things that would open on top of what the person just chose.
+ * True on a phone **or a tablet in portrait** (below Tailwind's `lg`, 1024px). There the rail, the list and the chat
+ * already fill the width, so a 570px side panel opening by itself would cover the very thing that was just tapped
+ * (owner, 2026-12-30). Panels the person opens themselves are unaffected.
  */
-export const isPhoneScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+export const isNarrowScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;

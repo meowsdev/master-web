@@ -18,7 +18,7 @@ export function AppShellLoading() {
       </div>
 
       {/* Sidebar: header, search, chips and list rows, the way the list will look. */}
-      <div className="flex min-h-0 flex-1 flex-col border-r border-line bg-white md:w-[380px] md:flex-none lg:w-[420px]">
+      <div className="flex min-h-0 flex-1 flex-col border-r border-line bg-white md:w-[320px] md:flex-none lg:w-[420px]">
         <div className="flex h-[56px] shrink-0 items-center gap-[10px] border-b border-line px-[16px]">
           <Skeleton className="size-[36px] rounded-full" />
           <Skeleton className="h-[14px] w-[120px] rounded-[4px]" />

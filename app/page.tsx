@@ -54,7 +54,7 @@ import { AreaNotCoveredDialog } from '@/components/super-app/AreaNotCoveredDialo
 import { useSwitchAccount } from '@/components/super-app/switch-account/useSwitchAccount';
 import { isStaffRole } from '@/lib/roles';
 import { UserRole } from '@/types/auth.types';
-import { isPhoneScreen } from '@/lib/is-phone';
+import { isNarrowScreen } from '@/lib/is-narrow';
 
 import { AppShellLoading } from '@/components/ui/AppShellLoading';
 const emptySubscribe = () => () => {};
@@ -376,9 +376,9 @@ export default function SuperAppPage() {
             modals.closeSidePanels();
             handleSelectService(service);
           }
-          // Wider screens: its details open beside the packages. Phones: they would cover the packages (the one screen),
-          // so they wait for a tap on the chat's title instead.
-          if (service.isMainService && !isPhoneScreen()) useCatalogPanelStore.getState().openMainService(service.id);
+          // Wide screens: its details open beside the packages. Phones and tablets in portrait: they would cover the
+          // packages, so they wait for a tap on the chat's title instead.
+          if (service.isMainService && !isNarrowScreen()) useCatalogPanelStore.getState().openMainService(service.id);
         }}
         serviceMessages={serviceMessages}
         conversationByServiceId={conversationByServiceId}
