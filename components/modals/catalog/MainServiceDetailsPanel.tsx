@@ -3,7 +3,6 @@
 import { ReactNode, useState } from 'react';
 import { useLocalizedName, useT } from '@/lib/i18n';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, CheckmarkCircle02Icon, PencilEdit01Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { SidePanelShell } from '@/components/modals/SidePanelShell';
@@ -12,11 +11,11 @@ import { MainServiceIdentityEditor } from '@/components/super-app/admin/panels/M
 import { DetailsTab, FaqTab, HowToOrderTab, OverviewTab, useAction } from '@/components/super-app/admin/panels/ServiceContentEditor';
 import { useAdminCatalog } from '@/components/super-app/admin/useAdminCatalog';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
-import { useReviewVisibility } from '@/hooks/useReviewVisibility';
 import { catalogService } from '@/services/catalog.service';
 import { catalogAdminService } from '@/services/catalog-admin.service';
-import { CatalogMainServiceDetail, CatalogReviewPage } from '@/types/catalog.types';
+import { CatalogMainServiceDetail } from '@/types/catalog.types';
 import { ScheduleCta } from './ScheduleCta';
+import { ServiceReviews } from './ServiceReviews';
 import { ChipRow } from '@/components/super-app/ChipRow';
 import { Skeleton } from '@/components/ui/Skeleton';
 
@@ -251,7 +250,7 @@ export function MainServiceInfo({ data, embedded = false }: { data: CatalogMainS
       </Section>
 
       <Section id="review" title={`${t('Review of')} ${displayName}`}>
-        <Reviews mainServiceId={data.id} />
+        <ServiceReviews mainServiceId={data.id} />
       </Section>
 
       <Section id="details" title={t('Details')} action={editButton('details')}>
@@ -280,98 +279,6 @@ function ServicePicture({ source }: { source: string | null }) {
         source ? <span aria-hidden>{source}</span> : <Skeleton className="size-full" />
       )}
     </span>
-  );
-}
-
-function Reviews({ mainServiceId }: { mainServiceId: string }) {
-  const t = useT();
-  const { canModerateReviews } = useStaffPermissions();
-  const visibility = useReviewVisibility();
-  const { data: first, isLoading } = useQuery({
-    queryKey: ['catalog-main-service-reviews', mainServiceId],
-    queryFn: () => catalogService.getMainServiceReviews(mainServiceId, 1),
-    staleTime: 60_000,
-  });
-  const [more, setMore] = useState<CatalogReviewPage[]>([]);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-
-  if (isLoading) return <div className="h-[80px] animate-pulse rounded-[12px] bg-surface" />;
-  if (!first || first.summary.count === 0) return <Empty text="No review yet. They appear here after the first order." />;
-
-  const { summary } = first;
-  const items = [first, ...more].flatMap((page) => page.items);
-  const hasMore = items.length < summary.count;
-
-  const loadMore = async () => {
-    setIsLoadingMore(true);
-    try {
-      const page = await catalogService.getMainServiceReviews(mainServiceId, more.length + 2);
-      setMore((previous) => [...previous, page]);
-    } catch {
-      toast.error(t('More reviews did not load'));
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
-
-  return (
-    <div className="flex flex-col gap-[16px]">
-      <div className="flex items-center gap-[20px] rounded-[12px] bg-surface p-[14px]">
-        <div className="text-center">
-          <p className="text-[32px] font-bold leading-none text-ink">{summary.average?.toFixed(2)}</p>
-          <p className="mt-[4px] text-[14px] text-[#f5a524]">{'★'.repeat(Math.round(summary.average ?? 0))}</p>
-          <p className="text-[12px] text-muted">{summary.count} reviews</p>
-        </div>
-        <div className="flex flex-1 flex-col gap-[4px]">
-          {[5, 4, 3, 2, 1].map((star) => {
-            const count = summary.breakdown[star - 1];
-            return (
-              <div key={star} className="flex items-center gap-[8px] text-[12px] text-muted">
-                <span className="w-[10px]">{star}</span>
-                <div className="h-[6px] flex-1 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-[#f5a524]" style={{ width: `${summary.count ? (count / summary.count) * 100 : 0}%` }} />
-                </div>
-                <span className="w-[24px] text-right">{count}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <ul className="flex flex-col gap-[10px]">
-        {items.map((review) => (
-          <li key={review.id} className="border-b border-line pb-[10px]">
-            <div className="flex items-center justify-between gap-[8px]">
-              <p className="text-[14px] font-semibold text-ink">{review.reviewerName}</p>
-              <p className="text-[13px] text-[#f5a524]" aria-label={`${review.rating} out of 5`}>
-                {'★'.repeat(review.rating)}
-                <span className="text-muted">{'★'.repeat(Math.max(0, 5 - review.rating))}</span>
-              </p>
-            </div>
-            <p className="text-[12px] text-muted">Taken on {new Date(review.takenOn ?? review.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-            {review.comment && <p className="mt-[4px] text-[14px] text-ink">{review.comment}</p>}
-            {/* Admin: take it off the page (the partner's details panel can show it again). */}
-            {canModerateReviews && (
-              <button
-                type="button"
-                disabled={visibility.busyReviewId === review.id}
-                onClick={() => {
-                  visibility.toggle(review.id, false);
-                  setMore((pages) => pages.map((page) => ({ ...page, items: page.items.filter((item) => item.id !== review.id) })));
-                }}
-                className="mt-[6px] cursor-pointer text-[12px] font-semibold text-[#d64545] hover:underline disabled:opacity-50"
-              >
-                {t('Hide this review')}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {hasMore && (
-        <button type="button" onClick={loadMore} disabled={isLoadingMore} className="cursor-pointer self-start text-[14px] font-semibold text-primary underline disabled:opacity-50">
-          {isLoadingMore ? t('Loading...') : t('View more reviews')}
-        </button>
-      )}
-    </div>
   );
 }
 
