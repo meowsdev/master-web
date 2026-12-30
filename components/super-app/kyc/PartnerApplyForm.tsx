@@ -6,9 +6,10 @@ import { create } from 'zustand';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { usePartnerAreas, useSavePartnerAreas } from '@/hooks/usePartnerAreas';
-import { useSavePartnerSkills, usePartnerSkills } from '@/hooks/usePartnerSkills';
+import { useSavePartnerSkills } from '@/hooks/usePartnerSkills';
 import { PartnerServiceArea } from '@/services/partner-areas.service';
-import { KycGender, MyKyc } from '@/services/partner-kyc.service';
+import { KycGender, MyKyc, partnerKycService } from '@/services/partner-kyc.service';
+import { serviceAssigneeService } from '@/services/service-assignee.service';
 import type { ServiceKind } from '@/types/catalog.types';
 import { partnerTermsService } from '@/services/partner-terms.service';
 import { apiErrorMessage } from '@/lib/api-error';
@@ -95,8 +96,13 @@ export function PartnerApplyForm({ subject, info, onDone }: { subject: KycSubjec
   const saveAreas = useSavePartnerAreas(userId, { quiet: true, forMember });
   const saveSkills = useSavePartnerSkills(userId, { quiet: true, forMember });
   const hasServiceAreas = pickedAreas ? pickedAreas.length > 0 : areas ? areas.length > 0 : (info.hasServiceAreas ?? false);
-  // A digital partner ticks the services they can do, in place of the areas they travel to.
-  const { mySkills: savedSkills } = usePartnerSkills(userId, { forMember });
+  // A digital partner ticks the services they can do, in place of the areas they travel to. Asked for only
+  // then, so a Home & Field form sends no request it has no use for.
+  const { data: savedSkills } = useQuery({
+    queryKey: ['partner-my-skills', userId],
+    queryFn: () => (forMember ? partnerKycService.memberSkills(userId) : serviceAssigneeService.getMySkills()),
+    enabled: isDigital,
+  });
   const hasSkills = pickedSkills ? pickedSkills.length > 0 : (savedSkills?.length ?? 0) > 0;
   const [isReadingTerms, setIsReadingTerms] = useState(false);
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);

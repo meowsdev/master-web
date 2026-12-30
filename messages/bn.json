@@ -2474,5 +2474,10 @@
   "🎙️ Voice note (0:14)": "🎙️ ভয়েস নোট (0:14)",
   "🏅 Level": "🏅 লেভেল",
   "📦 Experience": "📦 অভিজ্ঞতা",
-  "🤝 Behaviour with the platform": "🤝 প্ল্যাটফর্মের সাথে আচরণ"
+  "🤝 Behaviour with the platform": "🤝 প্ল্যাটফর্মের সাথে আচরণ",
+  "The account was created. Now fill in their form.": "অ্যাকাউন্ট তৈরি হয়েছে। এখন তার ফর্মটা পূরণ করুন।",
+  "The partner logs in with an OTP on this number. Next their application form opens — the very same form a partner fills in themselves — and you fill all of it in for them.": "এই নাম্বারে OTP দিয়ে পার্টনার লগ ইন করবে। এরপর তার অ্যাপ্লিকেশন ফর্ম খুলবে — পার্টনার নিজে যে ফর্মটা পূরণ করে ঠিক সেটাই — পুরোটা আপনি তার হয়ে পূরণ করবেন।",
+  "Fill in here, on their behalf, exactly the four steps a partner fills in when they press \"Switch to Partner\". Once the terms are accepted at the end, their partner side is verified, and they enter as a partner themselves through Switch Account.": "পার্টনারে যান চাপলে একজন পার্টনার যে চারটি ধাপ পূরণ করে, ঠিক সেগুলোই এখানে তার হয়ে পূরণ করুন। শেষে শর্ত মেনে নিলে তার পার্টনার সাইড ভেরিফাইড হয়ে যাবে, আর সে নিজে Switch Account দিয়ে পার্টনার হিসেবে ঢুকতে পারবে।",
+  "Fill in here, on their behalf, exactly the four steps a partner fills in themselves. Once the terms are accepted at the end, they are verified at once and start getting orders.": "একজন পার্টনার নিজে যে চারটি ধাপ পূরণ করে, ঠিক সেগুলোই এখানে তার হয়ে পূরণ করুন। শেষে শর্ত মেনে নিলে সাথে সাথেই ভেরিফাইড হবে আর অর্ডার পাওয়া শুরু করবে।",
+  "The form is filled in and verified. The partner now gets orders.": "ফর্ম পূরণ ও ভেরিফাই হয়েছে। পার্টনার এখন অর্ডার পাবে।"
 }
