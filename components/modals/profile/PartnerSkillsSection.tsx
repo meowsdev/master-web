@@ -36,20 +36,23 @@ export function PartnerSkillsSection({
   userId,
   kind,
   showSaveButton = true,
+  forMember = false,
   onSelectionChange,
 }: {
   userId: string;
   kind?: ServiceKind | 'ALL';
   showSaveButton?: boolean;
+  /** The office filling this partner's form in for them: the same picker, over the office's routes. */
+  forMember?: boolean;
   onSelectionChange?: (serviceIds: string[]) => void;
 }) {
   const t = useT();
   const l = useLocalizedName();
-  const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
+  const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId, { forMember });
   // The kind of the account's own partner side, when the caller does not say which.
   const myKind = useMyPartnerKind(userId, !kind);
   const shownKind = kind === 'ALL' ? undefined : (kind ?? myKind);
-  const save = useSavePartnerSkills(userId);
+  const save = useSavePartnerSkills(userId, { forMember });
   const { data: groups = [], isLoading: isLoadingGroups } = useQuery({ queryKey: ['catalog-groups'], queryFn: catalogService.getGroups, staleTime: 60_000 });
   const { data: mainServices = [], isLoading: isLoadingMains } = useQuery({
     queryKey: ['partner-skill-main-services'],

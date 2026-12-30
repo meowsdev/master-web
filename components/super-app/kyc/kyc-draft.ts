@@ -200,13 +200,6 @@ export const emptyKycDraft = (loginNumber: string | null): KycDraft => ({
 export type StepProps = {
   draft: KycDraft;
   setDraft: (change: Partial<KycDraft>) => void;
-  /**
-   * The office filling this in for someone who has no account yet (Add partner): the number is typed here and
-   * becomes the account's login number. The partner's own form never lets it be changed.
-   */
-  editablePhone?: boolean;
-  /** Set once the account exists: the number is kept on screen but no longer editable. */
-  isPhoneLocked?: boolean;
 };
 /** Where a KYC picture is uploaded: the partner's own, or an admin's on their behalf. */
 export type KycUpload = (file: File) => Promise<{ key: string }>;

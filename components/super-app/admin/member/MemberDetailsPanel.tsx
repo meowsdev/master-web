@@ -48,14 +48,7 @@ export function MemberDetailsPanel({ adminId, memberId, onClose }: { adminId: st
       <AdminAddPartnerPanel
         adminId={adminId}
         title={t('Switch to Partner')}
-        existing={{
-          userId: member.id,
-          mobileNumber: member.mobileNumber,
-          name: member.name,
-          districtId: member.districtId,
-          upazilaId: member.upazilaId,
-          addressDetail: member.addresses.find((address) => address.isDefault)?.addressText ?? member.addresses[0]?.addressText ?? '',
-        }}
+        existing={{ userId: member.id, mobileNumber: member.mobileNumber, name: member.name }}
         onClose={() => setIsMakingPartner(false)}
       />
     );

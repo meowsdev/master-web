@@ -16,11 +16,17 @@ export function DigitalSkillsStep({
   userId,
   draft,
   setDraft,
+  uploadCv = partnerKycService.uploadCv,
+  forMember = false,
   onSkillsChange,
 }: {
   userId: string;
   draft: KycDraft;
   setDraft: (change: Partial<KycDraft>) => void;
+  /** Where the CV goes: the applicant's own, or the office's on their behalf (owner, 2026-12-30). */
+  uploadCv?: (file: File) => Promise<{ key: string }>;
+  /** The office filling this partner's form in for them: the picker reads and saves over its own routes. */
+  forMember?: boolean;
   /** What is ticked right now: the form's Next saves it, so the picker has no Save of its own (owner, 2026-12-29). */
   onSkillsChange?: (serviceIds: string[]) => void;
 }) {
@@ -34,7 +40,7 @@ export function DigitalSkillsStep({
     }
     setIsUploadingCv(true);
     try {
-      const { key } = await partnerKycService.uploadCv(file);
+      const { key } = await uploadCv(file);
       setDraft({ cvFileKey: key });
     } catch (error) {
       toast.error(apiErrorMessage(error, translate('The CV was not uploaded, please try again')));
@@ -65,7 +71,7 @@ export function DigitalSkillsStep({
       {/* The same picker as Edit Profile, showing digital categories only (owner, 2026-12-12). It saves on its
           own button, like the work areas of a Home & Field partner. */}
       <div className="mt-[4px]">
-        <PartnerSkillsSection userId={userId} kind="DIGITAL" showSaveButton={false} onSelectionChange={onSkillsChange} />
+        <PartnerSkillsSection userId={userId} kind="DIGITAL" showSaveButton={false} forMember={forMember} onSelectionChange={onSkillsChange} />
       </div>
 
       <OrderField icon={Briefcase01Icon}>

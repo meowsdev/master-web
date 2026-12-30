@@ -11,14 +11,9 @@ import { PersonalStep } from './steps/PersonalStep';
 /*
  * The partner verification form itself: the step bar, the four steps and the buttons under them.
  *
- * There are three ways into this form -- the partner's own (PartnerKycPanel), the office filling it in for a member
- * (AdminKycFillPanel) and the office adding a partner from scratch (AdminAddPartnerPanel) -- and all three used to
- * carry their own copy of this markup, which is how they drifted apart: one grew the Home & Field / Digital tabs
- * and the others did not (owner, 2026-12-29). The form lives here now, once, so a change to it reaches all three.
- *
- * What genuinely differs stays with the caller: who the pictures are uploaded for (`upload`), what step 3 holds
- * (`areasStep` -- the partner picks through their own "my areas" API, the office through a picker that saves with
- * the rest of the form), and what the last button does.
+ * There is one way into it: PartnerApplyForm, which every screen uses -- the partner's own, the office adding a
+ * partner, the office completing one (owner, 2026-12-30). It takes no per-caller fields on purpose: a prop that
+ * added or hid a field here is exactly how the three screens drifted apart before.
  */
 export function KycStepsForm({
   draft,
@@ -28,9 +23,6 @@ export function KycStepsForm({
   upload,
   isMine = false,
   accountPhoto,
-  editablePhone,
-  isPhoneLocked,
-  personalExtra,
   areasStep,
   onBack,
   onNext,
@@ -50,11 +42,6 @@ export function KycStepsForm({
   /** The partner's own form, which may reuse their account photo for the selfie. */
   isMine?: boolean;
   accountPhoto?: string | null;
-  /** The office typing a number for someone with no account yet; locked once the account exists. */
-  editablePhone?: boolean;
-  isPhoneLocked?: boolean;
-  /** Anything step 1 needs beyond the shared fields (the office's company / shop line). */
-  personalExtra?: ReactNode;
   /** Step 3: work areas and skills, or a digital partner's profile. */
   areasStep: ReactNode;
   onBack: () => void;
@@ -80,12 +67,7 @@ export function KycStepsForm({
         {t('Step')} {STEP_NUMBERS[draft.step]}: {t(steps[draft.step])}
       </h3>
 
-      {draft.step === 0 && (
-        <>
-          <PersonalStep draft={draft} setDraft={setDraft} editablePhone={editablePhone} isPhoneLocked={isPhoneLocked} />
-          {personalExtra}
-        </>
-      )}
+      {draft.step === 0 && <PersonalStep draft={draft} setDraft={setDraft} />}
       {draft.step === 1 && upload && <DocumentsStep draft={draft} setDraft={setDraft} upload={upload} isMine={isMine} accountPhoto={accountPhoto ?? null} />}
       {draft.step === 1 && !upload && <p className="mt-[12px] text-[13px] font-medium text-muted">{t('Finish step 1 first: the pictures are uploaded onto the account.')}</p>}
       {draft.step === 2 && areasStep}

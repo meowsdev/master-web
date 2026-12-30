@@ -1,5 +1,7 @@
 import { apiClient } from '@/lib/axios';
 import { shrinkImageFile } from '@/lib/image-compress';
+import { PartnerServiceArea } from '@/services/partner-areas.service';
+import { ServiceAssigneeItem } from '@/services/service-assignee.service';
 import { ServiceKind } from '@/types/catalog.types';
 
 export type KycStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
@@ -97,7 +99,12 @@ export interface MyKyc {
   accountPhoto?: string | null;
 }
 
-export interface MemberKyc extends Omit<MyKyc, 'hasServiceAreas' | 'accountPhone'> {
+/*
+ * What the office reads of a member's verification: the very same thing the partner reads of their own, because
+ * it is the same form filled in for them (owner, 2026-12-30). `mobileNumber` is their login number, which the
+ * office also shows outside the form.
+ */
+export interface MemberKyc extends MyKyc {
   mobileNumber: string;
 }
 
@@ -180,6 +187,31 @@ export const partnerKycService = {
 
   getForMember: async (userId: string) => (await apiClient.get<MemberKyc>(`/partner-kyc/member/${userId}`)).data,
 
+  /*
+   * The office filling a member's form in uses the very same form the partner uses on their own (owner,
+   * 2026-12-30), so it needs the same things done for the member: keep a half-filled step, change the kind of
+   * partner, upload a CV, and read and save the work areas and services of step 3. Each one is the member's
+   * twin of the `me` call above it, answering in the same shape.
+   */
+  saveDraftForMember: async (userId: string, body: KycDraftBody) => (await apiClient.patch<MemberKyc>(`/partner-kyc/member/${userId}/draft`, body)).data,
+
+  /** A CV goes up as it is (a PDF is never shrunk), like the partner's own. */
+  uploadCvForMember: async (userId: string, file: File) => {
+    const body = new FormData();
+    body.append('file', file);
+    return (await apiClient.post<{ key: string }>(`/partner-kyc/member/${userId}/documents`, body, { headers: { 'Content-Type': 'multipart/form-data' } })).data;
+  },
+
+  memberAreas: async (userId: string) => (await apiClient.get<PartnerServiceArea[]>(`/partner-kyc/member/${userId}/service-areas`)).data,
+
+  saveMemberAreas: async (userId: string, areas: PartnerServiceArea[]) =>
+    (await apiClient.put<PartnerServiceArea[]>(`/partner-kyc/member/${userId}/service-areas`, { areas })).data,
+
+  memberSkills: async (userId: string) => (await apiClient.get<ServiceAssigneeItem[]>(`/partner-kyc/member/${userId}/skills`)).data,
+
+  saveMemberSkills: async (userId: string, serviceIds: string[]) =>
+    (await apiClient.put<ServiceAssigneeItem[]>(`/partner-kyc/member/${userId}/skills`, { serviceIds })).data,
+
   /** Admin: one picture for this partner (it is the partner's file, like their own upload). */
   uploadForMember: async (userId: string, file: File) => {
     const body = new FormData();
@@ -189,7 +221,7 @@ export const partnerKycService = {
 
   /** Admin: the partner's whole KYC, entered for them and verified at once (they accept the terms on first visit). */
   /** Opens a partner side for an existing account (a specialist or client); their role does not change. */
-  applyForMember: async (userId: string) => (await apiClient.post<MemberKyc>(`/partner-kyc/member/${userId}/apply`)).data,
+  applyForMember: async (userId: string, kind?: ServiceKind) => (await apiClient.post<MemberKyc>(`/partner-kyc/member/${userId}/apply`, kind ? { kind } : {})).data,
 
   verifyForMember: async (userId: string, request: AdminVerifyKycRequest) =>
     (await apiClient.put<MemberKyc>(`/partner-kyc/member/${userId}`, request)).data,

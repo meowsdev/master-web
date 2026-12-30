@@ -28,17 +28,20 @@ export function PartnerAreasSection({
   userId,
   kind,
   showSaveButton = true,
+  forMember = false,
   onSelectionChange,
 }: {
   userId: string;
   kind?: ServiceKind;
   showSaveButton?: boolean;
+  /** The office filling this partner's form in for them: the same picker, over the office's routes. */
+  forMember?: boolean;
   onSelectionChange?: (areas: PartnerServiceArea[]) => void;
 }) {
   const t = useT();
   const myKind = useMyPartnerKind(userId, !kind);
-  const { data: savedAreas, isLoading } = usePartnerAreas(userId);
-  const save = useSavePartnerAreas(userId);
+  const { data: savedAreas, isLoading } = usePartnerAreas(userId, { forMember });
+  const save = useSavePartnerAreas(userId, { forMember });
 
   // upazila id -> district id, so a saved upazila keeps its district without another request.
   const [selected, setSelected] = useState<Map<number, number>>(new Map());
