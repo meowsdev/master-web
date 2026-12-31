@@ -11,8 +11,11 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+// fileURLToPath, not `.pathname`: on Windows that gives "/D:/Project/...", and joining it makes "D:\D:\...",
+// so this check could not run on a Windows machine at all.
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SOURCE_DIRS = ['components', 'app'];
 const USES_SHELL = /SidePanelShell/;
 const USES_SHARED_PANEL_CLASS = /SIDE_PANEL_CLASS/;

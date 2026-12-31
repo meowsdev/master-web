@@ -24,7 +24,9 @@ const nameColor = (senderId: string) => {
   return NAME_COLORS[Math.abs(hash) % NAME_COLORS.length];
 };
 
-const ROLE_LABELS = roleLabelsFor('CLIENT', 'PARTNER', 'SPECIALIST', 'ADMIN', 'MANAGER', 'SUPPORT', 'COUNSELOR');
+// HR is named too: an HR account can now write in an Inbox thread, and an office message with no role
+// beside the name reads as the person the client is talking to.
+const ROLE_LABELS = roleLabelsFor('CLIENT', 'PARTNER', 'SPECIALIST', 'ADMIN', 'MANAGER', 'SUPPORT', 'HR', 'COUNSELOR');
 
 /** What an unread message shows: the highlight, and on the first one the "N unread" line above it. */
 export interface BubbleUnread {

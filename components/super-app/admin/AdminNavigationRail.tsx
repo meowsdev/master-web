@@ -13,6 +13,7 @@ import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { RailSelection, RailTab } from '@/types/super-app.types';
 import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, railIconClass, RailUnreadBadge } from '../RailIconButton';
 import { MarketplaceRailButton } from '../MarketplaceRailButton';
+import { InboxRailButton } from '../inbox/InboxRailButton';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useSupportUnreadForStaff } from '@/hooks/useSupportChat';
@@ -224,6 +225,20 @@ export function AdminNavigationRail({ selection, onSelectTab, profilePhoto, onOp
             <HugeiconsIcon icon={Settings02Icon} size={22} strokeWidth={isSettingsSelected ? 2 : 1.7} />
           </button>
         )}
+
+        {/*
+         * The Inbox, for monitoring (owner, 2026-12-31): every message a client and a partner send each
+         * other outside an order, read-only. No count on it — the backend's unread is the *viewer's* own,
+         * so a staff member who has opened none of them would wear a badge of every thread in the system.
+         */}
+        <InboxRailButton
+          isActive={selection === 'INBOX'}
+          onClick={() => {
+            closePanel();
+            onSelectTab('INBOX');
+          }}
+          countUnread={false}
+        />
 
         {/* Not open yet, and the same for every role: faded, and it says so when tapped. */}
         <MarketplaceRailButton />

@@ -24,6 +24,7 @@ import { ServiceList } from './ServiceList';
 import { ServiceKindTabs } from './ServiceKindTabs';
 import type { ServiceKind } from '@/types/catalog.types';
 import { ClientSidebarTop } from './ClientSidebarTop';
+import { InboxSidebar } from './inbox/InboxSidebar';
 import { ClientOrdersSidebar } from './order-history/ClientOrdersSidebar';
 import { RailTab, ChatMessage } from '@/types/super-app.types';
 import { SupportMemberRole } from '@/types/support-chat.types';
@@ -70,6 +71,9 @@ interface SuperAppSidebarProps {
   runningServiceIds: string[];
   filteredServices: Service[];
   categoryNames: string[];
+  /** The Inbox thread open in the canvas, so its row reads as selected. */
+  inboxThreadId?: string | null;
+  onOpenInboxThread?: (conversationId: string) => void;
   chipLabels?: Record<string, string>;
   /** The category picture per chip, for the chips that have one. */
   chipIcons?: Record<string, string | null>;
@@ -115,6 +119,8 @@ export function SuperAppSidebar({
   runningServiceIds,
   filteredServices,
   categoryNames,
+  inboxThreadId = null,
+  onOpenInboxThread,
   chipLabels,
   chipIcons,
   serviceKind,
@@ -144,7 +150,24 @@ export function SuperAppSidebar({
       } flex-col w-full md:w-[320px] lg:w-[420px] border-r min-h-0 flex-1 md:flex-none md:shrink-0 md:h-full relative z-10 ${bgSidebar}`}
       style={{ fontFamily: 'var(--font-brand)' }}
     >
-      {user && activeRailTab === 'NOTIFICATIONS' ? (
+      {user && activeRailTab === 'INBOX' ? (
+        /*
+         * The Inbox (owner, 2026-12-31): a client finds a partner and messages them, the partner
+         * replies, staff monitor. One list for all three; who may start a thread is the only
+         * difference, and the backend enforces it as well.
+         */
+        <InboxSidebar
+          user={user}
+          isStaff={isStaff}
+          canFindPartners={!isStaff && !isPartner && !isSpecialist}
+          selectedThreadId={inboxThreadId}
+          onOpenThread={(conversationId) => {
+            onOpenInboxThread?.(conversationId);
+            setMobileView('CHAT');
+          }}
+          onOpenAuth={openAuth}
+        />
+      ) : user && activeRailTab === 'NOTIFICATIONS' ? (
         /* The bell's own list, for every role (owner, 2026-12-10): All / Unread / Read, a row opens its order. */
         <NotificationsSidebar
           user={user}

@@ -9,6 +9,7 @@ import { BubbleChatIcon, PlusSignIcon, ShoppingBag02Icon, UserIcon } from '@huge
 import { RailSelection, RailTab } from '@/types/super-app.types';
 import { RAIL_GROUP_CLASS, RAIL_LOGO_CLASS, railContainerClass, RailIconButton, railIconClass, RailUnreadBadge } from './RailIconButton';
 import { MarketplaceRailButton } from './MarketplaceRailButton';
+import { InboxRailButton } from './inbox/InboxRailButton';
 import { NotificationBell } from './notifications/NotificationBell';
 import { useChatUnread } from '@/hooks/useChatUnread';
 import { useMySupportThread } from '@/hooks/useSupportChat';
@@ -97,6 +98,17 @@ export function ClientNavigationRail({
           badge={isAuthenticated && runningCount > 0 ? <span className="absolute right-0 top-0 size-[10px] rounded-full bg-primary ring-2 ring-white" /> : undefined}
         />
         )}
+
+        {/*
+         * The Inbox: a client messages a partner outside any order, and the partner replies (owner,
+         * 2026-12-31). It needs an account, so a guest's tap opens the login drawer instead, exactly as
+         * Orders does above — a guest sees a live icon, never a faded one, for anything a login opens.
+         */}
+        <InboxRailButton
+          isActive={selection === 'INBOX'}
+          onClick={() => (isAuthenticated ? onSelectTab('INBOX') : onOpenAccount())}
+          countUnread={isAuthenticated}
+        />
 
         {/* Not open yet, and the same for every role: faded, and it says so when tapped. */}
         <MarketplaceRailButton />

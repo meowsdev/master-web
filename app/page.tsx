@@ -25,6 +25,7 @@ import { useGuestServicePreview } from '@/hooks/useGuestServicePreview';
 import { useClientOrderTabSelection } from '@/hooks/useClientOrderTabSelection';
 import { useSupportChatNavigation } from '@/hooks/useSupportChatNavigation';
 import { useServiceSelectionReadSync } from '@/hooks/useServiceSelectionReadSync';
+import { useInboxDeepLink } from '@/hooks/useInboxDeepLink';
 
 // Super App UI Components
 import { NavigationRail } from '@/components/super-app/NavigationRail';
@@ -88,6 +89,8 @@ export default function SuperAppPage() {
   }, []);
 
   const [activeRailTab, setActiveRailTab] = useState<RailTab>('CHATS');
+  /** Which Inbox thread is open: the list and the canvas are two halves of one choice. */
+  const [inboxThreadId, setInboxThreadId] = useState<string | null>(null);
   const modals = useSuperAppModals();
 
   const {
@@ -182,6 +185,14 @@ export default function SuperAppPage() {
     },
     [isAuthenticated, modals]
   );
+
+  // Brought in by a partner's public page: open the chat with them.
+  useInboxDeepLink({
+    isAuthenticated,
+    setActiveRailTab,
+    openThread: setInboxThreadId,
+    onOpenAuth: () => modals.handleOpenAuth('LOGIN'),
+  });
 
   const handleSelectServiceWithReadSync = useServiceSelectionReadSync({
     userId: user?.id,
@@ -364,6 +375,8 @@ export default function SuperAppPage() {
         categoryNames={categoryNames}
         chipLabels={categoryLabels}
         chipIcons={categoryIcons}
+        inboxThreadId={inboxThreadId}
+        onOpenInboxThread={setInboxThreadId}
         serviceKind={serviceKind}
         setServiceKind={setServiceKind}
         allDbServicesCount={dbServices.length}
@@ -390,6 +403,7 @@ export default function SuperAppPage() {
       {/* 3. Right: the open chat / order for this role */}
       <MainCanvasArea
         activeRailTab={activeRailTab}
+        inboxThreadId={inboxThreadId}
         isSidePanelOpen={modals.isAnySidePanelOpen || previewService !== null}
         mobileView={mobileView}
         setMobileView={setMobileView}

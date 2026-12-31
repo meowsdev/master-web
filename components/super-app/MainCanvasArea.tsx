@@ -12,6 +12,7 @@ import { CANVAS_OVERLAY_ROOT_ID } from './CanvasDialog';
 import { PartnerOrderWorkspace } from './partner/PartnerOrderWorkspace';
 import { ChatEmptyHeader } from './ChatEmptyHeader';
 import { AdminCanvas } from './admin/AdminCanvas';
+import { InboxCanvas } from './inbox/InboxCanvas';
 import { MemberSupportCanvas } from './support/MemberSupportCanvas';
 import { InfoPageCanvas } from './support/InfoPageCanvas';
 import { useInfoPageStore } from '@/store/useInfoPageStore';
@@ -29,6 +30,8 @@ import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 
 interface MainCanvasAreaProps {
   activeRailTab: RailTab;
+  /** The Inbox thread picked in the list beside this. */
+  inboxThreadId?: string | null;
   /** A right-hand panel is open: the chat leaves room for it. */
   isSidePanelOpen: boolean;
   mobileView: 'LIST' | 'CHAT';
@@ -70,6 +73,7 @@ interface MainCanvasAreaProps {
 
 export function MainCanvasArea({
   activeRailTab,
+  inboxThreadId = null,
   isSidePanelOpen,
   mobileView,
   setMobileView,
@@ -168,7 +172,16 @@ export function MainCanvasArea({
       {/* The chat underneath stays mounted (hidden) while a page or home is open: its draft and place are kept, and the
           Support chat leaving would close the Company Info drawer. `contents`: no box of its own when shown. */}
       <div className={infoPageKey || showHome ? 'hidden' : 'contents'}>
-      {activeRailTab === 'SUPPORT' && (!user || activeRole === 'CLIENT' || activeRole === 'PARTNER' || activeRole === 'SPECIALIST') ? (
+      {activeRailTab === 'INBOX' && user ? (
+        /* 0. The Inbox (owner, 2026-12-31): the client-partner thread picked in the list. Before the
+           role branches below, because every role reaches the Inbox from the same rail icon. */
+        <InboxCanvas
+          conversationId={inboxThreadId}
+          viewerId={user.id}
+          isStaff={isStaffRole(activeRole)}
+          onBack={() => setMobileView('LIST')}
+        />
+      ) : activeRailTab === 'SUPPORT' && (!user || activeRole === 'CLIENT' || activeRole === 'PARTNER' || activeRole === 'SPECIALIST') ? (
         /* 1a. Partner/client: direct chat with the platform's support staff. A visitor who is not logged in sees
            the company info and logs in (number + OTP, on the right) when they tap the message box. */
         <MemberSupportCanvas

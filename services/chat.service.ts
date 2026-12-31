@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/axios';
+import type { InboxThread } from '@/types/inbox.types';
 import { ChatSession, ChatUnread, Message, MessageType } from '@/types/chat.types';
 
 export interface SendMessageDto {
@@ -141,6 +142,34 @@ export const chatService = {
   getUserConversations: async (unreadOnly?: boolean) => {
     const response = await apiClient.get<ChatSession[]>('/chat/conversations', {
       params: unreadOnly ? { unreadOnly: 'true' } : undefined,
+    });
+    return response.data;
+  },
+
+  /**
+   * The Inbox's own threads, one per partner. The same route as `getUserConversations`, which without
+   * `direct` answers with the service chats every order is a tab inside — byte for byte what it always
+   * answered, so no existing list here shifts under this.
+   */
+  getDirectThreads: async () => {
+    const response = await apiClient.get<InboxThread[]>('/chat/conversations', {
+      params: { direct: 'true' },
+    });
+    return response.data;
+  },
+
+  /**
+   * The client's own thread with one partner, started from the Inbox (owner, 2026-12-31). Idempotent: the
+   * same two people always land in the same thread. Only a client may call it — the backend answers a
+   * partner or a staff member with 403, so hiding the directory in the UI is not the guard.
+   *
+   * `serviceId` only decides which service the thread is filed under; what is said in it is not limited
+   * to that service. Left out, the backend files it under the partner's first skill.
+   */
+  openDirectThread: async (partnerId: string, serviceId?: string) => {
+    const response = await apiClient.post<ChatSession>('/chat/direct', {
+      partnerId,
+      ...(serviceId ? { serviceId } : {}),
     });
     return response.data;
   },

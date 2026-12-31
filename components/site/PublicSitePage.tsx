@@ -1,12 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/Skeleton';
-import Image from 'next/image';
 import { SitePageView } from '@/components/super-app/admin/site-pages/SitePageView';
 import { SitePageKey, sitePagesService } from '@/services/site-pages.service';
 import { SiteFooter } from './SiteFooter';
+import { SiteTopBar } from './SiteTopBar';
 import { useT } from '@/lib/i18n';
 
 const updatedText = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -22,21 +21,7 @@ export function PublicSitePage({ pageKey }: { pageKey: SitePageKey }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-surface" style={{ fontFamily: 'var(--font-brand)' }}>
-      <header className="flex h-[64px] shrink-0 items-center justify-between border-b border-line bg-white px-[16px] sm:px-[48px]">
-        <Link href="/" aria-label={t('Home')} className="flex items-center">
-          {/* The full logo (mark + name), larger than the app header's (owner, 2026-12-08). */}
-          <Image src="/brand/full-logo.svg" alt="SupeerApp" width={121} height={24} priority className="h-[36px] w-auto" />
-        </Link>
-        {/* The same button as Join Now: the pink -> red gradient, no shadow, a light sweeping across it. */}
-        <Link
-          href="/"
-          className="btn-warm relative flex h-[40px] shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[10px] px-[20px] text-[14px] font-semibold text-white transition-transform hover:scale-105"
-          style={{ filter: 'none' }}
-        >
-          <span aria-hidden className="schedule-cta-shine pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-          <span className="relative">{t('Go to the app')}</span>
-        </Link>
-      </header>
+      <SiteTopBar />
       <main className="mx-auto w-full max-w-[760px] flex-1 px-[16px] py-[24px] sm:py-[40px]">
         {isLoading ? (
           <div className="flex flex-col gap-[12px]">
