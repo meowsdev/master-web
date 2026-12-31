@@ -20,7 +20,7 @@ export default function GlobalError({
         <style>{`
           body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
             font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-            background:#EEF0F9;color:#111b21}
+            background:#F7F5F3;color:#111b21}
           .card{max-width:28rem;margin:1rem;padding:2rem;border-radius:1rem;background:#fff;
             text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.12)}
           h1{font-size:1.5rem;margin:0 0 .5rem}

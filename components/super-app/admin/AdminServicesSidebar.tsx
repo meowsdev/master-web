@@ -180,7 +180,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
             : undefined
         }
         isSearchCollapsed={false}
-        searchPlaceholder={t('Search services...')}
+        searchPlaceholder={t('Search services')}
         profileSlot={<StaffSidebarHeader user={user} action={canEdit ? { label: t('New main service'), onClick: newMainService } : undefined} />}
       />
 

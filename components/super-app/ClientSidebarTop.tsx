@@ -80,7 +80,7 @@ export function ClientSidebarTop({
   chipCounts,
   showBrandRow = true,
   isSearchCollapsed,
-  searchPlaceholder = 'Search services...',
+  searchPlaceholder = 'Search services',
   profileSlot,
   onBrandClick,
   chipsTrailing,

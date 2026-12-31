@@ -54,7 +54,7 @@ const QUICK_STEPS = [
 
 /*
  * Signed-in landing canvas. Uses the same Figma surface as the guest view
- * (#EEF0F9 canvas, white bordered 12px cards, #38C792 actions); guests get GuestWelcome.
+ * (#F7F5F3 canvas, white bordered 12px cards, #38C792 actions); guests get GuestWelcome.
  * Only the look changed: copy, role descriptions and button handlers are as before.
  */
 export function WelcomeScreen({
