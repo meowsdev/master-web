@@ -25,6 +25,8 @@ import { ClientOrdersCanvas } from './order-history/ClientOrdersCanvas';
 import { ClientChatCanvas } from './ClientChatCanvas';
 import { SwitchAccountState } from './switch-account/SwitchAccountButton';
 import { WelcomeScreen } from './WelcomeScreen';
+import { PartnerPageView } from '@/components/partner-page/PartnerPageView';
+import type { PartnerPage } from '@/services/partner-page.service';
 import { isStaffRole } from '@/lib/roles';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 
@@ -69,6 +71,12 @@ interface MainCanvasAreaProps {
   activeRole: string | null;
   /** Support's call question: "about my order? yes" opens the order list on this chip. */
   onOpenSupportOrders?: (chip: string) => void;
+  /**
+   * A partner's share link was opened (`app/p/[username]`). The app is exactly itself -- same rail, same
+   * list with its filters, same drawers -- and this profile stands where the welcome screen would, until
+   * the visitor picks a service and gets that service's chat like anybody else.
+   */
+  publicPartner?: PartnerPage;
 }
 
 export function MainCanvasArea({
@@ -103,6 +111,7 @@ export function MainCanvasArea({
   user,
   activeRole,
   onOpenSupportOrders,
+  publicPartner,
 }: MainCanvasAreaProps) {
   // Any right-hand panel (not only the ones the page tracks) makes the middle shrink beside it, so nothing hides under it.
   const isAnyPanelOnScreen = useSidePanelPresence((state) => state.openCount > 0);
@@ -243,6 +252,9 @@ export function MainCanvasArea({
           onSelectOrderTab={onSelectOrderTab}
           onRequireAuth={() => handleOpenAuth('LOGIN')}
         />
+      ) : publicPartner ? (
+        /* 4a. A partner's share link: their profile where the welcome screen would be (owner, 2027-01-01). */
+        <PartnerPageView profile={publicPartner} />
       ) : (
         /* 4. WhatsApp Web Default Welcome Screen */
         <WelcomeScreen

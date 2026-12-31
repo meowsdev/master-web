@@ -14,6 +14,7 @@ import { SwitchAccountButton, SwitchAccountState } from '@/components/super-app/
 import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileView';
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSection';
+import { PartnerShowcaseSection } from '@/components/modals/profile/PartnerShowcaseSection';
 import { PartnerSkillsSection } from '@/components/modals/profile/PartnerSkillsSection';
 import { PartnerVerifiedDetails, ProfileLockedNotes } from '@/components/modals/profile/ProfileLockedDetails';
 import { useT, translate} from '@/lib/i18n';
@@ -237,6 +238,8 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
         <>
           <PartnerSkillsSection userId={user.id} />
           <PartnerAreasSection userId={user.id} />
+          {/* And what their own share link opens: their story, their videos, their work (owner, 2027-01-01). */}
+          <PartnerShowcaseSection />
         </>
       )}
       {/* A specialist says what work they can do (owner, 2026-12-17). Every category, Home & Field and Digital

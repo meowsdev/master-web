@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import { useT } from '@/lib/i18n';
 

@@ -18,7 +18,36 @@ export interface PartnerPageSkill {
   name: string;
   nameBn: string | null;
   categoryId: string;
+  /** Only an uploaded picture; empty is a skeleton, never a stand-in icon. */
+  imageUrl: string | null;
+  basePrice: number;
+  /** One price, or a price that depends on how much work there turns out to be. */
+  isFixedPrice: boolean;
 }
+
+/** What a partner put on their page themselves. `VIDEO` and `AUDIO` are always YouTube links. */
+export type PartnerWorkKind = 'VIDEO' | 'AUDIO' | 'PROJECT';
+
+export interface PartnerWork {
+  kind: PartnerWorkKind;
+  title: string;
+  text: string;
+  url: string | null;
+}
+
+export interface PartnerShowcase {
+  about: string;
+  introVideoUrl: string | null;
+  works: PartnerWork[];
+  links: { label: string; url: string }[];
+}
+
+export const EMPTY_PARTNER_SHOWCASE: PartnerShowcase = {
+  about: '',
+  introVideoUrl: null,
+  works: [],
+  links: [],
+};
 
 export interface PartnerPageReview {
   id: string;
@@ -47,6 +76,8 @@ export interface PartnerPage {
   isOnline: boolean;
   memberSince: string;
   skills: PartnerPageSkill[];
+  /** Their own words, their video and their work. Everything empty when they have written nothing yet. */
+  showcase: PartnerShowcase;
   reviewCount: number;
   reviews: PartnerPageReview[];
   /** Null when the visit was not counted: a preview fetcher, a prefetch, or a write that failed. */

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { PartnerPageView } from '@/components/partner-page/PartnerPageView';
+import { SuperAppShell } from '@/components/super-app/SuperAppShell';
 import { BRAND_NAME } from '@/lib/brand';
 import { SITE_URL } from '@/lib/site-meta';
 import { partnerPageService, type VisitorHeaders } from '@/services/partner-page.service';
@@ -68,5 +68,11 @@ export default async function Page({ params, searchParams }: PageProps) {
   const profile = await partnerPageService.get(username, await visitorHeaders(), v).catch(() => null);
   if (!profile) notFound();
 
-  return <PartnerPageView profile={profile} />;
+  /*
+   * The app itself, with this profile in the middle (owner, 2027-01-01). Not a page of its own: a visitor
+   * who follows a share link must see the very same thing they would see at supeer.app -- the same rail,
+   * the same service list with its search and filters, the same drawers -- so there is nothing here to
+   * fall out of step with the app, and nothing to tell them they are somewhere else.
+   */
+  return <SuperAppShell publicPartner={profile} />;
 }

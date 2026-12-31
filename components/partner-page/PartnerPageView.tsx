@@ -1,24 +1,46 @@
+'use client';
+
+import { useEffect } from 'react';
 import Link from 'next/link';
-import { SiteFooter } from '@/components/site/SiteFooter';
-import { SiteTopBar } from '@/components/site/SiteTopBar';
+import { isNarrowScreen } from '@/lib/is-narrow';
+import { useT } from '@/lib/i18n';
 import type { PartnerPage } from '@/services/partner-page.service';
+import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { PartnerIdentity } from './PartnerIdentity';
 import { PartnerReviews } from './PartnerReviews';
-import { PartnerSkills } from './PartnerSkills';
+import { PartnerShowcaseView } from './PartnerShowcaseView';
 import { PartnerStats } from './PartnerStats';
 import { VisitBeacon } from './VisitBeacon';
 
 /**
- * A partner's public profile, the page they share to market themselves (owner, 2026-12-31).
+ * A partner's public profile **in the middle of the app**, where the welcome screen would be (owner's
+ * screen, 2027-01-01).
  *
- * Read in this order: who they are, their numbers, the one thing to do (message them), what they do, what
- * clients said. The gradient is spent once, on that button -- nothing else on the page is loud.
+ * The page a share link opens is the app itself, logged out: the same rail, the same list with its search,
+ * its Home & Field / Digital tabs and its category chips all working, and the same Company Info drawer on
+ * the right. Nothing about it is a second design -- `app/p/[username]` mounts the one app page and hands it
+ * this profile, and the only difference a visitor could ever notice is what the middle shows.
+ *
+ * So choosing a service in the list still opens that service's chat, exactly as it does for any visitor;
+ * this is what the middle shows until they do.
  */
 export function PartnerPageView({ profile }: { profile: PartnerPage }) {
+  const t = useT();
+  const partnerName = profile.companyName || profile.name || t('this partner');
+  const openPanel = useOrderPanelStore((state) => state.open);
+
+  /*
+   * The company's information opens beside the profile, as it does when the rail's logo is pressed -- the
+   * owner's screen has both at once. Not on a phone: there the drawer covers the middle, and the visitor
+   * came to read the partner, not the company. They still have the rail's logo.
+   */
+  useEffect(() => {
+    if (!isNarrowScreen()) openPanel(null, 'companyProfile');
+  }, [openPanel]);
+
   return (
-    <div className="flex min-h-screen flex-col bg-surface" style={{ fontFamily: 'var(--font-brand)' }}>
-      <SiteTopBar />
-      <main className="mx-auto w-full max-w-[760px] flex-1 px-[16px] py-[32px] sm:py-[40px]">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-surface">
+      <div className="mx-auto w-full max-w-[760px] px-[16px] py-[32px] sm:py-[40px]">
         <PartnerIdentity profile={profile} />
 
         <div className="mt-[24px]">
@@ -37,14 +59,13 @@ export function PartnerPageView({ profile }: { profile: PartnerPage }) {
             href={`/?message=${encodeURIComponent(profile.userId)}`}
             className="flex h-[40px] w-full items-center justify-center rounded-[10px] bg-primary px-[20px] text-[14px] font-semibold text-white"
           >
-            Message {profile.companyName || profile.name || 'this partner'}
+            {t('Message')} {partnerName}
           </Link>
         </div>
 
-        <PartnerSkills skills={profile.skills} />
+        <PartnerShowcaseView showcase={profile.showcase} name={partnerName} />
         <PartnerReviews reviews={profile.reviews} total={profile.reviewCount} />
-      </main>
-      <SiteFooter />
+      </div>
       <VisitBeacon visitId={profile.visitId} />
     </div>
   );
