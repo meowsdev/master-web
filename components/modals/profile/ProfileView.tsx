@@ -12,7 +12,8 @@ import { PhoneNumberField } from '@/components/modals/auth/PhoneNumberField';
 import { useMyReviews } from '@/components/super-app/reviews/MyRatingButton';
 import { ReviewList } from '@/components/super-app/reviews/ReviewList';
 import { useLocationOptions } from '@/hooks/useLocationOptions';
-import { PartnerOfferingsView } from '@/components/modals/profile/PartnerOfferingsView';
+import { PartnerOfferingsView, SpecialistSkillsView } from '@/components/modals/profile/PartnerOfferingsView';
+import { PartnerVerifiedDetails, ProfileLockedNotes } from '@/components/modals/profile/ProfileLockedDetails';
 import { User, UserRole } from '@/types/auth.types';
 
 import { LoadingState } from '@/components/ui/BrandLoader';
@@ -152,8 +153,17 @@ export function ProfileView({ user }: { user: User }) {
 
       {/* A partner sees what they offer and where, read-only; the edit icon on the photo opens the editable sections. */}
       {user.role === UserRole.PARTNER && <PartnerOfferingsView userId={user.id} />}
+      {/* A specialist's skills were only ever asked for once, on the way in, and never shown again
+          (owner, 2026-12-31): the same list, read-only, with the edit icon opening the picker. */}
+      {user.role === UserRole.SPECIALIST && <SpecialistSkillsView userId={user.id} />}
+
+      {/* A partner's verified details, which the form itself no longer holds once they are approved. */}
+      {user.role === UserRole.PARTNER && <PartnerVerifiedDetails user={user} />}
 
       {hasStats && <ProfileStats user={user} />}
+
+      {/* Last, quietly: what this account cannot change from here at all. */}
+      <ProfileLockedNotes user={user} />
     </>
   );
 }

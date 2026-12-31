@@ -39,7 +39,7 @@
   --color-line: #E5E5E5;
   /* Border of the filter chips (All, categories, statuses). */
   --color-chip: #CECECE;
-  --color-surface: #F7F5F3;
+  --color-surface: #EEF0F9;
   --color-panel: #FFFFFF;
   /*
    * The two meanings that are not brand colours, named here so no component writes the hex by hand. The values
@@ -63,7 +63,7 @@
 }
 
 body {
-  background: #F7F5F3;
+  background: #EEF0F9;
   color: #202939;
   /* Latin glyphs come from Plus Jakarta Sans, Bangla from Hind Siliguri; the system stack while they load. */
   font-family: var(--font-brand);
@@ -101,7 +101,7 @@ body {
 }
 
 .whatsapp-wallpaper {
-  background-color: #F7F5F3;
+  background-color: #EEF0F9;
   background-image: url('/whatsapp-doodle.svg');
   background-repeat: repeat;
   background-size: 412px;
@@ -277,7 +277,7 @@ button.border-primary.bg-white {
 }
 button.border-chip.bg-white:not(:disabled):hover,
 button.border-primary.bg-white:not(:disabled):hover {
-  background: linear-gradient(#F7F5F3, #F7F5F3) padding-box, var(--gradient-primary) border-box;
+  background: linear-gradient(#EEF0F9, #EEF0F9) padding-box, var(--gradient-primary) border-box;
 }
 
 /* Shared feedback: a gentle brighten on hover, a little darker when pressed. Disabled stays visible but quiet. */

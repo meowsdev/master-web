@@ -15,6 +15,7 @@ import { ProfilePhoto, ProfileView } from '@/components/modals/profile/ProfileVi
 import { CreateAccountForm, ProfileDraft } from '@/components/modals/auth/CreateAccountForm';
 import { PartnerAreasSection } from '@/components/modals/profile/PartnerAreasSection';
 import { PartnerSkillsSection } from '@/components/modals/profile/PartnerSkillsSection';
+import { PartnerVerifiedDetails, ProfileLockedNotes } from '@/components/modals/profile/ProfileLockedDetails';
 import { useT, translate} from '@/lib/i18n';
 
 interface ProfileEditorModalProps {
@@ -238,9 +239,16 @@ function ProfileEditorContent({ user, onClose, onUserUpdated, onLogout, soundEna
           <PartnerAreasSection userId={user.id} />
         </>
       )}
-      {/* A specialist completing their profile says what work they can do (owner, 2026-12-17). Every category,
-          Home & Field and Digital alike: a specialist has no partner kind to narrow it by (owner, 2026-12-29). */}
-      {mustComplete && user.role === UserRole.SPECIALIST && <PartnerSkillsSection userId={user.id} kind="ALL" />}
+      {/* A specialist says what work they can do (owner, 2026-12-17). Every category, Home & Field and Digital
+          alike: a specialist has no partner kind to narrow it by (owner, 2026-12-29). It is asked while the
+          profile is being completed and stays editable afterwards (owner, 2026-12-31): the work a specialist can
+          do changes, and before this it could only be set once. A specialist has no work areas of their own -- they
+          go where their partner's orders are -- so "Where I work" is not theirs to answer. */}
+      {user.role === UserRole.SPECIALIST && <PartnerSkillsSection userId={user.id} kind="ALL" title="Work I can do" />}
+
+      {/* What the form does not hold: a partner's verified details, then the short list for every role. */}
+      {user.role === UserRole.PARTNER && <PartnerVerifiedDetails user={user} />}
+      <ProfileLockedNotes user={user} />
     </AuthDrawerShell>
   );
 }

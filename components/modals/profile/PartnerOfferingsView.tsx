@@ -131,16 +131,11 @@ export function ServiceAreasView({ title, areas, isLoading, emptyText }: { title
 }
 
 /*
- * Read-only "Services I offer" and "Where I work" on a partner's own profile view. Same data and cache keys as the
- * edit sections (PartnerSkillsSection, PartnerAreasSection), so a save there shows here at once.
+ * What this account has ticked as its own skills, in the shape the read-only list wants. Both the partner's and
+ * the specialist's profile read it, so the two never drift apart.
  */
-export function PartnerOfferingsView({ userId }: { userId: string }) {
-  const t = useT();
-  const { services, mySkills, isLoading: isLoadingSkills } = usePartnerSkills(userId);
-  const { data: areas, isLoading: isLoadingAreas } = usePartnerAreas(userId);
-  // A digital partner delivers online, so "where I work" is not theirs to answer (owner, 2026-12-29).
-  const isDigital = useMyPartnerKind(userId) === 'DIGITAL';
-
+function useMyOfferedServices(userId: string) {
+  const { services, mySkills, isLoading } = usePartnerSkills(userId);
   const offered = useMemo<OfferedService[]>(() => {
     const ids = new Set((mySkills ?? []).map((skill) => skill.serviceId));
     return services
@@ -152,6 +147,37 @@ export function PartnerOfferingsView({ userId }: { userId: string }) {
         mainServiceName: service.category?.name ?? 'General services',
       }));
   }, [services, mySkills]);
+  return { offered, isLoading };
+}
+
+/*
+ * Read-only "Services I offer" on a specialist's own profile view (owner, 2026-12-31): a specialist has no work
+ * areas of their own -- they go where their partner's orders are -- so this is the skills list alone, the same
+ * one the edit panel saves.
+ */
+export function SpecialistSkillsView({ userId }: { userId: string }) {
+  const t = useT();
+  const { offered, isLoading } = useMyOfferedServices(userId);
+  return (
+    <OfferedServicesView
+      title={t('Work I can do')}
+      services={offered}
+      isLoading={isLoading}
+      emptyText={t('No work chosen yet, so you get no new jobs. Tap the edit icon to add.')}
+    />
+  );
+}
+
+/*
+ * Read-only "Services I offer" and "Where I work" on a partner's own profile view. Same data and cache keys as the
+ * edit sections (PartnerSkillsSection, PartnerAreasSection), so a save there shows here at once.
+ */
+export function PartnerOfferingsView({ userId }: { userId: string }) {
+  const t = useT();
+  const { offered, isLoading: isLoadingSkills } = useMyOfferedServices(userId);
+  const { data: areas, isLoading: isLoadingAreas } = usePartnerAreas(userId);
+  // A digital partner delivers online, so "where I work" is not theirs to answer (owner, 2026-12-29).
+  const isDigital = useMyPartnerKind(userId) === 'DIGITAL';
 
   return (
     <>

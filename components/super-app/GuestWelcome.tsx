@@ -35,7 +35,7 @@ const MIN_ROW_SCALE = 1;
  * The welcome landing canvas, built from the Figma welcome frame: the banner slider and the company's pages under it.
  * A visitor sees it whenever nothing is open; a signed-in person sees the same thing when they click the logo
  * (useHomeViewStore, owner 2026-12-10), without the Join Now button.
- * Colors (#38C792, #697586, #F7F5F3, #F7F5F3) are that design's own tokens and
+ * Colors (#38C792, #697586, #EEF0F9) are that design's own tokens and
  * intentionally differ from the WhatsApp chat palette; the typeface comes from
  * the --font-brand stack (app/globals.css).
  */

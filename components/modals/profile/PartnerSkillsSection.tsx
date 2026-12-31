@@ -35,12 +35,15 @@ const selectClass =
 export function PartnerSkillsSection({
   userId,
   kind,
+  title = 'Services I offer',
   showSaveButton = true,
   forMember = false,
   onSelectionChange,
 }: {
   userId: string;
   kind?: ServiceKind | 'ALL';
+  /** What the section is called: a specialist ticks the work they can do, not services they sell. */
+  title?: string;
   showSaveButton?: boolean;
   /** The office filling this partner's form in for them: the same picker, over the office's routes. */
   forMember?: boolean;
@@ -136,7 +139,7 @@ export function PartnerSkillsSection({
 
   return (
     <section className="w-full border-t border-line pt-[24px]">
-      <h4 className="text-[16px] font-semibold text-ink">{t('Services I offer')}</h4>
+      <h4 className="text-[16px] font-semibold text-ink">{t(title)}</h4>
       <p className="mt-[4px] text-[13px] font-medium leading-relaxed text-muted">
         Pick a category, tick what you do.
         {hasLoadedSaved && selectedIds.size === 0 && <span className="font-semibold text-[#b7791f]"> {t('None ticked: no orders.')}</span>}

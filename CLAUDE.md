@@ -67,9 +67,10 @@ Numbers, prices and dates use the `en-GB` locale (`৳86,980`, `5 December 2026`
 
 Layout surfaces:
 
-- Left navigation rail (profile, chat icons), the chat space and the middle canvas: `#F7F5F3` (`bg-surface`).
+- Left navigation rail (profile, chat icons), the chat space and the middle canvas: `#EEF0F9` (`bg-surface`).
+  The whole app's background is this one colour (owner, 2026-12-31; it replaced `#F7F5F3`).
 - Top bar (header) and the right-hand side panel: `#FFFFFF` (`bg-panel` or `bg-white`).
-- Cards on the chat space are white (`bg-white`), so they stand out from `#F7F5F3`.
+- Cards on the chat space are white (`bg-white`), so they stand out from `#EEF0F9`.
 
 Rules:
 
