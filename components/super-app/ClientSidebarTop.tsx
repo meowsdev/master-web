@@ -10,6 +10,7 @@ import { User } from '@/types/auth.types';
 import { HEADER_BAR_HEIGHT_CLASS } from '@/components/modals/side-panel';
 import { ClientProfileHeader } from './ClientProfileHeader';
 import { ChipRow } from './ChipRow';
+import { categoryChipIcon } from './CategoryChipIcon';
 import { railIconClass } from './RailIconButton';
 import { useT } from '@/lib/i18n';
 
@@ -33,6 +34,8 @@ interface ClientSidebarTopProps {
   categoryNames: string[];
   /** Optional display label per chip key (keeps the filter key stable when switching language). */
   chipLabels?: Record<string, string>;
+  /** Optional mark per chip key: the category picture an admin uploaded. A chip left out shows its name alone. */
+  chipIcons?: Record<string, string | null>;
   /** Order lists: how many each chip holds, shown as "Active (3)". Chips left out show no number. */
   chipCounts?: Record<string, number>;
   /** False when the options-menu header (staff roles) already renders the brand row. */
@@ -77,6 +80,7 @@ export function ClientSidebarTop({
   onSelectFilterChip,
   categoryNames,
   chipLabels,
+  chipIcons,
   chipCounts,
   showBrandRow = true,
   isSearchCollapsed,
@@ -257,7 +261,11 @@ export function ClientSidebarTop({
         label={t('categories')}
         chips={filterChips.map((chip) => {
           const text = chipLabels?.[chip] ?? chip;
-          return { id: chip, label: chipCounts?.[chip] !== undefined ? `${t(text)} (${chipCounts[chip]})` : text };
+          return {
+            id: chip,
+            label: chipCounts?.[chip] !== undefined ? `${t(text)} (${chipCounts[chip]})` : text,
+            icon: categoryChipIcon(chipIcons?.[chip]),
+          };
         })}
         activeId={activeFilterChip}
         onSelect={onSelectFilterChip}

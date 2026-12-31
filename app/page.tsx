@@ -117,6 +117,7 @@ export default function SuperAppPage() {
     filteredServices,
     categoryNames,
     categoryLabels,
+    categoryIcons,
     serviceKind,
     setServiceKind,
     conversationByServiceId,
@@ -362,6 +363,7 @@ export default function SuperAppPage() {
         filteredServices={filteredServices}
         categoryNames={categoryNames}
         chipLabels={categoryLabels}
+        chipIcons={categoryIcons}
         serviceKind={serviceKind}
         setServiceKind={setServiceKind}
         allDbServicesCount={dbServices.length}

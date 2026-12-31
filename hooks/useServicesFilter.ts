@@ -275,6 +275,16 @@ export function useServicesFilter({
     () => groups.filter((group) => kindOf(group) === serviceKind).map((group) => group.name),
     [groups, serviceKind],
   );
+  // The admin's own category picture per chip, keyed the same way. A category with nothing uploaded is left out,
+  // so that chip stays its name alone.
+  const categoryIcons = useMemo(() => {
+    const icons: Record<string, string | null> = {};
+    for (const group of groups) {
+      if (kindOf(group) === serviceKind) icons[group.name] = group.iconUrl ?? null;
+    }
+    return icons;
+  }, [groups, serviceKind]);
+
   // Display label per chip id (English name stays the filter key so switching language never clears selection).
   const categoryLabels = useMemo(() => {
     const labels: Record<string, string> = {};
@@ -288,6 +298,7 @@ export function useServicesFilter({
     dbServices,
     categoryNames,
     categoryLabels,
+    categoryIcons,
     serviceKind,
     setServiceKind,
     isServicesLoading,

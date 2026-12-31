@@ -71,6 +71,8 @@ interface SuperAppSidebarProps {
   filteredServices: Service[];
   categoryNames: string[];
   chipLabels?: Record<string, string>;
+  /** The category picture per chip, for the chips that have one. */
+  chipIcons?: Record<string, string | null>;
   /** The services list's two tabs (docs/digital-service.md). */
   serviceKind: ServiceKind;
   setServiceKind: (kind: ServiceKind) => void;
@@ -114,6 +116,7 @@ export function SuperAppSidebar({
   filteredServices,
   categoryNames,
   chipLabels,
+  chipIcons,
   serviceKind,
   setServiceKind,
   allDbServicesCount,
@@ -241,6 +244,7 @@ export function SuperAppSidebar({
             onSelectFilterChip={setActiveFilterChip}
             categoryNames={categoryNames}
             chipLabels={chipLabels}
+            chipIcons={chipIcons}
             afterSearch={<ServiceKindTabs activeKind={serviceKind} onSelect={setServiceKind} />}
             isSearchCollapsed={isSearchCollapsed}
             onBrandClick={onBrandClick}

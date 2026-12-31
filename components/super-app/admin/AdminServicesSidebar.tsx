@@ -134,6 +134,23 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
     return labels;
   }, [canEdit, groups, publicEntries, serviceKind, l]);
 
+  // The same category pictures the client's chips wear, so staff and client read one list.
+  const chipIcons = useMemo(() => {
+    const icons: Record<string, string | null> = {};
+    if (canEdit) {
+      for (const group of groups) {
+        if (kindOf(group) === serviceKind) icons[group.name] = group.iconUrl ?? null;
+      }
+    } else {
+      for (const entry of publicEntries) {
+        if (kindOf(entry) === serviceKind && entry.category?.name) {
+          icons[entry.category.name] = entry.category.iconUrl ?? null;
+        }
+      }
+    }
+    return icons;
+  }, [canEdit, groups, publicEntries, serviceKind]);
+
   const visibleEntries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return entries
@@ -169,6 +186,7 @@ export function AdminServicesSidebar({ user, onServiceOpened, onOpenAuth }: { us
         onSelectFilterChip={setActiveCategory}
         categoryNames={categoryNames}
         chipLabels={chipLabels}
+        chipIcons={chipIcons}
         afterSearch={<ServiceKindTabs activeKind={serviceKind} onSelect={setServiceKind} />}
         chipsTrailing={canEdit ? <AddCategoryChip kind={serviceKind} /> : undefined}
         onFilterChipContextMenu={
