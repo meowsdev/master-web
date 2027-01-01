@@ -1,7 +1,5 @@
 'use client';
 
-import { HugeiconsIcon } from '@hugeicons/react';
-import { LinkSquare02Icon } from '@hugeicons/core-free-icons';
 import { VideoCard } from '@/components/super-app/support/CompanyShowcaseView';
 import { useT } from '@/lib/i18n';
 import type { PartnerShowcase, PartnerWork } from '@/services/partner-page.service';
@@ -16,6 +14,11 @@ import type { PartnerShowcase, PartnerWork } from '@/services/partner-page.servi
  * in place. Nothing is uploaded to us, and only one plays at a time.
  *
  * A part the partner has not filled is left out completely -- an empty heading is worse than no heading.
+ *
+ * **No way off the platform** (owner, 2027-01-01): their Facebook page, their website and a project's own
+ * address are not drawn here, and the backend does not send them either (`withoutContactLinks`). A client who
+ * reads a partner's own contact can hire them next time without us, and then neither side has an order, an
+ * agreed price or a record. The page shows their work; reaching them happens in the app.
  */
 export function PartnerShowcaseView({ showcase, name }: { showcase: PartnerShowcase; name: string }) {
   const t = useT();
@@ -56,26 +59,6 @@ export function PartnerShowcaseView({ showcase, name }: { showcase: PartnerShowc
           </ul>
         </Part>
       )}
-
-      {showcase.links.length > 0 && (
-        <Part title={t('Links')}>
-          <ul className="flex flex-wrap gap-[8px]">
-            {showcase.links.map((link) => (
-              <li key={link.url}>
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="flex items-center gap-[6px] rounded-full border border-chip bg-white px-[12px] py-[6px] text-[13px] font-medium text-ink"
-                >
-                  <HugeiconsIcon icon={LinkSquare02Icon} size={14} className="text-muted" />
-                  {link.label || hostOf(link.url)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Part>
-      )}
     </>
   );
 }
@@ -106,26 +89,6 @@ function ProjectRow({ work }: { work: PartnerWork }) {
     <li className="rounded-[12px] border border-line bg-white p-[12px]">
       {work.title && <p className="text-[15px] font-semibold leading-snug tracking-[-0.2px] text-ink">{work.title}</p>}
       {work.text && <p className="mt-[4px] text-[13px] font-normal leading-relaxed text-muted">{work.text}</p>}
-      {work.url && (
-        <a
-          href={work.url}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className="mt-[6px] inline-flex items-center gap-[6px] text-[13px] font-medium text-primary"
-        >
-          <HugeiconsIcon icon={LinkSquare02Icon} size={14} />
-          {hostOf(work.url)}
-        </a>
-      )}
     </li>
   );
-}
-
-/** A link with no label of its own wears the site it points at, which is what a person reads anyway. */
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
 }

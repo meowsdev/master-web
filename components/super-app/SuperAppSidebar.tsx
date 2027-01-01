@@ -21,7 +21,9 @@ import { LevelsSidebar } from './admin/levels/LevelsSidebar';
 import { DuesSidebar } from './admin/dues/DuesSidebar';
 import { AdminSettingsSidebar } from './admin/settings/AdminSettingsSidebar';
 import { ServiceList } from './ServiceList';
-import { ServiceKindTabs } from './ServiceKindTabs';
+import { CatalogModeTabs, type CatalogMode } from './CatalogModeTabs';
+import { PartnerDirectory } from './partners/PartnerDirectory';
+import { usePartnerPageStore } from '@/store/usePartnerPageStore';
 import type { ServiceKind } from '@/types/catalog.types';
 import { ClientSidebarTop } from './ClientSidebarTop';
 import { InboxSidebar } from './inbox/InboxSidebar';
@@ -74,6 +76,8 @@ interface SuperAppSidebarProps {
   /** The Inbox thread open in the canvas, so its row reads as selected. */
   inboxThreadId?: string | null;
   onOpenInboxThread?: (conversationId: string) => void;
+  /** A partner was tapped (the directory, or an Inbox row): their page takes the middle. */
+  onOpenPartner?: (userId: string) => void;
   chipLabels?: Record<string, string>;
   /** The category picture per chip, for the chips that have one. */
   chipIcons?: Record<string, string | null>;
@@ -121,6 +125,7 @@ export function SuperAppSidebar({
   categoryNames,
   inboxThreadId = null,
   onOpenInboxThread,
+  onOpenPartner,
   chipLabels,
   chipIcons,
   serviceKind,
@@ -133,6 +138,15 @@ export function SuperAppSidebar({
   conversationByServiceId,
 }: SuperAppSidebarProps) {
   const [isSearchCollapsed, setIsSearchCollapsed] = useState(false);
+  /*
+   * The first tab shows one of two lists (owner, 2027-01-01): the services to order, or the partners who do
+   * them. The Home & Field / Digital tabs and the chips under them narrow whichever is showing.
+   */
+  const [catalogMode, setCatalogMode] = useState<CatalogMode>('SERVICES');
+  // The Partners list has filters of its own: a main service, then one of its sub-services.
+  const [partnerCategoryId, setPartnerCategoryId] = useState<string | undefined>();
+  const [partnerServiceId, setPartnerServiceId] = useState<string | undefined>();
+  const openPartnerId = usePartnerPageStore((state) => state.userId);
   // The staff Support page's search: kept when its tab changes (a phone number moves the page to its owner's tab).
   const [supportSearch, setSupportSearch] = useState('');
   const isStaff = isStaffRole(activeRole);
@@ -159,10 +173,14 @@ export function SuperAppSidebar({
         <InboxSidebar
           user={user}
           isStaff={isStaff}
-          canFindPartners={!isStaff && !isPartner && !isSpecialist}
+          readsPartnerPage={!isStaff && !isPartner && !isSpecialist}
           selectedThreadId={inboxThreadId}
           onOpenThread={(conversationId) => {
             onOpenInboxThread?.(conversationId);
+            setMobileView('CHAT');
+          }}
+          onOpenPartner={(userId) => {
+            onOpenPartner?.(userId);
             setMobileView('CHAT');
           }}
           onOpenAuth={openAuth}
@@ -268,11 +286,45 @@ export function SuperAppSidebar({
             categoryNames={categoryNames}
             chipLabels={chipLabels}
             chipIcons={chipIcons}
-            afterSearch={<ServiceKindTabs activeKind={serviceKind} onSelect={setServiceKind} />}
+            afterSearch={
+              <CatalogModeTabs
+                mode={catalogMode}
+                onSelectMode={setCatalogMode}
+                activeKind={serviceKind}
+                onSelectKind={(kind) => {
+                  setServiceKind(kind);
+                  // The category and the sub-service both belong to the kind, so both start again.
+                  setPartnerCategoryId(undefined);
+                  setPartnerServiceId(undefined);
+                }}
+              />
+            }
+            /* The Partners list brings its own category chips (this kind's main services). */
+            hideChips={catalogMode === 'PARTNERS'}
+            searchPlaceholder={catalogMode === 'PARTNERS' ? 'Search partners' : undefined}
             isSearchCollapsed={isSearchCollapsed}
             onBrandClick={onBrandClick}
           />
 
+          {catalogMode === 'PARTNERS' ? (
+            <PartnerDirectory
+              kind={serviceKind}
+              search={searchQuery}
+              categoryId={partnerCategoryId}
+              serviceId={partnerServiceId}
+              onPickCategory={(id) => {
+                setPartnerCategoryId(id);
+                // A sub-service belongs to one main service, so the picked one cannot survive the change.
+                setPartnerServiceId(undefined);
+              }}
+              onPickService={setPartnerServiceId}
+              openPartnerId={openPartnerId}
+              onOpenPartner={(userId) => {
+                onOpenPartner?.(userId);
+                setMobileView('CHAT');
+              }}
+            />
+          ) : (
           <ServiceList
             services={filteredServices}
             allDbServicesCount={allDbServicesCount}
@@ -295,6 +347,7 @@ export function SuperAppSidebar({
             onOpenSupport={onOpenSupport}
             isSupportOpen={isSupportOpen}
           />
+          )}
         </>
       )}
     </section>

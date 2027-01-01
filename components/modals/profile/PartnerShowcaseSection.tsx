@@ -116,43 +116,11 @@ export function PartnerShowcaseSection() {
         {t('Add work')}
       </button>
 
-      <h5 className="mt-[24px] text-[13px] font-semibold uppercase tracking-[0.5px] text-muted">{t('Links')}</h5>
-      <div className="mt-[10px] flex flex-col gap-[10px]">
-        {page.links.map((link, index) => (
-          <div key={index} className="flex items-center gap-[8px]">
-            <input
-              value={link.label}
-              onChange={(event) =>
-                edit({ links: page.links.map((row, at) => (at === index ? { ...row, label: event.target.value } : row)) })
-              }
-              placeholder={t('Name')}
-              className={`${fieldClass} w-[160px]`}
-            />
-            <input
-              value={link.url}
-              onChange={(event) =>
-                edit({ links: page.links.map((row, at) => (at === index ? { ...row, url: event.target.value } : row)) })
-              }
-              placeholder="https://"
-              className={fieldClass}
-            />
-            <button
-              type="button"
-              onClick={() => edit({ links: page.links.filter((_, at) => at !== index) })}
-              className="h-[44px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[12px] text-[14px] font-semibold text-ink"
-            >
-              {t('Remove')}
-            </button>
-          </div>
-        ))}
-      </div>
-      <button
-        type="button"
-        onClick={() => edit({ links: [...page.links, { label: '', url: '' }] })}
-        className="mt-[10px] w-fit cursor-pointer text-[14px] font-semibold text-primary hover:underline"
-      >
-        {t('Add link')}
-      </button>
+      {/*
+        * No Links field (owner, 2027-01-01): a Facebook page or a website on a public page lets a client
+        * reach the partner off the app, and the next job then happens with no order, no agreed price and no
+        * record. Anything saved before is still in the column, simply never published.
+        */}
 
       <div className="mt-[16px] flex justify-end">
         <button

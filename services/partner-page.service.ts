@@ -54,6 +54,12 @@ export interface PartnerPageReview {
   rating: number;
   comment: string | null;
   at: string | null;
+  /** The client's first name alone, as every review list in the app names a reviewer. */
+  reviewerName: string;
+  reviewerPicture: string | null;
+  /** The main service the review was given on; null on an order whose service is gone. */
+  serviceName: string | null;
+  serviceNameBn: string | null;
 }
 
 export interface PartnerPage {

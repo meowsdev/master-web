@@ -17,6 +17,7 @@ import { MemberSupportCanvas } from './support/MemberSupportCanvas';
 import { InfoPageCanvas } from './support/InfoPageCanvas';
 import { useInfoPageStore } from '@/store/useInfoPageStore';
 import { useHomeViewStore } from '@/store/useHomeViewStore';
+import { usePartnerPageStore } from '@/store/usePartnerPageStore';
 import { selectOpenOrderId, useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { GuestWelcome } from './GuestWelcome';
@@ -26,6 +27,7 @@ import { ClientChatCanvas } from './ClientChatCanvas';
 import { SwitchAccountState } from './switch-account/SwitchAccountButton';
 import { WelcomeScreen } from './WelcomeScreen';
 import { PartnerPageView } from '@/components/partner-page/PartnerPageView';
+import { PartnerPageCanvas } from '@/components/partner-page/PartnerPageCanvas';
 import type { PartnerPage } from '@/services/partner-page.service';
 import { isStaffRole } from '@/lib/roles';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
@@ -148,6 +150,19 @@ export function MainCanvasArea({
   }, [activeRailTab, activeServiceId, selectedOrderId, activePartnerOrder?.id, openJobId, adminMainServiceId]);
   // Opens the step-by-step landing showcase from the Company Info logo for both guests and signed-in users.
   const showHome = isHomeOpen && !infoPageKey;
+  /*
+   * A partner's page, opened from their card in the Partners list or their row in the Inbox (owner,
+   * 2027-01-01). It takes the middle until it is closed or anything else is chosen -- a tab, a service, an
+   * order, a thread -- exactly as an information page does.
+   */
+  const partnerPageUserId = usePartnerPageStore((state) => state.userId);
+  useEffect(() => {
+    if (partnerPageUserId) setMobileViewRef.current('CHAT');
+  }, [partnerPageUserId]);
+  useEffect(() => {
+    usePartnerPageStore.getState().close();
+  }, [activeRailTab, activeServiceId, selectedOrderId, inboxThreadId, activePartnerOrder?.id]);
+  const showPartnerPage = Boolean(partnerPageUserId) && !infoPageKey && !showHome;
   return (
     <main
       className={`${
@@ -178,9 +193,21 @@ export function MainCanvasArea({
           }}
         />
       )}
+      {/* A partner's page: whose work this is and the way to order it, in the middle like an information page. */}
+      {showPartnerPage && partnerPageUserId && (
+        <PartnerPageCanvas
+          key={partnerPageUserId}
+          userId={partnerPageUserId}
+          onClose={() => usePartnerPageStore.getState().close()}
+          onBack={() => {
+            usePartnerPageStore.getState().close();
+            setMobileView('LIST');
+          }}
+        />
+      )}
       {/* The chat underneath stays mounted (hidden) while a page or home is open: its draft and place are kept, and the
           Support chat leaving would close the Company Info drawer. `contents`: no box of its own when shown. */}
-      <div className={infoPageKey || showHome ? 'hidden' : 'contents'}>
+      <div className={infoPageKey || showHome || showPartnerPage ? 'hidden' : 'contents'}>
       {activeRailTab === 'INBOX' && user ? (
         /* 0. The Inbox (owner, 2026-12-31): the client-partner thread picked in the list. Before the
            role branches below, because every role reaches the Inbox from the same rail icon. */
@@ -254,7 +281,7 @@ export function MainCanvasArea({
         />
       ) : publicPartner ? (
         /* 4a. A partner's share link: their profile where the welcome screen would be (owner, 2027-01-01). */
-        <PartnerPageView profile={publicPartner} />
+        <PartnerPageView profile={publicPartner} openCompanyInfo />
       ) : (
         /* 4. WhatsApp Web Default Welcome Screen */
         <WelcomeScreen

@@ -16,8 +16,15 @@ import { ServiceKind } from '@/types/catalog.types';
  * The "what is the problem" part of a custom order: a category, one of its main services, and the problem in words.
  * Shared by the client's Custom Request and the Custom order of an admin, partner or specialist, so both look and
  * behave the same. `initialMainServiceId`: the main service whose chat is open, chosen from the start.
+ *
+ * `limitTo` is a partner the client picked on their page (owner, 2027-01-01): the kind is theirs and the only
+ * services offered are the ones they work in, so nothing can be asked of them that they do not do. The kind tabs
+ * and the category chips then have nothing left to choose and are not drawn (`locked`).
  */
-export function useCustomProblem(initialMainServiceId: string | null = null) {
+export function useCustomProblem(
+  initialMainServiceId: string | null = null,
+  limitTo?: { kind: ServiceKind; categoryIds: string[] },
+) {
   const [chosenMainServiceId, setChosenMainServiceId] = useState(initialMainServiceId ?? '');
   const [groupChoice, setGroupChoice] = useState<string | null>(null);
   const [kindChoice, setKindChoice] = useState<ServiceKind | null>(null);
@@ -29,11 +36,13 @@ export function useCustomProblem(initialMainServiceId: string | null = null) {
   const openGroup = groups.find((group) => group.id === mainServices.find((main) => main.id === chosenMainServiceId)?.groupId);
   // Home & Field or Digital (owner, 2026-12-12): the same two tabs as the services list, one level above the
   // category chips. The tab decides which categories are offered below, and nothing else.
-  const serviceKind = kindChoice ?? (openGroup ? kindOf(openGroup) : 'HOME');
+  const serviceKind = limitTo ? limitTo.kind : (kindChoice ?? (openGroup ? kindOf(openGroup) : 'HOME'));
   const kindGroups = groups.filter((group) => kindOf(group) === serviceKind);
   // A category is always chosen: the pick, else the open chat's category, else the first one of this kind.
   const groupId = groupChoice ?? (openGroup && kindOf(openGroup) === serviceKind ? openGroup.id : null) ?? kindGroups[0]?.id ?? null;
-  const mainOptions = mainServices.filter((main) => main.groupId === groupId);
+  const mainOptions = limitTo
+    ? mainServices.filter((main) => limitTo.categoryIds.includes(main.id))
+    : mainServices.filter((main) => main.groupId === groupId);
   const chosenMain = mainServices.find((main) => main.id === chosenMainServiceId);
   // The picture at the top: the chosen service's icon, else the chosen category's.
   const headerPicture = (chosenMain && (chosenMain.iconUrl || chosenMain.imageUrl)) || groups.find((group) => group.id === groupId)?.iconUrl || null;
@@ -57,7 +66,7 @@ export function useCustomProblem(initialMainServiceId: string | null = null) {
     setChosenMainServiceId('');
   };
 
-  return { groups: kindGroups, serviceKind, selectKind, groupId, selectGroup, mainOptions, chosenMainServiceId, setChosenMainServiceId, chosenMain, description, setDescription, headerPicture, isDone, missing };
+  return { groups: kindGroups, serviceKind, selectKind, groupId, selectGroup, mainOptions, chosenMainServiceId, setChosenMainServiceId, chosenMain, description, setDescription, headerPicture, isDone, missing, locked: Boolean(limitTo) };
 }
 
 export type CustomProblem = ReturnType<typeof useCustomProblem>;
@@ -94,24 +103,29 @@ export function CustomProblemSection({
 
   return (
     <FormPart step={1} title={t('Problem')} hint={t('What happened')} isDone={isDone}>
-      {/* The kind first, exactly as in the services list: it decides which categories the chips below show. */}
-      <div className="pb-[14px]">
-        <ServiceKindTabs activeKind={problem.serviceKind} onSelect={problem.selectKind} />
-      </div>
+      {/* The kind first, exactly as in the services list: it decides which categories the chips below show.
+          A partner was picked: the kind and the categories are theirs, so there is nothing left to choose. */}
+      {!problem.locked && (
+        <>
+          <div className="pb-[14px]">
+            <ServiceKindTabs activeKind={problem.serviceKind} onSelect={problem.selectKind} />
+          </div>
 
-      {/* Categories, like the sidebar filters but with their icons; scroll sideways for more. */}
-      <ChipRow
-        label={t('Categories')}
-        rowClassName="pt-[4px] pb-[14px]"
-        activeId={problem.groupId}
-        chips={problem.groups.map((group) => ({
-          id: group.id,
-          label: l(group.name, group.nameBn),
-          // The category's own icon (uploaded in the admin's category box); a placeholder until one is set.
-          icon: <EntityPicture source={group.iconUrl} />,
-        }))}
-        onSelect={problem.selectGroup}
-      />
+          {/* Categories, like the sidebar filters but with their icons; scroll sideways for more. */}
+          <ChipRow
+            label={t('Categories')}
+            rowClassName="pt-[4px] pb-[14px]"
+            activeId={problem.groupId}
+            chips={problem.groups.map((group) => ({
+              id: group.id,
+              label: l(group.name, group.nameBn),
+              // The category's own icon (uploaded in the admin's category box); a placeholder until one is set.
+              icon: <EntityPicture source={group.iconUrl} />,
+            }))}
+            onSelect={problem.selectGroup}
+          />
+        </>
+      )}
 
       {/* The category's main services, picked from a dropdown the same way as the district (no prices). */}
       <OrderSelect

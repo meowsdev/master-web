@@ -19,12 +19,21 @@ import { Order } from '@/types/order.types';
 import { GuestOrderVerify } from './GuestOrderVerify';
 import { FormPart } from '@/components/modals/place-order/FormPart';
 import { CustomPriceField, WorkTimeField, parseCustomOrderPrice, parseWorkTime } from '@/components/super-app/admin/panels/CustomServiceSection';
+import { PartnerOrderRow } from '@/components/partner-page/PartnerOrderRow';
+import { usePartnerPageById } from '@/hooks/usePartners';
 import { clientMissing, OrderClient, OrderForClientSection } from './OrderForClientSection';
 import { CustomProblemPicture, CustomProblemSection, useCustomProblem } from './CustomProblemSection';
 
 interface CustomOrderPanelProps {
   /** The main service whose chat is open (it starts chosen), or null when opened from a + / Place Order button. */
   mainServiceId: string | null;
+  /**
+   * The partner the client picked on their page (owner, 2027-01-01). The form is the same custom request as
+   * ever -- nothing new is asked and nothing is skipped -- and the one difference is that the order is theirs
+   * from the start, so no offer goes out looking for somebody. The services offered are narrowed to the work
+   * they actually do.
+   */
+  partnerUserId?: string | null;
   onClose: () => void;
   onPlaced: (order: Order) => void;
 }
@@ -37,7 +46,7 @@ interface CustomOrderPanelProps {
  * Office staff never own an order: those who may create orders first say whom it is for (phone and name) and it is
  * placed for that client, as the same main service's custom request; other staff cannot place it at all.
  */
-export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrderPanelProps) {
+export function CustomOrderPanel({ mainServiceId, partnerUserId = null, onClose, onPlaced }: CustomOrderPanelProps) {
   const t = useT();
   const setUser = useAuthStore((state) => state.setUser);
   // Not signed in: the form ends with the mobile number and its OTP instead of Confirm (see GuestOrderVerify).
@@ -59,8 +68,13 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
   const staffMissing = isForClient
     ? [...clientMissing(client, { isNameOptional: true }), ...(priceText !== '' && price === null ? ['Price'] : []), ...(workTime.isOutOfRange ? ['Work time'] : [])]
     : [];
+  /* Their page, for the kind they work in and the main services they are switched on for. */
+  const { data: chosenPartner } = usePartnerPageById(partnerUserId);
+  const limitTo = chosenPartner
+    ? { kind: chosenPartner.kind, categoryIds: [...new Set(chosenPartner.skills.map((skill) => skill.categoryId))] }
+    : undefined;
   // Category, main service and the problem in words: the same part as the staff's Custom order.
-  const problem = useCustomProblem(mainServiceId);
+  const problem = useCustomProblem(mainServiceId, limitTo);
   /*
    * A digital main service is delivered online: one deadline date, no visit window and no place at all
    * (docs/digital-service.md). The kind is the one the tabs at the top of the form show, so the form follows the
@@ -111,6 +125,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         ...place.values,
         categoryId: problem.chosenMainServiceId,
         description: problem.description.trim(),
+        ...(partnerUserId ? { partnerUserId } : {}),
       });
       authService.getMe().then(setUser).catch(() => undefined);
       onPlaced(order);
@@ -127,6 +142,7 @@ export function CustomOrderPanel({ mainServiceId, onClose, onPlaced }: CustomOrd
         <CustomProblemPicture problem={problem} />
 
         {isForClient && <OrderForClientSection client={client} onChange={setClient} place={place.state} isNameOptional />}
+        {partnerUserId && !isForClient && <PartnerOrderRow partnerUserId={partnerUserId} />}
 
         <CustomProblemSection problem={problem} />
 

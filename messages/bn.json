@@ -2530,5 +2530,20 @@
   "Only a YouTube link works here.": "এখানে শুধু ইউটিউব লিংক চলবে।",
   "Your page is saved": "আপনার পেজ সেভ হয়েছে",
   "Could not save your page": "পেজ সেভ করা গেল না",
-  "this partner": "এই পার্টনার"
+  "this partner": "এই পার্টনার",
+  "Search partners": "পার্টনার খুঁজুন",
+  "What they do": "সে যা যা করে",
+  "Pick a package, or order custom below and agree the price in the chat.": "প্যাকেজ বেছে নিন, নয়তো নিচে কাস্টম অর্ডার দিয়ে চ্যাটে দাম ঠিক করুন।",
+  "Price after the job is seen": "কাজ দেখে দাম",
+  "Custom order — agree the price in chat": "কাস্টম অর্ডার — চ্যাটে দাম ঠিক",
+  "Your partner for this order": "এই অর্ডারের পার্টনার",
+  "Loading partner...": "পার্টনার লোড হচ্ছে...",
+  "This partner could not be loaded.": "এই পার্টনারকে লোড করা গেল না।",
+  "No messages yet. Order from a partner to start one.": "এখনো কোনো মেসেজ নেই। পার্টনারকে অর্ডার দিলে চ্যাট শুরু হবে।",
+  "No partners match.": "কোনো পার্টনার মিলল না।",
+  "All services": "সব সার্ভিস",
+  "Pick a conversation. Partners are on the services list.": "চ্যাট বেছে নিন। পার্টনার লিস্ট সার্ভিসের পাশে আছে।",
+  "package": "প্যাকেজ",
+  "packages": "প্যাকেজ",
+  "Nothing published here yet.": "এখানে এখনো কিছু পাবলিশ হয়নি।"
 }

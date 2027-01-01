@@ -6,21 +6,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PlusSignIcon } from '@hugeicons/core-free-icons';
-import { useTapToSchedule } from '@/components/modals/catalog/ScheduleDialogHost';
 import { useAction } from '@/components/super-app/admin/panels/ServiceContentEditor';
 import { useAdminCatalog } from '@/components/super-app/admin/useAdminCatalog';
 import { catalogService } from '@/services/catalog.service';
 import { adminService } from '@/services/admin.service';
 import { AdminSubService, catalogAdminService } from '@/services/catalog-admin.service';
-import { useCartStore } from '@/store/useCartStore';
 import { useCatalogPanelStore } from '@/store/useCatalogPanelStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { COMPANY_PROFILE_QUERY_KEY, companyProfileService } from '@/services/company-profile.service';
 import { showcaseOf } from '@/lib/company-showcase';
 import { orderErrorMessage } from '@/hooks/useOrderPlaceFields';
-import { CatalogSubServiceCard, CatalogVariant } from '@/types/catalog.types';
 import { CartBar } from './CartBar';
-import { durationOf, PackageCard, PackageCardData } from './PackageCard';
+import { durationOf, fromClientCard, PackageCard, PackageCardData } from './PackageCard';
+import { usePackageSchedule } from './usePackageSchedule';
 import { CustomCardWording, CustomServiceCard } from './CustomServiceCard';
 
 interface ServicesTabProps {
@@ -30,20 +28,6 @@ interface ServicesTabProps {
   /** Staff who manage services also see unpublished packages, with publish, edit, delete and "Add New Package". */
   canEdit?: boolean;
 }
-
-const fromClientCard = (service: CatalogSubServiceCard): PackageCardData => ({
-  id: service.id,
-  name: service.name,
-  nameBn: service.nameBn,
-  description: service.description,
-  imageUrl: service.imageUrl,
-  startsFrom: service.startsFrom,
-  discount: service.discount,
-  isPublished: true,
-  isPopular: service.isPopular,
-  durationMin: durationOf(service.variants),
-  variants: service.variants,
-});
 
 function fromStaffCatalog(sub: AdminSubService): PackageCardData {
   const live = sub.variants.filter((variant) => variant.isActive);
@@ -87,9 +71,8 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   const isPanelOpen = useCatalogPanelStore((state) => state.kind !== null && state.mainServiceId === mainServiceId);
   const t = useT();
   const openAdminPanel = useOrderPanelStore((state) => state.open);
-  const cartLines = useCartStore((state) => state.carts[mainServiceId]);
-  const addToCart = useCartStore((state) => state.add);
-  const tapToSchedule = useTapToSchedule();
+  // Tap to Schedule on a card: one copy, shared with the partner page's list of the same cards.
+  const scheduleFrom = usePackageSchedule(mainServiceId);
   const queryClient = useQueryClient();
 
   const remove = useMutation({
@@ -124,36 +107,6 @@ export function ServicesTab({ mainServiceId, isAuthenticated, onRequireAuth, can
   const packages: PackageCardData[] = canEdit ? (staffMain?.services ?? []).map(fromStaffCatalog) : (clientRead.data?.services ?? []).map(fromClientCard);
   // Two columns, filled left, right, left...; one column on small screens.
   const columns = [packages.filter((_, index) => index % 2 === 0), packages.filter((_, index) => index % 2 === 1)];
-
-  /*
-   * Tap to Schedule on a card: the option picked on the card goes in the cart, then the calendar opens. A package
-   * already in the cart just opens the calendar; one with no real option yet (an older package) opens on the right.
-   */
-  const scheduleFrom = (card: PackageCardData, picked: CatalogVariant | null) => {
-    const alreadyInCart = cartLines?.some((line) => line.subServiceId === card.id && (!picked || line.variantId === picked.id));
-    if (alreadyInCart) {
-      tapToSchedule(mainServiceId);
-      return;
-    }
-    if (!picked?.id) {
-      openSubService(mainServiceId, card.id);
-      toast.info(t('Choose an option and Add it first, then Tap to Schedule'));
-      return;
-    }
-    addToCart(mainServiceId, {
-      variantId: picked.id,
-      subServiceId: card.id,
-      subServiceName: card.name,
-      subServiceNameBn: card.nameBn ?? null,
-      variantName: picked.name,
-      variantNameBn: picked.nameBn ?? null,
-      unitPrice: Number(picked.price),
-      priceUnit: picked.priceUnit,
-      quantity: 1,
-      imageUrl: picked.imageUrl ?? card.imageUrl ?? null,
-    });
-    tapToSchedule(mainServiceId);
-  };
 
   const renderCard = (card: PackageCardData) => (
     <PackageCard

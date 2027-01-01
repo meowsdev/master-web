@@ -6,7 +6,7 @@ import { useLocalizedName, useT } from '@/lib/i18n';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowUpRight01Icon, Calendar03Icon, CheckmarkBadge01Icon, Delete02Icon, PencilEdit01Icon } from '@hugeicons/core-free-icons';
 import { PublishToggle } from '@/components/super-app/admin/panels/PublishToggle';
-import { CatalogVariant } from '@/types/catalog.types';
+import { CatalogSubServiceCard, CatalogVariant } from '@/types/catalog.types';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 /** One package card, whether it came from the client read or the staff catalog. */
@@ -28,6 +28,25 @@ export interface PackageCardData {
   /** Published options only: what a client can add. */
   variants: CatalogVariant[];
 }
+
+/**
+ * A package as a client read answers it, turned into a card. Every place that draws packages from the public
+ * catalog -- a main service's Services tab, a partner's page -- goes through this one mapper, so they cannot
+ * drift apart.
+ */
+export const fromClientCard = (service: CatalogSubServiceCard): PackageCardData => ({
+  id: service.id,
+  name: service.name,
+  nameBn: service.nameBn,
+  description: service.description,
+  imageUrl: service.imageUrl,
+  startsFrom: service.startsFrom,
+  discount: service.discount,
+  isPublished: true,
+  isPopular: service.isPopular,
+  durationMin: durationOf(service.variants),
+  variants: service.variants,
+});
 
 /** The first option that says how long the work takes (options are already sorted cheapest first). */
 export const durationOf = (variants: { durationMin?: number | null }[]) => variants.find((variant) => variant.durationMin != null)?.durationMin ?? null;

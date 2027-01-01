@@ -24,6 +24,7 @@ import { CartLine } from '@/types/catalog.types';
 import { useScheduleStore } from '@/store/useScheduleStore';
 import { useOrderHistoryStore } from '@/store/useOrderHistoryStore';
 import { useStaffPermissions } from '@/hooks/useStaffPermissions';
+import { PartnerOrderRow } from '@/components/partner-page/PartnerOrderRow';
 import { clientMissing, OrderClient, OrderForClientSection } from './OrderForClientSection';
 import { Order } from '@/types/order.types';
 import { GuestOrderVerify } from './GuestOrderVerify';
@@ -51,6 +52,11 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
   const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
+  /*
+   * The partner the client picked on their page, if they came that way (owner, 2027-01-01): the order is
+   * theirs from the start and no offer wave goes out. Nothing else about the checkout changes.
+   */
+  const chosenPartnerId = useCartStore((state) => state.cartPartners[mainServiceId]);
   const setUser = useAuthStore((state) => state.setUser);
   const staffId = useAuthStore((state) => state.user?.id);
   // Not signed in: the form ends with the mobile number and its OTP instead of Confirm (see GuestOrderVerify).
@@ -85,7 +91,13 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
     if (!place.values || items.length === 0 || missing.length > 0) return;
     setIsSubmitting(true);
     try {
-      const cart = { ...place.values, categoryId: mainServiceId, items, description: description.trim() || undefined };
+      const cart = {
+        ...place.values,
+        categoryId: mainServiceId,
+        items,
+        description: description.trim() || undefined,
+        ...(chosenPartnerId && !isForClient ? { partnerUserId: chosenPartnerId } : {}),
+      };
       if (isForClient) {
         const { order } = await catalogService.placeCartForClient({ ...cart, clientPhone: client.phone, clientName: client.name.trim() });
         clear(mainServiceId);
@@ -125,6 +137,7 @@ export function CartCheckoutPanel({ mainServiceId, onClose, onPlaced }: CartChec
       ) : (
         <div className="pb-[24px]">
           {isForClient && <OrderForClientSection client={client} onChange={setClient} place={place.state} />}
+          {chosenPartnerId && !isForClient && <PartnerOrderRow partnerUserId={chosenPartnerId} />}
           <FormPart step={1} title={t('Service')} hint={`${lines.length} item${lines.length === 1 ? '' : 's'}`} isDone>
             <ul className="mt-[8px] flex flex-col divide-y divide-line rounded-[12px] border border-line">
               {lines.map((line) => {

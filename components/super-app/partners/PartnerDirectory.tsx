@@ -2,78 +2,68 @@
 
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { Agreement02Icon } from '@hugeicons/core-free-icons';
 import { catalogService } from '@/services/catalog.service';
-import { usePartnerDirectory, useCategoryServices, useOpenDirectThread } from '@/hooks/useInbox';
+import { usePartnerDirectory, useCategoryServices } from '@/hooks/usePartners';
 import { OrderSelect } from '@/components/modals/place-order/OrderField';
 import { ChipRow } from '../ChipRow';
 import { categoryChipIcon } from '../CategoryChipIcon';
+import { kindOf } from '../ServiceKindTabs';
 import { SidebarEmpty, SidebarLoading, SidebarScroll } from '../SidebarList';
 import { PartnerCard } from './PartnerCard';
 import { useT } from '@/lib/i18n';
-import { apiErrorMessage } from '@/lib/api-error';
-import type { DiscoveredPartner } from '@/services/services.service';
+import type { ServiceKind } from '@/types/catalog.types';
 
 const ALL = 'All';
 
 /**
- * Who a client could message: the category chips, the services under the picked one, and the partners
- * left after both — the app's Inbox directory, filter for filter (owner, 2026-12-31).
+ * Who a client could hand work to: the main services of the open kind as chips, the sub-services under the
+ * picked one, and the partners left after both -- the services list's Partners side, the same filters the app
+ * shows behind its Partners toggle (owner, 2027-01-01).
  *
- * **Only digital partners are in it today.** The backend is asked for `kind: 'DIGITAL'` always, which is
- * what the app sends: "All Partner" and "Digital Service" are the same answer until Home & Field
- * partners are added, and picking that third choice says so rather than showing an empty list.
+ * `kind` is the Home & Field / Digital tab above it, so the list follows the tab instead of always answering
+ * digital: the backend narrows `partners/discover` by kind itself.
+ *
+ * A card opens that partner's page, never a chat: the page is where an order with their name on it starts.
  */
 export function PartnerDirectory({
+  kind,
   search,
   categoryId,
   serviceId,
   onPickCategory,
   onPickService,
-  onOpened,
+  openPartnerId,
+  onOpenPartner,
 }: {
+  kind: ServiceKind;
   search: string;
   categoryId?: string;
   serviceId?: string;
   onPickCategory: (id?: string) => void;
   onPickService: (id?: string) => void;
-  /** The thread is open: show it in the canvas. */
-  onOpened: (conversationId: string) => void;
+  /** Whose page the middle is showing, so their card reads as chosen. */
+  openPartnerId: string | null;
+  onOpenPartner: (userId: string) => void;
 }) {
   const t = useT();
-  const openThread = useOpenDirectThread();
 
   const categories = useQuery({
-    queryKey: ['inbox-categories'],
+    queryKey: ['partner-directory-categories'],
     queryFn: () => catalogService.getMainServices(),
     staleTime: 60_000,
   });
   const subServices = useCategoryServices(categoryId);
-  const partners = usePartnerDirectory(
-    { kind: 'DIGITAL', categoryId, serviceId, search: search.trim() || undefined },
-    true,
-  );
+  const partners = usePartnerDirectory({ kind, categoryId, serviceId, search: search.trim() || undefined }, true);
 
-  /* The chips are the digital main services, each with the picture an admin uploaded for it. */
+  /* The chips are this kind's main services, each with the picture an admin uploaded for it. */
   const chips = useMemo(
     () =>
       (categories.data ?? [])
-        .filter((category) => category.kind === 'DIGITAL')
+        .filter((category) => kindOf(category) === kind)
         .map((category) => ({ id: category.id, name: category.name, iconUrl: category.iconUrl })),
-    [categories.data],
+    [categories.data, kind],
   );
-
-  const message = (partner: DiscoveredPartner) => {
-    openThread.mutate(
-      { partnerId: partner.userId, serviceId },
-      {
-        onSuccess: (thread) => onOpened(thread.id),
-        /* The backend's own words: a partner with no skill set cannot be filed under a service. */
-        onError: (error) => toast.error(apiErrorMessage(error, t('Could not open this chat'))),
-      },
-    );
-  };
 
   return (
     <>
@@ -110,12 +100,11 @@ export function PartnerDirectory({
           <PartnerCard
             key={partner.userId}
             partner={partner}
-            isOpening={openThread.isPending && openThread.variables?.partnerId === partner.userId}
-            onMessage={() => message(partner)}
+            isSelected={partner.userId === openPartnerId}
+            onOpen={() => onOpenPartner(partner.userId)}
           />
         ))}
       </SidebarScroll>
     </>
   );
 }
-

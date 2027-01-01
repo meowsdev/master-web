@@ -33,7 +33,7 @@ export function InboxCanvas({
         <p className="max-w-[320px] text-[13px] leading-relaxed text-muted">
           {isStaff
             ? t('Pick a conversation to read it.')
-            : t('Pick a conversation, or find a partner to start one.')}
+            : t('Pick a conversation. Partners are on the services list.')}
         </p>
       </div>
     );

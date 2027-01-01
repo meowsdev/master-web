@@ -1,31 +1,40 @@
 'use client';
 
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CheckmarkCircle02Icon, StarIcon } from '@hugeicons/core-free-icons';
+import { ArrowRight01Icon, CheckmarkCircle02Icon, StarIcon } from '@hugeicons/core-free-icons';
 import { PersonAvatar } from '../PersonAvatar';
 import { PresenceDot } from '../PresenceDot';
 import { discoveredPartnerName, type DiscoveredPartner } from '@/services/services.service';
 import { useT } from '@/lib/i18n';
 
 /**
- * One partner in the directory: who they are, what they do, how they have been rated — and nothing
+ * One partner in the directory: who they are, what they do, how they have been rated -- and nothing
  * private. The route behind this card is open to anyone, so it carries no number and no address.
+ *
+ * **The whole card opens their page, not a chat** (owner, 2027-01-01): a client reads who somebody is
+ * before handing them work, and the page is where an order with their name on it starts.
  */
 export function PartnerCard({
   partner,
-  isOpening,
-  onMessage,
+  isSelected,
+  onOpen,
 }: {
   partner: DiscoveredPartner;
-  isOpening: boolean;
-  onMessage: () => void;
+  isSelected: boolean;
+  onOpen: () => void;
 }) {
   const t = useT();
   const name = discoveredPartnerName(partner);
   const skills = partner.skills.map((skill) => skill.name).join(' · ');
 
   return (
-    <div className="mb-[8px] flex items-center gap-[14px] rounded-[16px] border border-line bg-white px-[16px] py-[12px]">
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`mb-[8px] flex w-full cursor-pointer items-center gap-[14px] rounded-[16px] border border-line bg-white px-[16px] py-[12px] text-left ${
+        isSelected ? 'gradient-frame' : 'gradient-frame-hover'
+      }`}
+    >
       {/* The dot sits on the picture's corner, where every other presence dot in the app is (SupportAvatar). */}
       <span className="relative shrink-0">
         <PersonAvatar
@@ -62,14 +71,7 @@ export function PartnerCard({
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onMessage}
-        disabled={isOpening}
-        className="h-[40px] shrink-0 cursor-pointer rounded-[10px] border border-chip bg-white px-[16px] text-[14px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isOpening ? t('Opening...') : t('Message')}
-      </button>
-    </div>
+      <HugeiconsIcon icon={ArrowRight01Icon} size={18} strokeWidth={2} className="shrink-0 text-muted" />
+    </button>
   );
 }

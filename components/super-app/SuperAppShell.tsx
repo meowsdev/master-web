@@ -25,7 +25,6 @@ import { useGuestServicePreview } from '@/hooks/useGuestServicePreview';
 import { useClientOrderTabSelection } from '@/hooks/useClientOrderTabSelection';
 import { useSupportChatNavigation } from '@/hooks/useSupportChatNavigation';
 import { useServiceSelectionReadSync } from '@/hooks/useServiceSelectionReadSync';
-import { useInboxDeepLink } from '@/hooks/useInboxDeepLink';
 
 // Super App UI Components
 import { NavigationRail } from '@/components/super-app/NavigationRail';
@@ -47,6 +46,7 @@ import { useAdminCatalogStore } from '@/store/useAdminCatalogStore';
 import { useSupportChatStore } from '@/store/useSupportChatStore';
 import { useOrderPanelStore } from '@/store/useOrderPanelStore';
 import { useHomeViewStore } from '@/store/useHomeViewStore';
+import { usePartnerPageStore } from '@/store/usePartnerPageStore';
 import { UserProfilePanel } from '@/components/super-app/order-chat/UserProfilePanel';
 import { CompanyProfilePanel } from '@/components/super-app/support/CompanyProfilePanel';
 import { PartnerKycPanel } from '@/components/super-app/kyc/PartnerKycPanel';
@@ -193,14 +193,6 @@ export function SuperAppShell({ publicPartner }: { publicPartner?: PartnerPage }
     [isAuthenticated, modals]
   );
 
-  // Brought in by a partner's public page: open the chat with them.
-  useInboxDeepLink({
-    isAuthenticated,
-    setActiveRailTab,
-    openThread: setInboxThreadId,
-    onOpenAuth: () => modals.handleOpenAuth('LOGIN'),
-  });
-
   const handleSelectServiceWithReadSync = useServiceSelectionReadSync({
     userId: user?.id,
     conversationByServiceId,
@@ -267,6 +259,7 @@ export function SuperAppShell({ publicPartner }: { publicPartner?: PartnerPage }
     if (user) useOrderHistoryStore.getState().select(user.id, null);
     useAdminCatalogStore.getState().selectMainService(null);
     useSupportChatStore.getState().reset();
+    usePartnerPageStore.getState().close();
     modals.closeSidePanels();
     closePreview();
     setMobileView('LIST');
@@ -384,6 +377,8 @@ export function SuperAppShell({ publicPartner }: { publicPartner?: PartnerPage }
         chipIcons={categoryIcons}
         inboxThreadId={inboxThreadId}
         onOpenInboxThread={setInboxThreadId}
+        // A partner was tapped, in the Partners list or in the Inbox: their page takes the middle.
+        onOpenPartner={(userId) => usePartnerPageStore.getState().open(userId)}
         serviceKind={serviceKind}
         setServiceKind={setServiceKind}
         allDbServicesCount={dbServices.length}

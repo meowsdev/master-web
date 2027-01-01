@@ -27,14 +27,24 @@ export interface OrderPlaceFields {
   imageUrls?: string[];
 }
 
-export interface PlaceCartRequest extends OrderPlaceFields {
+/**
+ * The partner the client picked themselves, on their page (owner, 2027-01-01). Given, the order is theirs
+ * from the start and no offer wave goes out; the backend still refuses a partner who may not take it (their
+ * side closed, the wrong kind of work, at their due limit, or not offering what is in the order). Left out,
+ * the order is dispatched as it always was.
+ */
+interface ChosenPartner {
+  partnerUserId?: string;
+}
+
+export interface PlaceCartRequest extends OrderPlaceFields, ChosenPartner {
   categoryId: string;
   items: CartItemRequest[];
   answers?: OrderAnswer[];
   description?: string;
 }
 
-export interface PlaceCustomRequest extends OrderPlaceFields {
+export interface PlaceCustomRequest extends OrderPlaceFields, ChosenPartner {
   categoryId: string;
   description: string;
 }
