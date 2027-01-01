@@ -13,11 +13,9 @@ import type { PackageCardData } from './PackageCard';
  * A package already in the cart just opens the calendar; one with no real option yet (an older package) opens
  * its panel on the right instead.
  *
- * One copy for every place that draws package cards -- a main service's Services tab and a partner's page --
- * so the two cannot end up adding to the cart in different ways. `partnerUserId` is the partner whose page the
- * card was tapped on: it rides with the cart line, and the checkout then sends the order straight to them.
+ * One copy, so every place that draws package cards adds to the cart the same way.
  */
-export function usePackageSchedule(mainServiceId: string, partnerUserId?: string | null) {
+export function usePackageSchedule(mainServiceId: string) {
   const t = useT();
   const tapToSchedule = useTapToSchedule();
   const addToCart = useCartStore((state) => state.add);
@@ -31,26 +29,22 @@ export function usePackageSchedule(mainServiceId: string, partnerUserId?: string
       return;
     }
     if (!picked?.id) {
-      openSubService(mainServiceId, card.id, partnerUserId ?? undefined);
+      openSubService(mainServiceId, card.id);
       toast.info(t('Choose an option and Add it first, then Tap to Schedule'));
       return;
     }
-    addToCart(
-      mainServiceId,
-      {
-        variantId: picked.id,
-        subServiceId: card.id,
-        subServiceName: card.name,
-        subServiceNameBn: card.nameBn ?? null,
-        variantName: picked.name,
-        variantNameBn: picked.nameBn ?? null,
-        unitPrice: Number(picked.price),
-        priceUnit: picked.priceUnit,
-        quantity: 1,
-        imageUrl: picked.imageUrl ?? card.imageUrl ?? null,
-      },
-      partnerUserId ?? undefined,
-    );
+    addToCart(mainServiceId, {
+      variantId: picked.id,
+      subServiceId: card.id,
+      subServiceName: card.name,
+      subServiceNameBn: card.nameBn ?? null,
+      variantName: picked.name,
+      variantNameBn: picked.nameBn ?? null,
+      unitPrice: Number(picked.price),
+      priceUnit: picked.priceUnit,
+      quantity: 1,
+      imageUrl: picked.imageUrl ?? card.imageUrl ?? null,
+    });
     tapToSchedule(mainServiceId);
   };
 }

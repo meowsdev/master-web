@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/axios';
-import { catalogService } from '@/services/catalog.service';
 import { servicesService, type DiscoverPartnersParams } from '@/services/services.service';
 import type { PartnerPage } from '@/services/partner-page.service';
 
@@ -19,19 +18,6 @@ export function usePartnerDirectory(filters: DiscoverPartnersParams, enabled: bo
     queryKey: ['partner-directory', filters],
     queryFn: () => servicesService.discoverPartners(filters),
     enabled,
-    staleTime: DIRECTORY_FRESH_MS,
-  });
-}
-
-/** The sub-services under one main service: what the second filter offers. */
-export function useCategoryServices(categoryId?: string) {
-  return useQuery({
-    queryKey: ['partner-category-services', categoryId],
-    queryFn: async () => {
-      const detail = await catalogService.getMainService(categoryId!);
-      return detail.services.map((service) => ({ id: service.id, name: service.name }));
-    },
-    enabled: Boolean(categoryId),
     staleTime: DIRECTORY_FRESH_MS,
   });
 }

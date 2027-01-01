@@ -25,11 +25,6 @@ import { PicturePicker } from '@/components/super-app/admin/PicturePicker';
 interface SubServiceDetailsPanelProps {
   mainServiceId: string;
   subServiceId: string;
-  /**
-   * Opened from a partner's page (owner, 2027-01-01): the same package at the same prices, ordered from them.
-   * It rides with the cart line, so the checkout knows whose order this is.
-   */
-  partnerUserId?: string | null;
   onClose: () => void;
 }
 
@@ -58,7 +53,7 @@ type OptionView = CatalogVariant & { isActive?: boolean };
  * notes or disclaimer, then its main service's rating, Overview, FAQ, How to Order, Review and Details. Tap to Schedule
  * (ScheduleCta) stays pinned at the bottom. Staff see the same panel with publish, edit and delete.
  */
-export function SubServiceDetailsPanel({ mainServiceId, subServiceId, partnerUserId = null, onClose }: SubServiceDetailsPanelProps) {
+export function SubServiceDetailsPanel({ mainServiceId, subServiceId, onClose }: SubServiceDetailsPanelProps) {
   const { canManageServices: canEdit } = useStaffPermissions();
   const clientRead = useQuery({
     queryKey: ['catalog-sub-service', subServiceId],
@@ -107,7 +102,7 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, partnerUse
         </div>
       ) : (
         <div className="flex flex-col gap-[24px] pb-[8px]">
-          <Options key={view.id} view={view} mainServiceId={mainServiceId} partnerUserId={partnerUserId} canEdit={canEdit} />
+          <Options key={view.id} view={view} mainServiceId={mainServiceId} canEdit={canEdit} />
           <PackageNotes view={view} canEdit={canEdit} />
           {main.data && (
             <>
@@ -121,7 +116,7 @@ export function SubServiceDetailsPanel({ mainServiceId, subServiceId, partnerUse
   );
 }
 
-function Options({ view, mainServiceId, partnerUserId, canEdit }: { view: PackageView; mainServiceId: string; partnerUserId: string | null; canEdit: boolean }) {
+function Options({ view, mainServiceId, canEdit }: { view: PackageView; mainServiceId: string; canEdit: boolean }) {
   const t = useT();
   const [isAdding, setIsAdding] = useState(false);
   const remove = useAction((id: string) => catalogAdminService.deleteVariant(id), 'Option deleted');
@@ -141,7 +136,6 @@ function Options({ view, mainServiceId, partnerUserId, canEdit }: { view: Packag
             variant={variant}
             subService={view}
             mainServiceId={mainServiceId}
-            partnerUserId={partnerUserId}
             staff={
               canEdit && variant.id
                 ? {
@@ -229,13 +223,11 @@ interface VariantCardProps {
   variant: OptionView;
   subService: PackageView;
   mainServiceId: string;
-  /** The partner whose page this was opened from, or null when it is the catalog's own listing. */
-  partnerUserId: string | null;
   /** Staff only: publish switch, edit, and delete (off for the last option). */
   staff?: { canDelete: boolean; onDelete: () => void; onPublish: (isActive: boolean) => void };
 }
 
-function VariantCard({ variant, subService, mainServiceId, partnerUserId, staff }: VariantCardProps) {
+function VariantCard({ variant, subService, mainServiceId, staff }: VariantCardProps) {
   const addToCart = useCartStore((state) => state.add);
   const setCartQuantity = useCartStore((state) => state.setQuantity);
   const removeFromCart = useCartStore((state) => state.remove);
@@ -273,7 +265,7 @@ function VariantCard({ variant, subService, mainServiceId, partnerUserId, staff 
       priceUnit: variant.priceUnit,
       quantity: isCountable ? quantity : 1,
       imageUrl: picture ?? null,
-    }, partnerUserId ?? undefined);
+    });
     toast.success(`${displaySubServiceName} (${displayVariantName}) ${t('added to the cart')}`);
   };
   // In the cart the stepper changes the cart itself; before that it only sets how many to add.

@@ -13,7 +13,7 @@ import { useT } from '@/lib/i18n';
  * It is one level above the chips, so it is UnderlineTabs (master-web/CLAUDE.md), not a ChipRow.
  */
 export const SERVICE_KIND_TABS: ReadonlyArray<{ id: ServiceKind; label: string }> = [
-  { id: 'HOME', label: 'Home & Field Service' },
+  { id: 'HOME', label: 'Home & Field' },
   { id: 'DIGITAL', label: 'Digital Service' },
 ];
 

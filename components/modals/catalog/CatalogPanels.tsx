@@ -30,7 +30,7 @@ function OpenPanel({ onOrderPlaced }: { onOrderPlaced: (order: Order) => void })
   if (!kind || !mainServiceId) return null;
 
   if (kind === 'mainService') return <MainServiceDetailsPanel key={mainServiceId} mainServiceId={mainServiceId} onClose={close} />;
-  if (kind === 'subService' && subServiceId) return <SubServiceDetailsPanel mainServiceId={mainServiceId} subServiceId={subServiceId} partnerUserId={partnerUserId} onClose={close} />;
+  if (kind === 'subService' && subServiceId) return <SubServiceDetailsPanel mainServiceId={mainServiceId} subServiceId={subServiceId} onClose={close} />;
   if (kind === 'checkout') return <CartCheckoutPanel mainServiceId={mainServiceId} onClose={close} onPlaced={placed} />;
   return null;
 }

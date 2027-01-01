@@ -143,9 +143,8 @@ export function SuperAppSidebar({
    * them. The Home & Field / Digital tabs and the chips under them narrow whichever is showing.
    */
   const [catalogMode, setCatalogMode] = useState<CatalogMode>('SERVICES');
-  // The Partners list has filters of its own: a main service, then one of its sub-services.
+  // The Partners list has a filter of its own: which main service the partner works in.
   const [partnerCategoryId, setPartnerCategoryId] = useState<string | undefined>();
-  const [partnerServiceId, setPartnerServiceId] = useState<string | undefined>();
   const openPartnerId = usePartnerPageStore((state) => state.userId);
   // The staff Support page's search: kept when its tab changes (a phone number moves the page to its owner's tab).
   const [supportSearch, setSupportSearch] = useState('');
@@ -293,9 +292,8 @@ export function SuperAppSidebar({
                 activeKind={serviceKind}
                 onSelectKind={(kind) => {
                   setServiceKind(kind);
-                  // The category and the sub-service both belong to the kind, so both start again.
+                  // The category belongs to the kind, so it starts again.
                   setPartnerCategoryId(undefined);
-                  setPartnerServiceId(undefined);
                 }}
               />
             }
@@ -311,13 +309,7 @@ export function SuperAppSidebar({
               kind={serviceKind}
               search={searchQuery}
               categoryId={partnerCategoryId}
-              serviceId={partnerServiceId}
-              onPickCategory={(id) => {
-                setPartnerCategoryId(id);
-                // A sub-service belongs to one main service, so the picked one cannot survive the change.
-                setPartnerServiceId(undefined);
-              }}
-              onPickService={setPartnerServiceId}
+              onPickCategory={setPartnerCategoryId}
               openPartnerId={openPartnerId}
               onOpenPartner={(userId) => {
                 onOpenPartner?.(userId);

@@ -26,18 +26,8 @@ function save(carts: Carts) {
 
 interface CartState {
   carts: Carts;
-  /**
-   * The partner this service's cart is being filled for, when the client came from that partner's page
-   * (owner, 2027-01-01). Not stored in the browser: it belongs to the visit, and a cart reopened days later
-   * should not quietly still be addressed to somebody.
-   */
-  cartPartners: Record<string, string>;
-  /**
-   * Adds an option, or raises its quantity if it is already in the cart. `partnerUserId` is the partner whose
-   * page it was added from; adding from somebody else's page -- or from the catalog, which names nobody --
-   * **starts that service's cart again**, because one order goes to one partner.
-   */
-  add: (mainServiceId: string, line: CartLine, partnerUserId?: string) => void;
+  /** Adds an option, or raises its quantity if it is already in the cart. */
+  add: (mainServiceId: string, line: CartLine) => void;
   setQuantity: (mainServiceId: string, variantId: string, quantity: number) => void;
   remove: (mainServiceId: string, variantId: string) => void;
   clear: (mainServiceId: string) => void;
@@ -54,17 +44,7 @@ export const useCartStore = create<CartState>((set, get) => {
   };
   return {
     carts: load(),
-    cartPartners: {},
-    add: (mainServiceId, line, partnerUserId) => {
-      const heldFor = get().cartPartners[mainServiceId];
-      if ((partnerUserId ?? '') !== (heldFor ?? '')) {
-        const partners = { ...get().cartPartners };
-        if (partnerUserId) partners[mainServiceId] = partnerUserId;
-        else delete partners[mainServiceId];
-        set({ cartPartners: partners });
-        update({ ...get().carts, [mainServiceId]: [line] });
-        return;
-      }
+    add: (mainServiceId, line) => {
       const current = get().carts[mainServiceId] ?? [];
       const existing = current.find((item) => item.variantId === line.variantId);
       const lines = existing
@@ -83,9 +63,6 @@ export const useCartStore = create<CartState>((set, get) => {
     clear: (mainServiceId) => {
       const next = { ...get().carts };
       delete next[mainServiceId];
-      const partners = { ...get().cartPartners };
-      delete partners[mainServiceId];
-      set({ cartPartners: partners });
       update(next);
     },
   };
